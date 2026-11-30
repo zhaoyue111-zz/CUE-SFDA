@@ -3970,7 +3970,7 @@
     },
     {
       "id": "C21_B3_pe_sqrt_roi_lr_anneal_after500_snapshot_refresh_once_seed44",
-      "status": "training_iteration_1150",
+      "status": "completed",
       "config": "configs/C21_B3_pe_sqrt_roi_lr_anneal_after500_snapshot_refresh_once_seed44.yaml",
       "config_sha256": "55205c85a030e98f94107584989337376a17530358c5e9fab3b88d6f57470044",
       "output_dir": "outputs/hierarchical_stability/C21_B3_pe_sqrt_roi_lr_anneal_after500_snapshot_refresh_once_seed44",
@@ -4001,28 +4001,28 @@
       "worker_pid": 2514863,
       "command": "CUDA_VISIBLE_DEVICES=0 PYTHONPATH=src /home/ubuntu/anaconda3/bin/python -u -m cue_sfda.cli train --config /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/C21_B3_pe_sqrt_roi_lr_anneal_after500_snapshot_refresh_once_seed44.yaml --gt-path /data/hilab/datasets/WCH_MRI145/DWI/labels --gpu-id 0",
       "started_local": "2026-11-30 11:38 CST",
-      "last_observed_iteration": 1150,
-      "last_checkpoint_iteration": 1150,
-      "optimizer_steps": 539,
+      "last_observed_iteration": 2000,
+      "last_checkpoint_iteration": 1950,
+      "optimizer_steps": 922,
       "parameter_update_diagnostics": {
-        "last_update_norm": 0.0006637494661845267,
-        "cumulative_update_norm": 0.7237179663497955,
-        "source_relative_drift_norm": 0.6537811160087585,
+        "last_update_norm": 0.0005240563186816871,
+        "cumulative_update_norm": 0.9181486036104616,
+        "source_relative_drift_norm": 0.83272385597229,
         "configured_max_step_norm": null
       },
       "remote_background_loss_means": {
-        "high_bce_loss": 0.25746066137839957,
-        "high_dice_loss": 0.36110677798283114,
-        "source_anchor_loss": 1.1188077827001934
+        "high_bce_loss": 0.2328292305081254,
+        "high_dice_loss": 0.3605696313497563,
+        "source_anchor_loss": 1.0845391903153316
       },
       "remote_background_support_fraction": null,
-      "latest_validated_iteration": 1150,
-      "latest_validated_dice": 0.32690909249908146,
-      "latest_validated_miou": 0.2466816132839454
+      "latest_validated_iteration": 1950,
+      "latest_validated_dice": 0.32170121682574326,
+      "latest_validated_miou": 0.24331447214780272
     },
     {
       "id": "C22_B4_pe_sqrt_roi_lr_anneal_after500_snapshot_refresh_once_seed44",
-      "status": "training_iteration_900",
+      "status": "training_iteration_1850",
       "config": "configs/C22_B4_pe_sqrt_roi_lr_anneal_after500_snapshot_refresh_once_seed44.yaml",
       "config_sha256": "d80b17ff3d46eaa3764ee0ec77222326f18e7c50739ed57161d408b9ba78c2b1",
       "output_dir": "outputs/hierarchical_stability/C22_B4_pe_sqrt_roi_lr_anneal_after500_snapshot_refresh_once_seed44",
@@ -4053,24 +4053,24 @@
       "worker_pid": 2548438,
       "command": "CUDA_VISIBLE_DEVICES=1 PYTHONPATH=src /home/ubuntu/anaconda3/bin/python -u -m cue_sfda.cli train --config /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/C22_B4_pe_sqrt_roi_lr_anneal_after500_snapshot_refresh_once_seed44.yaml --gt-path /data/hilab/datasets/WCH_MRI145/DWI/labels --gpu-id 0",
       "started_local": "2026-11-30 12:20 CST",
-      "last_observed_iteration": 900,
-      "last_checkpoint_iteration": 900,
-      "optimizer_steps": 418,
+      "last_observed_iteration": 1850,
+      "last_checkpoint_iteration": 1850,
+      "optimizer_steps": 877,
       "parameter_update_diagnostics": {
-        "last_update_norm": 0.0003583099751267582,
-        "cumulative_update_norm": 0.6576712734240573,
-        "source_relative_drift_norm": 0.591890811920166,
+        "last_update_norm": 0.0004858452593907714,
+        "cumulative_update_norm": 0.8856201820308343,
+        "source_relative_drift_norm": 0.7995975017547607,
         "configured_max_step_norm": null
       },
       "remote_background_loss_means": {
-        "high_bce_loss": 0.2648449590238181,
-        "high_dice_loss": 0.3697640602889211,
-        "source_anchor_loss": 1.1478592674269628
+        "high_bce_loss": 0.2175436403757545,
+        "high_dice_loss": 0.3831340216665654,
+        "source_anchor_loss": 1.1006614174285552
       },
       "remote_background_support_fraction": null,
-      "latest_validated_iteration": 900,
-      "latest_validated_dice": 0.3221316641659412,
-      "latest_validated_miou": 0.24340074489956412,
+      "latest_validated_iteration": 1850,
+      "latest_validated_dice": 0.31830294996054015,
+      "latest_validated_miou": 0.24020089985030896,
       "initialization_check": "@0 exactly matches C21 across 44 cases for Dice, IoU, Precision, Recall, and predicted voxels; maximum absolute difference 0.",
       "cache_version": 1,
       "cache_cases": 101,
@@ -4086,7 +4086,7 @@
     "C22 M4 at @800 paired vs C21 \u0394Dice -0.001309 (95% CI [-0.003958,+0.000497]); @650/@700/@750/@800 remain neutral-to-negative, no demonstrated gain. Continue to later nodes and assess whether recall suppression persists.",
     "Keep both physical GPUs on these independent runs; inspect cache completion, validation nodes, predicted volume, Precision/Recall, and paired bootstrap intervals."
   ],
-  "last_reviewed_local": "2026-11-30 15:54 CST",
+  "last_reviewed_local": "2026-11-30 19:02 CST",
   "auto_launcher": {
     "script": "analysis/hierarchical_stability/auto_launch_lr1e-6.py",
     "watcher_pid": 3700794,
