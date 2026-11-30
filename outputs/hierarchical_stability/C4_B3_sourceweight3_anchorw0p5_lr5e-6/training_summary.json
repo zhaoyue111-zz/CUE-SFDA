@@ -1,0 +1,65 @@
+{
+  "iterations_completed": 600,
+  "branch_sample_counts": {
+    "high": 0,
+    "low": 0,
+    "both": 600
+  },
+  "branch_patch_counts": {
+    "high": 0,
+    "low": 0,
+    "both": 2686
+  },
+  "branch_effective_supervision_patches": {
+    "high": 0,
+    "low": 0,
+    "both": 2686
+  },
+  "branch_ineffective_patches": {
+    "high": 0,
+    "low": 0,
+    "both": 0
+  },
+  "dynamic_hard_loss_mean": 1.7957367848990484,
+  "dynamic_hard_loss_patches": 2686,
+  "optimizer_steps": 283,
+  "parameter_update_diagnostics": {
+    "last_update_norm": 0.0027587637305259705,
+    "cumulative_update_norm": 0.6702170191565529,
+    "source_relative_drift_norm": 0.5921818614006042,
+    "configured_max_step_norm": null
+  },
+  "case_gradient_batches_attempted": 300,
+  "case_gradient_batches_skipped": 17,
+  "cases_with_zero_discount": 111,
+  "mean_case_gradient_norm_before_discount": NaN,
+  "mean_case_gradient_norm_after_discount": NaN,
+  "css_high_attempts": 474,
+  "css_high_accepts": 431,
+  "css_high_rejects": 43,
+  "css_high_acceptance_rate": 0.9092827004219409,
+  "liver_loss_means": {
+    "high_bce_loss": 0.26654105687864843,
+    "high_dice_loss": 0.35102549661297633,
+    "source_anchor_loss": 0.9735807324121293
+  },
+  "hierarchical_component_means": {
+    "high_loss": 0.6175665532752639,
+    "low_loss": 3.1196711900127556,
+    "high_gradient_norm": NaN,
+    "low_gradient_norm": NaN,
+    "low_strategy_weight_mean": 0.00012552608665755338,
+    "low_strategy_supported_fraction": 0.0006227452559675477,
+    "source_anchor_support_fraction": 0.8433619025791703,
+    "b3_source_reliability_mean": 0.2108691286744434,
+    "b3_consensus_reliability_mean": 0.999648782604236,
+    "b3_current_reliability_mean": 0.9990383338235868,
+    "b3_fused_confidence_mean": 0.7098260041234747,
+    "b3_agreement_mean": 0.9990702770090067
+  },
+  "hierarchical_nonfinite_gradient_counts": {
+    "high": 8,
+    "low": 5
+  },
+  "case_gradient_contribution_rows": 101
+}

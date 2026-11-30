@@ -109,6 +109,35 @@ def bernoulli_kl_divergence(
     return torch.stack(terms).mean()
 
 
+def weighted_bernoulli_kl_divergence(
+    prototype: torch.Tensor,
+    prediction: torch.Tensor,
+    weight: torch.Tensor,
+    balanced: bool = True,
+    threshold: float = 0.5,
+) -> torch.Tensor:
+    """Confidence-weighted KL with optional equal foreground/background mass."""
+    target = prototype.detach().float().clamp(1e-6, 1.0 - 1e-6)
+    student = prediction.float().clamp(1e-6, 1.0 - 1e-6)
+    weight = weight.detach().float().clamp_min(0.0)
+    divergence = target * (target.log() - student.log())
+    divergence = divergence + (1.0 - target) * (
+        (1.0 - target).log() - (1.0 - student).log()
+    )
+    if not balanced:
+        return (divergence * weight).sum() / weight.sum().clamp_min(1.0)
+    foreground = (target >= float(threshold)).float() * weight
+    background = (target < float(threshold)).float() * weight
+    terms = []
+    if bool(foreground.sum() > 0):
+        terms.append((divergence * foreground).sum() / foreground.sum())
+    if bool(background.sum() > 0):
+        terms.append((divergence * background).sum() / background.sum())
+    if not terms:
+        return divergence.sum() * 0.0
+    return torch.stack(terms).mean()
+
+
 def binary_entropy(probability: torch.Tensor) -> torch.Tensor:
     probability = probability.float().clamp(1e-6, 1.0 - 1e-6)
     entropy = -probability * probability.log()

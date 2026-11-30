@@ -1,0 +1,9 @@
+{
+  "best_dice": 0.3113167747009893,
+  "best_iteration": 1100,
+  "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/hierarchical_stability/C2_B2_source_anchor_w0p2_lr5e-6/checkpoints/best_iteration_001100_dice_0.311317.pt",
+  "patience_counter": 0,
+  "early_stopping_patience": 0,
+  "stop_iteration": null,
+  "stop_reason": null
+}

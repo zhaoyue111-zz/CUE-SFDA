@@ -1,0 +1,35 @@
+{
+  "mode": "semantic_subspace",
+  "reference_case_ids": [
+    "0000155006.nii.gz",
+    "0000321625.nii.gz",
+    "0000480919.nii.gz",
+    "0000503556.nii.gz",
+    "0000801631.nii.gz",
+    "0001439686.nii.gz",
+    "0001491294.nii.gz",
+    "0001679853.nii.gz"
+  ],
+  "generated_iteration": 504,
+  "source_checkpoint": {
+    "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+    "exists": true,
+    "size": 1774589029,
+    "mtime_ns": 1778555868000000000
+  },
+  "adapted_student_lora_sha256": "d328740c7b8e91bc3501325a33753533de91dd6685a232c39c3e2557c34dfd53",
+  "cache_refresh_interval": 100,
+  "cache_version": 6,
+  "semantic_cache_error": null,
+  "stale_reference_policy": "snapshot references are approximate until the next configured refresh",
+  "config": {
+    "mode": "semantic_subspace",
+    "reference_selection": "continuous_top",
+    "reference_count": 8,
+    "reference_refresh_interval": 100,
+    "significance_level": 0.05,
+    "spectral_energy": 0.9,
+    "robust_mad_multiplier": 3.0,
+    "tokens_per_case": 256
+  }
+}

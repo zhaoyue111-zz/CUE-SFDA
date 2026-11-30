@@ -1,0 +1,72 @@
+{
+  "iterations_completed": 900,
+  "current_learning_rate": 1e-06,
+  "learning_rate_schedule": [
+    {
+      "start_iteration": 501,
+      "learning_rate": 1e-06
+    }
+  ],
+  "branch_sample_counts": {
+    "high": 0,
+    "low": 0,
+    "both": 900
+  },
+  "branch_patch_counts": {
+    "high": 0,
+    "low": 0,
+    "both": 3998
+  },
+  "branch_effective_supervision_patches": {
+    "high": 0,
+    "low": 0,
+    "both": 3998
+  },
+  "branch_ineffective_patches": {
+    "high": 0,
+    "low": 0,
+    "both": 0
+  },
+  "dynamic_hard_loss_mean": 0.5840345056527892,
+  "dynamic_hard_loss_patches": 3998,
+  "optimizer_steps": 418,
+  "parameter_update_diagnostics": {
+    "last_update_norm": 0.0003583099751267582,
+    "cumulative_update_norm": 0.6576712734240573,
+    "source_relative_drift_norm": 0.591890811920166,
+    "configured_max_step_norm": null
+  },
+  "case_gradient_batches_attempted": 450,
+  "case_gradient_batches_skipped": 32,
+  "cases_with_zero_discount": 183,
+  "mean_case_gradient_norm_before_discount": NaN,
+  "mean_case_gradient_norm_after_discount": NaN,
+  "css_high_attempts": 699,
+  "css_high_accepts": 605,
+  "css_high_rejects": 94,
+  "css_high_acceptance_rate": 0.8655221745350501,
+  "liver_loss_means": {
+    "high_bce_loss": 0.2648449590238181,
+    "high_dice_loss": 0.3697640602889211,
+    "source_anchor_loss": 1.1478592674269628
+  },
+  "hierarchical_component_means": {
+    "high_loss": 0.6346090202587374,
+    "low_loss": 2.6111640385793655,
+    "high_gradient_norm": NaN,
+    "low_gradient_norm": NaN,
+    "low_strategy_weight_mean": 0.00036934574206261777,
+    "low_strategy_supported_fraction": 0.0010876476053167962,
+    "source_anchor_support_fraction": 0.7940015861404229,
+    "b3_source_reliability_mean": 0.19856742374554476,
+    "b3_consensus_reliability_mean": 0.9995907152247703,
+    "b3_current_reliability_mean": 0.9989274743051754,
+    "b3_fused_confidence_mean": 0.565490264208869,
+    "b3_agreement_mean": 0.999322143225386
+  },
+  "hierarchical_nonfinite_gradient_counts": {
+    "high": 9,
+    "low": 5
+  },
+  "case_gradient_contribution_rows": 101
+}

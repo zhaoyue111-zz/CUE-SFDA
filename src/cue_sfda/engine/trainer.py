@@ -44,6 +44,7 @@ from cue_sfda.method.losses import (
     binary_entropy,
     masked_binary_cross_entropy,
     masked_soft_dice_loss,
+    weighted_bernoulli_kl_divergence,
 )
 from cue_sfda.method.liver_adaptation import (
     build_liver_region_masks,
@@ -132,6 +133,23 @@ class CUETrainer:
             lr=float(train_config["learning_rate"]),
             weight_decay=float(train_config["weight_decay"]),
         )
+        self.current_learning_rate = float(train_config["learning_rate"])
+        # Keep source-initialized LoRA values so A3 can report actual parameter
+        # movement independently of gradient norms. This is observational unless
+        # parameter_update.max_step_norm is explicitly configured.
+        self.initial_trainable_parameters = tuple(
+            parameter.detach().clone() for parameter in runtime.trainable_parameters
+        )
+        self.max_step_parameter_update_norm = config.get("parameter_update", {}).get(
+            "max_step_norm"
+        )
+        if self.max_step_parameter_update_norm is not None:
+            self.max_step_parameter_update_norm = float(self.max_step_parameter_update_norm)
+            if self.max_step_parameter_update_norm <= 0:
+                raise ValueError("parameter_update.max_step_norm must be positive")
+        self.last_parameter_update_norm = 0.0
+        self.cumulative_parameter_update_norm = 0.0
+        self.parameter_drift_norm = 0.0
         self.amp_enabled = bool(config["model"].get("amp", True))
         self.amp_enabled = self.amp_enabled and self.device.type == "cuda"
         self.scaler = torch.amp.GradScaler("cuda", enabled=self.amp_enabled)
@@ -166,12 +184,21 @@ class CUETrainer:
         self.hierarchical_enabled = self.hierarchical_mode in {
             "M1", "M2", "M3-control", "M3-discount", "M4", "M5", "M6"
         }
+        self.strategy_ablation = str(config.get("strategy_ablation", "both"))
+        if self.strategy_ablation not in {"both", "high_only", "low_only"}:
+            raise ValueError(
+                "strategy_ablation must be one of: both, high_only, low_only"
+            )
         self.pixel_uncertainty_enabled = self.hierarchical_mode in {
             "M2", "M3-control", "M3-discount", "M4", "M5", "M6"
         }
         self.pixel_uncertainty_config = dict(config.get("pixel_uncertainty", {}))
         self.pixel_uncertainty_memory: dict[str, np.ndarray | bool] = {}
         self.pixel_uncertainty_memory_case: str | None = None
+        self.expansion_guard_config = dict(config.get("expansion_guard", {}))
+        self.source_anchor_config = dict(config.get("source_anchor", {}))
+        self.remote_background_mask_case: tuple[str, int] | None = None
+        self.remote_background_mask_memory: np.ndarray | None = None
         self.case_confidences: dict[str, float] = {}
         self.refreshed_case_confidences: dict[str, float] = {}
         self.case_confidence_path = config.get("image_uncertainty", {}).get("confidence_csv")
@@ -190,6 +217,7 @@ class CUETrainer:
         self.pending_case_gradients: list[tuple[torch.Tensor, ...]] = []
         self.pending_case_names: list[str] = []
         self.pending_case_has_gradient: list[bool] = []
+        self.pending_high_selection_rows: list[dict] = []
         self.last_case_gradients: tuple[torch.Tensor, ...] | None = None
         self.case_gradient_contributions: dict[str, dict[str, float | int]] = {}
         self.case_gradient_zero_count = 0
@@ -241,6 +269,45 @@ class CUETrainer:
                         self.prompt_cache_dir,
                         self.device,
                     )
+
+    def _scheduled_learning_rate(self, iteration: int) -> float:
+        """Return the configured learning rate for this iteration.
+
+        Milestones are inclusive start iterations. With no schedule, the
+        configured base learning rate is used for every update.
+        """
+        train_config = self.config["train"]
+        learning_rate = float(train_config["learning_rate"])
+        schedule = train_config.get("learning_rate_schedule", [])
+        if not isinstance(schedule, list):
+            raise ValueError("train.learning_rate_schedule must be a list")
+        milestones: list[tuple[int, float]] = []
+        for stage in schedule:
+            if (
+                not isinstance(stage, dict)
+                or "start_iteration" not in stage
+                or "learning_rate" not in stage
+            ):
+                raise ValueError(
+                    "Each learning-rate schedule entry requires start_iteration "
+                    "and learning_rate"
+                )
+            start = int(stage["start_iteration"])
+            rate = float(stage["learning_rate"])
+            if start < 1 or rate <= 0.0:
+                raise ValueError(
+                    "Learning-rate schedule milestones and rates must be positive"
+                )
+            milestones.append((start, rate))
+        starts = [start for start, _ in milestones]
+        if len(starts) != len(set(starts)):
+            raise ValueError(
+                "Learning-rate schedule start_iteration values must be unique"
+            )
+        for start, rate in sorted(milestones):
+            if iteration >= start:
+                learning_rate = rate
+        return learning_rate
 
     def run(
         self,
@@ -359,6 +426,9 @@ class CUETrainer:
             raise RuntimeError("Routing excluded every training case")
         self.model.train()
         for iteration in range(self.start_iteration + 1, total_iterations + 1):
+            self.current_learning_rate = self._scheduled_learning_rate(iteration)
+            for parameter_group in self.optimizer.param_groups:
+                parameter_group["lr"] = self.current_learning_rate
             case_index = self._sample_case_index(high_indices, low_indices)
             partner_index = int(
                 torch.randint(
@@ -421,6 +491,28 @@ class CUETrainer:
                     batch_step_executed = self._apply_case_gradient_batch(
                         self.pending_case_gradients
                     )
+                    if self.pending_high_selection_rows:
+                        for selection_row in self.pending_high_selection_rows:
+                            accepted = bool(selection_row.get("accepted", False))
+                            has_contribution = float(
+                                selection_row.get("deferred_case_gradient_norm", 0.0)
+                            ) > 0.0
+                            self._write_high_selection_row(
+                                selection_row,
+                                step_executed=(
+                                    batch_step_executed and accepted and has_contribution
+                                ),
+                                skip_reason=(
+                                    "deferred_case_gradient_rejected"
+                                    if not accepted
+                                    else "zero_discount_or_gradient"
+                                    if not has_contribution
+                                    else "deferred_batch_step_skipped"
+                                    if not batch_step_executed
+                                    else ""
+                                ),
+                            )
+                        self.pending_high_selection_rows.clear()
                     if batch_step_executed:
                         for case_name, has_gradient in zip(
                             self.pending_case_names,
@@ -435,6 +527,7 @@ class CUETrainer:
                     self.pending_case_names.clear()
                     self.pending_case_has_gradient.clear()
                     metrics["optimizer_step_count"] = self.optimizer_step_count
+                    metrics["parameter_update_norm"] = self.last_parameter_update_norm
             self.last_training_iteration = iteration
             if self.dynamic_hard_enabled:
                 branch = str(metrics["branch"])
@@ -472,7 +565,9 @@ class CUETrainer:
                         "loss=%.6f high_loss=%.6f low_loss=%.6f "
                         "high_grad_norm=%.6f low_grad_norm=%.6f "
                         "case_discount=%.4f case_grad_norm=%.6f discounted_grad_norm=%.6f "
-                        "dynamic_hard_loss=%.6f",
+                        "dynamic_hard_loss=%.6f learning_rate=%.8g "
+                        "parameter_update_norm=%.8f "
+                        "parameter_drift_norm=%.8f cumulative_update_norm=%.8f",
                         iteration,
                         total_iterations,
                         case.name,
@@ -487,6 +582,10 @@ class CUETrainer:
                         metrics.get("case_gradient_norm_before_discount", 0.0),
                         metrics.get("case_gradient_norm_after_discount", 0.0),
                         metrics.get("dynamic_hard_loss", 0.0),
+                        self.current_learning_rate,
+                        self.last_parameter_update_norm,
+                        self.parameter_drift_norm,
+                        self.cumulative_parameter_update_norm,
                     )
                 elif self.dynamic_hard_enabled:
                     self.logger.info(
@@ -872,6 +971,10 @@ class CUETrainer:
         save_json(
             {
                 "iterations_completed": int(self.last_training_iteration),
+                "current_learning_rate": self.current_learning_rate,
+                "learning_rate_schedule": self.config["train"].get(
+                    "learning_rate_schedule", []
+                ),
                 "branch_sample_counts": self.branch_sample_counts,
                 "branch_patch_counts": self.branch_patch_counts,
                 "branch_effective_supervision_patches": (
@@ -884,6 +987,12 @@ class CUETrainer:
                 ),
                 "dynamic_hard_loss_patches": dynamic_hard_patch_count,
                 "optimizer_steps": self.optimizer_step_count,
+                "parameter_update_diagnostics": {
+                    "last_update_norm": self.last_parameter_update_norm,
+                    "cumulative_update_norm": self.cumulative_parameter_update_norm,
+                    "source_relative_drift_norm": self.parameter_drift_norm,
+                    "configured_max_step_norm": self.max_step_parameter_update_norm,
+                },
                 "case_gradient_batches_attempted": self.gradient_batches_attempted,
                 "case_gradient_batches_skipped": self.gradient_batches_skipped,
                 "cases_with_zero_discount": self.case_gradient_zero_count,
@@ -973,6 +1082,9 @@ class CUETrainer:
             "case_gradient_count": self.case_gradient_count,
             "gradient_batches_attempted": self.gradient_batches_attempted,
             "gradient_batches_skipped": self.gradient_batches_skipped,
+            "last_parameter_update_norm": self.last_parameter_update_norm,
+            "cumulative_parameter_update_norm": self.cumulative_parameter_update_norm,
+            "parameter_drift_norm": self.parameter_drift_norm,
             "case_gradient_contributions": self.case_gradient_contributions,
         }
         if self.high_selection_mode != "none":
@@ -1222,6 +1334,20 @@ class CUETrainer:
         dynamic_hard_loss_sum = 0.0
         hierarchical_component_sums: dict[str, float] = {}
         hierarchical_component_counts: dict[str, int] = {}
+        track_high_selection_components = bool(
+            defer_optimizer_step
+            and self.hierarchical_enabled
+            and high_confidence
+            and self.high_selection_mode != "none"
+        )
+        high_gradient_sums = (
+            [torch.zeros_like(parameter) for parameter in self.runtime.trainable_parameters]
+            if track_high_selection_components else None
+        )
+        low_gradient_sums = (
+            [torch.zeros_like(parameter) for parameter in self.runtime.trainable_parameters]
+            if track_high_selection_components else None
+        )
         voxel_sum = 0
         effective_patch_count = 0
         skipped_patch_count = 0
@@ -1274,27 +1400,56 @@ class CUETrainer:
             partner_image = self._patch(partner_volume, partner_slicer)
             patch_backpropagated = False
             if self.hierarchical_enabled:
-                high_loss, high_metrics = self._high_confidence_loss(
-                    image, case, case_slicer
-                )
-                if not torch.isfinite(high_loss):
-                    raise FloatingPointError(
-                        f"Non-finite High loss for {case.name} patch {patch_index}"
+                high_metrics = {"effective": False, "raw_foreground_voxels": 0,
+                                "refined_foreground_voxels": 0, "voxels": 0}
+                low_metrics = {"effective": False, "raw_foreground_voxels": 0,
+                               "refined_foreground_voxels": 0, "voxels": 0}
+                high_loss = torch.zeros((), device=self.device)
+                low_loss = torch.zeros((), device=self.device)
+                high_gradient_norm = low_gradient_norm = 0.0
+                high_grads = tuple(None for _ in self.runtime.trainable_parameters)
+                low_grads = tuple(None for _ in self.runtime.trainable_parameters)
+                if self.strategy_ablation in {"both", "high_only"}:
+                    high_loss, high_metrics = self._high_confidence_loss(
+                        image, case, case_slicer
                     )
-                high_grads, high_gradient_norm = self._scaled_loss_gradients(high_loss, "high")
-                low_loss, low_metrics = self._low_confidence_loss(
-                    image, partner_image, case, case_slicer
-                )
-                if not torch.isfinite(low_loss):
-                    raise FloatingPointError(
-                        f"Non-finite Low loss for {case.name} patch {patch_index}"
+                    if not torch.isfinite(high_loss):
+                        raise FloatingPointError(
+                            f"Non-finite High loss for {case.name} patch {patch_index}"
+                        )
+                    high_grads, high_gradient_norm = self._scaled_loss_gradients(
+                        high_loss, "high"
                     )
-                low_grads, low_gradient_norm = self._scaled_loss_gradients(low_loss, "low")
+                if self.strategy_ablation in {"both", "low_only"}:
+                    low_loss, low_metrics = self._low_confidence_loss(
+                        image, partner_image, case, case_slicer,
+                        case_geometry=case_geometry,
+                    )
+                    if not torch.isfinite(low_loss):
+                        raise FloatingPointError(
+                            f"Non-finite Low loss for {case.name} patch {patch_index}"
+                        )
+                    low_grads, low_gradient_norm = self._scaled_loss_gradients(
+                        low_loss, "low"
+                    )
+                if track_high_selection_components:
+                    with torch.no_grad():
+                        for index, gradient in enumerate(high_grads):
+                            if gradient is not None:
+                                high_gradient_sums[index].add_(gradient.detach())
+                        for index, gradient in enumerate(low_grads):
+                            if gradient is not None:
+                                low_gradient_sums[index].add_(gradient.detach())
                 self._accumulate_gradient_tuples(high_grads, low_grads)
                 loss = high_loss.detach() + low_loss.detach()
                 patch_backpropagated = True
+                foreground_metrics = (
+                    low_metrics
+                    if self.strategy_ablation == "low_only"
+                    else high_metrics
+                )
                 patch_metrics = {
-                    **high_metrics,
+                    **foreground_metrics,
                     "effective": bool(high_metrics["effective"])
                     or bool(low_metrics["effective"]),
                     "high_loss": float(high_loss.detach()),
@@ -1304,8 +1459,35 @@ class CUETrainer:
                     "dynamic_hard_loss": float(
                         low_metrics.get("dynamic_hard_loss", 0.0)
                     ),
+                    "low_strategy_weight_mean": float(
+                        low_metrics.get("low_strategy_weight_mean", 1.0)
+                    ),
+                    "low_strategy_supported_fraction": float(
+                        low_metrics.get("low_strategy_supported_fraction", 1.0)
+                    ),
                 }
-                branch = "both"
+                # Preserve Low-branch mechanism diagnostics when both
+                # supervision losses are active.  The High branch owns the
+                # foreground-count fields in this mode, but omitting the Low
+                # metrics hides source-anchor and expansion-guard activity.
+                for key in (
+                    "source_anchor_loss",
+                    "source_anchor_support_fraction",
+                    "remote_background_loss",
+                    "remote_background_support_fraction",
+                    "b3_source_reliability_mean",
+                    "b3_consensus_reliability_mean",
+                    "b3_current_reliability_mean",
+                    "b3_fused_confidence_mean",
+                    "b3_agreement_mean",
+                ):
+                    if key in low_metrics:
+                        patch_metrics[key] = low_metrics[key]
+                branch = (
+                    self.strategy_ablation.replace("_only", "")
+                    if self.strategy_ablation != "both"
+                    else "both"
+                )
             elif high_confidence:
                 if getattr(self, "liver_config", None) or str(
                     self.config.get("method", {}).get("high_pseudo_target", "source")
@@ -1318,7 +1500,8 @@ class CUETrainer:
                 branch = "high"
             elif self.dynamic_hard_enabled:
                 loss, patch_metrics = self._low_confidence_loss(
-                    image, partner_image, case, case_slicer
+                    image, partner_image, case, case_slicer,
+                    case_geometry=case_geometry,
                 )
                 branch = "low"
             else:
@@ -1339,7 +1522,15 @@ class CUETrainer:
                 patch_metrics.get("dynamic_hard_loss", 0.0)
             )
             for component in (
-                "high_loss", "low_loss", "high_gradient_norm", "low_gradient_norm"
+                "high_loss", "low_loss", "high_gradient_norm", "low_gradient_norm",
+                "low_strategy_weight_mean", "low_strategy_supported_fraction",
+                "remote_background_support_fraction",
+                "source_anchor_support_fraction",
+                "b3_source_reliability_mean",
+                "b3_consensus_reliability_mean",
+                "b3_current_reliability_mean",
+                "b3_fused_confidence_mean",
+                "b3_agreement_mean",
             ):
                 if component in patch_metrics:
                     value = float(patch_metrics[component])
@@ -1361,6 +1552,7 @@ class CUETrainer:
                 "remote_background_loss",
                 "region_loss",
                 "anchor_loss",
+                "source_anchor_loss",
             ):
                 if component in patch_metrics:
                     loss_value = float(patch_metrics[component])
@@ -1427,6 +1619,81 @@ class CUETrainer:
                 norm_square.add_(normalized.float().square().sum() / (scale * scale))
                 case_gradients.append(normalized * float(case_discount))
             norm_before_discount = float(norm_square.sqrt().item())
+            if track_high_selection_components:
+                high_case_gradients = [
+                    gradient / gradient_denominator * float(case_discount)
+                    for gradient in high_gradient_sums
+                ]
+                low_case_gradients = [
+                    gradient / gradient_denominator * float(case_discount)
+                    for gradient in low_gradient_sums
+                ]
+                high_norm_square = torch.zeros((), dtype=torch.float32, device=self.device)
+                for gradient in high_case_gradients:
+                    high_norm_square.add_(gradient.float().square().sum() / (scale * scale))
+                high_norm_after_discount = float(high_norm_square.sqrt().item())
+                high_has_update = high_norm_after_discount > 0.0
+                if high_has_update and case_discount > 0.0:
+                    finite_candidate = all(
+                        bool(torch.isfinite(gradient).all().item())
+                        for gradient in high_case_gradients
+                    )
+                    if finite_candidate:
+                        candidate = flatten_gradients(tuple(
+                            gradient / scale for gradient in high_case_gradients
+                        ))
+                        try:
+                            selection = self._decide_high_update(case, candidate)
+                        except Exception:
+                            self.optimizer.zero_grad(set_to_none=True)
+                            raise
+                    else:
+                        selection = self._decide_high_update(
+                            case, None, invalid_reason="gradient_overflow"
+                        )
+                else:
+                    selection = {"accepted": True, "reason": "no_discounted_high_update"}
+                if not bool(selection["accepted"]):
+                    high_case_gradients = [
+                        torch.zeros_like(gradient) for gradient in high_case_gradients
+                    ]
+                case_gradients = [
+                    high_gradient + low_gradient
+                    for high_gradient, low_gradient in zip(
+                        high_case_gradients, low_case_gradients, strict=True
+                    )
+                ]
+                actual_norm_square = torch.zeros((), dtype=torch.float32, device=self.device)
+                for gradient in case_gradients:
+                    actual_norm_square.add_(gradient.float().square().sum() / (scale * scale))
+                norm_after_discount = float(actual_norm_square.sqrt().item())
+                row = self.high_selection_pending_row
+                if row is not None:
+                    row["deferred_case_gradient_norm"] = high_norm_after_discount
+                    self.pending_high_selection_rows.append(row)
+                self.high_selection_pending_row = None
+            elif high_confidence and self.high_selection_mode != "none":
+                finite_candidate = all(
+                    bool(torch.isfinite(gradient).all().item())
+                    for gradient in case_gradients
+                )
+                if finite_candidate:
+                    unscaled_candidate = tuple(gradient / scale for gradient in case_gradients)
+                    selection = self._decide_high_update(case, flatten_gradients(unscaled_candidate))
+                else:
+                    selection = self._decide_high_update(case, None, invalid_reason="gradient_overflow")
+                if not bool(selection["accepted"]):
+                    case_gradients = [torch.zeros_like(gradient) for gradient in case_gradients]
+                    norm_after_discount = 0.0
+                else:
+                    norm_after_discount = norm_before_discount * float(case_discount)
+                row = self.high_selection_pending_row
+                if row is not None:
+                    row["deferred_case_gradient_norm"] = norm_after_discount
+                    self.pending_high_selection_rows.append(row)
+                self.high_selection_pending_row = None
+            else:
+                norm_after_discount = norm_before_discount * float(case_discount)
             self.last_case_gradients = tuple(grad.detach().clone() for grad in case_gradients)
             self.optimizer.zero_grad(set_to_none=True)
             case_confidence = confidence_sum / patch_count
@@ -1443,7 +1710,7 @@ class CUETrainer:
                 "student_teacher_volume_ratio": volume_ratio,
                 "case_gradient_discount": float(case_discount),
                 "case_gradient_norm_before_discount": norm_before_discount,
-                "case_gradient_norm_after_discount": norm_before_discount * float(case_discount),
+                "case_gradient_norm_after_discount": norm_after_discount,
             }
             for component, values in step_loss_components.items():
                 metrics[component] = float(np.mean(values))
@@ -1612,14 +1879,38 @@ class CUETrainer:
         nonzero = bool(nonzero_tensor.item())
         finite = gradients_are_finite(parameters)
         step_executed = False
+        self.last_parameter_update_norm = 0.0
         if nonzero and finite:
             torch.nn.utils.clip_grad_norm_(
                 parameters, float(self.config["train"]["max_grad_norm"])
+            )
+            parameters_before_step = tuple(
+                parameter.detach().clone() for parameter in parameters
             )
             will_skip = scaler_will_skip_step(self.scaler, self.optimizer)
             self.scaler.step(self.optimizer)
             self.scaler.update()
             step_executed = not will_skip
+            if step_executed:
+                with torch.no_grad():
+                    delta_square = torch.zeros((), dtype=torch.float32, device=self.device)
+                    for parameter, before in zip(parameters, parameters_before_step, strict=True):
+                        delta_square.add_((parameter.float() - before.float()).square().sum())
+                    update_norm = float(delta_square.sqrt().item())
+                    cap = self.max_step_parameter_update_norm
+                    if cap is not None and update_norm > cap:
+                        scale = cap / max(update_norm, 1e-12)
+                        for parameter, before in zip(parameters, parameters_before_step, strict=True):
+                            parameter.copy_(before + (parameter - before) * scale)
+                        update_norm = cap
+                    self.last_parameter_update_norm = update_norm
+                    self.cumulative_parameter_update_norm += update_norm
+                    drift_square = torch.zeros((), dtype=torch.float32, device=self.device)
+                    for parameter, initial in zip(
+                        parameters, self.initial_trainable_parameters, strict=True
+                    ):
+                        drift_square.add_((parameter.float() - initial.float()).square().sum())
+                    self.parameter_drift_norm = float(drift_square.sqrt().item())
         else:
             self.scaler.update()
             self.gradient_batches_skipped += 1
@@ -1628,13 +1919,36 @@ class CUETrainer:
         return step_executed
 
     def _selection_reference_cases(self, excluded: str) -> list[CaseRecord]:
-        high_cases = [case for case in self.train_cases if self.partition.is_high_confidence(case.name)]
-        pool = [case for case in high_cases if case.name != excluded]
+        reference_selection = str(
+            self.high_selection_config.get("reference_selection", "hard_high")
+        )
+        if reference_selection == "continuous_top":
+            # Use the continuous source image-level confidence ranking rather
+            # than the fixed High/Low membership flag.  Exclude the candidate
+            # before taking the top references to prevent self-inclusion.
+            pool = [case for case in self.train_cases if case.name != excluded]
+            pool.sort(
+                key=lambda case: (
+                    -float(self.partition.scores.get(case.name, 0.0)),
+                    case.name,
+                )
+            )
+        elif reference_selection == "hard_high":
+            high_cases = [
+                case
+                for case in self.train_cases
+                if self.partition.is_high_confidence(case.name)
+            ]
+            pool = [case for case in high_cases if case.name != excluded]
+            self.high_selection_rng.shuffle(pool)
+        else:
+            raise ValueError(
+                "high_selection.reference_selection must be hard_high or continuous_top"
+            )
         count = max(2, int(self.high_selection_config.get("reference_count", 8)))
         count = min(count, len(pool))
         if count < 2:
             return []
-        self.high_selection_rng.shuffle(pool)
         return sorted(pool[:count], key=lambda case: case.name)
 
     def _scaled_loss_gradients(
@@ -1909,6 +2223,7 @@ class CUETrainer:
             "estimated_delta_mean", "estimated_delta_std", "estimated_delta_upper_bound",
             "subspace_rank", "retained_spectral_energy", "relative_reconstruction_error",
             "reference_case_count", "semantic_accepted", "update_accepted", "final_accepted",
+            "deferred_case_gradient_norm",
             "semantic_threshold", "semantic_error",
         ]
         write_header = not path.is_file() or path.stat().st_size == 0
@@ -2295,6 +2610,7 @@ class CUETrainer:
         partner: torch.Tensor,
         case: CaseRecord | None = None,
         case_slicer: tuple[slice, slice, slice] | None = None,
+        case_geometry: dict[str, object] | None = None,
     ) -> tuple[torch.Tensor, dict[str, int | bool]]:
         view_count = int(self.config["method"].get("low_quality_views", 3))
         strong_views = self.views.make_views(image, partner, count=view_count + 2)[1:]
@@ -2315,12 +2631,119 @@ class CUETrainer:
         student_probability = torch.sigmoid(student_logits.float())
         student_probability = student_view.align(student_probability)
         train_config = self.config["train"]
-        consistency = bernoulli_kl_divergence(
-            prototype,
-            student_probability,
-            balanced=bool(train_config.get("balance_low_consistency", True)),
-        )
-        entropy = binary_entropy(student_probability)
+        local_strategy = bool(
+            self.config.get("pixel_strategy_allocation", {}).get("enabled", False)
+        ) and self.pixel_uncertainty_enabled
+        local_weight = None
+        original_empty = False
+        target = confidence = None
+        source_anchor_target = source_anchor_confidence = None
+        target_fusion_diagnostics: dict[str, float] | None = None
+        if local_strategy:
+            if case is None or case_slicer is None or not self.dynamic_hard_enabled:
+                raise ValueError(
+                    "Local pixel strategy allocation requires Dynamic-hard geometry"
+                )
+            pe_reliability, original_empty = self._pixel_uncertainty_patch(
+                case, case_slicer
+            )
+            target, confidence = self._dynamic_hard_patch(case, case_slicer)
+            # Keep the source-anchor signal independent from B3's fused
+            # confidence.  Fusion agreement may intentionally lower confidence
+            # below the anchor threshold; that should gate fused local
+            # consistency, not silently disable the separately configured
+            # Dynamic-hard source anchor.
+            source_anchor_target = target
+            source_anchor_confidence = confidence
+            view_stack = torch.stack(aligned_probabilities, dim=0)
+            view_agreement = (
+                1.0
+                - 2.0 * (view_stack - prototype.unsqueeze(0)).abs().mean(dim=0)
+            ).clamp(0.0, 1.0)
+            if bool(
+                self.config.get("target_consensus_fusion", {}).get("enabled", False)
+            ):
+                target, confidence, target_fusion_diagnostics = (
+                    self._fuse_target_consensus_patch(
+                        image=image,
+                        current_probability=prototype,
+                        current_agreement=view_agreement,
+                        consensus_target=target,
+                        consensus_confidence=confidence,
+                        original_empty=original_empty,
+                    )
+                )
+            local_weight = (
+                (1.0 - pe_reliability.detach()).clamp(0.0, 1.0)
+                * view_agreement.detach()
+                * confidence.detach().clamp(0.0, 1.0)
+            )
+            if bool(
+                self.config.get("pixel_strategy_allocation", {}).get(
+                    "exclude_padding", False
+                )
+            ):
+                geometry = self.dynamic_hard_cache_memory.get("geometry", {})
+                roi_slicer = (case_geometry or {}).get("roi_slicer")
+                if roi_slicer is None:
+                    roi_slicer = geometry.get("roi_slicer")
+                if not isinstance(roi_slicer, (list, tuple)) or len(roi_slicer) != 3:
+                    raise ValueError(
+                        "Padding-excluded local allocation requires ROI geometry "
+                        f"for {case.name}"
+                    )
+                roi_mask = torch.zeros_like(local_weight)
+                local_ranges = []
+                for roi_axis, patch_slice in zip(roi_slicer, case_slicer, strict=True):
+                    if isinstance(roi_axis, slice):
+                        roi_start = int(roi_axis.start or 0)
+                        roi_stop = int(roi_axis.stop)
+                    else:
+                        roi_start, roi_stop = int(roi_axis[0]), int(roi_axis[1])
+                    patch_start = int(patch_slice.start or 0)
+                    patch_stop = int(patch_slice.stop)
+                    start = max(roi_start, patch_start) - patch_start
+                    stop = min(roi_stop, patch_stop) - patch_start
+                    if stop <= start:
+                        break
+                    local_ranges.append(slice(start, stop))
+                if len(local_ranges) == 3:
+                    roi_mask[(slice(None), slice(None), *local_ranges)] = 1.0
+                local_weight = local_weight * roi_mask
+            if original_empty:
+                # Do not use a stable all-background source prediction as a
+                # reliable negative anchor in an originally empty case.
+                foreground_support = (
+                    prototype.detach()
+                    >= float(self.config["method"]["probability_threshold"])
+                ).float()
+                local_weight = local_weight * foreground_support
+            consistency = weighted_bernoulli_kl_divergence(
+                target if target_fusion_diagnostics is not None else prototype,
+                student_probability,
+                local_weight,
+                balanced=bool(train_config.get("balance_low_consistency", True)),
+                threshold=float(self.config["method"]["probability_threshold"]),
+            )
+            entropy_probability = student_probability.clamp(1e-6, 1.0 - 1e-6)
+            entropy_map = -entropy_probability * entropy_probability.log()
+            entropy_map = entropy_map - (1.0 - entropy_probability) * (
+                1.0 - entropy_probability
+            ).log()
+            entropy = (entropy_map * local_weight).sum() / local_weight.sum().clamp_min(1.0)
+            low_weight_mean = float(local_weight.detach().mean().item())
+            low_supported_fraction = float(
+                (local_weight.detach() > 0.05).float().mean().item()
+            )
+        else:
+            consistency = bernoulli_kl_divergence(
+                prototype,
+                student_probability,
+                balanced=bool(train_config.get("balance_low_consistency", True)),
+            )
+            entropy = binary_entropy(student_probability)
+            low_weight_mean = 1.0
+            low_supported_fraction = 1.0
         loss = (
             float(train_config["low_consistency_weight"]) * consistency
             + float(train_config["low_entropy_weight"]) * entropy
@@ -2331,10 +2754,14 @@ class CUETrainer:
                 raise ValueError(
                     "Dynamic-hard supervision requires case and patch geometry"
                 )
-            target, confidence = self._dynamic_hard_patch(case, case_slicer)
+            if target is None or confidence is None:
+                target, confidence = self._dynamic_hard_patch(case, case_slicer)
             if self.pixel_uncertainty_enabled:
-                weight, original_empty = self._pixel_uncertainty_patch(case, case_slicer)
-                weight = weight.detach()
+                if local_strategy:
+                    weight = local_weight
+                else:
+                    weight, original_empty = self._pixel_uncertainty_patch(case, case_slicer)
+                    weight = weight.detach()
                 # A case whose source prediction was empty must retain only
                 # consistency learning.  A non-empty Dynamic-hard consensus
                 # alone is not evidence that should create foreground targets.
@@ -2357,17 +2784,158 @@ class CUETrainer:
             loss = loss + float(
                 self.dynamic_hard_config.get("lambda_consensus", 0.05)
             ) * dynamic_hard_loss_tensor
+        remote_loss_value: float | None = None
+        remote_support_fraction: float | None = None
+        source_anchor_loss_value: float | None = None
+        source_anchor_support_fraction: float | None = None
+        if bool(self.source_anchor_config.get("enabled", False)):
+            if target is None or confidence is None or case is None:
+                raise ValueError("Source anchor requires Dynamic-hard target/confidence")
+            anchor_target = (
+                source_anchor_target
+                if source_anchor_target is not None
+                else target
+            )
+            anchor_confidence = (
+                source_anchor_confidence
+                if source_anchor_confidence is not None
+                else confidence
+            )
+            confidence_threshold = float(
+                self.source_anchor_config.get("confidence_threshold", 0.9)
+            )
+            anchor_weight = anchor_confidence.detach() * (
+                anchor_confidence.detach() >= confidence_threshold
+            ).float()
+            if original_empty and bool(
+                self.source_anchor_config.get("empty_case_foreground_only", True)
+            ):
+                anchor_weight = anchor_weight * (
+                    target.detach()
+                    >= float(self.config["method"]["probability_threshold"])
+                ).float()
+            source_anchor_loss = weighted_bernoulli_kl_divergence(
+                anchor_target,
+                student_probability,
+                anchor_weight,
+                balanced=bool(self.source_anchor_config.get("balanced", True)),
+                threshold=float(self.config["method"]["probability_threshold"]),
+            )
+            loss = loss + float(
+                self.source_anchor_config.get("weight", 0.1)
+            ) * source_anchor_loss
+            source_anchor_loss_value = float(source_anchor_loss.detach().item())
+            source_anchor_support_fraction = float(
+                (anchor_weight.detach() > 0.0).float().mean().item()
+            )
+        if bool(self.expansion_guard_config.get("enabled", False)):
+            if case is None or case_slicer is None or case_geometry is None:
+                raise ValueError(
+                    "Expansion guard requires case and live ROI geometry"
+                )
+            remote_mask = self._remote_background_patch(
+                case, case_slicer, case_geometry
+            )
+            violation_mask = remote_mask & (
+                student_probability.detach()
+                > float(self.expansion_guard_config.get("violation_threshold", 0.1))
+            )
+            remote_loss = remote_background_loss(
+                student_probability, violation_mask
+            )
+            loss = loss + float(
+                self.expansion_guard_config.get("weight", 0.5)
+            ) * remote_loss
+            remote_loss_value = float(remote_loss.detach().item())
+            remote_support_fraction = float(violation_mask.float().mean().item())
         threshold = float(self.config["method"]["probability_threshold"])
         prototype_voxels = int((prototype >= threshold).sum().item())
         patch_metrics = {
             "raw_foreground_voxels": prototype_voxels,
-            "refined_foreground_voxels": prototype_voxels,
+            "refined_foreground_voxels": int(
+                ((target if target_fusion_diagnostics is not None else prototype) >= threshold)
+                .sum()
+                .item()
+            ),
             "voxels": prototype.numel(),
             "effective": True,
         }
+        if target_fusion_diagnostics is not None:
+            patch_metrics.update(
+                {
+                    f"b3_{key}": value
+                    for key, value in target_fusion_diagnostics.items()
+                }
+            )
+        if remote_loss_value is not None:
+            patch_metrics["remote_background_loss"] = remote_loss_value
+            patch_metrics["remote_background_support_fraction"] = (
+                remote_support_fraction or 0.0
+            )
+        if source_anchor_loss_value is not None:
+            patch_metrics["source_anchor_loss"] = source_anchor_loss_value
+            patch_metrics["source_anchor_support_fraction"] = (
+                source_anchor_support_fraction or 0.0
+            )
         if self.dynamic_hard_enabled:
             patch_metrics["dynamic_hard_loss"] = dynamic_hard_loss
+        if local_strategy:
+            patch_metrics["low_strategy_weight_mean"] = low_weight_mean
+            patch_metrics["low_strategy_supported_fraction"] = low_supported_fraction
         return loss, patch_metrics
+
+    def _remote_background_patch(
+        self,
+        case: CaseRecord,
+        slicer: tuple[slice, slice, slice],
+        case_geometry: dict[str, object],
+    ) -> torch.Tensor:
+        """Build a cached remote-negative mask around frozen consensus candidates."""
+        if self.dynamic_hard_cache is None:
+            raise RuntimeError("Expansion guard requires Dynamic-hard cache")
+        key = (case.name, int(self.refresh_cycle))
+        if self.remote_background_mask_case != key:
+            if self.dynamic_hard_memory_case != case.name:
+                self.dynamic_hard_cache_memory = self.dynamic_hard_cache.load_case(
+                    case, self.refresh_cycle
+                )
+                self.dynamic_hard_memory_case = case.name
+            probability = self.dynamic_hard_cache_memory["joint_probability"][0]
+            roi_slicer = case_geometry.get("roi_slicer")
+            spacing = case_geometry.get("spacing")
+            if (
+                not isinstance(roi_slicer, (tuple, list))
+                or len(roi_slicer) != 3
+                or not isinstance(spacing, (tuple, list))
+                or len(spacing) != 3
+            ):
+                raise ValueError(f"Expansion guard has invalid live geometry: {case.name}")
+            roi_probability = np.asarray(probability[tuple(roi_slicer)], dtype=np.float32)
+            regions = build_liver_region_masks(
+                roi_probability,
+                tuple(float(value) for value in spacing),
+                foreground_threshold=float(
+                    self.expansion_guard_config.get("candidate_threshold", 0.5)
+                ),
+                remote_probability_max=float(
+                    self.expansion_guard_config.get("probability_max", 0.1)
+                ),
+                remote_distance_mm=float(
+                    self.expansion_guard_config.get("distance_mm", 15.0)
+                ),
+                boundary_width_mm=float(
+                    self.expansion_guard_config.get("boundary_width_mm", 5.0)
+                ),
+            )
+            full_mask = np.zeros(probability.shape, dtype=np.bool_)
+            if bool(regions["valid"].item()):
+                full_mask[tuple(roi_slicer)] = regions["remote_background"]
+            self.remote_background_mask_memory = full_mask
+            self.remote_background_mask_case = key
+        if self.remote_background_mask_memory is None:
+            raise RuntimeError("Expansion guard mask cache was not initialized")
+        patch = np.ascontiguousarray(self.remote_background_mask_memory[slicer])
+        return torch.from_numpy(patch).unsqueeze(0).unsqueeze(0).to(self.device)
 
     def _pixel_uncertainty_patch(
         self,
@@ -2383,8 +2951,63 @@ class CUETrainer:
             if not path.is_file():
                 raise FileNotFoundError(f"Fixed pixel uncertainty map missing: {path}")
             with np.load(path, allow_pickle=False) as payload:
+                weight = payload["weight"].astype(np.float32, copy=False)
+                calibration = self.config.get("pixel_strategy_allocation", {}).get(
+                    "uncertainty_calibration", "none"
+                )
+                if calibration == "roi_upper_quantile":
+                    metadata = json.loads(str(payload["metadata"].item()))
+                    roi_bounds = metadata.get("roi_slicer")
+                    if not roi_bounds or len(roi_bounds) != 3:
+                        raise ValueError(
+                            f"ROI bounds missing from pixel-uncertainty metadata: {path}"
+                        )
+                    roi_slicer = tuple(
+                        slice(int(bounds[0]), int(bounds[1])) for bounds in roi_bounds
+                    )
+                    roi_index = (slice(None), *roi_slicer)
+                    roi_uncertainty = 1.0 - np.clip(weight[roi_index], 0.0, 1.0)
+                    quantile = float(
+                        self.config.get("pixel_strategy_allocation", {}).get(
+                            "uncertainty_upper_quantile", 0.90
+                        )
+                    )
+                    if not 0.0 < quantile < 1.0:
+                        raise ValueError(
+                            "uncertainty_upper_quantile must be strictly between 0 and 1"
+                        )
+                    cutoff = float(np.quantile(roi_uncertainty, quantile))
+                    upper = float(roi_uncertainty.max())
+                    calibrated_reliability = weight.copy()
+                    if upper > cutoff:
+                        calibrated_uncertainty = np.clip(
+                            (roi_uncertainty - cutoff) / (upper - cutoff), 0.0, 1.0
+                        )
+                        calibrated_reliability[roi_index] = (
+                            1.0 - calibrated_uncertainty
+                        )
+                    weight = calibrated_reliability
+                elif calibration == "roi_sqrt_uncertainty":
+                    metadata = json.loads(str(payload["metadata"].item()))
+                    roi_bounds = metadata.get("roi_slicer")
+                    if not roi_bounds or len(roi_bounds) != 3:
+                        raise ValueError(
+                            f"ROI bounds missing from pixel-uncertainty metadata: {path}"
+                        )
+                    roi_slicer = tuple(
+                        slice(int(bounds[0]), int(bounds[1])) for bounds in roi_bounds
+                    )
+                    roi_index = (slice(None), *roi_slicer)
+                    roi_uncertainty = 1.0 - np.clip(weight[roi_index], 0.0, 1.0)
+                    calibrated_reliability = weight.copy()
+                    calibrated_reliability[roi_index] = 1.0 - np.sqrt(
+                        np.clip(roi_uncertainty, 0.0, 1.0)
+                    )
+                    weight = calibrated_reliability
+                elif calibration != "none":
+                    raise ValueError(f"Unknown uncertainty calibration: {calibration}")
                 self.pixel_uncertainty_memory = {
-                    "weight": payload["weight"].astype(np.float32, copy=False),
+                    "weight": weight,
                     "original_empty": bool(payload["original_empty"].item()),
                 }
             self.pixel_uncertainty_memory_case = case.name
@@ -2449,6 +3072,102 @@ class CUETrainer:
                 f"{tuple(target.shape)}"
             )
         return target, confidence_tensor
+
+    def _fuse_target_consensus_patch(
+        self,
+        image: torch.Tensor,
+        current_probability: torch.Tensor,
+        current_agreement: torch.Tensor,
+        consensus_target: torch.Tensor,
+        consensus_confidence: torch.Tensor,
+        original_empty: bool,
+    ) -> tuple[torch.Tensor, torch.Tensor, dict[str, float]]:
+        """Fuse frozen-source, augmented-student, and Dynamic-hard targets.
+
+        Source background is intentionally downweighted, and suppressed entirely
+        for source-empty cases, because a stable source miss is weak evidence of
+        true background in this small-lesion setting. Disagreement among the three
+        targets lowers the resulting supervision confidence continuously.
+        """
+        method = self.config["method"]
+        was_training = self.model.training
+        self.model.eval()
+        with torch.no_grad():
+            with lora_disabled(self.model):
+                with self._autocast():
+                    source_logits, features = self.model(
+                        image, self.embedding, return_features=True
+                    )
+            source_probability = torch.sigmoid(source_logits.float())
+            source_target = affinity_random_walk(
+                probability=source_probability,
+                features=features,
+                image=image,
+                output_size=tuple(source_probability.shape[-3:]),
+                graph_size=tuple(int(value) for value in method["random_walk_size"]),
+                steps=int(method["random_walk_steps"]),
+                alpha=float(method["random_walk_alpha"]),
+                temperature=float(method["affinity_temperature"]),
+                score_pooling=str(method.get("random_walk_score_pooling", "average")),
+            ).clamp(0.0, 1.0)
+            if bool(method.get("preserve_raw_foreground", False)):
+                source_target = torch.maximum(source_target, source_probability)
+        self.model.train(was_training)
+
+        threshold = float(method["probability_threshold"])
+        source_certainty = (2.0 * (source_target.detach() - 0.5).abs()).clamp(0.0, 1.0)
+        source_is_foreground = source_target.detach() >= threshold
+        source_background_scale = float(
+            self.config.get("target_consensus_fusion", {}).get(
+                "source_background_reliability", 0.25
+            )
+        )
+        source_reliability = source_certainty * torch.where(
+            source_is_foreground,
+            torch.ones_like(source_certainty),
+            torch.full_like(source_certainty, source_background_scale),
+        )
+        if original_empty:
+            source_reliability = source_reliability * source_is_foreground.float()
+
+        consensus_reliability = consensus_confidence.detach().clamp(0.0, 1.0)
+        current_certainty = (
+            2.0 * (current_probability.detach() - 0.5).abs()
+        ).clamp(0.0, 1.0)
+        current_reliability = current_certainty * current_agreement.detach().clamp(0.0, 1.0)
+        fusion_config = self.config.get("target_consensus_fusion", {})
+        reliabilities = torch.stack(
+            (
+                source_reliability * float(fusion_config.get("source_weight", 1.0)),
+                consensus_reliability * float(fusion_config.get("consensus_weight", 1.0)),
+                current_reliability * float(fusion_config.get("current_weight", 0.5)),
+            ),
+            dim=0,
+        )
+        targets = torch.stack(
+            (
+                source_target.detach(),
+                consensus_target.detach(),
+                current_probability.detach(),
+            ),
+            dim=0,
+        )
+        total_reliability = reliabilities.sum(dim=0)
+        fused_target = (reliabilities * targets).sum(dim=0) / total_reliability.clamp_min(1e-6)
+        fused_target = fused_target.clamp(0.0, 1.0)
+        disagreement = (
+            reliabilities * (targets - fused_target.unsqueeze(0)).abs()
+        ).sum(dim=0) / total_reliability.clamp_min(1e-6)
+        agreement = (1.0 - 2.0 * disagreement).clamp(0.0, 1.0)
+        fused_confidence = (total_reliability / 3.0).clamp(0.0, 1.0) * agreement
+        diagnostics = {
+            "source_reliability_mean": float(source_reliability.mean().item()),
+            "consensus_reliability_mean": float(consensus_reliability.mean().item()),
+            "current_reliability_mean": float(current_reliability.mean().item()),
+            "fused_confidence_mean": float(fused_confidence.mean().item()),
+            "agreement_mean": float(agreement.mean().item()),
+        }
+        return fused_target, fused_confidence, diagnostics
 
     def _patch(
         self,
@@ -2681,6 +3400,24 @@ class CUETrainer:
         self.case_gradient_count = int(training_state.get("case_gradient_count", 0))
         self.gradient_batches_attempted = int(training_state.get("gradient_batches_attempted", 0))
         self.gradient_batches_skipped = int(training_state.get("gradient_batches_skipped", 0))
+        self.last_parameter_update_norm = float(
+            training_state.get("last_parameter_update_norm", 0.0)
+        )
+        self.cumulative_parameter_update_norm = float(
+            training_state.get("cumulative_parameter_update_norm", 0.0)
+        )
+        saved_drift = training_state.get("parameter_drift_norm")
+        if saved_drift is None:
+            with torch.no_grad():
+                drift_square = torch.zeros((), dtype=torch.float32, device=self.device)
+                for parameter, initial in zip(
+                    self.runtime.trainable_parameters,
+                    self.initial_trainable_parameters,
+                    strict=True,
+                ):
+                    drift_square.add_((parameter.float() - initial.float()).square().sum())
+                saved_drift = float(drift_square.sqrt().item())
+        self.parameter_drift_norm = float(saved_drift)
         self.case_gradient_contributions = {
             str(case_name): dict(values)
             for case_name, values in training_state.get(
