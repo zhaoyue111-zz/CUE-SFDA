@@ -27,6 +27,8 @@ from cue_sfda.engine.otsu_ema_self_training import build_fixed_otsu_masks  # noq
 
 METHODS = (
     "original",
+    "image_union",
+    "prompt_union",
     "original_image_union",
     "original_prompt_union",
     "image_prompt_union",
@@ -174,6 +176,7 @@ def _analyze_case(
     gt_dir: Path,
     reader,
     quality_group: str,
+    historical_probability_dir: Path | None = None,
 ) -> dict:
     with np.load(
         probability_dir / f"{_case_id(case.name)}.npz", allow_pickle=False
@@ -182,6 +185,22 @@ def _analyze_case(
         image_views = payload["image_views"].astype(np.float32, copy=False)
         prompt_views = payload["prompt_views"].astype(np.float32, copy=False)
         source_metadata = json.loads(str(payload["metadata"].item()))
+    if historical_probability_dir is not None:
+        with np.load(
+            historical_probability_dir / f"{_case_id(case.name)}.npz",
+            allow_pickle=False,
+        ) as historical:
+            original_matches_history = np.array_equal(
+                original_probability, historical["original"]
+            )
+            prompts_match_history = np.array_equal(
+                prompt_views, historical["prompt_views"]
+            )
+        if not original_matches_history or not prompts_match_history:
+            raise ValueError(
+                f"Original/Prompt predictions changed for {case.name}: "
+                f"original={original_matches_history}, prompts={prompts_match_history}"
+            )
     original_probability = np.squeeze(original_probability, axis=0)
     original = original_probability >= 0.5
     image_union = (image_views >= 0.5).any(axis=0)
@@ -237,6 +256,8 @@ def _analyze_case(
         )
     predictions = {
         "original": original,
+        "image_union": image_union,
+        "prompt_union": prompt_union,
         "original_image_union": original | image_union,
         "original_prompt_union": original | prompt_union,
         "image_prompt_union": image_prompt_union,
@@ -253,6 +274,12 @@ def _analyze_case(
         "case_id": case.name,
         "quality_group": quality_group,
         "original_empty": int(not original.any()),
+        "original_matches_historical": int(
+            historical_probability_dir is None or original_matches_history
+        ),
+        "prompt_views_match_historical": int(
+            historical_probability_dir is None or prompts_match_history
+        ),
     }
     method_metrics: dict[str, dict[str, float | int]] = {}
     for method, prediction in predictions.items():
@@ -274,6 +301,12 @@ def _analyze_case(
     supervised_background_candidate = candidate & p3a_mask
     ignored_true = ignored_candidate & ground_truth
     supervised_true = supervised_background_candidate & ground_truth
+    p3a_recoverable_fn = p3a_mask & recoverable_fn
+    support_regions = {
+        "image_only": candidate & image_union & ~prompt_union,
+        "prompt_only": candidate & prompt_union & ~image_union,
+        "both_supported": candidate & image_union & prompt_union,
+    }
 
     candidate_count = int(candidate.sum())
     true_candidate_count = int(true_candidate.sum())
@@ -317,7 +350,24 @@ def _analyze_case(
         supervised_background_fn_coverage=_safe_ratio(
             int(supervised_true.sum()), original_fn_count
         ),
+        p3a_mask_recoverable_fn_voxels=int(p3a_recoverable_fn.sum()),
+        p3a_mask_recoverable_fn_coverage=_safe_ratio(
+            int(p3a_recoverable_fn.sum()), recoverable_count
+        ),
     )
+    for view_index, view_probability in enumerate(image_views):
+        view_metrics = _segmentation_metrics(view_probability >= 0.5, ground_truth)
+        for metric in ("dice", "precision", "recall", "predicted_voxels", "tp", "fp", "fn"):
+            row[f"image_view_{view_index + 1}_{metric}"] = view_metrics[metric]
+    for region_name, region in support_regions.items():
+        region_true = region & ground_truth
+        region_count = int(region.sum())
+        true_count = int(region_true.sum())
+        row[f"{region_name}_candidate_voxels"] = region_count
+        row[f"{region_name}_true_foreground_voxels"] = true_count
+        row[f"{region_name}_false_foreground_voxels"] = region_count - true_count
+        row[f"{region_name}_precision"] = _safe_ratio(true_count, region_count)
+        row[f"{region_name}_fn_coverage"] = _safe_ratio(true_count, original_fn_count)
     return row
 
 
@@ -417,6 +467,52 @@ def _summarize(rows: list[dict]) -> list[dict]:
                     numerators[metric], denominators[metric], selected,
                 )
 
+        for view_index in range(1, 11):
+            for metric in ("dice", "precision", "recall", "predicted_voxels"):
+                field = f"image_view_{view_index}_{metric}"
+                _append_summary(
+                    output, group, "case_macro", field,
+                    _finite_mean([float(row[field]) for row in selected]),
+                    None, None, selected, field,
+                )
+            view_tp = sum(int(row[f"image_view_{view_index}_tp"]) for row in selected)
+            view_fp = sum(int(row[f"image_view_{view_index}_fp"]) for row in selected)
+            view_fn = sum(int(row[f"image_view_{view_index}_fn"]) for row in selected)
+            view_pred = view_tp + view_fp
+            view_gt = view_tp + view_fn
+            for metric, value, numerator, denominator in (
+                ("dice", _safe_ratio(2 * view_tp, 2 * view_tp + view_fp + view_fn),
+                 2 * view_tp, 2 * view_tp + view_fp + view_fn),
+                ("precision", _safe_ratio(view_tp, view_pred), view_tp, view_pred),
+                ("recall", _safe_ratio(view_tp, view_gt), view_tp, view_gt),
+                ("predicted_voxels", float(view_pred), view_pred, None),
+            ):
+                _append_summary(
+                    output, group, "voxel_micro",
+                    f"image_view_{view_index}_{metric}", value,
+                    numerator, denominator, selected,
+                )
+
+        for support_group in ("image_only", "prompt_only", "both_supported"):
+            for metric in ("candidate_voxels", "true_foreground_voxels", "false_foreground_voxels", "precision", "fn_coverage"):
+                field = f"{support_group}_{metric}"
+                _append_summary(
+                    output, group, "case_macro", field,
+                    _finite_mean([float(row[field]) for row in selected]),
+                    None, None, selected, field,
+                )
+            candidates = sum(int(row[f"{support_group}_candidate_voxels"]) for row in selected)
+            positives = sum(int(row[f"{support_group}_true_foreground_voxels"]) for row in selected)
+            fn_total = sum(int(row["original_fn_voxels"]) for row in selected)
+            for metric, numerator, denominator in (
+                ("precision", positives, candidates),
+                ("fn_coverage", positives, fn_total),
+            ):
+                _append_summary(
+                    output, group, "voxel_micro", f"{support_group}_{metric}",
+                    _safe_ratio(numerator, denominator), numerator, denominator, selected,
+                )
+
         macro_fields = (
             "candidate_precision",
             "fn_coverage",
@@ -427,6 +523,7 @@ def _summarize(rows: list[dict]) -> list[dict]:
             "ignored_candidate_fn_coverage",
             "supervised_background_candidate_precision",
             "supervised_background_fn_coverage",
+            "p3a_mask_recoverable_fn_coverage",
         )
         for field in macro_fields:
             value = _finite_mean([float(row[field]) for row in selected])
@@ -445,6 +542,7 @@ def _summarize(rows: list[dict]) -> list[dict]:
             "ignored_candidate_true_fn_voxels",
             "supervised_background_candidate_voxels",
             "supervised_background_true_fn_voxels",
+            "p3a_mask_recoverable_fn_voxels",
         )
         for field in count_fields:
             macro_value = float(np.mean([int(row[field]) for row in selected]))
@@ -475,6 +573,7 @@ def _summarize(rows: list[dict]) -> list[dict]:
         supervised_true = sum(
             int(row["supervised_background_true_fn_voxels"]) for row in selected
         )
+        p3a_recoverable = sum(int(row["p3a_mask_recoverable_fn_voxels"]) for row in selected)
         oracle_tp = sum(int(row["oracle_tp"]) for row in selected)
         oracle_fp = sum(int(row["oracle_fp"]) for row in selected)
         oracle_fn = sum(int(row["oracle_fn"]) for row in selected)
@@ -494,6 +593,7 @@ def _summarize(rows: list[dict]) -> list[dict]:
             "supervised_background_fn_coverage": (
                 supervised_true, original_fn
             ),
+            "p3a_mask_recoverable_fn_coverage": (p3a_recoverable, recoverable),
         }
         for metric, (numerator, denominator) in micro.items():
             value = (
@@ -526,7 +626,10 @@ def _plot(summary: list[dict], output_dir: Path) -> None:
             and row["metric"] == metric
         )
 
-    labels = ["Original", "+Image", "+Prompt", "Image+Prompt", "All"]
+    labels = [
+        "Original", "Image Union", "Prompt Union", "+Image", "+Prompt",
+        "Image+Prompt", "All",
+    ]
     for metric in ("dice", "precision", "recall"):
         fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
         for axis, aggregation in zip(axes, ("case_macro", "voxel_micro"), strict=True):
@@ -593,14 +696,16 @@ def _write_report(
         "",
         "## All-101 headline results",
         "",
-        "| Aggregation | Original Dice | All Union Dice | Candidate Precision | FN Coverage | Oracle Recovery Dice |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| Aggregation | Original Dice | Image Union Dice | Prompt Union Dice | All Union Dice | Candidate Precision | FN Coverage | Oracle Recovery Dice |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for aggregation in ("case_macro", "voxel_micro"):
         lines.append(
-            "| {} | {:.6f} | {:.6f} | {:.6f} | {:.6f} | {:.6f} |".format(
+            "| {} | {:.6f} | {:.6f} | {:.6f} | {:.6f} | {:.6f} | {:.6f} | {:.6f} |".format(
                 aggregation,
                 lookup[("all101", aggregation, "original_dice")],
+                lookup[("all101", aggregation, "image_union_dice")],
+                lookup[("all101", aggregation, "prompt_union_dice")],
                 lookup[("all101", aggregation, "all_union_dice")],
                 lookup[("all101", aggregation, "candidate_precision")],
                 lookup[("all101", aggregation, "fn_coverage")],
@@ -642,6 +747,8 @@ def main() -> None:
         default=Path("configs/response_routing_liver_cancer_E.yaml"),
     )
     parser.add_argument("--gt-dir", type=Path, required=True)
+    parser.add_argument("--pixel-pe-cache-dir", type=Path)
+    parser.add_argument("--historical-cache-dir", type=Path)
     parser.add_argument("--devices", type=int, nargs="+", default=(0, 1))
     parser.add_argument(
         "--reference-dir", type=Path, default=Path("/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA")
@@ -656,6 +763,10 @@ def main() -> None:
     probability_dir = benchmark_root / "probabilities"
     output_dir = (ROOT / args.output_dir).resolve() if not args.output_dir.is_absolute() else args.output_dir.resolve()
     gt_dir = args.gt_dir.expanduser().resolve()
+    historical_probability_dir = (
+        None if args.historical_cache_dir is None
+        else args.historical_cache_dir.expanduser().resolve()
+    )
     config = load_config(args.config)
     train_cases, _ = load_split(config["data"]["image_dir"], config["data"]["split_json"])
     cache_audit = _ensure_probability_cache(
@@ -668,7 +779,7 @@ def main() -> None:
         args.reference_dir.resolve(),
     )
     config["otsu_self_training"]["source_probability_dir"] = str(probability_dir)
-    pe_dir = Path(config["otsu_self_training"]["pixel_pe_cache_dir"])
+    pe_dir = args.pixel_pe_cache_dir or Path(config["otsu_self_training"]["pixel_pe_cache_dir"])
     if not pe_dir.is_absolute():
         pe_dir = (ROOT / pe_dir).resolve()
     config["otsu_self_training"]["pixel_pe_cache_dir"] = str(pe_dir)
@@ -692,6 +803,7 @@ def main() -> None:
             gt_dir,
             reader,
             quality_groups[case.name],
+            historical_probability_dir,
         )
         for case in sorted(train_cases, key=lambda item: item.name)
     ]

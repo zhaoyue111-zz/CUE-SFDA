@@ -1,0 +1,17 @@
+predictor,aggregation,spearman,region_count,valid_region_count,invalid_region_count,valid_case_count
+R0-balanced_weight,region_macro,0.3818835227229881,304,60,244,60
+R0-balanced_weight,case_macro_of_region_correlations,0.3818835227229881,304,60,244,60
+R0_weight,region_macro,nan,304,0,304,0
+R0_weight,case_macro_of_region_correlations,nan,304,0,304,0
+R1_weight,region_macro,0.07770224038497221,304,59,245,59
+R1_weight,case_macro_of_region_correlations,0.07770224038497221,304,59,245,59
+R2_weight,region_macro,-0.15672200468130187,304,60,244,60
+R2_weight,case_macro_of_region_correlations,-0.15672200468130187,304,60,244,60
+R3-active_weight,region_macro,-0.11958083680528502,304,60,244,60
+R3-active_weight,case_macro_of_region_correlations,-0.11958083680528502,304,60,244,60
+R3_weight,region_macro,-0.11958083680528502,304,60,244,60
+R3_weight,case_macro_of_region_correlations,-0.11958083680528502,304,60,244,60
+diversity,region_macro,-0.15672200468130187,304,60,244,60
+diversity,case_macro_of_region_correlations,-0.15672200468130187,304,60,244,60
+reliability,region_macro,0.07770224038497221,304,59,245,59
+reliability,case_macro_of_region_correlations,0.07770224038497221,304,59,245,59

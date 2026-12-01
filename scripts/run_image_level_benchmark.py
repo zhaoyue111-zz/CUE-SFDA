@@ -43,7 +43,7 @@ def atomic_npz(path: Path, **arrays) -> None:
     tmp.replace(path)
 
 
-def predict_group(runtime, store, volume, slicers, geometry, embedding, amp, views=None, view_count=1):
+def predict_group(runtime, store, volume, slicers, geometry, embedding, amp, views=None, view_count=1, view_type_counts=None):
     device = runtime.device
     padded_shape = tuple(geometry["padded_shape"])
     roi_slicer = geometry["roi_slicer"]
@@ -56,6 +56,9 @@ def predict_group(runtime, store, volume, slicers, geometry, embedding, amp, vie
         for slicer in slicers:
             patch = store.extract_patch(volume, slicer).unsqueeze(0).to(device)
             patch_views = views.make_uncertainty_views(patch) if views is not None else None
+            if patch_views is not None and view_type_counts is not None:
+                for kind in views.last_uncertainty_types:
+                    view_type_counts[kind] = view_type_counts.get(kind, 0) + 1
             if isinstance(embedding, (tuple, list)):
                 with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
                     logits = runtime.model(patch, torch.cat(list(embedding), dim=1))
@@ -122,16 +125,38 @@ def case_worker(args, cfg, output: Path, rank: int, world: int):
             except Exception:
                 pass
         volume, slicers, geometry = store.sliding_window_with_geometry(case, float(cfg["train"]["tile_step_size"]))
-        original = predict_group(runtime, store, volume, slicers, geometry,
-                                 embeddings[str(cfg["model"]["prompt"])], amp)
-        image_views = predict_group(runtime, store, volume, slicers, geometry,
-                                    embeddings[str(cfg["model"]["prompt"])], amp,
-                                    image_perturb, int(cfg["method"]["num_views"]))
-        prompt_views = np.concatenate([
-            predict_group(runtime, store, volume, slicers, geometry, embeddings[p], amp)
-            for p in prompt_names
-        ], axis=0)
-        metadata = {"case_id": case_id,
+        image_type_counts = {"gamma": 0, "brightness": 0, "gaussian_noise": 0}
+        previous_metadata = {}
+        if args.recompute_image_views:
+            if args.reuse_cache_dir is None:
+                raise ValueError("--recompute-image-views requires --reuse-cache-dir")
+            previous_path = args.reuse_cache_dir / f"{case_id}.npz"
+            with np.load(previous_path, allow_pickle=False) as previous:
+                if str(previous["case_id"].item()) != case_id:
+                    raise ValueError(f"Historical cache case ID mismatch: {previous_path}")
+                original = previous["original"].astype(np.float32, copy=False)
+                prompt_views = previous["prompt_views"].astype(np.float32, copy=False)
+                previous_metadata = json.loads(str(previous["metadata"].item()))
+            if original.shape[1:] != tuple(geometry["roi_shape"]):
+                raise ValueError(f"Historical cache ROI shape mismatch for {case_id}")
+            image_views = predict_group(
+                runtime, store, volume, slicers, geometry,
+                embeddings[str(cfg["model"]["prompt"])], amp,
+                image_perturb, int(cfg["method"]["num_views"]), image_type_counts,
+            )
+        else:
+            original = predict_group(runtime, store, volume, slicers, geometry,
+                                     embeddings[str(cfg["model"]["prompt"])], amp)
+            image_views = predict_group(runtime, store, volume, slicers, geometry,
+                                        embeddings[str(cfg["model"]["prompt"])], amp,
+                                        image_perturb, int(cfg["method"]["num_views"]), image_type_counts)
+            prompt_views = np.concatenate([
+                predict_group(runtime, store, volume, slicers, geometry, embeddings[p], amp)
+                for p in prompt_names
+            ], axis=0)
+        metadata = {**previous_metadata,
+                    "case_id": case_id,
+                    "patch_count": len(slicers),
                     "roi_shape": list(geometry["roi_shape"]),
                     "padded_shape": list(geometry["padded_shape"]),
                     "roi_slicer": [[int(s.start or 0), int(s.stop)] for s in geometry["roi_slicer"]],
@@ -141,9 +166,12 @@ def case_worker(args, cfg, output: Path, rank: int, world: int):
                     "image_views_include_original": False,
                     "prompt_views_include_original": str(cfg["model"]["prompt"]) in prompt_names,
                     "image_view_count": len(image_views), "prompt_view_count": len(prompt_views),
+                    "uncertainty_view_mode": image_perturb.uncertainty_view_mode,
+                    "image_view_augmentation_type_counts": image_type_counts,
+                    "prediction_cache_mode": "reuse_original_and_prompt_recompute_image" if args.recompute_image_views else "full_inference",
                     "prompts": prompt_names,
                     "model_checkpoint": source_checkpoint_signature(cfg["model"])}
-        atomic_npz(target, case_id=np.asarray(metadata["case_id"]), original=original[0],
+        atomic_npz(target, case_id=np.asarray(metadata["case_id"]), original=original,
                    image_views=image_views, prompt_views=prompt_views,
                    metadata=np.asarray(json.dumps(metadata, sort_keys=True)))
         with (output / "inference_log.csv").open("a", newline="", encoding="utf-8") as f:
@@ -313,9 +341,19 @@ def main():
     parser.add_argument("--reference-dir",default="/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA")
     parser.add_argument("--devices",type=int,nargs="+",default=[0,1])
     parser.add_argument("--force",action="store_true")
+    parser.add_argument("--reuse-cache-dir",type=Path,default=None,
+                        help="Historical probabilities directory used to reuse Original and Prompt views")
+    parser.add_argument("--recompute-image-views",action="store_true",
+                        help="Infer only Image views and copy Original/Prompt views from --reuse-cache-dir")
+    parser.add_argument("--inference-only",action="store_true",
+                        help="Stop after complete cache generation without benchmark scoring")
     parser.add_argument("--limit-cases",type=int)
     parser.add_argument("--worker-rank",type=int)
     args=parser.parse_args()
+    if args.recompute_image_views and args.reuse_cache_dir is None:
+        parser.error("--recompute-image-views requires --reuse-cache-dir")
+    if args.reuse_cache_dir is not None:
+        args.reuse_cache_dir=args.reuse_cache_dir.expanduser().resolve()
     cfg=yaml.safe_load(Path(args.config).read_text())
     # Use the E runtime's default fp16 text encoder. The E standard-prompt
     # embedding cache is copied read-only into a benchmark-owned cache folder.
@@ -334,7 +372,9 @@ def main():
         "confidence_transforms":{"I0_CUE_DIC":"1-U","I1_Pairwise_Hard":"1-U","I2_Pairwise_Soft":"1-U","I3_VVC":"1/(1+U)",
           "I4_MPC":"1-2U","I5_Entropy":"1-U","I6_PE":"1-U","I7_EE":"1-U","I8_PV":"1-4U","I9_MI":"1-U",
           "I10_EPKL":"1/(1+U)","I11_VD":"1-2U","I12_Chebyshev":"1-U","I13_IPD":"1/(1+U)"},
-        "existing_multiview_probability_cache":"none found; inference required","historical_E":str(Path("outputs/response_routing/E_joint_empty_to_low/routing_summary.json").resolve())},indent=2)+"\n")
+        "existing_multiview_probability_cache":str(args.reuse_cache_dir) if args.reuse_cache_dir else "none",
+        "prediction_mode":"recompute_image_views_only" if args.recompute_image_views else "full_inference",
+        "historical_E":str(Path("outputs/response_routing/E_joint_empty_to_low/routing_summary.json").resolve())},indent=2)+"\n")
     if args.worker_rank is not None:
         case_worker(args,cfg,output,args.worker_rank,len(args.devices));return
     if len(args.devices)>1:
@@ -342,6 +382,9 @@ def main():
         for rank in range(len(args.devices)):
             command=[sys.executable,str(Path(__file__).resolve()),"--config",args.config,"--output-dir",str(output),"--gt-dir",args.gt_dir,
                      "--reference-dir",args.reference_dir,"--devices",*map(str,args.devices),"--worker-rank",str(rank)]
+            if args.recompute_image_views:command.append("--recompute-image-views")
+            if args.reuse_cache_dir is not None:command.extend(["--reuse-cache-dir",str(args.reuse_cache_dir)])
+            if args.inference_only:command.append("--inference-only")
             if args.force:command.append("--force")
             if args.limit_cases is not None:command.extend(["--limit-cases",str(args.limit_cases)])
             procs.append(subprocess.Popen(command,cwd=ROOT))
@@ -355,6 +398,8 @@ def main():
     expected=len(load_split(cfg["data"]["image_dir"],cfg["data"]["split_json"])[0])
     found=len(list((output/"probabilities").glob("*.npz")))
     if found!=expected:raise RuntimeError(f"Incomplete inference cache: expected {expected} cases, found {found}")
+    if args.inference_only:
+        return
     score_all(args,cfg,output)
 
 

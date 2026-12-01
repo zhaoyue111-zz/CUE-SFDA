@@ -31,6 +31,14 @@ class StrongViewGenerator:
         self.brightness_range = tuple(
             float(value) for value in config.get("brightness_range", [0.8, 1.2])
         )
+        self.uncertainty_view_mode = str(
+            config.get("uncertainty_view_mode", "combined")
+        )
+        if self.uncertainty_view_mode not in {"combined", "single_photometric"}:
+            raise ValueError(
+                "uncertainty_view_mode must be 'combined' or 'single_photometric'"
+            )
+        self.last_uncertainty_types: list[str] = []
 
     def make_views(
         self,
@@ -51,6 +59,22 @@ class StrongViewGenerator:
         pixel-wise statistics directly across views, and padded 3-D volumes
         make interpolation-based inverse transforms unnecessarily ambiguous.
         """
+        if self.uncertainty_view_mode == "single_photometric":
+            types = ("gamma", "brightness", "gaussian_noise")
+            self.last_uncertainty_types = []
+            views = []
+            for _ in range(self.num_views):
+                kind = types[self.python_generator.randrange(len(types))]
+                self.last_uncertainty_types.append(kind)
+                views.append(
+                    AugmentedView(
+                        image=self._single_photometric_view(image, kind),
+                        flipped_axes=(),
+                    )
+                )
+            return views
+
+        self.last_uncertainty_types = ["combined"] * self.num_views
         augmented = [self._photometric_view(image) for _ in range(self.num_views)]
         mixed = []
         for _ in range(self.num_views):
@@ -64,6 +88,20 @@ class StrongViewGenerator:
             value = mixing * augmented[first] + (1.0 - mixing) * augmented[second]
             mixed.append(AugmentedView(image=value, flipped_axes=()))
         return mixed
+
+    def _single_photometric_view(self, image: torch.Tensor, kind: str) -> torch.Tensor:
+        valid = image != 0
+        if kind == "gamma":
+            output = self._gamma(image)
+        elif kind == "brightness":
+            low, high = self.brightness_range
+            output = image * (low + (high - low) * self._rand())
+        elif kind == "gaussian_noise":
+            noise = torch.randn(image.shape, generator=self.generator, dtype=image.dtype)
+            output = image + noise.to(image.device) * self.noise_std
+        else:
+            raise ValueError(f"Unsupported single photometric transform: {kind}")
+        return torch.where(valid, output, torch.zeros_like(output))
 
     def _photometric_view(self, image: torch.Tensor) -> torch.Tensor:
         valid = image != 0

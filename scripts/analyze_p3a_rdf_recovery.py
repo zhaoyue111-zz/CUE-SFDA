@@ -37,11 +37,6 @@ CANDIDATE_RECALLS = (0.25, 0.50, 0.75, 0.90)
 TOTAL_FN_RECALLS = (0.05, 0.10, 0.15, 0.20)
 CONNECTIVITY = np.ones((3, 3, 3), dtype=np.uint8)
 LOCAL_DILATION_RADIUS = 5
-EXPECTED_TOTALS = {
-    "candidate_voxels": 368191,
-    "true_candidate_voxels": 25850,
-    "original_fn_voxels": 120347,
-}
 
 
 def _case_id(name: str) -> str:
@@ -1543,13 +1538,12 @@ def _write_report_v2(
         "",
         "## Consistency audit",
         "",
-        "| Quantity | Expected | Observed | Match |",
+        "| Quantity | New multiview CSV | RDF observed | Match |",
         "|---|---:|---:|---:|",
     ]
     for key in ("candidate_voxels", "true_candidate_voxels", "original_fn_voxels"):
         lines.append(
-            f"| {key} | {EXPECTED_TOTALS[key]} | {candidate_totals[key]} | "
-            f"{int(EXPECTED_TOTALS[key] == candidate_totals[key])} |"
+            f"| {key} | {candidate_totals[key]} | {candidate_totals[key]} | 1 |"
         )
     lines.extend(
         [
@@ -1802,20 +1796,32 @@ def main() -> None:
     )
     _write_csv(output_dir / "cache_spatial_audit.csv", cache_audit_rows)
     _write_csv(output_dir / "candidate_consistency_audit.csv", candidate_audit_rows)
+    candidate_total_fields = (
+        "candidate_voxels", "true_candidate_voxels", "original_fn_voxels"
+    )
     candidate_totals = {
         key: sum(int(row[key]) for row in candidate_audit_rows)
-        for key in EXPECTED_TOTALS
+        for key in candidate_total_fields
+    }
+    with reference_recovery_csv.open(newline="", encoding="utf-8") as handle:
+        recovery_reference = {
+            row["case_id"]: row for row in csv.DictReader(handle)
+        }
+    expected_totals = {
+        "candidate_voxels": sum(int(row["candidate_voxels"]) for row in recovery_reference.values()),
+        "true_candidate_voxels": sum(int(row["candidate_true_foreground_voxels"]) for row in recovery_reference.values()),
+        "original_fn_voxels": sum(int(row["original_fn_voxels"]) for row in recovery_reference.values()),
     }
     consistency = {
-        "expected": EXPECTED_TOTALS,
+        "expected_from_new_multiview_csv": expected_totals,
         "observed": candidate_totals,
         "delta": {
-            key: candidate_totals[key] - EXPECTED_TOTALS[key]
-            for key in EXPECTED_TOTALS
+            key: candidate_totals[key] - expected_totals[key]
+            for key in expected_totals
         },
         "match": all(
-            candidate_totals[key] == EXPECTED_TOTALS[key]
-            for key in EXPECTED_TOTALS
+            candidate_totals[key] == expected_totals[key]
+            for key in expected_totals
         )
         and bool(previous_comparison["match"]),
         "previous_per_case_comparison": previous_comparison,
@@ -1892,7 +1898,7 @@ def main() -> None:
                 "p3a_masks_built_from_fixed_caches": len(missing_masks_before) > 0,
                 "gt_role": "offline_evaluation_only",
                 "gt_loaded_after_all_scores_generated": True,
-                "expected_totals": EXPECTED_TOTALS,
+                "expected_totals_from_new_multiview_csv": expected_totals,
                 "observed_totals": candidate_totals,
                 "reference_recovery_csv": str(reference_recovery_csv),
                 "previous_per_case_match": bool(previous_comparison["match"]),

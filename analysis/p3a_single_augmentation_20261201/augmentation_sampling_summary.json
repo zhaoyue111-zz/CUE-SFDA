@@ -1,0 +1,13 @@
+{
+  "case_count": 101,
+  "counts": {
+    "gamma": 1472,
+    "brightness": 1539,
+    "gaussian_noise": 1469
+  },
+  "sampled_view_total": 4480,
+  "expected_view_total": 4480,
+  "single_transform_per_view_verified": true,
+  "equal_probability_chi_square": 2.0977678571428573,
+  "equal_probability_p_value": 0.3503285226597504
+}
