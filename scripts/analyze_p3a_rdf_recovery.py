@@ -16,7 +16,7 @@ from nnunetv2.imageio.nibabel_reader_writer import NibabelIOWithReorient
 from nnunetv2.preprocessing.cropping.cropping import crop_to_nonzero
 from scipy.ndimage import binary_dilation, find_objects, label
 from scipy.stats import pearsonr, spearmanr
-from sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score
+from sklearn.metrics import average_precision_score, roc_auc_score
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +32,8 @@ from cue_sfda.engine.otsu_ema_self_training import build_fixed_otsu_masks  # noq
 
 METHODS = ("baseline", "R0", "R0-balanced", "R1", "R2", "R3", "R3-active")
 SUPPORT_GROUPS = ("all", "image_only", "prompt_only", "both_supported")
-FIXED_RECALLS = (0.25, 0.50, 0.75, 0.90)
+CANDIDATE_RECALLS = (0.25, 0.50, 0.75, 0.90)
+TOTAL_FN_RECALLS = (0.05, 0.10, 0.15, 0.20)
 CONNECTIVITY = np.ones((3, 3, 3), dtype=np.uint8)
 LOCAL_DILATION_RADIUS = 5
 EXPECTED_TOTALS = {
@@ -265,14 +266,49 @@ def _audit_source_geometry(
     else:
         original_axcodes = "".join(nib.aff2axcodes(original_affine))
         reoriented_axcodes = "".join(nib.aff2axcodes(reoriented_affine))
+    source_crop_bbox = [[int(axis[0]), int(axis[1])] for axis in crop_bbox[-3:]]
+    cached_crop_bbox = metadata.get("crop_bbox")
+    cached_affine = metadata.get("reoriented_affine")
+    cached_orientation = metadata.get("orientation")
+    if cached_crop_bbox is None:
+        crop_bbox_verification = "unverifiable_cache_field_missing"
+    elif cached_crop_bbox != source_crop_bbox:
+        crop_bbox_verification = "mismatch"
+        errors.append(
+            f"cached_crop_bbox={cached_crop_bbox} source_crop_bbox={source_crop_bbox}"
+        )
+    else:
+        crop_bbox_verification = "verified"
+    if cached_affine is None:
+        affine_verification = "unverifiable_cache_field_missing"
+    elif not np.allclose(
+        np.asarray(cached_affine, dtype=float),
+        reoriented_affine,
+        rtol=0.0,
+        atol=1e-4,
+    ):
+        affine_verification = "mismatch"
+        errors.append("cached/source reoriented affine mismatch")
+    else:
+        affine_verification = "verified"
+    if cached_orientation is None:
+        orientation_verification = "unverifiable_cache_field_missing"
+    elif str(cached_orientation) != reoriented_axcodes:
+        orientation_verification = "mismatch"
+        errors.append(
+            f"cached_orientation={cached_orientation} source={reoriented_axcodes}"
+        )
+    else:
+        orientation_verification = "verified"
     row = {
         "case_id": case.name,
         "status": "ok" if not errors else "failed",
         "errors": " | ".join(errors),
         "source_reader_shape": json.dumps(list(image.shape[-3:])),
-        "source_crop_bbox": json.dumps(
-            [[int(axis[0]), int(axis[1])] for axis in crop_bbox[-3:]]
-        ),
+        "source_crop_bbox": json.dumps(source_crop_bbox),
+        "cache_crop_bbox_verification": crop_bbox_verification,
+        "cache_affine_verification": affine_verification,
+        "cache_orientation_verification": orientation_verification,
         "roi_shape": json.dumps(list(roi_shape)),
         "padded_shape": json.dumps(list(padded_shape)),
         "roi_slicer": json.dumps(roi_slicer),
@@ -311,15 +347,6 @@ def _load_p3a_mask(
         slice(int(bounds[0]), int(bounds[1])) for bounds in metadata["roi_slicer"]
     )
     return mask[(0, *roi)]
-
-
-def _load_gt(reader, case: CaseRecord, gt_dir: Path) -> np.ndarray:
-    image, _ = reader.read_images([str(case.image_path)])
-    label_image, _ = reader.read_seg(str(gt_dir / case.name))
-    _, cropped, _ = crop_to_nonzero(
-        image.astype(np.float32, copy=False), label_image
-    )
-    return np.squeeze(cropped) > 0
 
 
 def _expanded_slice(component_slice: tuple[slice, ...], shape: tuple[int, ...]) -> tuple[slice, ...]:
@@ -365,262 +392,6 @@ def _reference_values(
     if case_reference_count > 0:
         return None, "case", case_reference_count
     return None, "missing", 0
-
-
-def _analyze_case(
-    case: CaseRecord,
-    probability_dir: Path,
-    mask_dir: Path,
-    gt_dir: Path,
-    reader,
-    quality_group: str,
-) -> tuple[list[dict], list[dict], list[dict], dict[tuple[str, str], tuple[np.ndarray, np.ndarray]]]:
-    original_probability, image_views, prompt_views, _ = _load_probability_cache(
-        probability_dir, case
-    )
-    views = np.concatenate((image_views, prompt_views), axis=0)
-    view_names = [f"image_{index:02d}" for index in range(10)] + [
-        f"prompt_{index:02d}" for index in range(4)
-    ]
-    view_types = ["image"] * 10 + ["prompt"] * 4
-    original = original_probability >= 0.5
-    image_union = (image_views >= 0.5).any(axis=0)
-    prompt_union = (prompt_views >= 0.5).any(axis=0)
-    all_union = original | image_union | prompt_union
-    candidate = all_union & ~original
-    p3a_mask = _load_p3a_mask(mask_dir, case)
-    ground_truth = _load_gt(reader, case, gt_dir)
-    if p3a_mask.shape != original.shape or ground_truth.shape != original.shape:
-        raise ValueError(f"ROI mismatch for {case.name}")
-
-    reliable_foreground = p3a_mask & original & ~candidate
-    reliable_background = p3a_mask & ~original & ~candidate
-    case_reliable_fg_count = int(reliable_foreground.sum())
-    case_reliable_bg_count = int(reliable_background.sum())
-    component_labels, component_count = label(all_union, structure=CONNECTIVITY)
-    component_slices = find_objects(component_labels)
-    score_volumes = {
-        method: np.full(original.shape, np.nan, dtype=np.float32) for method in METHODS
-    }
-    score_volumes["baseline"][candidate] = original_probability[candidate]
-    region_rows: list[dict] = []
-    view_rows: list[dict] = []
-
-    for component_index, component_slice in enumerate(component_slices, start=1):
-        if component_slice is None:
-            continue
-        component_local = component_labels[component_slice] == component_index
-        candidate_local = candidate[component_slice] & component_local
-        candidate_count = int(candidate_local.sum())
-        if candidate_count == 0:
-            continue
-        expanded = _expanded_slice(component_slice, original.shape)
-        component_in_expanded = component_labels[expanded] == component_index
-        local_neighborhood = binary_dilation(
-            component_in_expanded,
-            structure=CONNECTIVITY,
-            iterations=LOCAL_DILATION_RADIUS,
-        )
-        local_reliable_fg = local_neighborhood & reliable_foreground[expanded]
-        local_reliable_bg = local_neighborhood & reliable_background[expanded]
-        r_fg, fg_scope, fg_reference_count = _reference_values(
-            views[(slice(None), *expanded)],
-            local_reliable_fg,
-            case_reliable_fg_count,
-        )
-        if fg_scope == "case":
-            r_fg = views[:, reliable_foreground].mean(axis=1)
-        r_bg_inverse, bg_scope, bg_reference_count = _reference_values(
-            1.0 - views[(slice(None), *expanded)],
-            local_reliable_bg,
-            case_reliable_bg_count,
-        )
-        if bg_scope == "case":
-            r_bg_inverse = (1.0 - views[:, reliable_background]).mean(axis=1)
-        reliability_available = r_fg is not None and r_bg_inverse is not None
-        if reliability_available:
-            denominator = r_fg + r_bg_inverse
-            reliability = np.divide(
-                2.0 * r_fg * r_bg_inverse,
-                denominator,
-                out=np.zeros_like(denominator, dtype=np.float32),
-                where=denominator > 0,
-            ).astype(np.float32)
-        else:
-            reliability = np.full(14, np.nan, dtype=np.float32)
-        reliability_zero_sum_fallback = bool(
-            reliability_available and float(reliability.sum()) <= 0.0
-        )
-        scoring_reliability = (
-            reliability
-            if reliability_available and not reliability_zero_sum_fallback
-            else np.ones(14, dtype=np.float32)
-        )
-
-        candidate_indices = np.where(candidate_local)
-        component_view_probability = views[
-            (slice(None),) + tuple(axis + int(component_slice[dim].start) for dim, axis in enumerate(candidate_indices))
-        ]
-        evidence = np.maximum(2.0 * component_view_probability - 1.0, 0.0)
-        diversity, _ = _cosine_diversity(evidence)
-        r0_weights = np.full(14, 1.0 / 14.0, dtype=np.float32)
-        r1_denominator = float(scoring_reliability.sum())
-        r1_weights = scoring_reliability / max(r1_denominator, 1e-12)
-        r2_weights = diversity / max(float(diversity.sum()), 1e-12)
-        combined = scoring_reliability * diversity
-        r3_weights = combined / max(float(combined.sum()), 1e-12)
-        region_scores = {
-            "R0": (r0_weights[:, None] * evidence).sum(axis=0),
-            "R1": (r1_weights[:, None] * evidence).sum(axis=0),
-            "R2": (r2_weights[:, None] * evidence).sum(axis=0),
-            "R3": (r3_weights[:, None] * evidence).sum(axis=0),
-        }
-        global_candidate_indices = tuple(
-            axis + int(component_slice[dim].start)
-            for dim, axis in enumerate(candidate_indices)
-        )
-        for method, scores in region_scores.items():
-            score_volumes[method][global_candidate_indices] = scores.astype(np.float32)
-
-        region_labels = ground_truth[global_candidate_indices]
-        true_count = int(region_labels.sum())
-        component_bbox = [
-            [int(axis_slice.start), int(axis_slice.stop)]
-            for axis_slice in component_slice
-        ]
-        expanded_bbox = [
-            [int(axis_slice.start), int(axis_slice.stop)] for axis_slice in expanded
-        ]
-        region_row: dict[str, float | int | str] = {
-            "case_id": case.name,
-            "quality_group": quality_group,
-            "component_id": component_index,
-            "component_voxels": int(component_local.sum()),
-            "candidate_voxels": candidate_count,
-            "true_candidate_voxels": true_count,
-            "true_candidate_precision": _safe_ratio(true_count, candidate_count),
-            "component_bbox_start_stop": json.dumps(component_bbox),
-            "expanded_bbox_start_stop": json.dumps(expanded_bbox),
-            "local_neighborhood_voxels": int(local_neighborhood.sum()),
-            "fg_reference_scope": fg_scope,
-            "bg_reference_scope": bg_scope,
-            "fg_reference_voxels": fg_reference_count,
-            "bg_reference_voxels": bg_reference_count,
-            "reliability_available": int(reliability_available),
-            "reliability_neutral_fallback": int(
-                not reliability_available or reliability_zero_sum_fallback
-            ),
-            "reliability_missing_reference_fallback": int(not reliability_available),
-            "reliability_zero_sum_fallback": int(reliability_zero_sum_fallback),
-            "local_rule": "26-connectivity component dilated by 5 voxels; candidate C excluded",
-        }
-        for method in METHODS:
-            region_scores_for_method = (
-                original_probability[global_candidate_indices]
-                if method == "baseline"
-                else region_scores[method]
-            )
-            auroc, auprc, status = _safe_auc(region_labels, region_scores_for_method)
-            region_row[f"{method}_auroc"] = auroc
-            region_row[f"{method}_auprc"] = auprc
-            region_row[f"{method}_metric_status"] = status
-        region_rows.append(region_row)
-
-        for view_index, (view_name, view_type) in enumerate(
-            zip(view_names, view_types, strict=True)
-        ):
-            view_precision, view_auroc, view_auprc = _view_quality(
-                region_labels, component_view_probability[view_index]
-            )
-            view_rows.append(
-                {
-                    "case_id": case.name,
-                    "quality_group": quality_group,
-                    "component_id": component_index,
-                    "view_index": view_index,
-                    "view_name": view_name,
-                    "view_type": view_type,
-                    "candidate_voxels": candidate_count,
-                    "true_candidate_voxels": true_count,
-                    "region_true_candidate_precision": _safe_ratio(
-                        true_count, candidate_count
-                    ),
-                    "r_fg": float("nan") if r_fg is None else float(r_fg[view_index]),
-                    "r_bg": (
-                        float("nan")
-                        if r_bg_inverse is None
-                        else float(r_bg_inverse[view_index])
-                    ),
-                    "reliability": float(reliability[view_index]),
-                    "diversity": float(diversity[view_index]),
-                    "R0_weight": float(r0_weights[view_index]),
-                    "R1_weight": float(r1_weights[view_index]),
-                    "R2_weight": float(r2_weights[view_index]),
-                    "R3_weight": float(r3_weights[view_index]),
-                    "positive_support_voxels": int(
-                        (component_view_probability[view_index] >= 0.5).sum()
-                    ),
-                    "true_support_precision": view_precision,
-                    "true_support_auroc": view_auroc,
-                    "true_support_auprc": view_auprc,
-                    "reliability_available": int(reliability_available),
-                    "reliability_neutral_fallback": int(
-                        not reliability_available or reliability_zero_sum_fallback
-                    ),
-                    "reliability_missing_reference_fallback": int(
-                        not reliability_available
-                    ),
-                    "reliability_zero_sum_fallback": int(
-                        reliability_zero_sum_fallback
-                    ),
-                    "fg_reference_scope": fg_scope,
-                    "bg_reference_scope": bg_scope,
-                }
-            )
-
-    if candidate.any():
-        for method in METHODS:
-            if not np.isfinite(score_volumes[method][candidate]).all():
-                raise RuntimeError(f"Unassigned candidate scores for {case.name} method={method}")
-    support_masks = {
-        "all": candidate,
-        "image_only": candidate & image_union & ~prompt_union,
-        "prompt_only": candidate & prompt_union & ~image_union,
-        "both_supported": candidate & image_union & prompt_union,
-    }
-    case_rows: list[dict] = []
-    pooled: dict[tuple[str, str], tuple[np.ndarray, np.ndarray]] = {}
-    for support_group, support_mask in support_masks.items():
-        labels = ground_truth[support_mask].astype(np.uint8)
-        for method in METHODS:
-            scores = score_volumes[method][support_mask]
-            auroc, auprc, status = _safe_auc(labels, scores)
-            curve = _precision_on_grid(labels, scores)
-            row: dict[str, float | int | str] = {
-                "case_id": case.name,
-                "quality_group": quality_group,
-                "support_group": support_group,
-                "method": method,
-                "candidate_voxels": int(labels.size),
-                "true_candidate_voxels": int(labels.sum()),
-                "true_candidate_precision": _safe_ratio(int(labels.sum()), int(labels.size)),
-                "auroc": auroc,
-                "auprc": auprc,
-                "metric_status": status,
-                "component_count": component_count,
-                "reliability_fallback_components": sum(
-                    int(row["reliability_neutral_fallback"]) for row in region_rows
-                ),
-            }
-            for target_recall in FIXED_RECALLS:
-                row[f"precision_at_recall_{target_recall:.2f}"] = (
-                    float("nan")
-                    if curve is None
-                    else float(np.interp(target_recall, RECALL_GRID, curve))
-                )
-            case_rows.append(row)
-            pooled[(support_group, method)] = (labels, scores)
-    return case_rows, region_rows, view_rows, pooled
 
 
 def _fusion_weights(
@@ -1149,11 +920,15 @@ def _evaluate_case_generation(
                     for region in generation["regions"]
                 ),
             }
-            for target in FIXED_RECALLS:
-                for recall_field, prefix in (
-                    ("candidate_recall", "candidate_recall"),
-                    ("total_fn_recovery_recall", "total_fn_recovery_recall"),
-                ):
+            for recall_field, prefix, targets in (
+                ("candidate_recall", "candidate_recall", CANDIDATE_RECALLS),
+                (
+                    "total_fn_recovery_recall",
+                    "total_fn_recovery_recall",
+                    TOTAL_FN_RECALLS,
+                ),
+            ):
+                for target in targets:
                     precision, threshold, achieved, status = _fixed_recall_point(
                         points, recall_field, target
                     )
@@ -1183,81 +958,45 @@ def _finite_mean(values: list[float]) -> float:
     return float(np.mean(finite)) if finite else float("nan")
 
 
-def _aggregate_metrics(
-    case_rows: list[dict],
-    pooled_lists: dict[tuple[str, str], list[tuple[np.ndarray, np.ndarray]]],
-) -> tuple[list[dict], list[dict]]:
-    summary_rows: list[dict] = []
-    curve_rows: list[dict] = []
-    for support_group in SUPPORT_GROUPS:
-        for method in METHODS:
-            selected = [
-                row
-                for row in case_rows
-                if row["support_group"] == support_group and row["method"] == method
-            ]
-            valid_auc = [float(row["auroc"]) for row in selected]
-            valid_ap = [float(row["auprc"]) for row in selected]
-            macro_curves = []
-            for labels, scores in pooled_lists[(support_group, method)]:
-                curve = _precision_on_grid(labels, scores)
-                if curve is not None:
-                    macro_curves.append(curve)
-            macro_curve = (
-                np.mean(np.stack(macro_curves), axis=0)
-                if macro_curves
-                else np.full_like(RECALL_GRID, np.nan)
-            )
-            labels = np.concatenate(
-                [pair[0] for pair in pooled_lists[(support_group, method)]], axis=0
-            )
-            scores = np.concatenate(
-                [pair[1] for pair in pooled_lists[(support_group, method)]], axis=0
-            )
-            micro_auc, micro_ap, micro_status = _safe_auc(labels, scores)
-            micro_curve = _precision_on_grid(labels, scores)
-            if micro_curve is None:
-                micro_curve = np.full_like(RECALL_GRID, np.nan)
-            for aggregation, auroc, auprc, curve, valid_count in (
-                (
-                    "case_macro",
-                    _finite_mean(valid_auc),
-                    _finite_mean(valid_ap),
-                    macro_curve,
-                    len(macro_curves),
-                ),
-                ("voxel_micro", micro_auc, micro_ap, micro_curve, int(micro_status == "ok")),
-            ):
-                row: dict[str, float | int | str] = {
-                    "support_group": support_group,
-                    "method": method,
-                    "aggregation": aggregation,
-                    "auroc": auroc,
-                    "auprc": auprc,
-                    "candidate_voxels": int(labels.size),
-                    "positive_voxels": int(labels.sum()),
-                    "case_count": len(selected),
-                    "valid_case_count": valid_count,
-                    "zero_or_single_class_case_count": len(selected) - len(macro_curves),
-                }
-                for target_recall in FIXED_RECALLS:
-                    row[f"precision_at_recall_{target_recall:.2f}"] = float(
-                        np.interp(target_recall, RECALL_GRID, curve)
-                    )
-                summary_rows.append(row)
-                for recall_value, precision_value in zip(
-                    RECALL_GRID, curve, strict=True
-                ):
-                    curve_rows.append(
-                        {
-                            "support_group": support_group,
-                            "method": method,
-                            "aggregation": aggregation,
-                            "recall": float(recall_value),
-                            "precision": float(precision_value),
-                        }
-                    )
-    return summary_rows, curve_rows
+def _compare_previous_recovery(
+    candidate_rows: list[dict], reference_csv: Path
+) -> tuple[list[dict], dict]:
+    if not reference_csv.is_file():
+        raise FileNotFoundError(f"Previous recovery CSV missing: {reference_csv}")
+    with reference_csv.open(newline="", encoding="utf-8") as handle:
+        previous = {row["case_id"]: row for row in csv.DictReader(handle)}
+    current_ids = {str(row["case_id"]) for row in candidate_rows}
+    if current_ids != set(previous):
+        missing = sorted(current_ids - set(previous))
+        extra = sorted(set(previous) - current_ids)
+        raise ValueError(
+            f"Previous recovery case IDs differ: missing={missing[:5]} extra={extra[:5]}"
+        )
+    field_mapping = {
+        "candidate_voxels": "candidate_voxels",
+        "true_candidate_voxels": "candidate_true_foreground_voxels",
+        "original_fn_voxels": "original_fn_voxels",
+    }
+    mismatch_cases: list[str] = []
+    for row in candidate_rows:
+        old = previous[str(row["case_id"])]
+        case_match = True
+        for current_field, previous_field in field_mapping.items():
+            expected = int(old[previous_field])
+            observed = int(row[current_field])
+            row[f"previous_{current_field}"] = expected
+            row[f"delta_{current_field}"] = observed - expected
+            case_match &= observed == expected
+        row["previous_per_case_match"] = int(case_match)
+        if not case_match:
+            mismatch_cases.append(str(row["case_id"]))
+    return candidate_rows, {
+        "reference_csv": str(reference_csv),
+        "case_count": len(candidate_rows),
+        "mismatch_case_count": len(mismatch_cases),
+        "mismatch_cases": mismatch_cases,
+        "match": not mismatch_cases,
+    }
 
 
 def _aggregate_metrics_v2(
@@ -1352,53 +1091,73 @@ def _aggregate_metrics_v2(
                         ap = micro_ap
                         class_status = micro_class_status
                     summary: dict[str, float | int | str] = {
-                    "support_group": support_group,
-                    "method": method,
-                    "aggregation": aggregation,
-                    "auroc": auroc,
-                    "average_precision": ap,
-                    "class_status": class_status,
-                    "candidate_voxels": int(labels.size),
-                    "positive_voxels": int(labels.sum()),
-                    "original_fn_voxels": int(total_fn_voxels),
-                    "maximum_total_fn_recovery_recall": _safe_ratio(
-                        int(labels.sum()), total_fn_voxels
-                    ),
-                    "case_count": len(selected),
-                    "empty_case_count": class_counts["empty"],
-                    "all_positive_case_count": class_counts["all_positive"],
-                    "all_negative_case_count": class_counts["all_negative"],
-                    "mixed_case_count": class_counts["mixed"],
-                    "valid_auroc_case_count": class_counts["mixed"],
-                    "valid_ap_case_count": len(selected) - class_counts["empty"],
-                }
-                    for target in FIXED_RECALLS:
-                        for recall_field, prefix in (
-                        ("candidate_recall", "candidate_recall"),
-                        ("total_fn_recovery_recall", "total_fn_recovery_recall"),
+                        "support_group": support_group,
+                        "method": method,
+                        "aggregation": aggregation,
+                        "auroc": auroc,
+                        "average_precision": ap,
+                        "class_status": class_status,
+                        "candidate_voxels": int(labels.size),
+                        "positive_voxels": int(labels.sum()),
+                        "original_fn_voxels": int(total_fn_voxels),
+                        "maximum_total_fn_recovery_recall": _safe_ratio(
+                            int(labels.sum()), total_fn_voxels
+                        ),
+                        "case_count": len(selected),
+                        "empty_case_count": class_counts["empty"],
+                        "all_positive_case_count": class_counts["all_positive"],
+                        "all_negative_case_count": class_counts["all_negative"],
+                        "mixed_case_count": class_counts["mixed"],
+                        "valid_auroc_case_count": class_counts["mixed"],
+                        "valid_ap_case_count": len(selected) - class_counts["empty"],
+                    }
+                    for recall_field, prefix, targets in (
+                        (
+                            "candidate_recall",
+                            "candidate_recall",
+                            CANDIDATE_RECALLS,
+                        ),
+                        (
+                            "total_fn_recovery_recall",
+                            "total_fn_recovery_recall",
+                            TOTAL_FN_RECALLS,
+                        ),
                     ):
+                        for target in targets:
                             if aggregation == "case_macro":
                                 values = [
-                                float(row[f"precision_at_{prefix}_{target:.2f}"])
-                                for row in selected
-                            ]
+                                    float(
+                                        row[
+                                            f"precision_at_{prefix}_{target:.2f}"
+                                        ]
+                                    )
+                                    for row in selected
+                                ]
                                 thresholds = [
-                                float(row[f"threshold_at_{prefix}_{target:.2f}"])
-                                for row in selected
-                            ]
+                                    float(
+                                        row[
+                                            f"threshold_at_{prefix}_{target:.2f}"
+                                        ]
+                                    )
+                                    for row in selected
+                                ]
                                 achieved = [
-                                float(row[f"achieved_{prefix}_{target:.2f}"])
-                                for row in selected
-                            ]
-                                summary[f"precision_at_{prefix}_{target:.2f}"] = (
-                                    _finite_mean(values)
-                                )
-                                summary[f"threshold_at_{prefix}_{target:.2f}"] = (
-                                    _finite_mean(thresholds)
-                                )
-                                summary[f"achieved_{prefix}_{target:.2f}"] = (
-                                    _finite_mean(achieved)
-                                )
+                                    float(
+                                        row[
+                                            f"achieved_{prefix}_{target:.2f}"
+                                        ]
+                                    )
+                                    for row in selected
+                                ]
+                                summary[
+                                    f"precision_at_{prefix}_{target:.2f}"
+                                ] = _finite_mean(values)
+                                summary[
+                                    f"threshold_at_{prefix}_{target:.2f}"
+                                ] = _finite_mean(thresholds)
+                                summary[
+                                    f"achieved_{prefix}_{target:.2f}"
+                                ] = _finite_mean(achieved)
                                 summary[
                                     f"attainable_cases_at_{prefix}_{target:.2f}"
                                 ] = sum(np.isfinite(value) for value in values)
@@ -1414,8 +1173,12 @@ def _aggregate_metrics_v2(
                                 summary[
                                     f"threshold_at_{prefix}_{target:.2f}"
                                 ] = threshold
-                                summary[f"achieved_{prefix}_{target:.2f}"] = achieved
-                                summary[f"{prefix}_{target:.2f}_status"] = status
+                                summary[
+                                    f"achieved_{prefix}_{target:.2f}"
+                                ] = achieved
+                                summary[
+                                    f"{prefix}_{target:.2f}_status"
+                                ] = status
                     summary_rows.append(summary)
     return summary_rows, plot_operating_point_rows
 
@@ -1637,177 +1400,6 @@ def _within_correlation_summary(within_rows: list[dict]) -> list[dict]:
     return summaries
 
 
-def _plot(
-    summary_rows: list[dict], curve_rows: list[dict], view_rows: list[dict], output_dir: Path
-) -> None:
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    figure_dir = output_dir / "figures"
-    figure_dir.mkdir(parents=True, exist_ok=True)
-    for support_group in SUPPORT_GROUPS:
-        fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-        for axis, metric in zip(axes, ("auroc", "auprc"), strict=True):
-            for offset, aggregation in ((-0.18, "case_macro"), (0.18, "voxel_micro")):
-                values = [
-                    next(
-                        float(row[metric])
-                        for row in summary_rows
-                        if row["support_group"] == support_group
-                        and row["method"] == method
-                        and row["aggregation"] == aggregation
-                    )
-                    for method in METHODS
-                ]
-                axis.bar(
-                    np.arange(len(METHODS)) + offset,
-                    values,
-                    width=0.36,
-                    label=aggregation,
-                )
-            axis.set_xticks(np.arange(len(METHODS)), METHODS)
-            axis.set_ylim(0.0, 1.0)
-            axis.set_title(metric.upper())
-            axis.legend(fontsize=8)
-        fig.suptitle(f"RDF candidate ranking: {support_group}")
-        fig.tight_layout()
-        fig.savefig(figure_dir / f"ranking_{support_group}.png", dpi=180)
-        plt.close(fig)
-
-    for support_group in SUPPORT_GROUPS:
-        fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-        for axis, aggregation in zip(
-            axes, ("case_macro", "voxel_micro"), strict=True
-        ):
-            for method in METHODS:
-                rows = [
-                    row
-                    for row in curve_rows
-                    if row["support_group"] == support_group
-                    and row["aggregation"] == aggregation
-                    and row["method"] == method
-                ]
-                axis.plot(
-                    [row["recall"] for row in rows],
-                    [row["precision"] for row in rows],
-                    label=method,
-                )
-            axis.set(
-                xlabel="Recovery Recall",
-                ylabel="Precision",
-                xlim=(0, 1),
-                ylim=(0, 1),
-            )
-            axis.legend(fontsize=8)
-            axis.set_title(aggregation)
-        fig.suptitle(f"Candidate-region PR curves: {support_group}")
-        fig.tight_layout()
-        fig.savefig(figure_dir / f"pr_curves_{support_group}.png", dpi=180)
-        plt.close(fig)
-
-    y = np.asarray([float(row["true_support_precision"]) for row in view_rows])
-    fig, axes = plt.subplots(1, 3, figsize=(16, 5))
-    for axis, field, label_text in zip(
-        axes,
-        ("reliability", "diversity", "R3_weight"),
-        ("Reliability", "Diversity", "R3 normalized weight"),
-        strict=True,
-    ):
-        x = np.asarray([float(row[field]) for row in view_rows])
-        finite = np.isfinite(x) & np.isfinite(y)
-        axis.scatter(x[finite], y[finite], s=8, alpha=0.25)
-        axis.set(xlabel=label_text, ylabel="True support precision")
-        axis.set_title(f"{label_text} vs quality")
-    fig.tight_layout()
-    fig.savefig(figure_dir / "rdf_vs_true_precision.png", dpi=180)
-    plt.close(fig)
-
-
-def _write_report(output_dir: Path, summary_rows: list[dict], region_rows: list[dict]) -> None:
-    lookup = {
-        (row["support_group"], row["method"], row["aggregation"]): row
-        for row in summary_rows
-    }
-    lines = [
-        "# P3a RDF multi-view foreground recovery diagnostic",
-        "",
-        "This is a frozen-cache offline diagnostic. No training, parameter update, threshold search, EMA change, or GT-assisted candidate/weight construction was performed.",
-        "",
-        "## Local reliability rule",
-        "",
-        "All Union uses 26-connected 3-D components. For each component containing new candidate voxels, the local neighborhood is the component dilated outward by five voxels with 26-connectivity and clipped to the valid cropped ROI. Reliable foreground/background are P3a-reliable voxels intersected with Original foreground/background. The complete candidate region C is excluded from references. A missing local class falls back to that class's case-level reference. If either class remains missing, reliability is unavailable: R1 uses equal view weights (R0), while R3 uses diversity-only weights (R2). The same neutral fallback is used if all estimated reliability values sum to zero. GT is never used in this process.",
-        "",
-        f"- Candidate-bearing connected regions: {len(region_rows)}",
-        f"- Neutral reliability fallbacks: {sum(int(row['reliability_neutral_fallback']) for row in region_rows)}",
-        f"- Missing-reference fallbacks: {sum(int(row['reliability_missing_reference_fallback']) for row in region_rows)}",
-        f"- Zero-sum reliability fallbacks: {sum(int(row['reliability_zero_sum_fallback']) for row in region_rows)}",
-        "",
-        "## All-candidate results",
-        "",
-        "| Method | Macro AUROC | Macro AUPRC | Micro AUROC | Micro AUPRC | Micro P@R=0.50 | Micro P@R=0.90 |",
-        "|---|---:|---:|---:|---:|---:|---:|",
-    ]
-    for method in METHODS:
-        macro = lookup[("all", method, "case_macro")]
-        micro = lookup[("all", method, "voxel_micro")]
-        lines.append(
-            "| {} | {:.6f} | {:.6f} | {:.6f} | {:.6f} | {:.6f} | {:.6f} |".format(
-                method,
-                float(macro["auroc"]),
-                float(macro["auprc"]),
-                float(micro["auroc"]),
-                float(micro["auprc"]),
-                float(micro["precision_at_recall_0.50"]),
-                float(micro["precision_at_recall_0.90"]),
-            )
-        )
-    lines.extend(
-        [
-            "",
-            "## Support-region comparison",
-            "",
-            "Image-only, Prompt-only and Both-supported are disjoint voxel-level partitions of C. The table reports all methods for each partition.",
-            "",
-            "| Support | Method | Macro AUPRC | Micro AUPRC | Macro P@R=0.50 | Micro P@R=0.50 |",
-            "|---|---|---:|---:|---:|---:|",
-        ]
-    )
-    for support_group in SUPPORT_GROUPS[1:]:
-        for method in METHODS:
-            macro = lookup[(support_group, method, "case_macro")]
-            micro = lookup[(support_group, method, "voxel_micro")]
-            lines.append(
-                "| {} | {} | {:.6f} | {:.6f} | {:.6f} | {:.6f} |".format(
-                    support_group,
-                    method,
-                    float(macro["auprc"]),
-                    float(micro["auprc"]),
-                    float(macro["precision_at_recall_0.50"]),
-                    float(micro["precision_at_recall_0.50"]),
-                )
-            )
-    lines.extend(
-        [
-            "",
-            "## Denominator handling",
-            "",
-            "Case AUROC/AUPRC and PR curves are undefined for empty or single-class candidate subsets and are stored as NaN. Macro means exclude NaN and report valid/invalid case counts. Micro metrics pool all candidate voxels first. Zero foreground-evidence vectors have cosine similarity zero to every view, including other zero vectors.",
-            "",
-            "## Outputs",
-            "",
-            "- `per_case_metrics.csv`: method metrics for each case and support subgroup.",
-            "- `per_region_metrics.csv`: connected-region references, fallbacks, quality and method metrics.",
-            "- `per_region_view_metrics.csv`: Reliability, Diversity, normalized weights and true view quality.",
-            "- `summary_metrics.csv` and `pr_curves.csv`: macro/micro comparisons.",
-            "- `correlations.csv`: correlations of reliability/diversity/weights with true offline quality.",
-            "- `figures/`: rankings, PR curves and reliability-quality plot.",
-        ]
-    )
-    (output_dir / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def _plot_v2(
     summary_rows: list[dict],
     operating_points: list[dict],
@@ -1960,15 +1552,15 @@ def _write_report_v2(
     lines.extend(
         [
             "",
-            "Cache auditing verifies NPZ and metadata case IDs, probability finiteness/range, original and view shapes, source crop bbox and ROI shape, padded shape, roi_slicer, spacing, source orientation/affines, P3a geometry, and source/GT raw shape, affine and orientation alignment.",
+            "Cache auditing verifies NPZ and metadata case IDs, probability finiteness/range, original and view shapes, source-derived crop bbox and ROI shape, padded shape, roi_slicer, spacing, P3a geometry, and source/GT raw shape, affine and orientation alignment. The historical probability cache does not contain crop-bbox, affine or orientation fields; those cache-to-source checks are explicitly marked `unverifiable_cache_field_missing` rather than reported as verified. Candidate, true-candidate and original-FN counts are also matched case-by-case against the previous recovery CSV before aggregate metrics are produced.",
             "",
             "## Evaluation convention",
             "",
-            "AUROC is defined only for mixed positive/negative candidates. AP is NaN for empty candidates, 1 for all-positive candidates, 0 for all-negative candidates, and standard average precision for mixed candidates. Exact PR operating points use every distinct score as a `score >= threshold` decision. Fixed-Recall Precision chooses, among actually attainable points meeting the target Recall, maximum Precision and then the highest threshold; unattainable targets remain NaN. Candidate Recall divides by positives inside that candidate subset. Total FN Recovery Recall divides by all original FN voxels in the corresponding cases.",
+            "AUROC is defined only for mixed positive/negative candidates. AP is NaN for empty candidates, 1 for all-positive candidates, 0 for all-negative candidates, and standard average precision for mixed candidates. Exact PR operating points use every distinct score as a `score >= threshold` decision. Fixed-Recall is an offline Best Precision at Recall >= r statistic: among actually attainable points meeting the target Recall, it chooses maximum Precision and then the highest threshold; the GT-derived threshold is evaluation-only and must never be reused for training or model selection. Unattainable targets remain NaN. Candidate Recall uses 25/50/75/90% and divides by positives inside that candidate subset. Total FN Recovery Recall uses 5/10/15/20% and divides by all original FN voxels in the corresponding cases.",
             "",
             "## All-candidate results",
             "",
-            "| Method | Macro AUROC | Macro AP | Micro AUROC | Micro AP | Micro P@CandidateR=0.50 | Micro P@TotalFNR=0.50 |",
+            "| Method | Macro AUROC | Macro AP | Micro AUROC | Micro AP | Micro P@CandidateR=0.50 | Micro P@TotalFNR=0.10 |",
             "|---|---:|---:|---:|---:|---:|---:|",
         ]
     )
@@ -1983,7 +1575,7 @@ def _write_report_v2(
                 float(micro["auroc"]),
                 float(micro["average_precision"]),
                 float(micro["precision_at_candidate_recall_0.50"]),
-                float(micro["precision_at_total_fn_recovery_recall_0.50"]),
+                float(micro["precision_at_total_fn_recovery_recall_0.10"]),
             )
         )
     lines.extend(
@@ -2058,6 +1650,11 @@ def main() -> None:
     parser.add_argument(
         "--output-dir", type=Path, default=Path("analysis/p3a_rdf_recovery")
     )
+    parser.add_argument(
+        "--reference-recovery-csv",
+        type=Path,
+        default=Path("analysis/p3a_multiview_recovery/per_case_recovery.csv"),
+    )
     args = parser.parse_args()
     config = load_config(args.config)
     probability_dir = (
@@ -2074,6 +1671,11 @@ def main() -> None:
         (ROOT / args.p3a_mask_dir).resolve()
         if not args.p3a_mask_dir.is_absolute()
         else args.p3a_mask_dir.resolve()
+    )
+    reference_recovery_csv = (
+        (ROOT / args.reference_recovery_csv).resolve()
+        if not args.reference_recovery_csv.is_absolute()
+        else args.reference_recovery_csv.resolve()
     )
     gt_dir = args.gt_dir.expanduser().resolve()
     train_cases, _ = load_split(config["data"]["image_dir"], config["data"]["split_json"])
@@ -2193,10 +1795,11 @@ def main() -> None:
         for key, value in pooled.items():
             pooled_lists[key].append(value)
 
-    _write_csv(output_dir / "cache_spatial_audit.csv", cache_audit_rows)
-    _write_csv(
-        output_dir / "candidate_consistency_audit.csv", candidate_audit_rows
+    candidate_audit_rows, previous_comparison = _compare_previous_recovery(
+        candidate_audit_rows, reference_recovery_csv
     )
+    _write_csv(output_dir / "cache_spatial_audit.csv", cache_audit_rows)
+    _write_csv(output_dir / "candidate_consistency_audit.csv", candidate_audit_rows)
     candidate_totals = {
         key: sum(int(row[key]) for row in candidate_audit_rows)
         for key in EXPECTED_TOTALS
@@ -2211,7 +1814,9 @@ def main() -> None:
         "match": all(
             candidate_totals[key] == EXPECTED_TOTALS[key]
             for key in EXPECTED_TOTALS
-        ),
+        )
+        and bool(previous_comparison["match"]),
+        "previous_per_case_comparison": previous_comparison,
         "failure_policy": "stop_before_metric_aggregation_if_any_total_differs",
     }
     (output_dir / "consistency_audit.json").write_text(
@@ -2221,7 +1826,8 @@ def main() -> None:
     if not consistency["match"]:
         raise RuntimeError(
             "Candidate consistency audit failed; see consistency_audit.json. "
-            f"delta={consistency['delta']}"
+            f"delta={consistency['delta']}, "
+            f"per_case_mismatches={previous_comparison['mismatch_case_count']}"
         )
 
     summary_rows, plot_operating_points = _aggregate_metrics_v2(
@@ -2286,6 +1892,14 @@ def main() -> None:
                 "gt_loaded_after_all_scores_generated": True,
                 "expected_totals": EXPECTED_TOTALS,
                 "observed_totals": candidate_totals,
+                "reference_recovery_csv": str(reference_recovery_csv),
+                "previous_per_case_match": bool(previous_comparison["match"]),
+                "fixed_recall_evaluation": {
+                    "rule": "offline best precision at attainable recall >= target; tie highest threshold",
+                    "candidate_recall_targets": list(CANDIDATE_RECALLS),
+                    "total_fn_recovery_recall_targets": list(TOTAL_FN_RECALLS),
+                    "threshold_reuse_for_training": False,
+                },
                 "threshold_search": False,
             },
             ensure_ascii=False,
