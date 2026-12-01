@@ -1,0 +1,26 @@
+# P3a multi-view foreground recovery upper-bound analysis
+
+No training, threshold search, or model update was performed. Candidate regions use only cached frozen-source predictions; GT is read after candidate and P3a mask construction for offline evaluation.
+
+- Cases: 101
+- Supplemental inference cases: 0
+- Binarization threshold: 0.5
+- Image views: 10; Prompt views: 4
+
+## All-101 headline results
+
+| Aggregation | Original Dice | All Union Dice | Candidate Precision | FN Coverage | Oracle Recovery Dice |
+|---|---:|---:|---:|---:|---:|
+| case_macro | 0.338157 | 0.309228 | 0.184196 | 0.342997 | 0.427883 |
+| voxel_micro | 0.627761 | 0.442234 | 0.070208 | 0.214796 | 0.684532 |
+
+## Denominator-zero conventions
+
+For empty GT and empty prediction, Dice/Precision/Recall are 1. If GT is nonempty and prediction is empty, Dice and Precision are 0. Recall is 1 when GT is empty. Candidate Precision and FN Coverage are NaN when their candidate or original-FN denominator is zero; macro averages exclude NaN and report finite/zero-denominator case counts in `summary_long.csv`. Micro values pool voxel counts before division.
+
+## Outputs
+
+- `per_case_recovery.csv`: complete per-case counts and metrics.
+- `summary_long.csv`: macro and micro group summaries.
+- `figures/`: union performance, recovery, and P3a split plots.
+- `fixed_p3a_masks/`: fixed masks rebuilt from the existing source and PE caches.
