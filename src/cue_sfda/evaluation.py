@@ -92,6 +92,10 @@ def evaluate(
             ground_truth,
             spacing=tuple(float(value) for value in properties.get("spacing", (1.0, 1.0, 1.0))),
         )
+        spacing = tuple(
+            float(value) for value in properties.get("spacing", (1.0, 1.0, 1.0))
+        )
+        voxel_volume_mm3 = float(np.prod(spacing))
         if save_predictions:
             prediction_path = prediction_dir / case.name
             reader.write_seg(
@@ -103,6 +107,8 @@ def evaluate(
             "case": case.name,
             **metrics,
             "predicted_voxels": int(prediction.sum()),
+            "predicted_volume_mm3": float(prediction.sum()) * voxel_volume_mm3,
+            "empty_prediction": int(not prediction.any()),
             "ground_truth_voxels": int(ground_truth.sum()),
         }
         if source_prediction is not None:
@@ -138,6 +144,12 @@ def evaluate(
         "mean_iou": float(np.mean([row["iou"] for row in rows])),
         "mean_precision": float(np.mean([row["precision"] for row in rows])),
         "mean_recall": float(np.mean([row["recall"] for row in rows])),
+        "mean_predicted_volume_mm3": float(
+            np.mean([row["predicted_volume_mm3"] for row in rows])
+        ),
+        "empty_prediction_cases": int(
+            sum(int(row["empty_prediction"]) for row in rows)
+        ),
         "mean_hd95": float(np.mean([row["hd95"] for row in rows])),
         "mean_asd": float(np.mean([row["asd"] for row in rows])),
         "num_cases": len(rows),

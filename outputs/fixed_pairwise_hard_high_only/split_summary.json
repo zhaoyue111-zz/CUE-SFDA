@@ -1,0 +1,14 @@
+{
+  "benchmark_scores_csv": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_uncertainty/stage1_image_level/fusion_weight_ablation/per_case_scores.csv",
+  "metric": "I1_Pairwise_Hard",
+  "image_weight": 0.4,
+  "prompt_weight": 0.6,
+  "empty_prediction_rule": "gated confidence=0; historical rank/top59 preserved",
+  "partition_recomputed_during_training": false,
+  "high_count": 59,
+  "low_count": 42,
+  "evaluation_count": 101,
+  "all_count": 101,
+  "training_cases": "High only",
+  "evaluation_cases": "complete 101-case training split"
+}

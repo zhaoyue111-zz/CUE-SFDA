@@ -97,6 +97,13 @@ def validate_config(config: dict[str, Any]) -> None:
         raise ValueError("method.high_pseudo_target must be source or prompt_consensus")
     if high_pseudo_target == "prompt_consensus" and dynamic_mode != "dynamic_hard":
         raise ValueError("prompt_consensus High targets require the Dynamic-hard cache")
+    high_pseudo_refinement = str(
+        config["method"].get("high_pseudo_refinement", "affinity_random_walk")
+    )
+    if high_pseudo_refinement not in {"affinity_random_walk", "none"}:
+        raise ValueError(
+            "method.high_pseudo_refinement must be affinity_random_walk or none"
+        )
     tile_step_size = float(config["train"].get("tile_step_size", 0.5))
     if not 0.0 < tile_step_size <= 1.0:
         raise ValueError("train.tile_step_size must be in (0, 1]")

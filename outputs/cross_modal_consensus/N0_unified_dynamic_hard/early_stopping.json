@@ -1,9 +1,0 @@
-{
-  "best_dice": 0.28346654998320786,
-  "best_iteration": 0,
-  "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/cross_modal_consensus/N0_unified_dynamic_hard/checkpoints/best_iteration_000000_dice_0.283467.pt",
-  "patience_counter": 0,
-  "early_stopping_patience": 10,
-  "stop_iteration": null,
-  "stop_reason": null
-}

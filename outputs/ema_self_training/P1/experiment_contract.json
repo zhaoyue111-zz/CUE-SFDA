@@ -1,0 +1,14 @@
+{
+  "training_sampling": "uniform over all 101 training cases",
+  "routing_used_for_training": false,
+  "high": 59,
+  "low": 42,
+  "test": 44,
+  "all": 145,
+  "teacher_student_initialization": "same original VoxTell + identical LoRA initialization",
+  "shared_frozen_backbone": true,
+  "teacher_trainable": false,
+  "pixel_pe_refresh": false,
+  "early_stopping_metric": "Student All-145 mean Dice",
+  "early_stopping_patience_iterations": 500
+}

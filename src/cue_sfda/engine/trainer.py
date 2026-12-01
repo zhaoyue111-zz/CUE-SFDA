@@ -2444,7 +2444,13 @@ class CUETrainer:
         teacher_image = image
         self.model.eval()
         with torch.no_grad():
-            need_random_walk = self.liver_experiment != "E0"
+            high_pseudo_refinement = str(
+                method_config.get("high_pseudo_refinement", "affinity_random_walk")
+            )
+            need_random_walk = (
+                self.liver_experiment != "E0"
+                and high_pseudo_refinement == "affinity_random_walk"
+            )
             with lora_disabled(self.model):
                 with self._autocast():
                     teacher_result = self.model(
@@ -2467,8 +2473,9 @@ class CUETrainer:
             else:
                 teacher_probability = source_probability
             raw_voxels = int((teacher_probability >= threshold).sum().item())
-            if self.liver_experiment == "E0":
-                # E0 is deliberately the fixed-source soft target ablation.
+            if self.liver_experiment == "E0" or high_pseudo_refinement == "none":
+                # E0 and the explicit no-refinement ablation both supervise
+                # directly from the frozen source probability.
                 refined = teacher_probability
             else:
                 propagated = affinity_random_walk(
