@@ -94,6 +94,8 @@ train:
   validation_every: 60
   weight_decay: 0.0001
 foreground_recovery:
+  zero_shot_train_metrics_csv: outputs/fixed_pairwise_hard_high_only/evaluations/iteration_000000/metrics_per_case.csv
+  zero_shot_test_metrics_csv: analysis/hierarchical_dynamic/validation_per_case.csv
   feature_dir: outputs/foreground_recovery/M1b/features
   feature_chunk_size: 4096
   prompts:

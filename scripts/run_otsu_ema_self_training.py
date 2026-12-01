@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import shutil
 import sys
 from pathlib import Path
 
@@ -45,8 +46,19 @@ def main() -> None:
     ):
         if settings.get(key):
             settings[key] = _resolve(ROOT, settings[key])
+    recovery = config.get("foreground_recovery", {})
+    for key in ("shared_feature_dir", "zero_shot_train_metrics_csv", "zero_shot_test_metrics_csv"):
+        if recovery.get(key):
+            recovery[key] = _resolve(ROOT, recovery[key])
 
     output_dir = Path(config["experiment"]["output_dir"])
+    if config["otsu_self_training"]["variant"] == "M4":
+        benchmark_prompt_cache = ROOT / "analysis/p3a_single_augmentation_20261201/benchmark/prompt_cache_fp16"
+        if benchmark_prompt_cache.is_dir():
+            prompt_cache = output_dir / "prompt_cache"
+            prompt_cache.mkdir(parents=True, exist_ok=True)
+            for cached_prompt in benchmark_prompt_cache.glob("*.pt"):
+                shutil.copy2(cached_prompt, prompt_cache / cached_prompt.name)
     logger = configure_logging(output_dir)
     seed_everything(int(config["experiment"]["seed"]))
     train_cases, test_cases = load_split(

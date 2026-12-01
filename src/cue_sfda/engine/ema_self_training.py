@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import random
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
@@ -33,10 +34,14 @@ def _write_csv(path: Path, rows: list[dict]) -> None:
     if not rows:
         raise ValueError(f"Refusing to write empty CSV: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="", encoding="utf-8") as handle:
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    with temporary.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+        handle.flush()
+        os.fsync(handle.fileno())
+    temporary.replace(path)
 
 
 class SharedBackboneEMATeacher:
@@ -308,6 +313,10 @@ class EMASelfTrainingExperiment:
                 "sampler": self.generator.get_state(),
                 "view": self.views.generator.get_state(),
                 "view_python": self.views.python_generator.getstate(),
+                "prompt": (
+                    self.prompt_generator.get_state()
+                    if hasattr(self, "prompt_generator") else None
+                ),
                 "python": random.getstate(),
                 "numpy": np.random.get_state(),
                 "torch": torch.get_rng_state(),

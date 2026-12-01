@@ -4,6 +4,26 @@ import torch
 import torch.nn.functional as F
 
 
+class _BCEValueWithStableLogitGradient(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, logits: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+        probability = torch.sigmoid(logits.float())
+        target = target.float()
+        ctx.save_for_backward(probability, target)
+        return F.binary_cross_entropy(
+            probability.clamp(1e-6, 1.0 - 1e-6),
+            target,
+            reduction="none",
+        )
+
+    @staticmethod
+    def backward(ctx, grad_output: torch.Tensor):
+        probability, target = ctx.saved_tensors
+        # Exact BCE-with-logits derivative, including regions where the forward
+        # probability clamp would otherwise sever all gradients.
+        return grad_output * (probability - target), None
+
+
 def masked_binary_cross_entropy(
     probability: torch.Tensor,
     target: torch.Tensor,
@@ -42,6 +62,27 @@ def balanced_masked_binary_cross_entropy(
     return torch.stack(terms).mean()
 
 
+def balanced_masked_binary_cross_entropy_from_logits(
+    logits: torch.Tensor,
+    target: torch.Tensor,
+    weight: torch.Tensor,
+    threshold: float = 0.5,
+) -> torch.Tensor:
+    """Same forward value as the probability BCE with a stable logit gradient."""
+    elementwise = _BCEValueWithStableLogitGradient.apply(logits.float(), target.float())
+    weight = weight.float()
+    foreground = (target >= float(threshold)).float() * weight
+    background = (target < float(threshold)).float() * weight
+    terms = []
+    if bool(foreground.sum() > 0):
+        terms.append((elementwise * foreground).sum() / foreground.sum())
+    if bool(background.sum() > 0):
+        terms.append((elementwise * background).sum() / background.sum())
+    if not terms:
+        return elementwise.sum() * 0.0
+    return torch.stack(terms).mean()
+
+
 def balanced_masked_one_sided_candidate_bce(
     probability: torch.Tensor,
     target: torch.Tensor,
@@ -49,31 +90,44 @@ def balanced_masked_one_sided_candidate_bce(
     candidate: torch.Tensor,
     soft_foreground_lower_bound: torch.Tensor,
     threshold: float = 0.5,
+    logits: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    """P3a balanced reliable BCE plus positive-only candidate constraints.
+    """P3a balanced BCE and fixed equal-weight one-sided probability constraint.
 
-    Reliable foreground/background each contribute equal normalized mass when
-    both exist. Candidate mass is the sum of its soft lower bounds. If there is
-    no positive candidate evidence, this exactly reduces to balanced masked BCE.
+    Each term is independently normalized. Duplicating candidate voxels cannot
+    increase the candidate term's scale. With no positive lower-bound evidence,
+    the result is exactly the P3a balanced BCE on the supplied reliable mask.
     """
-    probability = probability.float().clamp(1e-6, 1.0 - 1e-6)
-    target = target.float()
-    reliable = reliable_weight.float().clamp_min(0.0)
+    reliable_bce = (
+        balanced_masked_binary_cross_entropy_from_logits(
+            logits, target, reliable_weight, threshold=threshold
+        )
+        if logits is not None else balanced_masked_binary_cross_entropy(
+            probability, target, reliable_weight, threshold=threshold
+        )
+    )
     lower = soft_foreground_lower_bound.float().clamp_min(0.0)
-    candidate_weight = candidate.float() * (lower > 0).float()
-    elementwise = F.binary_cross_entropy(probability, target, reduction="none")
-    fg = reliable * (target >= float(threshold)).float()
-    bg = reliable * (target < float(threshold)).float()
-    balanced_weight = torch.zeros_like(reliable)
-    has_fg, has_bg = bool(fg.sum() > 0), bool(bg.sum() > 0)
-    if has_fg:
-        balanced_weight += 0.5 * fg / fg.sum()
-    if has_bg:
-        balanced_weight += (0.5 if has_fg else 1.0) * bg / bg.sum()
-    numerator = (elementwise * balanced_weight).sum()
-    numerator += (-lower * torch.log(probability) * candidate_weight).sum()
-    denominator = balanced_weight.sum() + (lower * candidate_weight).sum()
-    return numerator / denominator.clamp_min(1.0)
+    valid = candidate.bool() & (lower > 0)
+    if not bool(valid.any()):
+        return reliable_bce
+    constraint = torch.relu(lower[valid] - probability.float()[valid]).square().mean()
+    return 0.5 * reliable_bce + 0.5 * constraint
+
+
+def cross_prompt_recovery_supervision(
+    p3a_reliable: torch.Tensor,
+    prompt_prediction: torch.Tensor,
+    source_label: torch.Tensor,
+    recovered: torch.Tensor,
+    teacher_target: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Return M4 shared agreement plus prompt-specific recovered supervision."""
+    shared = p3a_reliable.float() * (prompt_prediction.bool() == source_label.bool()).float()
+    recovered = recovered.bool()
+    final_weight = torch.maximum(shared, recovered.float())
+    final_target = torch.where(recovered, torch.ones_like(teacher_target), teacher_target)
+    # Caller applies the original minimum-pseudo-foreground gate to this count.
+    return final_weight, final_target
 
 
 def masked_soft_dice_loss(

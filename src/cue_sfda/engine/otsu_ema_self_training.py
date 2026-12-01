@@ -18,7 +18,7 @@ from cue_sfda.engine.ema_self_training import (
     _write_csv,
 )
 from cue_sfda.engine.high_only_fixed import load_pairwise_hard_partition
-from cue_sfda.evaluation import binary_metrics, evaluate
+from cue_sfda.evaluation import evaluate
 from cue_sfda.high_selection.amp import scaler_will_skip_step
 from cue_sfda.utils import save_json
 from cue_sfda.modeling.lora import load_lora_state_dict
@@ -50,6 +50,8 @@ def _restore_checkpoint(experiment, path: Path) -> int:
         experiment.views.generator.set_state(rng["view"])
     if "view_python" in rng:
         experiment.views.python_generator.setstate(rng["view_python"])
+    if "prompt" in rng and rng["prompt"] is not None and hasattr(experiment, "prompt_generator"):
+        experiment.prompt_generator.set_state(rng["prompt"])
     if "python" in rng:
         random.setstate(rng["python"])
     if "numpy" in rng:
@@ -117,26 +119,42 @@ def _load_source_probability(
     return np.clip(probability, 0.0, 1.0), metadata
 
 
-def _source_dice_bucket(config: dict, cases: list[CaseRecord], gt_path: str | Path) -> dict[str, str]:
-    """Fixed post-hoc strata from frozen Original predictions and GT."""
-    settings = config["otsu_self_training"]
-    probability_dir = Path(settings["source_probability_dir"]).expanduser().resolve()
-    gt_root = Path(gt_path).expanduser().resolve()
-    reader = NibabelIOWithReorient()
-    groups = {}
-    for case in cases:
-        probability, _ = _load_source_probability(probability_dir, case)
-        image, _ = reader.read_images([str(case.image_path)])
-        label, _ = reader.read_seg(str(gt_root / case.name))
-        _, cropped_label, _ = crop_to_nonzero(image.astype(np.float32, copy=False), label)
-        truth = np.squeeze(cropped_label) == int(config["evaluation"]["label_value"])
-        prediction = probability >= float(config["evaluation"].get("threshold", 0.5))
-        if truth.shape != prediction.shape:
-            raise ValueError(f"Source/GT ROI mismatch while forming fixed strata: {case.name}")
-        dice, _ = binary_metrics(prediction, truth)
+def _source_dice_bucket(config: dict, cases: list[CaseRecord]) -> dict[str, str]:
+    """Load the historical zero-shot per-case strata; never read multiview test caches."""
+    settings = config.get("foreground_recovery", {})
+    paths = (
+        Path(settings["zero_shot_train_metrics_csv"]).expanduser().resolve(),
+        Path(settings["zero_shot_test_metrics_csv"]).expanduser().resolve(),
+    )
+    dice_by_case: dict[str, float] = {}
+    for source_index, path in enumerate(paths):
+        if not path.is_file():
+            raise FileNotFoundError(f"Historical zero-shot metrics missing: {path}")
+        with path.open("r", newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        if source_index == 1 and rows and "experiment" in rows[0]:
+            rows = [row for row in rows if row.get("experiment") == "Zero-shot"]
+        for row in rows:
+            case_id = str(row.get("case", row.get("case_id", "")))
+            if not case_id:
+                continue
+            try:
+                dice = float(row.get("dice", row.get("initial_zero_shot_dice", "nan")))
+            except (TypeError, ValueError):
+                continue
+            if case_id in dice_by_case and not np.isclose(dice_by_case[case_id], dice):
+                raise ValueError(f"Conflicting historical zero-shot Dice for {case_id}")
+            dice_by_case[case_id] = dice
+    expected = {case.name for case in cases}
+    missing = sorted(expected - set(dice_by_case))
+    if missing:
+        raise ValueError(f"Historical zero-shot Dice missing {len(missing)} cases: {missing[:5]}")
+    result = {}
+    for case_id in expected:
+        dice = dice_by_case[case_id]
         bucket = "dice_0_0.1" if dice < 0.1 else ("dice_0.1_0.5" if dice < 0.5 else "dice_0.5_plus")
-        groups[case.name] = bucket
-    return groups
+        result[case_id] = bucket
+    return result
 
 
 def build_fixed_otsu_masks(
@@ -297,6 +315,7 @@ class FixedRecoverySupervision(FixedOtsuReliability):
             self.memory = payload["weight"].astype(np.float32, copy=False)
             self.selected = payload["selected"].astype(bool, copy=False)
             self.candidate = payload["candidate"].astype(bool, copy=False)
+            self.reliable = payload["reliable"].astype(bool, copy=False)
             self.lower = payload["lower"].astype(np.float32, copy=False)
             self.prompt_binary = payload["prompt_binary"].astype(bool, copy=False)
             self.original_binary = payload["original_binary"].astype(bool, copy=False)
@@ -321,6 +340,9 @@ class FixedRecoverySupervision(FixedOtsuReliability):
 
     def candidate_patch(self, case, slicer, device):
         return self._boolean_patch(self.candidate, case, slicer, device)
+
+    def reliable_patch(self, case, slicer, device):
+        return self._boolean_patch(self.reliable, case, slicer, device)
 
     def lower_patch(self, case, slicer, device):
         self._load(case)
@@ -361,7 +383,7 @@ class OtsuEMASelfTrainingExperiment(EMASelfTrainingExperiment):
         if self.variant == "M4":
             if not getattr(self, "prompt_embeddings", None):
                 raise RuntimeError("M4 requires all four fixed prompt embeddings")
-            prompt_index = int(torch.randint(4, (1,), generator=self.generator).item())
+            prompt_index = int(torch.randint(4, (1,), generator=self.prompt_generator).item())
             self.active_student_embedding = self.prompt_embeddings[prompt_index]
         else:
             self.active_student_embedding = self.embedding
@@ -384,14 +406,23 @@ class OtsuEMASelfTrainingExperiment(EMASelfTrainingExperiment):
         selected_image_only_voxels = 0
         selected_prompt_only_voxels = 0
         selected_both_voxels = 0
+        student_probability_min = float("inf")
+        student_probability_max = float("-inf")
+        student_logit_min = float("inf")
+        student_logit_max = float("-inf")
+        removed_background_voxels = 0
+        positive_candidate_voxels = 0
+        background_only_dice_patches = 0
+        prompt_recovered_voxels = [0, 0, 0, 0]
         threshold = float(self.config["method"]["probability_threshold"])
         minimum = int(self.config["method"]["min_pseudo_foreground_voxels"])
         bce_weight = float(self.config["train"]["high_bce_weight"])
         dice_weight = float(self.config["train"]["high_dice_weight"])
 
         from cue_sfda.method.losses import (
-            balanced_masked_binary_cross_entropy,
+            balanced_masked_binary_cross_entropy_from_logits,
             balanced_masked_one_sided_candidate_bce,
+            cross_prompt_recovery_supervision,
             masked_soft_dice_loss,
         )
 
@@ -427,31 +458,48 @@ class OtsuEMASelfTrainingExperiment(EMASelfTrainingExperiment):
                 candidate = torch.zeros_like(target, dtype=torch.bool)
             if recovered.shape != target.shape or candidate.shape != target.shape:
                 raise ValueError(f"Candidate mask/target shape mismatch for {case.name}")
-            if self.variant in {"M1a", "M1b", "M2", "M3", "M4"}:
+            if self.variant in {"M1a", "M1b", "M2", "M3"}:
                 target = torch.where(recovered, torch.ones_like(target), target)
             if self.variant == "M4":
+                p3a_reliable = self.pe.reliable_patch(case, slicer, self.device).float()
                 prompt_prediction = self.pe.prompt_patch(
                     case, slicer, self.device, prompt_index
                 )
                 source_label = self.pe.original_patch(case, slicer, self.device)
-                # Non-standard prompt disagreement with reliable source labels
-                # remains unknown instead of becoming forced consistency.
-                weight = weight * (prompt_prediction == source_label).float()
+                weight, target = cross_prompt_recovery_supervision(
+                    p3a_reliable, prompt_prediction, source_label, recovered, target
+                )
             selected_foreground = int(
-                (((target >= threshold) & (weight > 0)) | recovered).sum().item()
+                ((target >= threshold) & (weight > 0)).sum().item()
             )
             lower_bound = None
+            positive_here = 0
+            removed_background_here = 0
             if self.variant == "M5":
                 lower_bound = self.pe.lower_patch(case, slicer, self.device).float()
-                selected_foreground += int(
-                    ((lower_bound > 0) & candidate).sum().item()
+                positive_here = int(((lower_bound > 0) & candidate).sum().item())
+                selected_foreground += positive_here
+                p3a_reliable = self.pe.reliable_patch(case, slicer, self.device)
+                source_label = self.pe.original_patch(case, slicer, self.device)
+                removed_background_here = int(
+                    (p3a_reliable & ~source_label & candidate).sum().item()
                 )
             selected_foreground_voxels += selected_foreground
             if selected_foreground < minimum:
                 # Skip the whole patch. Background-only supervision is forbidden.
                 continue
 
-            new_supervision_voxels += int(recovered.sum().item())
+            new_supervision_voxels += (
+                positive_here if self.variant == "M5" else int(recovered.sum().item())
+            )
+            if self.variant == "M5" and not bool(
+                ((target >= threshold) & (weight > 0)).any()
+            ):
+                background_only_dice_patches += 1
+            positive_candidate_voxels += positive_here
+            removed_background_voxels += removed_background_here
+            if prompt_index is not None:
+                prompt_recovered_voxels[prompt_index] += int(recovered.sum().item())
             if hasattr(self.pe, "source_patch"):
                 selected_image_only_voxels += int(
                     (recovered & self.pe.source_patch("image_only", case, slicer, self.device)).sum().item()
@@ -471,19 +519,29 @@ class OtsuEMASelfTrainingExperiment(EMASelfTrainingExperiment):
                 student_logits = self.model(
                     student_view.image, self.active_student_embedding
                 )
-            student_probability = student_view.align(
-                torch.sigmoid(student_logits.float())
+            student_logit_min = min(student_logit_min, float(student_logits.detach().min()))
+            student_logit_max = max(student_logit_max, float(student_logits.detach().max()))
+            aligned_student_logits = student_view.align(student_logits.float())
+            student_probability = torch.sigmoid(aligned_student_logits)
+            student_probability_min = min(
+                student_probability_min, float(student_probability.detach().min())
+            )
+            student_probability_max = max(
+                student_probability_max, float(student_probability.detach().max())
             )
             if self.variant == "M5":
                 bce = balanced_masked_one_sided_candidate_bce(
                     student_probability, target, weight, candidate,
                     lower_bound, threshold=threshold,
+                    logits=aligned_student_logits,
                 )
             else:
-                bce = balanced_masked_binary_cross_entropy(
-                    student_probability, target, weight, threshold=threshold
+                bce = balanced_masked_binary_cross_entropy_from_logits(
+                    aligned_student_logits, target, weight, threshold=threshold
                 )
             dice = masked_soft_dice_loss(student_probability, target, weight)
+            # In M5, weight excludes C, so background-only Dice never treats
+            # unknown candidate voxels as negatives or conflicts with their hinge.
             loss = bce_weight * bce + dice_weight * dice
             if not torch.isfinite(loss):
                 raise FloatingPointError(
@@ -502,7 +560,7 @@ class OtsuEMASelfTrainingExperiment(EMASelfTrainingExperiment):
             for parameter in self.runtime.trainable_parameters:
                 if parameter.grad is not None:
                     parameter.grad.div_(effective_patches)
-            torch.nn.utils.clip_grad_norm_(
+            grad_norm = torch.nn.utils.clip_grad_norm_(
                 self.runtime.trainable_parameters,
                 float(self.config["train"]["max_grad_norm"]),
             )
@@ -512,6 +570,7 @@ class OtsuEMASelfTrainingExperiment(EMASelfTrainingExperiment):
             step_executed = not will_skip
         else:
             self.optimizer.zero_grad(set_to_none=True)
+            grad_norm = torch.tensor(0.0)
         self.model.train(was_training)
 
         ema_updated = False
@@ -521,6 +580,10 @@ class OtsuEMASelfTrainingExperiment(EMASelfTrainingExperiment):
                 self.teacher.update()
                 ema_updated = True
         denominator = max(effective_patches, 1)
+        prompt_names = getattr(
+            self, "prompt_names",
+            ["prompt_0", "prompt_1", "prompt_2", "prompt_3"],
+        )
         return {
             "case_id": case.name,
             "partner_case_id": partner.name,
@@ -531,13 +594,29 @@ class OtsuEMASelfTrainingExperiment(EMASelfTrainingExperiment):
             "balanced_bce": bce_sum / denominator,
             "dice_loss": dice_sum / denominator,
             "mean_reliability": reliability_sum / denominator,
+            "student_probability_min": student_probability_min if np.isfinite(student_probability_min) else float("nan"),
+            "student_probability_max": student_probability_max if np.isfinite(student_probability_max) else float("nan"),
+            "student_logit_min": student_logit_min if np.isfinite(student_logit_min) else float("nan"),
+            "student_logit_max": student_logit_max if np.isfinite(student_logit_max) else float("nan"),
+            "gradient_norm_before_clipping": float(grad_norm),
             "raw_foreground_voxels": raw_foreground_voxels,
             "selected_foreground_voxels": selected_foreground_voxels,
             "new_supervision_voxels": new_supervision_voxels,
+            "removed_background_supervision_voxels": removed_background_voxels,
+            "positive_lower_bound_voxels": positive_candidate_voxels,
+            "background_only_dice_patches": background_only_dice_patches,
+            "candidate_voxels_in_dice": 0 if self.variant == "M5" else -1,
             "selected_image_only_voxels": selected_image_only_voxels,
             "selected_prompt_only_voxels": selected_prompt_only_voxels,
             "selected_both_supported_voxels": selected_both_voxels,
             "student_prompt_index": -1 if prompt_index is None else prompt_index,
+            "student_prompt": (
+                "" if prompt_index is None else prompt_names[prompt_index]
+            ),
+            **{
+                f"recovered_prompt_{prompt_names[index]}_voxels": count
+                for index, count in enumerate(prompt_recovered_voxels)
+            },
             "optimizer_step_executed": int(step_executed),
             "successful_optimizer_steps": self.successful_steps,
             "ema_updated": int(ema_updated),
@@ -644,23 +723,39 @@ def run_otsu_ema_self_training(
 
         recovery_settings = config.get("foreground_recovery", {})
         if variant in {"M2", "M3"}:
-            feature_dir = output_root / "features"
+            feature_dir = Path(recovery_settings["shared_feature_dir"]).expanduser().resolve()
+            build_padded_recovery_cache(
+                config["otsu_self_training"]["source_probability_dir"],
+                config["otsu_self_training"]["pixel_pe_cache_dir"],
+                train_cases,
+                mask_dir,
+                variant,
+                feature_dir=feature_dir,
+                defer_spatial=True,
+            )
             extract_voxtell_spatial_features(
                 runtime, train_cases, config["data"]["patch_size"],
-                float(config["train"]["tile_step_size"]), feature_dir,
-                config["otsu_self_training"]["source_probability_dir"],
+                float(config["train"]["tile_step_size"]), feature_dir, mask_dir,
+                str(Path(config["model"]["model_dir"]) / "checkpoint_final.pth"),
             )
-        cache_rows = build_padded_recovery_cache(
-            config["otsu_self_training"]["source_probability_dir"],
-            config["otsu_self_training"]["pixel_pe_cache_dir"],
-            train_cases,
-            mask_dir,
-            variant,
-        )
+            cache_rows = build_padded_recovery_cache(
+                config["otsu_self_training"]["source_probability_dir"],
+                config["otsu_self_training"]["pixel_pe_cache_dir"],
+                train_cases, mask_dir, variant, feature_dir=feature_dir,
+            )
+            save_json(
+                {"shared_feature_dir": str(feature_dir), "source": "frozen_source_lora_disabled"},
+                output_root / "feature_cache_reference.json",
+            )
+        else:
+            cache_rows = build_padded_recovery_cache(
+                config["otsu_self_training"]["source_probability_dir"],
+                config["otsu_self_training"]["pixel_pe_cache_dir"],
+                train_cases, mask_dir, variant,
+            )
         _write_csv(output_root / "candidate_selection.csv", cache_rows)
         audit_selected_candidates_with_gt(
             config, train_cases, str(gt_path), str(mask_dir),
-            config["otsu_self_training"]["source_probability_dir"],
             str(output_root / "candidate_offline_gt_audit.csv"),
         )
     else:
@@ -675,7 +770,7 @@ def run_otsu_ema_self_training(
         prompt_weight=0.6,
     )
     all_cases = [*train_cases, *test_cases]
-    raw_dice_bins = _source_dice_bucket(config, all_cases, gt_path)
+    raw_dice_bins = _source_dice_bucket(config, all_cases)
     groups = {
         **{
             case.name: {route[case.name], "train", raw_dice_bins[case.name]}
@@ -718,6 +813,10 @@ def run_otsu_ema_self_training(
             load_prompt_embedding(config, prompt, output_root / "prompt_cache", runtime.device)
             for prompt in prompts
         ]
+        experiment.prompt_names = list(prompts)
+        experiment.prompt_generator = torch.Generator(device="cpu").manual_seed(
+            int(config["experiment"]["seed"]) + 1_000_003
+        )
     checkpoint_dir = output_root / "checkpoints"
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     training_rows: list[dict] = []
@@ -735,11 +834,36 @@ def run_otsu_ema_self_training(
         if (output_root / "metrics_per_case.csv").is_file():
             with (output_root / "metrics_per_case.csv").open(newline="", encoding="utf-8") as f:
                 per_case_rows = list(csv.DictReader(f))
+        training_rows = [
+            row for row in training_rows
+            if int(row.get("iteration", -1)) <= start_iteration
+        ]
+        summary_rows = [
+            row for row in summary_rows
+            if int(row.get("iteration", -1)) <= start_iteration
+        ]
+        per_case_rows = [
+            row for row in per_case_rows
+            if int(row.get("iteration", -1)) <= start_iteration
+        ]
+        if start_iteration > 0 and (
+            not training_rows or int(training_rows[-1]["iteration"]) != start_iteration
+        ):
+            raise RuntimeError(
+                f"Checkpoint/curve mismatch at iteration {start_iteration}; "
+                "refusing a non-deterministic resume"
+            )
         logger.info("resuming %s at iteration %d", variant, start_iteration)
     else:
         start_iteration = 0
 
     def run_evaluation(iteration: int) -> None:
+        summary_rows[:] = [
+            row for row in summary_rows if int(row.get("iteration", -1)) != iteration
+        ]
+        per_case_rows[:] = [
+            row for row in per_case_rows if int(row.get("iteration", -1)) != iteration
+        ]
         for role in ("student", "teacher"):
             prompts = config.get("foreground_recovery", {}).get("prompts", ["liver cancer"])
             embeddings = getattr(experiment, "prompt_embeddings", [runtime.embedding])
@@ -774,9 +898,17 @@ def run_otsu_ema_self_training(
         _write_csv(output_root / "metrics_summary.csv", summary_rows)
         _write_csv(output_root / "metrics_per_case.csv", per_case_rows)
 
+    def evaluation_complete(iteration: int) -> bool:
+        prompt_count = 4 if variant == "M4" else 1
+        expected = len(all_cases) * 2 * prompt_count
+        return sum(int(row.get("iteration", -1)) == iteration for row in per_case_rows) == expected
+
     if start_iteration == 0:
         experiment.save_checkpoint(checkpoint_dir / "iteration_000000.pt", 0)
         run_evaluation(0)
+    elif not evaluation_complete(start_iteration):
+        logger.info("rebuilding incomplete evaluation rows for iteration %d", start_iteration)
+        run_evaluation(start_iteration)
     experiment.model.train()
     total_iterations = int(config["method"]["iterations"])
     for iteration in range(start_iteration + 1, total_iterations + 1):

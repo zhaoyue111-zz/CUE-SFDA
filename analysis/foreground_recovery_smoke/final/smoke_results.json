@@ -1,0 +1,302 @@
+{
+  "methods": [
+    {
+      "method": "M0",
+      "case_id": "0017811498.nii.gz",
+      "scenario": "ordinary",
+      "elapsed_seconds": 13.880927724996582,
+      "gpu_peak_allocated_bytes": 6985486336,
+      "training_attempts": 3,
+      "cpu_maxrss_bytes": 17276010496,
+      "effective_patches": 6,
+      "optimizer_step_executed": 1,
+      "gradient_nonzero": true,
+      "gradient_finite": true,
+      "max_gradient": 0.21348299086093903,
+      "new_supervision_voxels": 0,
+      "selected_foreground_voxels": 129713,
+      "removed_background_supervision_voxels": 0,
+      "positive_lower_bound_voxels": 0,
+      "student_prompt": "",
+      "prompt_recovery_counts": {
+        "recovered_prompt_prompt_0_voxels": 0,
+        "recovered_prompt_prompt_1_voxels": 0,
+        "recovered_prompt_prompt_2_voxels": 0,
+        "recovered_prompt_prompt_3_voxels": 0
+      },
+      "loss": 5.56420652071635,
+      "d5_feature_audit": []
+    },
+    {
+      "method": "M1a",
+      "case_id": "0033498429.nii.gz",
+      "scenario": "empty_candidate",
+      "elapsed_seconds": 22.247348114964552,
+      "gpu_peak_allocated_bytes": 6986469376,
+      "training_attempts": 5,
+      "cpu_maxrss_bytes": 20951150592,
+      "effective_patches": 6,
+      "optimizer_step_executed": 1,
+      "gradient_nonzero": true,
+      "gradient_finite": true,
+      "max_gradient": 0.1264171600341797,
+      "new_supervision_voxels": 9152,
+      "selected_foreground_voxels": 9152,
+      "removed_background_supervision_voxels": 0,
+      "positive_lower_bound_voxels": 0,
+      "student_prompt": "",
+      "prompt_recovery_counts": {
+        "recovered_prompt_prompt_0_voxels": 0,
+        "recovered_prompt_prompt_1_voxels": 0,
+        "recovered_prompt_prompt_2_voxels": 0,
+        "recovered_prompt_prompt_3_voxels": 0
+      },
+      "loss": 7.907755533854167,
+      "d5_feature_audit": []
+    },
+    {
+      "method": "M1b",
+      "case_id": "0011295982.nii.gz",
+      "scenario": "candidate",
+      "elapsed_seconds": 26.6360793299973,
+      "gpu_peak_allocated_bytes": 6986469376,
+      "training_attempts": 6,
+      "cpu_maxrss_bytes": 20951150592,
+      "effective_patches": 6,
+      "optimizer_step_executed": 1,
+      "gradient_nonzero": true,
+      "gradient_finite": true,
+      "max_gradient": 0.048368290066719055,
+      "new_supervision_voxels": 25292,
+      "selected_foreground_voxels": 37172,
+      "removed_background_supervision_voxels": 0,
+      "positive_lower_bound_voxels": 0,
+      "student_prompt": "",
+      "prompt_recovery_counts": {
+        "recovered_prompt_prompt_0_voxels": 0,
+        "recovered_prompt_prompt_1_voxels": 0,
+        "recovered_prompt_prompt_2_voxels": 0,
+        "recovered_prompt_prompt_3_voxels": 0
+      },
+      "loss": 7.363937934239705,
+      "d5_feature_audit": []
+    },
+    {
+      "method": "M2",
+      "case_id": "0011295982.nii.gz",
+      "scenario": "missing_rf",
+      "elapsed_seconds": 26.71670180396177,
+      "gpu_peak_allocated_bytes": 6985601024,
+      "training_attempts": 6,
+      "cpu_maxrss_bytes": 20990312448,
+      "effective_patches": 6,
+      "optimizer_step_executed": 1,
+      "gradient_nonzero": true,
+      "gradient_finite": true,
+      "max_gradient": 0.048201147466897964,
+      "new_supervision_voxels": 16633,
+      "selected_foreground_voxels": 28513,
+      "removed_background_supervision_voxels": 0,
+      "positive_lower_bound_voxels": 0,
+      "student_prompt": "",
+      "prompt_recovery_counts": {
+        "recovered_prompt_prompt_0_voxels": 0,
+        "recovered_prompt_prompt_1_voxels": 0,
+        "recovered_prompt_prompt_2_voxels": 0,
+        "recovered_prompt_prompt_3_voxels": 0
+      },
+      "loss": 7.222482999165853,
+      "d5_feature_audit": [
+        {
+          "case_id": "0019218185.nii.gz",
+          "coordinate_mapping": "ROI voxel center -> padded tile coordinate -> normalized grid_sample align_corners=False",
+          "cpu_maxrss_bytes": 20990312448,
+          "feature": "d5_pre_head",
+          "feature_channels": 32,
+          "feature_grid_shape": [
+            192,
+            192,
+            192
+          ],
+          "gpu_peak_allocated_bytes": 5400135168,
+          "gpu_peak_reserved_bytes": 7306477568,
+          "lora": "disabled_frozen_source",
+          "roi_slicer": [
+            [
+              83,
+              108
+            ],
+            [
+              0,
+              297
+            ],
+            [
+              0,
+              380
+            ]
+          ],
+          "sampled_feature_vectors": 5329,
+          "source_model_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+          "text_conditioned": true
+        },
+        {
+          "case_id": "0011295982.nii.gz",
+          "coordinate_mapping": "ROI voxel center -> padded tile coordinate -> normalized grid_sample align_corners=False",
+          "cpu_maxrss_bytes": 20990312448,
+          "feature": "d5_pre_head",
+          "feature_channels": 32,
+          "feature_grid_shape": [
+            192,
+            192,
+            192
+          ],
+          "gpu_peak_allocated_bytes": 5399143936,
+          "gpu_peak_reserved_bytes": 7306477568,
+          "lora": "disabled_frozen_source",
+          "roi_slicer": [
+            [
+              83,
+              108
+            ],
+            [
+              0,
+              298
+            ],
+            [
+              0,
+              378
+            ]
+          ],
+          "sampled_feature_vectors": 25950,
+          "source_model_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+          "text_conditioned": true
+        }
+      ]
+    },
+    {
+      "method": "M3",
+      "case_id": "0011295982.nii.gz",
+      "scenario": "valid_spatial",
+      "elapsed_seconds": 26.758161384961568,
+      "gpu_peak_allocated_bytes": 6986469376,
+      "training_attempts": 6,
+      "cpu_maxrss_bytes": 20990312448,
+      "effective_patches": 6,
+      "optimizer_step_executed": 1,
+      "gradient_nonzero": true,
+      "gradient_finite": true,
+      "max_gradient": 0.0477113351225853,
+      "new_supervision_voxels": 897,
+      "selected_foreground_voxels": 12777,
+      "removed_background_supervision_voxels": 0,
+      "positive_lower_bound_voxels": 0,
+      "student_prompt": "",
+      "prompt_recovery_counts": {
+        "recovered_prompt_prompt_0_voxels": 0,
+        "recovered_prompt_prompt_1_voxels": 0,
+        "recovered_prompt_prompt_2_voxels": 0,
+        "recovered_prompt_prompt_3_voxels": 0
+      },
+      "loss": 6.637910882631938,
+      "d5_feature_audit": [
+        {
+          "case_id": "0011295982.nii.gz",
+          "coordinate_mapping": "ROI voxel center -> padded tile coordinate -> normalized grid_sample align_corners=False",
+          "cpu_maxrss_bytes": 20990312448,
+          "feature": "d5_pre_head",
+          "feature_channels": 32,
+          "feature_grid_shape": [
+            192,
+            192,
+            192
+          ],
+          "gpu_peak_allocated_bytes": 5399143936,
+          "gpu_peak_reserved_bytes": 7306477568,
+          "lora": "disabled_frozen_source",
+          "roi_slicer": [
+            [
+              83,
+              108
+            ],
+            [
+              0,
+              298
+            ],
+            [
+              0,
+              378
+            ]
+          ],
+          "sampled_feature_vectors": 25950,
+          "source_model_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+          "text_conditioned": true
+        }
+      ]
+    },
+    {
+      "method": "M4",
+      "case_id": "0008006851.nii.gz",
+      "scenario": "m4",
+      "elapsed_seconds": 31.42397341807373,
+      "gpu_peak_allocated_bytes": 7026761728,
+      "training_attempts": 7,
+      "cpu_maxrss_bytes": 20990312448,
+      "effective_patches": 6,
+      "optimizer_step_executed": 1,
+      "gradient_nonzero": true,
+      "gradient_finite": true,
+      "max_gradient": 0.061028990894556046,
+      "new_supervision_voxels": 11415,
+      "selected_foreground_voxels": 31740,
+      "removed_background_supervision_voxels": 0,
+      "positive_lower_bound_voxels": 0,
+      "student_prompt": "liver cancer",
+      "prompt_recovery_counts": {
+        "recovered_prompt_liver cancer_voxels": 11415,
+        "recovered_prompt_liver tumor_voxels": 0,
+        "recovered_prompt_HCC_voxels": 0,
+        "recovered_prompt_hepatocellular carcinoma_voxels": 0
+      },
+      "loss": 3.7152476410071054,
+      "d5_feature_audit": []
+    },
+    {
+      "method": "M5",
+      "case_id": "0021127910.nii.gz",
+      "scenario": "m5",
+      "elapsed_seconds": 13.927266720915213,
+      "gpu_peak_allocated_bytes": 7028510720,
+      "training_attempts": 3,
+      "cpu_maxrss_bytes": 21122637824,
+      "effective_patches": 6,
+      "optimizer_step_executed": 1,
+      "gradient_nonzero": true,
+      "gradient_finite": true,
+      "max_gradient": 0.11048514395952225,
+      "new_supervision_voxels": 1533,
+      "selected_foreground_voxels": 18023,
+      "removed_background_supervision_voxels": 44357,
+      "positive_lower_bound_voxels": 1533,
+      "student_prompt": "",
+      "prompt_recovery_counts": {
+        "recovered_prompt_prompt_0_voxels": 0,
+        "recovered_prompt_prompt_1_voxels": 0,
+        "recovered_prompt_prompt_2_voxels": 0,
+        "recovered_prompt_prompt_3_voxels": 0
+      },
+      "loss": 1.9383088395309944,
+      "d5_feature_audit": []
+    }
+  ],
+  "scenarios_covered": [
+    "candidate",
+    "empty_candidate",
+    "m4",
+    "m5",
+    "missing_rf",
+    "ordinary",
+    "valid_spatial"
+  ],
+  "full_1000_iteration_runs_started": false,
+  "feature_cache_shared_between_m2_m3": true
+}

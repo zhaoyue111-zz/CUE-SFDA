@@ -12,6 +12,12 @@ import torch
 
 from cue_sfda.engine.otsu_ema_self_training import otsu_threshold
 
+ND_6 = np.zeros((3, 3, 3), dtype=bool)
+ND_6[1, 1, 1] = True
+ND_6[0, 1, 1] = ND_6[2, 1, 1] = True
+ND_6[1, 0, 1] = ND_6[1, 2, 1] = True
+ND_6[1, 1, 0] = ND_6[1, 1, 2] = True
+
 
 @dataclass
 class CandidateMasks:
@@ -128,12 +134,124 @@ def _normalise(features: np.ndarray) -> np.ndarray:
     return values / np.maximum(norms, 1e-8)
 
 
+def _deterministic_sample(coords: np.ndarray, count: int, shape: tuple[int, ...]) -> np.ndarray:
+    coords = np.asarray(coords, dtype=np.int64).reshape(-1, len(shape))
+    if count <= 0 or len(coords) == 0:
+        return coords[:0]
+    order = np.argsort(np.ravel_multi_index(coords.T, shape), kind="stable")
+    coords = coords[order]
+    if len(coords) <= count:
+        return coords
+    indices = np.floor(np.linspace(0, len(coords), num=count, endpoint=False)).astype(np.int64)
+    return coords[indices]
+
+
+def _sparse_feature_lookup(
+    cache_coords: np.ndarray,
+    cache_features: np.ndarray,
+    query_coords: np.ndarray,
+    shape: tuple[int, int, int],
+) -> np.ndarray:
+    cache_coords = np.asarray(cache_coords, dtype=np.int64).reshape(-1, 3)
+    cache_features = np.asarray(cache_features, dtype=np.float32)
+    query_coords = np.asarray(query_coords, dtype=np.int64).reshape(-1, 3)
+    if not len(query_coords):
+        return np.empty((0, cache_features.shape[-1]), dtype=np.float32)
+    cache_keys = np.ravel_multi_index(cache_coords.T, shape)
+    order = np.argsort(cache_keys, kind="stable")
+    cache_keys, cache_features = cache_keys[order], cache_features[order]
+    query_keys = np.ravel_multi_index(query_coords.T, shape)
+    positions = np.searchsorted(cache_keys, query_keys)
+    valid = positions < len(cache_keys)
+    valid[valid] &= cache_keys[positions[valid]] == query_keys[valid]
+    if not valid.all():
+        raise ValueError(f"Shared D5 feature cache misses {int((~valid).sum())} requested voxels")
+    return cache_features[positions]
+
+
+def _component_neighborhood(region: np.ndarray, radius: int = 5):
+    """Return a bounded local Euclidean neighborhood around one component."""
+    coords = np.argwhere(region)
+    shape = region.shape
+    lo = np.maximum(coords.min(axis=0) - int(radius), 0)
+    hi = np.minimum(coords.max(axis=0) + int(radius) + 1, shape)
+    sl = tuple(slice(int(a), int(b)) for a, b in zip(lo, hi))
+    from scipy.ndimage import distance_transform_edt
+
+    local_region = region[sl]
+    neighborhood = distance_transform_edt(~local_region) <= float(radius)
+    return sl, neighborhood
+
+
+def refine_spatial_candidates(
+    variant: str,
+    candidate: np.ndarray,
+    m1a_selected: np.ndarray,
+    reliable_foreground: np.ndarray,
+    reliable_background: np.ndarray,
+    feature_coords: np.ndarray,
+    feature_values: np.ndarray,
+    max_reference_vectors: int = 4096,
+    diagnostics: dict | None = None,
+) -> np.ndarray:
+    """Apply M2 visual NN or M3 constrained RW using sparse sampled D5 vectors."""
+    from scipy.ndimage import distance_transform_edt, label
+
+    c = np.asarray(candidate, dtype=bool)
+    selected = np.asarray(m1a_selected, dtype=bool) & c
+    rf = np.asarray(reliable_foreground, dtype=bool)
+    rb = np.asarray(reliable_background, dtype=bool)
+    shape = tuple(int(v) for v in c.shape)
+    if variant == "M3":
+        support = random_walker_candidate_support(
+            shape, c, rf, rb, (feature_coords, feature_values)
+        )
+        return selected & support
+    if variant != "M2":
+        raise ValueError(f"Expected M2/M3, got {variant}")
+    labels, count = label(c)
+    result = np.zeros(shape, dtype=bool)
+    if diagnostics is not None:
+        diagnostics.setdefault("reference_k_by_component", [])
+        diagnostics.setdefault("case_level_rf_fallback_components", 0)
+        diagnostics.setdefault("no_reference_components", 0)
+    for component_id in range(1, count + 1):
+        region = labels == component_id
+        if not np.any(region & selected):
+            continue
+        local_slices, neighborhood = _component_neighborhood(region, 5)
+        local_rf, local_rb = rf[local_slices], rb[local_slices]
+        lo = np.asarray([int(s.start) for s in local_slices])
+        fg_coords = np.argwhere(local_rf & neighborhood) + lo
+        if not len(fg_coords):
+            fg_coords = np.argwhere(rf)  # case-level RF fallback
+            if diagnostics is not None and len(fg_coords):
+                diagnostics["case_level_rf_fallback_components"] += 1
+        bg_coords = np.argwhere(local_rb & neighborhood) + lo
+        vector_count = min(len(fg_coords), len(bg_coords), int(max_reference_vectors))
+        if diagnostics is not None:
+            diagnostics["reference_k_by_component"].append(int(vector_count))
+        if vector_count < 1:
+            if diagnostics is not None:
+                diagnostics["no_reference_components"] += 1
+            continue
+        fg_coords = _deterministic_sample(fg_coords, vector_count, shape)
+        bg_coords = _deterministic_sample(bg_coords, vector_count, shape)
+        query_coords = np.argwhere(region & selected)
+        fg_vectors = _sparse_feature_lookup(feature_coords, feature_values, fg_coords, shape)
+        bg_vectors = _sparse_feature_lookup(feature_coords, feature_values, bg_coords, shape)
+        query_vectors = _sparse_feature_lookup(feature_coords, feature_values, query_coords, shape)
+        scores = visual_nearest_neighbor_score(query_vectors, fg_vectors, bg_vectors)
+        result[tuple(query_coords[scores > 0].T)] = True
+    return result
+
+
 def random_walker_candidate_support(
     shape: tuple[int, int, int],
     candidate: np.ndarray,
     foreground_seed: np.ndarray,
     background_seed: np.ndarray,
-    features: np.ndarray,
+    features: tuple[np.ndarray, np.ndarray],
     beta: float = 10.0,
 ) -> np.ndarray:
     """Sparse 6-neighbour graph propagation, solved independently per ROI.
@@ -142,32 +260,46 @@ def random_walker_candidate_support(
     fixed P3a foreground/background labels remain boundary conditions.
     """
     from scipy import sparse
+    from scipy.sparse.csgraph import connected_components
     from scipy.sparse.linalg import cg
-    from scipy.ndimage import label
+    from scipy.ndimage import binary_dilation, label
 
     c = np.asarray(candidate, dtype=bool)
     fg = np.asarray(foreground_seed, dtype=bool) & ~c
     bg = np.asarray(background_seed, dtype=bool) & ~c
-    feat = np.asarray(features, dtype=np.float32)
-    if feat.ndim != 4 or tuple(feat.shape[:3]) != tuple(shape):
-        raise ValueError("Random-walker features must be [D,H,W,C] and spatially aligned")
+    feature_coords = np.asarray(features[0], dtype=np.int64).reshape(-1, 3)
+    feature_values = np.asarray(features[1], dtype=np.float32)
+    if feature_values.ndim != 2 or len(feature_coords) != len(feature_values):
+        raise ValueError("Sparse D5 coordinates/features must have matching [N,3]/[N,C] shapes")
+    feature_keys = np.ravel_multi_index(feature_coords.T, shape)
+    order = np.argsort(feature_keys)
+    feature_keys, feature_values = feature_keys[order], feature_values[order]
+
+    def lookup(coords):
+        keys = np.ravel_multi_index(coords.T, shape)
+        positions = np.searchsorted(feature_keys, keys)
+        valid = positions < len(feature_keys)
+        valid[valid] &= feature_keys[positions[valid]] == keys[valid]
+        if not valid.all():
+            raise ValueError("Sparse D5 cache is missing graph-node features")
+        return feature_values[positions].copy()
     labels, ncomp = label(c)
     support = np.zeros(shape, dtype=bool)
     if not fg.any() or not bg.any() or ncomp == 0:
         return support
-    feat /= np.maximum(np.linalg.norm(feat, axis=-1, keepdims=True), 1e-8)
-    offsets = ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
+    # Direct face-adjacency is used throughout; no roll/wrap edges are possible.
     for comp_id in range(1, ncomp + 1):
         region = labels == comp_id
-        # Include one-voxel boundary shell so seeds become graph boundary nodes.
         coords = np.argwhere(region)
         if not len(coords):
             continue
         lo = np.maximum(coords.min(axis=0) - 1, 0)
         hi = np.minimum(coords.max(axis=0) + 2, shape)
         sl = tuple(slice(int(a), int(b)) for a, b in zip(lo, hi))
-        local_c, local_fg, local_bg = c[sl], fg[sl], bg[sl]
-        local_features = feat[sl]
+        local_c = region[sl]
+        shell = binary_dilation(local_c, structure=ND_6)
+        local_fg = fg[sl] & shell
+        local_bg = bg[sl] & shell
         domain = local_c | local_fg | local_bg
         points = np.argwhere(domain)
         if not len(points) or not local_fg.any() or not local_bg.any():
@@ -175,46 +307,56 @@ def random_walker_candidate_support(
         index = np.full(domain.shape, -1, dtype=np.int32)
         index[tuple(points.T)] = np.arange(len(points), dtype=np.int32)
         rows, cols, weights = [], [], []
-        for off in offsets:
-            shifted = np.roll(domain, off, axis=(0,1,2))
-            valid = domain & shifted
-            # Exclude wrap-around edges at local box boundaries.
-            for axis, delta in enumerate(off):
-                if delta == 1:
-                    edge = [slice(None)] * 3; edge[axis] = -1; valid[tuple(edge)] = False
-                elif delta == -1:
-                    edge = [slice(None)] * 3; edge[axis] = 0; valid[tuple(edge)] = False
-            a = np.argwhere(valid)
-            if not len(a):
+        for axis in range(3):
+            left = [slice(None)] * 3
+            right = [slice(None)] * 3
+            left[axis], right[axis] = slice(0, -1), slice(1, None)
+            left, right = tuple(left), tuple(right)
+            valid = domain[left] & domain[right]
+            a_local = np.argwhere(valid)
+            if not len(a_local):
                 continue
-            b = a + np.asarray(off)
-            fa = local_features[tuple(a.T)]
-            fb = local_features[tuple(b.T)]
+            a = a_local.copy()
+            b = a_local.copy()
+            b[:, axis] += 1
+            a_global = a + lo
+            b_global = b + lo
+            ida, idb = index[tuple(a.T)], index[tuple(b.T)]
+            if np.any(ida < 0) or np.any(idb < 0) or np.any(ida >= len(points)) or np.any(idb >= len(points)):
+                raise RuntimeError("Random-walker edge references a non-node index")
+            fa, fb = lookup(a_global), lookup(b_global)
+            fa /= np.maximum(np.linalg.norm(fa, axis=1, keepdims=True), 1e-8)
+            fb /= np.maximum(np.linalg.norm(fb, axis=1, keepdims=True), 1e-8)
             sim = np.sum(fa * fb, axis=1)
             w = np.exp(-float(beta) * np.maximum(0.0, 1.0 - sim)).astype(np.float64) + 1e-8
-            rows.extend(index[tuple(a.T)].tolist()); cols.extend(index[tuple(b.T)].tolist()); weights.extend(w.tolist())
+            rows.extend(ida.tolist()); cols.extend(idb.tolist()); weights.extend(w.tolist())
         graph = sparse.coo_matrix((weights, (rows, cols)), shape=(len(points), len(points))).tocsr()
         graph = (graph + graph.T) * 0.5
         degree = np.asarray(graph.sum(axis=1)).ravel()
         laplacian = sparse.diags(degree) - graph
         point_fg = local_fg[tuple(points.T)]
         point_bg = local_bg[tuple(points.T)]
-        fixed = point_fg | point_bg
-        unknown = ~fixed
-        if not point_fg.any() or not point_bg.any() or not unknown.any():
-            continue
-        fixed_ids = np.flatnonzero(fixed); unknown_ids = np.flatnonzero(unknown)
-        rhs = -(laplacian[unknown_ids][:, fixed_ids] @ point_fg[fixed_ids].astype(float))
-        matrix = laplacian[unknown_ids][:, unknown_ids].tocsr()
-        try:
-            solution, info = cg(matrix, rhs, rtol=1e-5, atol=1e-7, maxiter=1000)
-        except TypeError:
-            solution, info = cg(matrix, rhs, tol=1e-5, maxiter=1000)
-        if info != 0 or not np.isfinite(solution).all():
-            continue
         probability = np.zeros(len(points), dtype=np.float32)
-        probability[point_fg] = 1.0
-        probability[unknown_ids] = np.clip(solution, 0.0, 1.0)
+        graph_count, graph_labels = connected_components(graph, directed=False)
+        for graph_id in range(graph_count):
+            node_ids = np.flatnonzero(graph_labels == graph_id)
+            fg_ids = node_ids[point_fg[node_ids]]
+            bg_ids = node_ids[point_bg[node_ids]]
+            unknown_ids = node_ids[~(point_fg[node_ids] | point_bg[node_ids])]
+            # An unknown component is only solvable when it touches both classes.
+            if not len(fg_ids) or not len(bg_ids) or not len(unknown_ids):
+                continue
+            fixed_ids = np.concatenate((fg_ids, bg_ids))
+            matrix = laplacian[unknown_ids][:, unknown_ids].tocsr()
+            rhs = -(laplacian[unknown_ids][:, fg_ids] @ np.ones(len(fg_ids), dtype=np.float64))
+            try:
+                solution, info = cg(matrix, rhs, rtol=1e-5, atol=1e-7, maxiter=1000)
+            except TypeError:
+                solution, info = cg(matrix, rhs, tol=1e-5, maxiter=1000)
+            if info == 0 and np.isfinite(solution).all():
+                probability[unknown_ids] = np.clip(solution, 0.0, 1.0)
+                probability[fg_ids] = 1.0
+                probability[bg_ids] = 0.0
         recovered = (probability > 0.5) & local_c[tuple(points.T)]
         local_support = np.zeros(domain.shape, dtype=bool)
         local_support[tuple(points[recovered].T)] = True
@@ -229,11 +371,12 @@ def build_padded_recovery_cache(
     cases,
     output_dir: str,
     variant: str,
+    feature_dir: str | None = None,
+    defer_spatial: bool = False,
 ) -> list[dict]:
     """Create immutable per-case training masks in the P3a padded geometry."""
     import json
     from pathlib import Path
-    from scipy.ndimage import binary_dilation
 
     source_root, reliability_root = Path(probability_dir), Path(pe_dir)
     target_root = Path(output_dir)
@@ -244,8 +387,11 @@ def build_padded_recovery_cache(
         prob_path = source_root / f"{case_id}.npz"
         with np.load(prob_path, allow_pickle=False) as z:
             original = z["original"].astype(np.float32, copy=False).squeeze()
-            images, prompts = z["image_views"], z["prompt_views"]
             metadata = json.loads(str(z["metadata"].item()))
+            if variant == "M0":
+                images = prompts = None
+            else:
+                images, prompts = z["image_views"], z["prompt_views"]
         pe_path = reliability_root / f"{case_id}.npz"
         with np.load(pe_path, allow_pickle=False) as z:
             pe_key = "mask" if "mask" in z.files else "weight"
@@ -256,54 +402,37 @@ def build_padded_recovery_cache(
         bounds = metadata["roi_slicer"]
         roi = tuple(slice(int(pair[0]), int(pair[1])) for pair in bounds)
         reliability = pe[(0, *roi)] > 0
-        masks = build_multiview_candidates(original, images, prompts, reliability, variant)
+        if variant == "M0":
+            zeros = np.zeros(original.shape, dtype=bool)
+            masks = CandidateMasks(
+                zeros, zeros, zeros, zeros, zeros, np.zeros(original.shape, dtype=np.float32),
+                "baseline_no_candidates",
+            )
+            prompts = np.zeros((4, *original.shape), dtype=np.float32)
+        else:
+            masks = build_multiview_candidates(original, images, prompts, reliability, variant)
         base_foreground = original >= 0.5
-        neighbor_structure = np.zeros((3, 3, 3), dtype=bool)
-        neighbor_structure[1, 1, 1] = True
-        neighbor_structure[0, 1, 1] = neighbor_structure[2, 1, 1] = True
-        neighbor_structure[1, 0, 1] = neighbor_structure[1, 2, 1] = True
-        neighbor_structure[1, 1, 0] = neighbor_structure[1, 1, 2] = True
-        nearby = binary_dilation(masks.candidate, structure=neighbor_structure)
-        reliable_background = reliability & ~base_foreground & ~masks.candidate & nearby
+        reliable_background = reliability & ~base_foreground & ~masks.candidate
+        spatial_diagnostics = {}
         if variant in {"M1a", "M1b", "M2", "M3", "M4"}:
             selected = masks.selected.copy()
-            # M2/M3 are tightened by optional precomputed spatial cache files.
-            if variant in {"M2", "M3"}:
-                feature_root = Path(output_dir).parent / "features"
+            if variant in {"M2", "M3"} and not defer_spatial:
+                feature_root = Path(feature_dir or Path(output_dir).parent / "features")
                 feature_file = feature_root / f"{case_id}.npz"
                 if feature_file.is_file():
                     with np.load(feature_file, allow_pickle=False) as fz:
-                        feature = fz["features"].astype(np.float32, copy=False)
-                    if feature.shape[:3] != original.shape:
-                        raise ValueError(f"Feature/probability geometry mismatch for {case.name}")
-                    if variant == "M2":
-                        coords = np.argwhere(masks.selected)
-                        fg_coords = np.argwhere(reliability & base_foreground)
-                        bg_coords = np.argwhere(reliable_background)
-                        if len(fg_coords) and len(bg_coords) and len(coords):
-                            # Fixed deterministic stride caps the case-level feature banks.
-                            fg_coords = fg_coords[::max(1, len(fg_coords)//4096)][:4096]
-                            bg_coords = bg_coords[::max(1, len(bg_coords)//4096)][:4096]
-                            cf = feature[tuple(coords.T)]
-                            scores = visual_nearest_neighbor_score(
-                                cf, feature[tuple(fg_coords.T)], feature[tuple(bg_coords.T)]
-                            )
-                            selected[:] = False
-                            selected[tuple(coords[scores > 0].T)] = True
-                        else:
-                            selected[:] = False
-                    else:
-                        selected = selected & random_walker_candidate_support(
-                            original.shape, masks.candidate,
-                            reliability & base_foreground,
-                            reliable_background,
-                            feature,
-                        )
+                        feature_coords = fz["coords"].astype(np.int32, copy=False)
+                        feature_values = fz["features"].astype(np.float32, copy=False)
+                    selected = refine_spatial_candidates(
+                        variant, masks.candidate, masks.selected,
+                        reliability & base_foreground, reliable_background,
+                        feature_coords, feature_values, diagnostics=spatial_diagnostics,
+                    )
                 else:
                     raise FileNotFoundError(
                         f"Frozen D5 feature cache missing for {case.name}: {feature_file}"
                     )
-            weight_roi = reliability | selected
+            weight_roi = reliability if variant == "M4" else (reliability | selected)
         elif variant == "M5":
             selected = np.zeros_like(masks.candidate)
             weight_roi = reliability & ~masks.candidate
@@ -312,6 +441,7 @@ def build_padded_recovery_cache(
             weight_roi = reliability
         padded_shape = tuple(int(v) for v in pe.shape[1:])
         padded_weight = np.zeros((1, *padded_shape), dtype=np.float32)
+        padded_reliable = np.zeros((1, *padded_shape), dtype=bool)
         padded_selected = np.zeros((1, *padded_shape), dtype=bool)
         padded_candidate = np.zeros((1, *padded_shape), dtype=bool)
         padded_lower = np.zeros((1, *padded_shape), dtype=np.float32)
@@ -322,6 +452,7 @@ def build_padded_recovery_cache(
         padded_prompt_only = np.zeros((1, *padded_shape), dtype=bool)
         padded_both = np.zeros((1, *padded_shape), dtype=bool)
         padded_weight[(0, *roi)] = weight_roi.astype(np.float32)
+        padded_reliable[(0, *roi)] = reliability
         padded_selected[(0, *roi)] = selected
         padded_candidate[(0, *roi)] = masks.candidate
         padded_lower[(0, *roi)] = masks.soft_lower_bound
@@ -349,12 +480,17 @@ def build_padded_recovery_cache(
             "both_voxels": int(masks.both.sum()),
             "selected_voxels": int(selected.sum()),
             "threshold_status": masks.threshold_status,
+            **{
+                f"spatial_{key}": value
+                for key, value in spatial_diagnostics.items()
+            },
         }
         path = target_root / f"{case_id}.npz"
         temp = path.with_suffix(".npz.tmp")
         with temp.open("wb") as handle:
             np.savez_compressed(
                 handle, weight=padded_weight, selected=padded_selected,
+                reliable=padded_reliable,
                 candidate=padded_candidate, lower=padded_lower,
                 prompt_binary=padded_prompt_binary,
                 original_binary=padded_original_binary,
@@ -370,7 +506,7 @@ def build_padded_recovery_cache(
 
 
 def audit_selected_candidates_with_gt(
-    config: dict, cases, gt_path: str, cache_dir: str, probability_dir: str, output_path: str
+    config: dict, cases, gt_path: str, cache_dir: str, output_path: str
 ) -> list[dict]:
     """Post-hoc candidate TP/FP/precision/FN coverage; never read by training."""
     import csv
@@ -385,23 +521,42 @@ def audit_selected_candidates_with_gt(
         case_id = case.name[:-7] if case.name.lower().endswith(".nii.gz") else Path(case.name).stem
         with np.load(Path(cache_dir) / f"{case_id}.npz", allow_pickle=False) as z:
             selected_padded = z["selected"].astype(bool, copy=False)[0]
+            selected_by_prompt = z["selected_by_prompt"].astype(bool, copy=False)
+            candidate_padded = z["candidate"].astype(bool, copy=False)[0]
+            lower_padded = z["lower"].astype(np.float32, copy=False)[0]
+            original_padded = z["original_binary"].astype(bool, copy=False)[0]
             meta = json.loads(str(z["metadata"].item()))
         roi = tuple(slice(int(a), int(b)) for a, b in meta["roi_slicer"])
-        selected = selected_padded[roi]
+        original = original_padded[roi]
+        if meta["variant"] == "M4":
+            selections = [
+                (index, selected_by_prompt[index][roi])
+                for index in range(4)
+            ]
+        elif meta["variant"] == "M5":
+            selections = [(None, candidate_padded[roi] & (lower_padded[roi] > 0))]
+        else:
+            selections = [(None, selected_padded[roi])]
         image, _ = reader.read_images([str(case.image_path)])
         label, _ = reader.read_seg(str(Path(gt_path) / case.name))
         _, cropped_label, _ = crop_to_nonzero(image.astype(np.float32, copy=False), label)
         truth = np.squeeze(cropped_label) == int(config["evaluation"]["label_value"])
-        if truth.shape != selected.shape:
+        if truth.shape != original.shape:
             raise ValueError(f"Offline candidate audit geometry mismatch for {case.name}")
-        tp = int((selected & truth).sum()); fp = int((selected & ~truth).sum())
-        fn = int((~selected & truth).sum())
-        rows.append({
-            "case_id": case.name, "selected_voxels": int(selected.sum()),
-            "tp": tp, "fp": fp, "precision": tp / max(tp + fp, 1),
-            "fn_coverage": tp / max(tp + fn, 1),
-            "gt_role": "offline_evaluation_only",
-        })
+        original_fn = truth & ~original
+        for prompt_index, selected in selections:
+            tp = int((selected & original_fn).sum())
+            fp = int((selected & ~truth).sum())
+            rows.append({
+                "case_id": case.name,
+                "student_prompt_index": "" if prompt_index is None else prompt_index,
+                "selected_voxels": int(selected.sum()),
+                "original_fn_voxels": int(original_fn.sum()),
+                "tp_original_fn": tp, "fp": fp,
+                "precision": tp / max(tp + fp, 1),
+                "fn_coverage": tp / max(int(original_fn.sum()), 1),
+                "gt_role": "offline_evaluation_only",
+            })
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as handle:
@@ -412,86 +567,185 @@ def audit_selected_candidates_with_gt(
 
 @torch.inference_mode()
 def extract_voxtell_spatial_features(
-    runtime, cases, patch_size, tile_step_size, output_dir, probability_dir
+    runtime, cases, patch_size, tile_step_size, output_dir, recovery_mask_dir,
+    source_checkpoint_path=None,
 ):
-    """Cache text-conditioned D5 decoder features aligned to source ROI voxels.
-
-    DynamicVoxTell exposes ``d5_pre_head`` from the final spatial decoder stage.
-    It is produced after the text-conditioned decoder and has a spatial grid;
-    trilinear interpolation to the input patch and overlap averaging maps it
-    back to the exact padded image coordinates used by TargetVolumeStore.
-    """
+    """Cache D5 vectors only at candidate/reference coordinates, once for M2/M3."""
+    import fcntl
     import json
+    import os
+    import resource
     from pathlib import Path
     import torch
     import torch.nn.functional as F
+    from scipy.ndimage import binary_dilation, label
     from cue_sfda.data import TargetVolumeStore
+    from cue_sfda.modeling.lora import lora_disabled
 
     root = Path(output_dir)
     root.mkdir(parents=True, exist_ok=True)
+    lock_path = root / ".features.lock"
     store = TargetVolumeStore(tuple(int(x) for x in patch_size))
     was_training = runtime.model.training
     runtime.model.eval()
     rows = []
-    for case in sorted(cases, key=lambda item: item.name):
-        case_id = case.name[:-7] if case.name.lower().endswith(".nii.gz") else Path(case.name).stem
-        destination = root / f"{case_id}.npz"
-        if destination.is_file():
-            rows.append({"case_id": case.name, "reused": True})
-            continue
-        volume, slicers = store.sliding_window(case, float(tile_step_size))
-        probability_path = Path(probability_dir) / f"{case_id}.npz"
-        with np.load(probability_path, allow_pickle=False) as z:
-            metadata = json.loads(str(z["metadata"].item()))
-        roi = tuple(slice(int(a), int(b)) for a, b in metadata["roi_slicer"])
-        roi_shape = tuple(int(s.stop - s.start) for s in roi)
-        feature_sum = None
-        feature_count = np.zeros(roi_shape, dtype=np.float32)
-        for slicer in slicers:
-            image = store.extract_patch(volume, slicer).unsqueeze(0).to(runtime.device)
-            with torch.autocast(
-                device_type="cuda", dtype=torch.float16,
-                enabled=runtime.device.type == "cuda",
-            ):
-                _, feature = runtime.model(image, runtime.embedding, return_features=True)
-            feature = F.interpolate(
-                feature.float(), size=tuple(int(x.stop-x.start) for x in slicer),
-                mode="trilinear", align_corners=False,
-            )[0].cpu().numpy()
-            if feature_sum is None:
-                feature_sum = np.zeros((feature.shape[0], *roi_shape), dtype=np.float32)
-            intersection = tuple(
-                slice(max(int(p.start), int(r.start)), min(int(p.stop), int(r.stop)))
-                for p, r in zip(slicer, roi)
-            )
-            if all(s.stop > s.start for s in intersection):
-                patch_slice = tuple(
-                    slice(int(i.start - p.start), int(i.stop - p.start))
-                    for i, p in zip(intersection, slicer)
+    with lock_path.open("a+") as lock_handle:
+        fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
+        manifest_path = root / "feature_manifest.json"
+        manifest = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
+        source_checkpoint = (
+            str(Path(source_checkpoint_path).expanduser().resolve())
+            if source_checkpoint_path else ""
+        )
+        if manifest.get("source_model_checkpoint", source_checkpoint) != source_checkpoint:
+            raise ValueError("Shared D5 cache was produced by a different source checkpoint")
+        probe_channels = manifest.get("feature_channels")
+        probe_grid = manifest.get("feature_grid_shape")
+        for case in sorted(cases, key=lambda item: item.name):
+            case_id = case.name[:-7] if case.name.lower().endswith(".nii.gz") else Path(case.name).stem
+            destination = root / f"{case_id}.npz"
+            cache_path = Path(recovery_mask_dir) / f"{case_id}.npz"
+            with np.load(cache_path, allow_pickle=False) as mask_payload:
+                info = json.loads(str(mask_payload["metadata"].item()))
+            if destination.is_file():
+                with np.load(destination, allow_pickle=False) as z:
+                    if not {"coords", "features", "metadata"}.issubset(z.files):
+                        raise ValueError(f"Invalid sparse D5 cache file: {destination}")
+                    cached_meta = json.loads(str(z["metadata"].item()))
+                    if cached_meta.get("lora") != "disabled_frozen_source":
+                        raise ValueError(f"D5 cache is not frozen-source feature data: {destination}")
+                    if cached_meta.get("source_model_checkpoint", "") != source_checkpoint:
+                        raise ValueError(f"D5 cache source checkpoint mismatch: {destination}")
+                    if cached_meta.get("roi_slicer") != info.get("roi_slicer"):
+                        raise ValueError(f"D5 cache ROI geometry mismatch: {destination}")
+                    if z["features"].ndim != 2 or z["features"].shape[0] != len(z["coords"]):
+                        raise ValueError(f"D5 cache coordinate/feature shape mismatch: {destination}")
+                rows.append({"case_id": case.name, "reused": True})
+                continue
+            with np.load(cache_path, allow_pickle=False) as z:
+                candidate = z["candidate"].astype(bool, copy=False)[0]
+                reliable = z["reliable"].astype(bool, copy=False)[0]
+                original = z["original_binary"].astype(bool, copy=False)[0]
+            roi = tuple(slice(int(a), int(b)) for a, b in info["roi_slicer"])
+            c = candidate[roi]
+            rel = reliable[roi]
+            p0 = original[roi]
+            rf, rb = rel & p0, rel & ~p0 & ~c
+            coords_needed = [np.argwhere(c)]
+            labels, ncomp = label(c)
+            for comp_id in range(1, ncomp + 1):
+                region = labels == comp_id
+                if not region.any():
+                    continue
+                shell = binary_dilation(region, structure=ND_6)
+                # M3 fixed boundary nodes are only immediate six-neighbours.
+                coords_needed.extend((np.argwhere(rf & shell), np.argwhere(rb & shell)))
+                # M2 uses deterministic equal-size reference banks within a 5-voxel
+                # Euclidean neighborhood, with case-level RF fallback.
+                local_slices, neighborhood = _component_neighborhood(region, 5)
+                local_rf, local_rb = rf[local_slices], rb[local_slices]
+                lo = np.asarray([int(s.start) for s in local_slices])
+                fg_coords = np.argwhere(local_rf & neighborhood) + lo
+                if not len(fg_coords):
+                    fg_coords = np.argwhere(rf)
+                bg_coords = np.argwhere(local_rb & neighborhood) + lo
+                k = min(len(fg_coords), len(bg_coords), 4096)
+                if k:
+                    coords_needed.extend((
+                        _deterministic_sample(fg_coords, k, c.shape),
+                        _deterministic_sample(bg_coords, k, c.shape),
+                    ))
+            unique_coords = np.unique(
+                np.concatenate([x for x in coords_needed if len(x)], axis=0), axis=0
+            ) if any(len(x) for x in coords_needed) else np.empty((0, 3), dtype=np.int64)
+            coords_padded = unique_coords + np.asarray([int(s.start) for s in roi], dtype=np.int64)
+            features_out = None
+            written = np.zeros(len(unique_coords), dtype=bool)
+            if runtime.device.type == "cuda":
+                torch.cuda.reset_peak_memory_stats(runtime.device)
+            volume, slicers = store.sliding_window(case, float(tile_step_size))
+            was_case_cached = False
+            with torch.no_grad(), lora_disabled(runtime.model):
+                for slicer in slicers:
+                    if len(unique_coords):
+                        starts = np.asarray([int(s.start) for s in slicer])
+                        stops = np.asarray([int(s.stop) for s in slicer])
+                        inside = np.all((coords_padded >= starts) & (coords_padded < stops), axis=1) & ~written
+                        ids = np.flatnonzero(inside)
+                    else:
+                        ids = np.empty((0,), dtype=np.int64)
+                    image = store.extract_patch(volume, slicer).unsqueeze(0).to(runtime.device)
+                    with torch.autocast(
+                        device_type="cuda", dtype=torch.float16,
+                        enabled=runtime.device.type == "cuda",
+                    ):
+                        _, d5 = runtime.model(image, runtime.embedding, return_features=True)
+                    if d5.ndim != 5 or not torch.isfinite(d5).all():
+                        raise ValueError(f"Invalid frozen-source D5 output for {case.name}: {tuple(d5.shape)}")
+                    grid_shape = tuple(int(v) for v in d5.shape[2:])
+                    channels = int(d5.shape[1])
+                    if probe_channels is None:
+                        probe_channels, probe_grid = channels, list(grid_shape)
+                    elif channels != int(probe_channels):
+                        raise ValueError("D5 channel count changed between patches/cases")
+                    elif list(grid_shape) != list(probe_grid):
+                        raise ValueError("D5 spatial grid changed between patches/cases")
+                    if features_out is None:
+                        features_out = np.zeros((len(unique_coords), channels), dtype=np.float16)
+                    patch_size_actual = tuple(int(s.stop - s.start) for s in slicer)
+                    for chunk_start in range(0, len(ids), 8192):
+                        chunk_ids = ids[chunk_start:chunk_start + 8192]
+                        local = coords_padded[chunk_ids] - np.asarray([int(s.start) for s in slicer])
+                        norms = np.stack((
+                            2.0 * (local[:, 2] + 0.5) / patch_size_actual[2] - 1.0,
+                            2.0 * (local[:, 1] + 0.5) / patch_size_actual[1] - 1.0,
+                            2.0 * (local[:, 0] + 0.5) / patch_size_actual[0] - 1.0,
+                        ), axis=1).astype(np.float32)
+                        grid = torch.from_numpy(norms).to(runtime.device).view(1, 1, 1, -1, 3)
+                        sampled = F.grid_sample(
+                            d5.float(), grid, mode="bilinear",
+                            padding_mode="border", align_corners=False,
+                        )[0, :, 0, 0].T
+                        features_out[chunk_ids] = sampled.cpu().numpy().astype(np.float16)
+                        written[chunk_ids] = True
+                    del image, d5
+            if not written.all():
+                raise RuntimeError(f"D5 features missing for {int((~written).sum())} requested voxels in {case.name}")
+            if features_out is None:
+                features_out = np.empty((0, int(probe_channels or 0)), dtype=np.float16)
+            metadata = {
+                "feature": "d5_pre_head",
+                "text_conditioned": True,
+                "lora": "disabled_frozen_source",
+                "source_model_checkpoint": source_checkpoint,
+                "feature_channels": int(probe_channels or features_out.shape[1]),
+                "feature_grid_shape": probe_grid,
+                "sampled_feature_vectors": int(len(unique_coords)),
+                "coordinate_mapping": "ROI voxel center -> padded tile coordinate -> normalized grid_sample align_corners=False",
+                "gpu_peak_allocated_bytes": int(torch.cuda.max_memory_allocated(runtime.device)) if runtime.device.type == "cuda" else 0,
+                "gpu_peak_reserved_bytes": int(torch.cuda.max_memory_reserved(runtime.device)) if runtime.device.type == "cuda" else 0,
+                "cpu_maxrss_bytes": int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1024 if os.name == "posix" else 1)),
+                "roi_slicer": info["roi_slicer"],
+            }
+            temp = destination.with_suffix(".npz.tmp")
+            with temp.open("wb") as handle:
+                np.savez_compressed(
+                    handle, coords=unique_coords.astype(np.int32),
+                    features=features_out,
+                    metadata=np.asarray(json.dumps(metadata, sort_keys=True)),
                 )
-                roi_slice = tuple(
-                    slice(int(i.start - r.start), int(i.stop - r.start))
-                    for i, r in zip(intersection, roi)
-                )
-                feature_sum[(slice(None), *roi_slice)] += feature[(slice(None), *patch_slice)]
-                feature_count[roi_slice] += 1.0
-            del image, feature
-        if feature_sum is None or np.any(feature_count == 0):
-            raise RuntimeError(f"Incomplete D5 feature tiling for {case.name}")
-        feature_sum /= np.maximum(feature_count[None], 1.0)
-        # Match the cropped probability ROI and keep feature-last layout.
-        feature_roi = np.moveaxis(feature_sum, 0, -1)
-        temp = destination.with_suffix(".npz.tmp")
-        with temp.open("wb") as handle:
-            np.savez_compressed(
-                handle, features=feature_roi.astype(np.float16),
-                metadata=np.asarray(json.dumps({
-                    "feature": "d5_pre_head", "text_conditioned": True,
-                    "spatial_alignment": "trilinear_to_input_then_overlap_average",
-                    "source_roi_slicer": metadata["roi_slicer"],
-                })),
-            )
-        temp.replace(destination)
-        rows.append({"case_id": case.name, "reused": False})
+            temp.replace(destination)
+            rows.append({"case_id": case.name, **metadata, "reused": False})
+        manifest.update({
+            "feature": "d5_pre_head", "lora": "disabled_frozen_source",
+            "source_model_checkpoint": source_checkpoint,
+            "feature_channels": probe_channels, "feature_grid_shape": probe_grid,
+            "coordinate_mapping": "ROI voxel center -> padded tile coordinate -> normalized grid_sample align_corners=False",
+            "cases": rows,
+        })
+        temp_manifest = manifest_path.with_suffix(".json.tmp")
+        temp_manifest.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
+        temp_manifest.replace(manifest_path)
+        fcntl.flock(lock_handle.fileno(), fcntl.LOCK_UN)
     runtime.model.train(was_training)
     return rows
