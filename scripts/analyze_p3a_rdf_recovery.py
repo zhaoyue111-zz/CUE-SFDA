@@ -11,6 +11,7 @@ from pathlib import Path
 
 import nibabel as nib
 import numpy as np
+import torch
 from acvl_utils.cropping_and_padding.padding import pad_nd_image
 from nnunetv2.imageio.nibabel_reader_writer import NibabelIOWithReorient
 from nnunetv2.preprocessing.cropping.cropping import crop_to_nonzero
@@ -213,8 +214,9 @@ def _audit_source_geometry(
     errors: list[str] = []
     image, properties = reader.read_images([str(case.image_path)])
     cropped, _, crop_bbox = crop_to_nonzero(image.astype(np.float32, copy=False), None)
+    cropped_tensor = torch.from_numpy(np.ascontiguousarray(cropped))
     padded, revert_slicer = pad_nd_image(
-        cropped,
+        cropped_tensor,
         patch_size,
         "constant",
         {"value": 0},
