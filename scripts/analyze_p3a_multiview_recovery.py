@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from acvl_utils.cropping_and_padding.bounding_boxes import insert_crop_into_image
 from nnunetv2.imageio.nibabel_reader_writer import NibabelIOWithReorient
 from nnunetv2.preprocessing.cropping.cropping import crop_to_nonzero
 
@@ -169,6 +170,7 @@ def _analyze_case(
     case: CaseRecord,
     probability_dir: Path,
     mask_dir: Path,
+    union_mask_dir: Path,
     gt_dir: Path,
     reader,
     quality_group: str,
@@ -179,16 +181,66 @@ def _analyze_case(
         original_probability = payload["original"].astype(np.float32, copy=False)
         image_views = payload["image_views"].astype(np.float32, copy=False)
         prompt_views = payload["prompt_views"].astype(np.float32, copy=False)
+        source_metadata = json.loads(str(payload["metadata"].item()))
     original_probability = np.squeeze(original_probability, axis=0)
     original = original_probability >= 0.5
     image_union = (image_views >= 0.5).any(axis=0)
     prompt_union = (prompt_views >= 0.5).any(axis=0)
+    image_prompt_union = image_union | prompt_union
+    union_mask_dir.mkdir(parents=True, exist_ok=True)
+    union_path = union_mask_dir / f"{_case_id(case.name)}.npz"
+    union_metadata = {
+        **source_metadata,
+        "case_id": _case_id(case.name),
+        "threshold": 0.5,
+        "image_view_count": int(image_views.shape[0]),
+        "prompt_view_count": int(prompt_views.shape[0]),
+        "image_union": "union of thresholded Image views; Original excluded",
+        "prompt_union": "union of thresholded Prompt views; Original excluded",
+        "image_prompt_union": "image_union OR prompt_union; Original excluded",
+        "mask_storage": "aligned cropped ROI",
+    }
+    temporary_union_path = union_path.with_suffix(".npz.tmp")
+    with temporary_union_path.open("wb") as handle:
+        np.savez_compressed(
+            handle,
+            image_union=image_union.astype(np.bool_, copy=False),
+            prompt_union=prompt_union.astype(np.bool_, copy=False),
+            image_prompt_union=image_prompt_union.astype(np.bool_, copy=False),
+            metadata=np.asarray(json.dumps(union_metadata, sort_keys=True)),
+        )
+    temporary_union_path.replace(union_path)
+    source_image, source_properties = reader.read_images([str(case.image_path)])
+    cropped_image, _, bounding_box = crop_to_nonzero(
+        source_image.astype(np.float32, copy=False), None
+    )
+    if tuple(cropped_image.shape[1:]) != tuple(image_union.shape):
+        raise ValueError(
+            f"Union/image ROI mismatch for {case.name}: "
+            f"{image_union.shape} vs {cropped_image.shape[1:]}"
+        )
+    for mask_name, roi_mask in (
+        ("image_union", image_union),
+        ("prompt_union", prompt_union),
+        ("image_prompt_union", image_prompt_union),
+    ):
+        full_mask = np.zeros(source_image.shape[1:], dtype=np.uint8)
+        full_mask = insert_crop_into_image(
+            full_mask, roi_mask.astype(np.uint8, copy=False), bounding_box
+        )
+        nifti_dir = union_mask_dir / mask_name
+        nifti_dir.mkdir(parents=True, exist_ok=True)
+        reader.write_seg(
+            full_mask,
+            str(nifti_dir / case.name),
+            source_properties,
+        )
     predictions = {
         "original": original,
         "original_image_union": original | image_union,
         "original_prompt_union": original | prompt_union,
-        "image_prompt_union": image_union | prompt_union,
-        "all_union": original | image_union | prompt_union,
+        "image_prompt_union": image_prompt_union,
+        "all_union": original | image_prompt_union,
     }
     ground_truth = _load_gt(reader, case, gt_dir)
     p3a_mask = _load_p3a_mask(mask_dir, case)
@@ -568,6 +620,9 @@ def _write_report(
             "- `summary_long.csv`: macro and micro group summaries.",
             "- `figures/`: union performance, recovery, and P3a split plots.",
             "- `fixed_p3a_masks/`: fixed masks rebuilt from the existing source and PE caches.",
+            "- `union_masks/image_union/*.nii.gz`: Image-view union masks in original image space.",
+            "- `union_masks/prompt_union/*.nii.gz`: Prompt-view union masks in original image space.",
+            "- `union_masks/image_prompt_union/*.nii.gz`: Image+Prompt union masks in original image space.",
         ]
     )
     (output_dir / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -622,6 +677,7 @@ def main() -> None:
         score_csv = (ROOT / score_csv).resolve()
     config["otsu_self_training"]["p0_partition_scores_csv"] = str(score_csv)
     mask_dir = output_dir / "fixed_p3a_masks"
+    union_mask_dir = output_dir / "union_masks"
     build_fixed_otsu_masks(config, train_cases, mask_dir)
     quality_groups, _ = load_pairwise_hard_partition(
         score_csv, train_cases, prompt_weight=0.6
@@ -629,7 +685,13 @@ def main() -> None:
     reader = NibabelIOWithReorient()
     rows = [
         _analyze_case(
-            case, probability_dir, mask_dir, gt_dir, reader, quality_groups[case.name]
+            case,
+            probability_dir,
+            mask_dir,
+            union_mask_dir,
+            gt_dir,
+            reader,
+            quality_groups[case.name],
         )
         for case in sorted(train_cases, key=lambda item: item.name)
     ]

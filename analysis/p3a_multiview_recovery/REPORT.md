@@ -24,3 +24,6 @@ For empty GT and empty prediction, Dice/Precision/Recall are 1. If GT is nonempt
 - `summary_long.csv`: macro and micro group summaries.
 - `figures/`: union performance, recovery, and P3a split plots.
 - `fixed_p3a_masks/`: fixed masks rebuilt from the existing source and PE caches.
+- `union_masks/image_union/*.nii.gz`: Image-view union masks in original image space.
+- `union_masks/prompt_union/*.nii.gz`: Prompt-view union masks in original image space.
+- `union_masks/image_prompt_union/*.nii.gz`: Image+Prompt union masks in original image space.
