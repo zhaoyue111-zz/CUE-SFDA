@@ -1,0 +1,103 @@
+data:
+  image_dir: /data/hilab/datasets/WCH_MRI145/DWI/images
+  patch_size:
+  - 192
+  - 192
+  - 192
+  split_json: /data/hilab/datasets/WCH_MRI145/DWI/split.json
+dynamic_hard:
+  mode: none
+ema_self_training:
+  ema_decay: 0.99
+  ema_update_every_successful_steps: 100
+  evaluation_every: 60
+  variant: P1
+evaluation:
+  label_value: 1
+  threshold: 0.5
+  tile_step_size: 0.5
+experiment:
+  gpu_id: 0
+  output_dir: outputs/foreground_recovery/M2
+  seed: 42
+gradient_accumulation:
+  cases_per_optimizer_step: 1
+high_selection:
+  mode: none
+method:
+  affinity_temperature: 0.15
+  calibration_cases: 0
+  chebyshev_threshold: 0.8
+  confidence_ema: 0.9
+  gamma_range:
+  - 0.7
+  - 1.5
+  high_pseudo_refinement: none
+  high_pseudo_target: source
+  high_quality_sampling_probability: 1.0
+  iterations: 1000
+  low_quality_views: 3
+  min_case_pseudo_foreground_voxels: 64
+  min_pseudo_foreground_voxels: 8
+  mixup_alpha: 0.75
+  noise_std: 0.08
+  num_views: 10
+  preserve_raw_foreground: true
+  probability_threshold: 0.5
+  quality_threshold: 0.5
+  random_walk_alpha: 0.0
+  random_walk_score_pooling: max
+  random_walk_size:
+  - 16
+  - 32
+  - 32
+  random_walk_steps: 4
+  routing_high_cases: 59
+  routing_mode: joint_empty_to_low
+  source_only_confidence: true
+  style_mix_probability: 0.75
+  update_confidence_partition: false
+model:
+  amp: true
+  lora_alpha: 16.0
+  lora_dropout: 0.0
+  lora_linear_targets:
+  - text_projection
+  - final_mask_projection
+  lora_rank: 8
+  model_dir: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model
+  prompt: liver cancer
+  text_encoder: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B
+  voxtell_root: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk
+otsu_self_training:
+  p0_partition_scores_csv: analysis/hierarchical_uncertainty/stage1_image_level/fusion_weight_ablation/per_case_scores.csv
+  pixel_pe_cache_dir: analysis/p3a_single_augmentation_20261201/multiview_recovery/fixed_p3a_masks
+  source_probability_dir: analysis/p3a_single_augmentation_20261201/benchmark/probabilities
+  variant: M2
+train:
+  balance_high_bce: true
+  balance_low_consistency: true
+  early_stopping_patience: 0
+  high_bce_weight: 1.0
+  high_dice_weight: 1.0
+  high_foreground_weight: 5.0
+  learning_rate: 1.0e-05
+  log_every: 10
+  low_consistency_weight: 1.0
+  low_entropy_weight: 0.0
+  low_foreground_weight: 5.0
+  max_grad_norm: 1.0
+  save_every: 60
+  save_validation_predictions: false
+  tile_step_size: 0.5
+  validate_at_start: true
+  validation_every: 60
+  weight_decay: 0.0001
+foreground_recovery:
+  feature_dir: outputs/foreground_recovery/M2/features
+  feature_chunk_size: 4096
+  prompts:
+  - liver cancer
+  - liver tumor
+  - HCC
+  - hepatocellular carcinoma

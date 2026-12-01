@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import json
+import random
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
@@ -21,7 +22,7 @@ from cue_sfda.modeling.lora import lora_state_dict
 from cue_sfda.utils import save_json
 
 
-METRICS = ("dice", "iou", "precision", "recall")
+METRICS = ("dice", "iou", "precision", "recall", "hd95", "asd")
 
 
 def _case_id(name: str) -> str:
@@ -307,6 +308,10 @@ class EMASelfTrainingExperiment:
                 "sampler": self.generator.get_state(),
                 "view": self.views.generator.get_state(),
                 "view_python": self.views.python_generator.getstate(),
+                "python": random.getstate(),
+                "numpy": np.random.get_state(),
+                "torch": torch.get_rng_state(),
+                "cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
             },
             "extra": dict(extra or {}),
         }
@@ -325,6 +330,8 @@ def _read_evaluation(path: Path) -> dict[str, dict[str, float | int]]:
             "predicted_voxels": int(row["predicted_voxels"]),
             "predicted_volume_mm3": float(row["predicted_volume_mm3"]),
             "empty_prediction": int(row["empty_prediction"]),
+            "hd95_valid": int(np.isfinite(float(row["hd95"]))),
+            "asd_valid": int(np.isfinite(float(row["asd"]))),
         }
         for row in rows
     }
@@ -334,16 +341,28 @@ def _evaluation_rows(
     iteration: int,
     role: str,
     values: dict[str, dict[str, float | int]],
-    groups: dict[str, str],
+    groups: dict[str, str | set[str]],
 ) -> tuple[list[dict], list[dict]]:
     summary_rows: list[dict] = []
     case_rows: list[dict] = []
-    for group in ("high", "low", "test", "all"):
+    memberships = {
+        case_id: ({value} if isinstance(value, str) else set(value))
+        for case_id, value in groups.items()
+    }
+    for tags in memberships.values():
+        if "high" in tags or "low" in tags:
+            tags.add("train")
+    for group in (
+        "train", "high", "low", "test", "all",
+        "dice_0_0.1", "dice_0.1_0.5", "dice_0.5_plus",
+    ):
         selected = sorted(
             case_id
             for case_id in values
-            if group == "all" or groups[case_id] == group
+            if group == "all" or group in memberships[case_id]
         )
+        if not selected:
+            continue
         row: dict[str, float | int | str] = {
             "iteration": iteration,
             "model": role,
@@ -351,9 +370,14 @@ def _evaluation_rows(
             "case_count": len(selected),
         }
         for metric in METRICS:
-            row[f"mean_{metric}"] = float(
-                np.mean([float(values[case_id][metric]) for case_id in selected])
+            metric_values = np.asarray(
+                [float(values[case_id][metric]) for case_id in selected],
+                dtype=np.float64,
             )
+            finite = np.isfinite(metric_values)
+            row[f"mean_{metric}"] = float(np.mean(metric_values[finite])) if finite.any() else float("nan")
+            if metric in {"hd95", "asd"}:
+                row[f"{metric}_valid_cases"] = int(finite.sum())
         row["mean_predicted_voxels"] = float(
             np.mean([int(values[case_id]["predicted_voxels"]) for case_id in selected])
         )
@@ -372,7 +396,7 @@ def _evaluation_rows(
                 "iteration": iteration,
                 "model": role,
                 "case_id": case_id,
-                "group": groups[case_id],
+                "group": ";".join(sorted(memberships[case_id])),
                 **values[case_id],
             }
         )

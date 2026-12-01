@@ -42,6 +42,40 @@ def balanced_masked_binary_cross_entropy(
     return torch.stack(terms).mean()
 
 
+def balanced_masked_one_sided_candidate_bce(
+    probability: torch.Tensor,
+    target: torch.Tensor,
+    reliable_weight: torch.Tensor,
+    candidate: torch.Tensor,
+    soft_foreground_lower_bound: torch.Tensor,
+    threshold: float = 0.5,
+) -> torch.Tensor:
+    """P3a balanced reliable BCE plus positive-only candidate constraints.
+
+    Reliable foreground/background each contribute equal normalized mass when
+    both exist. Candidate mass is the sum of its soft lower bounds. If there is
+    no positive candidate evidence, this exactly reduces to balanced masked BCE.
+    """
+    probability = probability.float().clamp(1e-6, 1.0 - 1e-6)
+    target = target.float()
+    reliable = reliable_weight.float().clamp_min(0.0)
+    lower = soft_foreground_lower_bound.float().clamp_min(0.0)
+    candidate_weight = candidate.float() * (lower > 0).float()
+    elementwise = F.binary_cross_entropy(probability, target, reduction="none")
+    fg = reliable * (target >= float(threshold)).float()
+    bg = reliable * (target < float(threshold)).float()
+    balanced_weight = torch.zeros_like(reliable)
+    has_fg, has_bg = bool(fg.sum() > 0), bool(bg.sum() > 0)
+    if has_fg:
+        balanced_weight += 0.5 * fg / fg.sum()
+    if has_bg:
+        balanced_weight += (0.5 if has_fg else 1.0) * bg / bg.sum()
+    numerator = (elementwise * balanced_weight).sum()
+    numerator += (-lower * torch.log(probability) * candidate_weight).sum()
+    denominator = balanced_weight.sum() + (lower * candidate_weight).sum()
+    return numerator / denominator.clamp_min(1.0)
+
+
 def masked_soft_dice_loss(
     probability: torch.Tensor,
     target: torch.Tensor,
