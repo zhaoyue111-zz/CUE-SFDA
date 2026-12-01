@@ -181,10 +181,14 @@ class CUETrainer:
         self.hierarchical_mode = str(
             config.get("experiment", {}).get("hierarchical_mode", "")
         )
+        self.unified_dynamic_hard = bool(
+            config.get("experiment", {}).get("unified_dynamic_hard", False)
+        )
         self.hierarchical_enabled = self.hierarchical_mode in {
             "M1", "M2", "M3-control", "M3-discount", "M4", "M5", "M6"
         }
         self.strategy_ablation = str(config.get("strategy_ablation", "both"))
+        self.consensus_reconstruction_mode = str(config.get("consensus_reconstruction", {}).get("mode", "none"))
         if self.strategy_ablation not in {"both", "high_only", "low_only"}:
             raise ValueError(
                 "strategy_ablation must be one of: both, high_only, low_only"
@@ -334,7 +338,16 @@ class CUETrainer:
                         "configured Dynamic-hard refresh"
                     )
                 self.coverage_mode = True
-            if self.hierarchical_enabled:
+            if self.unified_dynamic_hard:
+                self.partition.initialize({case.name: 0.0 for case in self.train_cases})
+                self.routing_metadata = {
+                    "mode": "uniform_all_cases_low_dynamic_hard",
+                    "high": 0,
+                    "low": len(self.train_cases),
+                    "skip": 0,
+                }
+                save_json(self.routing_metadata, self.output_dir / "routing_summary.json")
+            elif self.hierarchical_enabled:
                 self.partition.initialize({case.name: 1.0 for case in self.train_cases})
                 self.routing_metadata = {
                     "mode": "uniform_all_cases",
@@ -2756,22 +2769,49 @@ class CUETrainer:
                 )
             if target is None or confidence is None:
                 target, confidence = self._dynamic_hard_patch(case, case_slicer)
-            if self.pixel_uncertainty_enabled:
+            if self.pixel_uncertainty_enabled or self.consensus_reconstruction_mode in {"N1", "N2", "N3", "N4"}:
                 if local_strategy:
                     weight = local_weight
+                elif self.consensus_reconstruction_mode in {"N1", "N2", "N3", "N4"}:
+                    weight = confidence.detach()
+                    original_empty = bool(
+                        self.dynamic_hard_cache_memory.get("geometry", {}).get(
+                            "original_prediction_empty", False
+                        )
+                    )
                 else:
                     weight, original_empty = self._pixel_uncertainty_patch(case, case_slicer)
                     weight = weight.detach()
                 # A case whose source prediction was empty must retain only
                 # consistency learning.  A non-empty Dynamic-hard consensus
                 # alone is not evidence that should create foreground targets.
-                if original_empty or not bool(
+                state_mask = self._cross_modal_supervision_mask(case, case_slicer)
+                reconstructed_foreground = bool(
                     (target.detach() >= float(self.config["method"]["probability_threshold"])).any()
+                )
+                allow_empty_recovery = self.consensus_reconstruction_mode in {"N1", "N2", "N3", "N4"}
+                if self.consensus_reconstruction_mode in {"N2", "N3", "N4"}:
+                    reliable_fg = self.dynamic_hard_cache_memory.get("reliable_foreground")
+                    if not isinstance(reliable_fg, np.ndarray):
+                        raise ValueError(f"Cross-modal foreground mask missing: {case.name}")
+                    fg_patch = np.ascontiguousarray(reliable_fg[(slice(None), *case_slicer)] != 0)
+                    fg_mask = torch.from_numpy(fg_patch).unsqueeze(0).to(self.device)
+                    reconstructed_foreground = bool(
+                        ((target.detach() >= float(self.config["method"]["probability_threshold"])) & fg_mask).any()
+                    )
+                no_known_regions = state_mask is not None and not bool(state_mask.any())
+                if (
+                    (original_empty and (not allow_empty_recovery or not reconstructed_foreground))
+                    or no_known_regions
+                    or (self.consensus_reconstruction_mode == "N1" and not reconstructed_foreground)
                 ):
                     dynamic_hard_loss_tensor = student_probability.sum() * 0.0
                 else:
+                    supervision_weight = weight
+                    if state_mask is not None:
+                        supervision_weight = supervision_weight * state_mask
                     dynamic_hard_loss_tensor = masked_binary_cross_entropy(
-                        student_probability, target.detach(), weight
+                        student_probability, target.detach(), supervision_weight
                     )
             else:
                 dynamic_hard_loss_tensor = dynamic_hard_consensus_loss(
@@ -3057,6 +3097,11 @@ class CUETrainer:
         target_patch = np.ascontiguousarray(
             probability[(slice(None), *slicer)]
         )
+        if self.consensus_reconstruction_mode in {"N1", "N2", "N3", "N4"}:
+            reconstructed = self.dynamic_hard_cache_memory.get("reconstructed_probability")
+            if not isinstance(reconstructed, np.ndarray):
+                raise ValueError(f"Cross-modal reconstruction missing in cache: {case.name}")
+            target_patch = np.ascontiguousarray(reconstructed[(slice(None), *slicer)])
         confidence_patch = np.ascontiguousarray(
             confidence[(slice(None), *slicer)]
         )
@@ -3072,6 +3117,16 @@ class CUETrainer:
                 f"{tuple(target.shape)}"
             )
         return target, confidence_tensor
+
+    def _cross_modal_supervision_mask(self, case: CaseRecord, slicer):
+        if self.consensus_reconstruction_mode not in {"N2", "N3", "N4"}:
+            return None
+        fg = self.dynamic_hard_cache_memory.get("reliable_foreground")
+        bg = self.dynamic_hard_cache_memory.get("reliable_background")
+        if not isinstance(fg, np.ndarray) or not isinstance(bg, np.ndarray):
+            raise ValueError(f"Cross-modal state masks missing in cache: {case.name}")
+        mask = np.ascontiguousarray((fg[(slice(None), *slicer)] != 0) | (bg[(slice(None), *slicer)] != 0))
+        return torch.from_numpy(mask.astype(np.float32)).unsqueeze(0).to(self.device)
 
     def _fuse_target_consensus_patch(
         self,

@@ -1,0 +1,16 @@
+{
+  "original_dice": 0.3286757386164814,
+  "reconstructed_dice": 0.3339005812418047,
+  "original_voxels": 2213.168316831683,
+  "reconstructed_voxels": 2457.069306930693,
+  "added_voxels": 243.9009900990099,
+  "added_tp": 123.27722772277228,
+  "added_fp": 120.62376237623762,
+  "removed_voxels": 0.0,
+  "removed_fp": 0.0,
+  "gt_voxels": 3053.019801980198,
+  "cases": 101,
+  "total_added_tp": 12451,
+  "total_added_fp": 12183,
+  "total_added_voxels": 24634
+}

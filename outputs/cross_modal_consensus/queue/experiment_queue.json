@@ -1,0 +1,135 @@
+{
+  "branch": "cross-modal-consensus-reconstruction",
+  "created": "2026-11-30",
+  "seed": 42,
+  "source_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+  "protocol": "N0-N2 fixed v0; historical Dynamic-hard 10+4 views, LR1e-5, rank8, alpha16, AdamW, 2000 iterations; GT validation only; conditional N4 component-level semantic validation, source initialized",
+  "tasks": [
+    {
+      "id": "N0",
+      "config": "configs/N0_unified_dynamic_hard.yaml",
+      "status": "complete",
+      "gpu": 0,
+      "sha256": "8440f3cf78e96d37226720694e1767c25320d8d426b5145e7793d9332ed5859c",
+      "pid": null,
+      "session_id": 45668,
+      "started": "2026-11-30 20:16 Asia/Shanghai",
+      "output": "outputs/cross_modal_consensus/N0_unified_dynamic_hard_v2",
+      "note": "canonical Low path; first hierarchical attempt invalid due non-finite gradients before any checkpoint",
+      "baseline_validation": {
+        "iteration": 0,
+        "dice": 0.283467,
+        "miou": 0.217583
+      }
+    },
+    {
+      "id": "N1_cache",
+      "config": "configs/N1_cross_modal_reconstruction.yaml",
+      "status": "complete",
+      "gpu": 1,
+      "sha256": "fffbc2438cc7e6f49a50847a0a683a7db9ee0d4c359f32a5424c69ce44796ab9",
+      "pid": null,
+      "session_id": 65017,
+      "started": "2026-11-30 20:16 Asia/Shanghai",
+      "completed_cases": 101,
+      "total_cases": 101,
+      "audit_pid": null,
+      "audit_started_at": "2026-11-30 21:25 Asia/Shanghai"
+    },
+    {
+      "id": "N1",
+      "status": "complete",
+      "config": "configs/N1_cross_modal_reconstruction.yaml",
+      "gpu": 1,
+      "sha256": "fffbc2438cc7e6f49a50847a0a683a7db9ee0d4c359f32a5424c69ce44796ab9",
+      "pid": null,
+      "output": "outputs/cross_modal_consensus/N1_cross_modal_reconstruction",
+      "started_at": "2026-11-30 21:29:51 CST",
+      "command": [
+        "/home/ubuntu/anaconda3/bin/python",
+        "-u",
+        "scripts/run_cue_sfda.py",
+        "train",
+        "--config",
+        "configs/N1_cross_modal_reconstruction.yaml",
+        "--gt-path",
+        "/data/hilab/datasets/WCH_MRI145/DWI/labels",
+        "--gpu-id",
+        "1"
+      ],
+      "note": "started after complete cache creation; CPU-side GT quality audit continues with atomic cache compaction"
+    },
+    {
+      "id": "N2",
+      "status": "complete",
+      "config": "configs/N2_three_state_supervision.yaml",
+      "gpu": 0,
+      "sha256": "76142f1b5a8f4dd157aa9e29050948db5304ed5afde210ea5e790b418f713406",
+      "output": "outputs/cross_modal_consensus/N2_three_state_supervision",
+      "pid": null,
+      "started_at": "2026-11-30 21:42:57 CST",
+      "command": [
+        "/home/ubuntu/anaconda3/bin/python",
+        "-u",
+        "scripts/run_cue_sfda.py",
+        "train",
+        "--config",
+        "configs/N2_three_state_supervision.yaml",
+        "--gt-path",
+        "/data/hilab/datasets/WCH_MRI145/DWI/labels",
+        "--gpu-id",
+        "0"
+      ]
+    },
+    {
+      "id": "N3",
+      "status": "complete",
+      "config": "configs/N3_dynamic_memory_evolution.yaml",
+      "gpu": 0,
+      "sha256": "32191c2c5de00ff8b447febca650c9b281d325c441d80b99f5c4ed19dfde682a",
+      "note": "single refresh requires joint overlap and entropy evidence, based on the completed cache TP/FP audit; historical training hyperparameters unchanged",
+      "output": "outputs/cross_modal_consensus/N3_dynamic_memory_evolution",
+      "pid": null,
+      "started_at": "2026-12-01 00:21:52 CST",
+      "command": [
+        "/home/ubuntu/anaconda3/bin/python",
+        "-u",
+        "scripts/run_cue_sfda.py",
+        "train",
+        "--config",
+        "configs/N3_dynamic_memory_evolution.yaml",
+        "--gt-path",
+        "/data/hilab/datasets/WCH_MRI145/DWI/labels",
+        "--gpu-id",
+        "0",
+        "--resume",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/cross_modal_consensus/N3_dynamic_memory_evolution/checkpoints/latest.pt"
+      ]
+    },
+    {
+      "id": "N4",
+      "status": "complete",
+      "config": "configs/N4_semantic_candidate_validation.yaml",
+      "gpu": 1,
+      "sha256": null,
+      "output": "outputs/cross_modal_consensus/N4_semantic_candidate_validation",
+      "note": "conditional mechanism experiment triggered by N3 expansion: frozen text-conditioned D5 pre-head cross-case subspace validates individual 3D candidate components; unchanged historical training hyperparameters",
+      "pid": null,
+      "started_at": "2026-12-01 02:53:43 CST",
+      "command": [
+        "/home/ubuntu/anaconda3/bin/python",
+        "-u",
+        "scripts/run_cue_sfda.py",
+        "train",
+        "--config",
+        "configs/N4_semantic_candidate_validation.yaml",
+        "--gt-path",
+        "/data/hilab/datasets/WCH_MRI145/DWI/labels",
+        "--gpu-id",
+        "1",
+        "--resume",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/cross_modal_consensus/N4_semantic_candidate_validation/checkpoints/latest.pt"
+      ]
+    }
+  ]
+}

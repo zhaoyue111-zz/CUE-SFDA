@@ -1,0 +1,9 @@
+{
+  "best_dice": 0.2834823903406836,
+  "best_iteration": 250,
+  "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/cross_modal_consensus/N2_three_state_supervision/checkpoints/best_iteration_000250_dice_0.283482.pt",
+  "patience_counter": 10,
+  "early_stopping_patience": 10,
+  "stop_iteration": 750,
+  "stop_reason": "early_stopping_patience"
+}
