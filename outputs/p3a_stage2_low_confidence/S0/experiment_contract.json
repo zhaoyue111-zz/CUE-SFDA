@@ -1,0 +1,14 @@
+{
+  "method": "S0",
+  "base_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt",
+  "global_iteration_start": 300,
+  "global_iteration_end": 600,
+  "gt_used_for_training_decisions": false,
+  "history_global_rng_available": false,
+  "history_rng_keys": [
+    "sampler",
+    "view",
+    "view_python"
+  ],
+  "fixed_r_u_masks": true
+}

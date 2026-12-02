@@ -1,0 +1,17 @@
+{
+  "method": "S4",
+  "start_iteration": 300,
+  "final_iteration": 600,
+  "successful_optimizer_steps": 472,
+  "ema_update_count": 4,
+  "amp_overflow_skips": 1,
+  "base_checkpoint": "outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt",
+  "base_rng_missing": [
+    "python",
+    "numpy",
+    "torch",
+    "cuda"
+  ],
+  "final_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/p3a_stage2_low_confidence/S4/checkpoints/iteration_000600.pt",
+  "gt_used_for_training_decisions": false
+}

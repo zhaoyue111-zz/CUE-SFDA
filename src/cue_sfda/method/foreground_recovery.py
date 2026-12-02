@@ -626,6 +626,10 @@ def extract_voxtell_spatial_features(
                 candidate = z["candidate"].astype(bool, copy=False)[0]
                 reliable = z["reliable"].astype(bool, copy=False)[0]
                 original = z["original_binary"].astype(bool, copy=False)[0]
+                spatial_regions = (
+                    z["spatial_regions"].astype(bool, copy=False)
+                    if "spatial_regions" in z.files else None
+                )
             roi = tuple(slice(int(a), int(b)) for a, b in info["roi_slicer"])
             c = candidate[roi]
             rel = reliable[roi]
@@ -655,6 +659,34 @@ def extract_voxtell_spatial_features(
                         _deterministic_sample(fg_coords, k, c.shape),
                         _deterministic_sample(bg_coords, k, c.shape),
                     ))
+            # Stage-two visual correction may split U into UF and UB components.
+            # Cache their exact 5-voxel references too; the components can be
+            # smaller than components of the union U and therefore need distinct
+            # local RF/RB neighborhoods. Coordinates remain sparse.
+            if spatial_regions is not None:
+                regions = spatial_regions[(slice(None), *roi)]
+                if regions.ndim != 4:
+                    raise ValueError(f"Invalid stage-two spatial regions in {cache_path}")
+                for region_layer in regions:
+                    region_labels, region_count = label(region_layer)
+                    for region_id in range(1, region_count + 1):
+                        region = region_labels == region_id
+                        if not region.any():
+                            continue
+                        coords_needed.append(np.argwhere(region))
+                        local_slices, neighborhood = _component_neighborhood(region, 5)
+                        local_rf, local_rb = rf[local_slices], rb[local_slices]
+                        lo = np.asarray([int(s.start) for s in local_slices])
+                        fg_coords = np.argwhere(local_rf & neighborhood) + lo
+                        if not len(fg_coords):
+                            fg_coords = np.argwhere(rf)
+                        bg_coords = np.argwhere(local_rb & neighborhood) + lo
+                        k = min(len(fg_coords), len(bg_coords), 4096)
+                        if k:
+                            coords_needed.extend((
+                                _deterministic_sample(fg_coords, k, c.shape),
+                                _deterministic_sample(bg_coords, k, c.shape),
+                            ))
             unique_coords = np.unique(
                 np.concatenate([x for x in coords_needed if len(x)], axis=0), axis=0
             ) if any(len(x) for x in coords_needed) else np.empty((0, 3), dtype=np.int64)

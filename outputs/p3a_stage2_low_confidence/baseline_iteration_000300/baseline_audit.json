@@ -1,0 +1,53 @@
+{
+  "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt",
+  "checkpoint_iteration": 300,
+  "checkpoint_rng_keys": [
+    "sampler",
+    "view",
+    "view_python"
+  ],
+  "global_python_numpy_torch_rng_saved": false,
+  "evaluation": [
+    {
+      "group": "train",
+      "mean_dice": 0.37438566922431854,
+      "mean_iou": 0.2877179273711146,
+      "mean_precision": 0.37402881599907956,
+      "mean_recall": 0.5074972236751227,
+      "mean_predicted_volume_mm3": 60883.361594600596,
+      "empty_prediction_cases": 4,
+      "mean_hd95": Infinity,
+      "mean_asd": Infinity,
+      "num_cases": 101
+    },
+    {
+      "group": "test",
+      "mean_dice": 0.3523703817312552,
+      "mean_iou": 0.2716513372564566,
+      "mean_precision": 0.3526332466797694,
+      "mean_recall": 0.48114659249277575,
+      "mean_predicted_volume_mm3": 53716.894735532784,
+      "empty_prediction_cases": 9,
+      "mean_hd95": Infinity,
+      "mean_asd": Infinity,
+      "num_cases": 44
+    },
+    {
+      "group": "all",
+      "mean_dice": 0.36770516819194077,
+      "mean_iou": 0.28284254830183914,
+      "mean_precision": 0.3675363673780474,
+      "mean_recall": 0.49950117007496225,
+      "mean_predicted_volume_mm3": 58708.70958219383,
+      "empty_prediction_cases": 13,
+      "mean_hd95": Infinity,
+      "mean_asd": Infinity,
+      "num_cases": 145
+    }
+  ],
+  "legacy_expected": {
+    "train_mean_dice": 0.3743435669,
+    "test_mean_dice": 0.3524330888,
+    "all_mean_dice": 0.3676948701
+  }
+}

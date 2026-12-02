@@ -1,0 +1,1011 @@
+method,prompt,direction,case_id,candidate_voxels,correct_voxels,incorrect_voxels,original_error_voxels,precision,error_coverage,gt_role
+S1,prompt_consensus,FN_recovery,0010325750.nii.gz,6,0,6,0,0.0,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0010325750.nii.gz,5,5,0,16,1.0,0.3125,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0010325750.nii.gz,335,0,335,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0010325750.nii.gz,2,2,0,16,1.0,0.125,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0010325750.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0010325750.nii.gz,5,5,0,16,1.0,0.3125,offline_candidate_audit_only
+S4,HCC,FN_recovery,0010325750.nii.gz,6,0,6,0,0.0,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0010325750.nii.gz,0,0,0,16,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0010325750.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0010325750.nii.gz,0,0,0,16,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0009699253.nii.gz,38,26,12,574,0.6842105263157895,0.04529616724738676,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0009699253.nii.gz,63,37,26,362,0.5873015873015873,0.10220994475138122,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0009699253.nii.gz,141,63,78,574,0.44680851063829785,0.10975609756097561,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0009699253.nii.gz,18,9,9,362,0.5,0.024861878453038673,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0009699253.nii.gz,21,17,4,574,0.8095238095238095,0.029616724738675958,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0009699253.nii.gz,68,36,32,362,0.5294117647058824,0.09944751381215469,offline_candidate_audit_only
+S4,HCC,FN_recovery,0009699253.nii.gz,10,4,6,574,0.4,0.006968641114982578,offline_candidate_audit_only
+S4,HCC,FP_removal,0009699253.nii.gz,29,18,11,362,0.6206896551724138,0.049723756906077346,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0009699253.nii.gz,1,0,1,574,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0009699253.nii.gz,31,20,11,362,0.6451612903225806,0.055248618784530384,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0032182222.nii.gz,0,0,0,38,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0032182222.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0032182222.nii.gz,0,0,0,38,nan,0.0,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0032182222.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0032182222.nii.gz,0,0,0,38,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0032182222.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0032182222.nii.gz,0,0,0,38,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0032182222.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0032182222.nii.gz,0,0,0,38,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0032182222.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0007994390.nii.gz,198,197,1,735,0.9949494949494949,0.2680272108843537,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0007994390.nii.gz,96,88,8,270,0.9166666666666666,0.32592592592592595,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0007994390.nii.gz,32,24,8,735,0.75,0.0326530612244898,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0007994390.nii.gz,55,43,12,270,0.7818181818181819,0.15925925925925927,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0007994390.nii.gz,206,204,2,735,0.9902912621359223,0.27755102040816326,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0007994390.nii.gz,99,90,9,270,0.9090909090909091,0.3333333333333333,offline_candidate_audit_only
+S4,HCC,FN_recovery,0007994390.nii.gz,36,36,0,735,1.0,0.04897959183673469,offline_candidate_audit_only
+S4,HCC,FP_removal,0007994390.nii.gz,16,16,0,270,1.0,0.05925925925925926,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0007994390.nii.gz,47,47,0,735,1.0,0.06394557823129252,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0007994390.nii.gz,12,12,0,270,1.0,0.044444444444444446,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0019209571.nii.gz,92,24,68,197,0.2608695652173913,0.1218274111675127,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0019209571.nii.gz,66,59,7,514,0.8939393939393939,0.11478599221789883,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0019209571.nii.gz,125,12,113,197,0.096,0.06091370558375635,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0019209571.nii.gz,16,13,3,514,0.8125,0.02529182879377432,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0019209571.nii.gz,43,0,43,197,0.0,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0019209571.nii.gz,63,56,7,514,0.8888888888888888,0.10894941634241245,offline_candidate_audit_only
+S4,HCC,FN_recovery,0019209571.nii.gz,42,25,17,197,0.5952380952380952,0.12690355329949238,offline_candidate_audit_only
+S4,HCC,FP_removal,0019209571.nii.gz,9,9,0,514,1.0,0.017509727626459144,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0019209571.nii.gz,18,0,18,197,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0019209571.nii.gz,6,6,0,514,1.0,0.011673151750972763,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0011295982.nii.gz,76,24,52,354,0.3157894736842105,0.06779661016949153,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0011295982.nii.gz,182,138,44,571,0.7582417582417582,0.24168126094570927,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0011295982.nii.gz,204,136,68,354,0.6666666666666666,0.384180790960452,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0011295982.nii.gz,25,15,10,571,0.6,0.02626970227670753,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0011295982.nii.gz,109,49,60,354,0.44954128440366975,0.1384180790960452,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0011295982.nii.gz,148,108,40,571,0.7297297297297297,0.18914185639229422,offline_candidate_audit_only
+S4,HCC,FN_recovery,0011295982.nii.gz,23,0,23,354,0.0,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0011295982.nii.gz,67,39,28,571,0.582089552238806,0.06830122591943957,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0011295982.nii.gz,12,0,12,354,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0011295982.nii.gz,111,87,24,571,0.7837837837837838,0.15236427320490367,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0008266836.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0008266836.nii.gz,444,444,0,638,1.0,0.6959247648902821,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0008266836.nii.gz,17,0,17,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0008266836.nii.gz,34,34,0,638,1.0,0.05329153605015674,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0008266836.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0008266836.nii.gz,556,556,0,638,1.0,0.8714733542319749,offline_candidate_audit_only
+S4,HCC,FN_recovery,0008266836.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0008266836.nii.gz,424,424,0,638,1.0,0.664576802507837,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0008266836.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0008266836.nii.gz,427,427,0,638,1.0,0.6692789968652038,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0017452826.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0017452826.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0017452826.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0017452826.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0017452826.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0017452826.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0017452826.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0017452826.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0017452826.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0017452826.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0009772348.nii.gz,4,4,0,94,1.0,0.0425531914893617,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0009772348.nii.gz,15,9,6,66,0.6,0.13636363636363635,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0009772348.nii.gz,28,20,8,94,0.7142857142857143,0.2127659574468085,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0009772348.nii.gz,2,1,1,66,0.5,0.015151515151515152,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0009772348.nii.gz,3,3,0,94,1.0,0.031914893617021274,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0009772348.nii.gz,84,44,40,66,0.5238095238095238,0.6666666666666666,offline_candidate_audit_only
+S4,HCC,FN_recovery,0009772348.nii.gz,9,9,0,94,1.0,0.09574468085106383,offline_candidate_audit_only
+S4,HCC,FP_removal,0009772348.nii.gz,15,9,6,66,0.6,0.13636363636363635,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0009772348.nii.gz,2,2,0,94,1.0,0.02127659574468085,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0009772348.nii.gz,16,8,8,66,0.5,0.12121212121212122,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0032229283.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0032229283.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0032229283.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0032229283.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0032229283.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0032229283.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0032229283.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0032229283.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0032229283.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0032229283.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0018411622.nii.gz,41,34,7,110,0.8292682926829268,0.3090909090909091,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0018411622.nii.gz,8,8,0,46,1.0,0.17391304347826086,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0018411622.nii.gz,331,44,287,110,0.13293051359516617,0.4,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0018411622.nii.gz,8,8,0,46,1.0,0.17391304347826086,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0018411622.nii.gz,13,13,0,110,1.0,0.11818181818181818,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0018411622.nii.gz,10,9,1,46,0.9,0.1956521739130435,offline_candidate_audit_only
+S4,HCC,FN_recovery,0018411622.nii.gz,36,29,7,110,0.8055555555555556,0.2636363636363636,offline_candidate_audit_only
+S4,HCC,FP_removal,0018411622.nii.gz,5,5,0,46,1.0,0.10869565217391304,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0018411622.nii.gz,12,12,0,110,1.0,0.10909090909090909,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0018411622.nii.gz,5,5,0,46,1.0,0.10869565217391304,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0001679853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0001679853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0001679853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0001679853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0001679853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0001679853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0001679853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0001679853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0001679853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0001679853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0002088892.nii.gz,2,0,2,668,0.0,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0002088892.nii.gz,78,65,13,259,0.8333333333333334,0.25096525096525096,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0002088892.nii.gz,116,73,43,668,0.6293103448275862,0.1092814371257485,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0002088892.nii.gz,12,10,2,259,0.8333333333333334,0.03861003861003861,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0002088892.nii.gz,0,0,0,668,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0002088892.nii.gz,73,66,7,259,0.9041095890410958,0.2548262548262548,offline_candidate_audit_only
+S4,HCC,FN_recovery,0002088892.nii.gz,1,0,1,668,0.0,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0002088892.nii.gz,22,18,4,259,0.8181818181818182,0.0694980694980695,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0002088892.nii.gz,0,0,0,668,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0002088892.nii.gz,28,19,9,259,0.6785714285714286,0.07335907335907337,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0017805624.nii.gz,26,26,0,665,1.0,0.039097744360902256,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0017805624.nii.gz,397,376,21,1743,0.947103274559194,0.2157200229489386,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0017805624.nii.gz,225,69,156,665,0.30666666666666664,0.1037593984962406,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0017805624.nii.gz,49,45,4,1743,0.9183673469387755,0.025817555938037865,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0017805624.nii.gz,20,20,0,665,1.0,0.03007518796992481,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0017805624.nii.gz,493,455,38,1743,0.922920892494929,0.26104417670682734,offline_candidate_audit_only
+S4,HCC,FN_recovery,0017805624.nii.gz,25,25,0,665,1.0,0.03759398496240601,offline_candidate_audit_only
+S4,HCC,FP_removal,0017805624.nii.gz,229,220,9,1743,0.9606986899563319,0.12621916236374067,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0017805624.nii.gz,18,18,0,665,1.0,0.02706766917293233,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0017805624.nii.gz,262,254,8,1743,0.9694656488549618,0.1457257601835915,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0015026134.nii.gz,67,67,0,1573,1.0,0.04259376986649714,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0015026134.nii.gz,14,11,3,53,0.7857142857142857,0.20754716981132076,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0015026134.nii.gz,96,93,3,1573,0.96875,0.05912269548633185,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0015026134.nii.gz,22,1,21,53,0.045454545454545456,0.018867924528301886,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0015026134.nii.gz,716,716,0,1573,1.0,0.4551811824539097,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0015026134.nii.gz,18,11,7,53,0.6111111111111112,0.20754716981132076,offline_candidate_audit_only
+S4,HCC,FN_recovery,0015026134.nii.gz,74,72,2,1573,0.972972972972973,0.04577240940877304,offline_candidate_audit_only
+S4,HCC,FP_removal,0015026134.nii.gz,16,12,4,53,0.75,0.22641509433962265,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0015026134.nii.gz,66,66,0,1573,1.0,0.04195804195804196,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0015026134.nii.gz,29,19,10,53,0.6551724137931034,0.3584905660377358,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0016167739.nii.gz,72,4,68,231,0.05555555555555555,0.017316017316017316,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0016167739.nii.gz,177,142,35,1459,0.8022598870056498,0.09732693625771076,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0016167739.nii.gz,268,39,229,231,0.1455223880597015,0.16883116883116883,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0016167739.nii.gz,70,56,14,1459,0.8,0.03838245373543523,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0016167739.nii.gz,21,1,20,231,0.047619047619047616,0.004329004329004329,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0016167739.nii.gz,107,81,26,1459,0.7570093457943925,0.055517477724468814,offline_candidate_audit_only
+S4,HCC,FN_recovery,0016167739.nii.gz,81,6,75,231,0.07407407407407407,0.025974025974025976,offline_candidate_audit_only
+S4,HCC,FP_removal,0016167739.nii.gz,40,36,4,1459,0.9,0.02467443454420836,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0016167739.nii.gz,18,2,16,231,0.1111111111111111,0.008658008658008658,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0016167739.nii.gz,109,98,11,1459,0.8990825688073395,0.06716929403701165,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0009011272.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0009011272.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0009011272.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0009011272.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0009011272.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0009011272.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0009011272.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0009011272.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0009011272.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0009011272.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0002265234.nii.gz,31,30,1,87,0.967741935483871,0.3448275862068966,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0002265234.nii.gz,2,2,0,12,1.0,0.16666666666666666,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0002265234.nii.gz,8,8,0,87,1.0,0.09195402298850575,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0002265234.nii.gz,3,3,0,12,1.0,0.25,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0002265234.nii.gz,2,2,0,87,1.0,0.022988505747126436,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0002265234.nii.gz,2,2,0,12,1.0,0.16666666666666666,offline_candidate_audit_only
+S4,HCC,FN_recovery,0002265234.nii.gz,31,30,1,87,0.967741935483871,0.3448275862068966,offline_candidate_audit_only
+S4,HCC,FP_removal,0002265234.nii.gz,2,2,0,12,1.0,0.16666666666666666,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0002265234.nii.gz,2,2,0,87,1.0,0.022988505747126436,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0002265234.nii.gz,6,2,4,12,0.3333333333333333,0.16666666666666666,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0004918328.nii.gz,23,4,19,14,0.17391304347826086,0.2857142857142857,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0004918328.nii.gz,110,106,4,270,0.9636363636363636,0.3925925925925926,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0004918328.nii.gz,158,2,156,14,0.012658227848101266,0.14285714285714285,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0004918328.nii.gz,26,26,0,270,1.0,0.0962962962962963,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0004918328.nii.gz,8,1,7,14,0.125,0.07142857142857142,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0004918328.nii.gz,112,109,3,270,0.9732142857142857,0.40370370370370373,offline_candidate_audit_only
+S4,HCC,FN_recovery,0004918328.nii.gz,22,3,19,14,0.13636363636363635,0.21428571428571427,offline_candidate_audit_only
+S4,HCC,FP_removal,0004918328.nii.gz,32,28,4,270,0.875,0.1037037037037037,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0004918328.nii.gz,6,0,6,14,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0004918328.nii.gz,30,26,4,270,0.8666666666666667,0.0962962962962963,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0006410698.nii.gz,17,0,17,0,0.0,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0006410698.nii.gz,7,7,0,96,1.0,0.07291666666666667,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0006410698.nii.gz,132,0,132,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0006410698.nii.gz,6,6,0,96,1.0,0.0625,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0006410698.nii.gz,8,0,8,0,0.0,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0006410698.nii.gz,8,8,0,96,1.0,0.08333333333333333,offline_candidate_audit_only
+S4,HCC,FN_recovery,0006410698.nii.gz,86,0,86,0,0.0,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0006410698.nii.gz,9,9,0,96,1.0,0.09375,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0006410698.nii.gz,8,0,8,0,0.0,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0006410698.nii.gz,21,21,0,96,1.0,0.21875,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0017686511.nii.gz,9,5,4,74,0.5555555555555556,0.06756756756756757,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0017686511.nii.gz,36,32,4,304,0.8888888888888888,0.10526315789473684,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0017686511.nii.gz,48,11,37,74,0.22916666666666666,0.14864864864864866,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0017686511.nii.gz,3,3,0,304,1.0,0.009868421052631578,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0017686511.nii.gz,6,4,2,74,0.6666666666666666,0.05405405405405406,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0017686511.nii.gz,36,32,4,304,0.8888888888888888,0.10526315789473684,offline_candidate_audit_only
+S4,HCC,FN_recovery,0017686511.nii.gz,12,7,5,74,0.5833333333333334,0.0945945945945946,offline_candidate_audit_only
+S4,HCC,FP_removal,0017686511.nii.gz,2,2,0,304,1.0,0.006578947368421052,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0017686511.nii.gz,5,2,3,74,0.4,0.02702702702702703,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0017686511.nii.gz,4,3,1,304,0.75,0.009868421052631578,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0016980775.nii.gz,0,0,0,9,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0016980775.nii.gz,62,56,6,183,0.9032258064516129,0.30601092896174864,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0016980775.nii.gz,49,4,45,9,0.08163265306122448,0.4444444444444444,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0016980775.nii.gz,1,0,1,183,0.0,0.0,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0016980775.nii.gz,0,0,0,9,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0016980775.nii.gz,65,59,6,183,0.9076923076923077,0.3224043715846995,offline_candidate_audit_only
+S4,HCC,FN_recovery,0016980775.nii.gz,0,0,0,9,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0016980775.nii.gz,4,4,0,183,1.0,0.02185792349726776,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0016980775.nii.gz,0,0,0,9,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0016980775.nii.gz,5,5,0,183,1.0,0.0273224043715847,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0017405680.nii.gz,175,174,1,558,0.9942857142857143,0.3118279569892473,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0017405680.nii.gz,16,16,0,61,1.0,0.26229508196721313,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0017405680.nii.gz,118,99,19,558,0.8389830508474576,0.1774193548387097,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0017405680.nii.gz,2,2,0,61,1.0,0.03278688524590164,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0017405680.nii.gz,175,174,1,558,0.9942857142857143,0.3118279569892473,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0017405680.nii.gz,6,6,0,61,1.0,0.09836065573770492,offline_candidate_audit_only
+S4,HCC,FN_recovery,0017405680.nii.gz,4,4,0,558,1.0,0.007168458781362007,offline_candidate_audit_only
+S4,HCC,FP_removal,0017405680.nii.gz,8,8,0,61,1.0,0.13114754098360656,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0017405680.nii.gz,5,5,0,558,1.0,0.008960573476702509,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0017405680.nii.gz,23,23,0,61,1.0,0.3770491803278688,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0015474563.nii.gz,0,0,0,5,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0015474563.nii.gz,12,12,0,18,1.0,0.6666666666666666,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0015474563.nii.gz,4,2,2,5,0.5,0.4,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0015474563.nii.gz,5,5,0,18,1.0,0.2777777777777778,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0015474563.nii.gz,0,0,0,5,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0015474563.nii.gz,12,12,0,18,1.0,0.6666666666666666,offline_candidate_audit_only
+S4,HCC,FN_recovery,0015474563.nii.gz,0,0,0,5,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0015474563.nii.gz,0,0,0,18,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0015474563.nii.gz,0,0,0,5,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0015474563.nii.gz,0,0,0,18,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0017351674.nii.gz,188,16,172,80,0.0851063829787234,0.2,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0017351674.nii.gz,30,30,0,80,1.0,0.375,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0017351674.nii.gz,60,1,59,80,0.016666666666666666,0.0125,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0017351674.nii.gz,0,0,0,80,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0017351674.nii.gz,187,17,170,80,0.09090909090909091,0.2125,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0017351674.nii.gz,3,3,0,80,1.0,0.0375,offline_candidate_audit_only
+S4,HCC,FN_recovery,0017351674.nii.gz,43,11,32,80,0.2558139534883721,0.1375,offline_candidate_audit_only
+S4,HCC,FP_removal,0017351674.nii.gz,2,2,0,80,1.0,0.025,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0017351674.nii.gz,31,8,23,80,0.25806451612903225,0.1,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0017351674.nii.gz,32,32,0,80,1.0,0.4,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0010392655.nii.gz,0,0,0,119,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0010392655.nii.gz,58,58,0,122,1.0,0.47540983606557374,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0010392655.nii.gz,68,1,67,119,0.014705882352941176,0.008403361344537815,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0010392655.nii.gz,3,3,0,122,1.0,0.02459016393442623,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0010392655.nii.gz,0,0,0,119,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0010392655.nii.gz,59,59,0,122,1.0,0.48360655737704916,offline_candidate_audit_only
+S4,HCC,FN_recovery,0010392655.nii.gz,0,0,0,119,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0010392655.nii.gz,1,1,0,122,1.0,0.00819672131147541,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0010392655.nii.gz,0,0,0,119,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0010392655.nii.gz,1,1,0,122,1.0,0.00819672131147541,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0013263151.nii.gz,256,256,0,774,1.0,0.330749354005168,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0013263151.nii.gz,33,0,33,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0013263151.nii.gz,121,121,0,774,1.0,0.15633074935400518,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0013263151.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0013263151.nii.gz,256,256,0,774,1.0,0.330749354005168,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0013263151.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0013263151.nii.gz,0,0,0,774,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0013263151.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0013263151.nii.gz,0,0,0,774,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0013263151.nii.gz,33,0,33,0,0.0,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0018289026.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0018289026.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0018289026.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0018289026.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0018289026.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0018289026.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0018289026.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0018289026.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0018289026.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0018289026.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0017811498.nii.gz,45,11,34,883,0.24444444444444444,0.01245753114382786,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0017811498.nii.gz,150,67,83,3792,0.44666666666666666,0.017668776371308016,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0017811498.nii.gz,475,211,264,883,0.4442105263157895,0.23895809739524349,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0017811498.nii.gz,226,82,144,3792,0.36283185840707965,0.021624472573839662,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0017811498.nii.gz,19,5,14,883,0.2631578947368421,0.0056625141562853904,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0017811498.nii.gz,154,70,84,3792,0.45454545454545453,0.018459915611814346,offline_candidate_audit_only
+S4,HCC,FN_recovery,0017811498.nii.gz,60,15,45,883,0.25,0.01698754246885617,offline_candidate_audit_only
+S4,HCC,FP_removal,0017811498.nii.gz,35,10,25,3792,0.2857142857142857,0.0026371308016877636,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0017811498.nii.gz,19,8,11,883,0.42105263157894735,0.009060022650056626,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0017811498.nii.gz,51,20,31,3792,0.39215686274509803,0.005274261603375527,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0020946113.nii.gz,7,0,7,0,0.0,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0020946113.nii.gz,34,34,0,559,1.0,0.06082289803220036,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0020946113.nii.gz,282,0,282,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0020946113.nii.gz,41,41,0,559,1.0,0.07334525939177101,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0020946113.nii.gz,6,0,6,0,0.0,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0020946113.nii.gz,113,113,0,559,1.0,0.20214669051878353,offline_candidate_audit_only
+S4,HCC,FN_recovery,0020946113.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0020946113.nii.gz,32,32,0,559,1.0,0.057245080500894455,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0020946113.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0020946113.nii.gz,35,35,0,559,1.0,0.0626118067978533,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0002855133.nii.gz,56,42,14,134,0.75,0.31343283582089554,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0002855133.nii.gz,15,15,0,609,1.0,0.024630541871921183,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0002855133.nii.gz,157,45,112,134,0.28662420382165604,0.3358208955223881,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0002855133.nii.gz,6,6,0,609,1.0,0.009852216748768473,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0002855133.nii.gz,37,33,4,134,0.8918918918918919,0.2462686567164179,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0002855133.nii.gz,16,16,0,609,1.0,0.026272577996715927,offline_candidate_audit_only
+S4,HCC,FN_recovery,0002855133.nii.gz,29,25,4,134,0.8620689655172413,0.1865671641791045,offline_candidate_audit_only
+S4,HCC,FP_removal,0002855133.nii.gz,6,6,0,609,1.0,0.009852216748768473,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0002855133.nii.gz,56,41,15,134,0.7321428571428571,0.30597014925373134,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0002855133.nii.gz,8,7,1,609,0.875,0.011494252873563218,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0033102538.nii.gz,2,0,2,110,0.0,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0033102538.nii.gz,33,33,0,89,1.0,0.3707865168539326,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0033102538.nii.gz,86,3,83,110,0.03488372093023256,0.02727272727272727,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0033102538.nii.gz,0,0,0,89,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0033102538.nii.gz,0,0,0,110,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0033102538.nii.gz,33,33,0,89,1.0,0.3707865168539326,offline_candidate_audit_only
+S4,HCC,FN_recovery,0033102538.nii.gz,0,0,0,110,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0033102538.nii.gz,0,0,0,89,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0033102538.nii.gz,2,0,2,110,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0033102538.nii.gz,0,0,0,89,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0000801631.nii.gz,6,5,1,101,0.8333333333333334,0.04950495049504951,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0000801631.nii.gz,20,20,0,99,1.0,0.20202020202020202,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0000801631.nii.gz,91,8,83,101,0.08791208791208792,0.07920792079207921,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0000801631.nii.gz,4,4,0,99,1.0,0.04040404040404041,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0000801631.nii.gz,0,0,0,101,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0000801631.nii.gz,42,41,1,99,0.9761904761904762,0.41414141414141414,offline_candidate_audit_only
+S4,HCC,FN_recovery,0000801631.nii.gz,6,5,1,101,0.8333333333333334,0.04950495049504951,offline_candidate_audit_only
+S4,HCC,FP_removal,0000801631.nii.gz,7,7,0,99,1.0,0.0707070707070707,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0000801631.nii.gz,0,0,0,101,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0000801631.nii.gz,7,7,0,99,1.0,0.0707070707070707,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0017554294.nii.gz,187,9,178,67,0.0481283422459893,0.13432835820895522,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0017554294.nii.gz,63,59,4,1456,0.9365079365079365,0.040521978021978024,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0017554294.nii.gz,96,24,72,67,0.25,0.3582089552238806,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0017554294.nii.gz,170,167,3,1456,0.9823529411764705,0.11469780219780219,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0017554294.nii.gz,22,0,22,67,0.0,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0017554294.nii.gz,62,58,4,1456,0.9354838709677419,0.03983516483516483,offline_candidate_audit_only
+S4,HCC,FN_recovery,0017554294.nii.gz,195,10,185,67,0.05128205128205128,0.14925373134328357,offline_candidate_audit_only
+S4,HCC,FP_removal,0017554294.nii.gz,6,6,0,1456,1.0,0.004120879120879121,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0017554294.nii.gz,18,0,18,67,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0017554294.nii.gz,6,6,0,1456,1.0,0.004120879120879121,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0032174364.nii.gz,0,0,0,19,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0032174364.nii.gz,9,9,0,52,1.0,0.17307692307692307,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0032174364.nii.gz,32,8,24,19,0.25,0.42105263157894735,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0032174364.nii.gz,5,5,0,52,1.0,0.09615384615384616,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0032174364.nii.gz,0,0,0,19,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0032174364.nii.gz,25,25,0,52,1.0,0.4807692307692308,offline_candidate_audit_only
+S4,HCC,FN_recovery,0032174364.nii.gz,0,0,0,19,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0032174364.nii.gz,9,9,0,52,1.0,0.17307692307692307,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0032174364.nii.gz,0,0,0,19,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0032174364.nii.gz,7,7,0,52,1.0,0.1346153846153846,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0032257210.nii.gz,1,1,0,4,1.0,0.25,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0032257210.nii.gz,491,491,0,1009,1.0,0.48662041625371655,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0032257210.nii.gz,50,0,50,4,0.0,0.0,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0032257210.nii.gz,141,141,0,1009,1.0,0.13974231912784935,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0032257210.nii.gz,0,0,0,4,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0032257210.nii.gz,644,644,0,1009,1.0,0.6382556987115956,offline_candidate_audit_only
+S4,HCC,FN_recovery,0032257210.nii.gz,5,1,4,4,0.2,0.25,offline_candidate_audit_only
+S4,HCC,FP_removal,0032257210.nii.gz,437,437,0,1009,1.0,0.43310208126858274,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0032257210.nii.gz,0,0,0,4,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0032257210.nii.gz,442,442,0,1009,1.0,0.4380574826560951,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0011024068.nii.gz,821,779,42,3187,0.9488428745432399,0.24443049890178853,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0011024068.nii.gz,862,836,26,2937,0.9698375870069605,0.2846441947565543,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0011024068.nii.gz,1170,169,1001,3187,0.14444444444444443,0.0530279259491685,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0011024068.nii.gz,142,130,12,2937,0.9154929577464789,0.044262853251617294,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0011024068.nii.gz,916,890,26,3187,0.9716157205240175,0.2792594916849702,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0011024068.nii.gz,939,915,24,2937,0.9744408945686901,0.3115423901940756,offline_candidate_audit_only
+S4,HCC,FN_recovery,0011024068.nii.gz,486,435,51,3187,0.8950617283950617,0.13649199874490117,offline_candidate_audit_only
+S4,HCC,FP_removal,0011024068.nii.gz,239,234,5,2937,0.9790794979079498,0.07967313585291114,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0011024068.nii.gz,357,343,14,3187,0.9607843137254902,0.10762472544712896,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0011024068.nii.gz,228,217,11,2937,0.9517543859649122,0.07388491658154579,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0016224160.nii.gz,0,0,0,13,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0016224160.nii.gz,24,24,0,97,1.0,0.24742268041237114,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0016224160.nii.gz,11,2,9,13,0.18181818181818182,0.15384615384615385,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0016224160.nii.gz,0,0,0,97,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0016224160.nii.gz,0,0,0,13,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0016224160.nii.gz,54,53,1,97,0.9814814814814815,0.5463917525773195,offline_candidate_audit_only
+S4,HCC,FN_recovery,0016224160.nii.gz,0,0,0,13,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0016224160.nii.gz,21,21,0,97,1.0,0.21649484536082475,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0016224160.nii.gz,0,0,0,13,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0016224160.nii.gz,22,22,0,97,1.0,0.2268041237113402,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0017174204.nii.gz,0,0,0,147,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0017174204.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0017174204.nii.gz,0,0,0,147,nan,0.0,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0017174204.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0017174204.nii.gz,0,0,0,147,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0017174204.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0017174204.nii.gz,0,0,0,147,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0017174204.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0017174204.nii.gz,0,0,0,147,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0017174204.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0033235247.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0033235247.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0033235247.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0033235247.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0033235247.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0033235247.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0033235247.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0033235247.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0033235247.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0033235247.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0032540537.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0032540537.nii.gz,26,26,0,27,1.0,0.9629629629629629,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0032540537.nii.gz,10,0,10,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0032540537.nii.gz,8,8,0,27,1.0,0.2962962962962963,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0032540537.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0032540537.nii.gz,26,26,0,27,1.0,0.9629629629629629,offline_candidate_audit_only
+S4,HCC,FN_recovery,0032540537.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0032540537.nii.gz,0,0,0,27,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0032540537.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0032540537.nii.gz,0,0,0,27,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0011880319.nii.gz,0,0,0,15,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0011880319.nii.gz,96,83,13,153,0.8645833333333334,0.5424836601307189,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0011880319.nii.gz,13,2,11,15,0.15384615384615385,0.13333333333333333,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0011880319.nii.gz,6,5,1,153,0.8333333333333334,0.032679738562091505,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0011880319.nii.gz,0,0,0,15,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0011880319.nii.gz,101,87,14,153,0.8613861386138614,0.5686274509803921,offline_candidate_audit_only
+S4,HCC,FN_recovery,0011880319.nii.gz,0,0,0,15,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0011880319.nii.gz,8,8,0,153,1.0,0.05228758169934641,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0011880319.nii.gz,0,0,0,15,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0011880319.nii.gz,9,9,0,153,1.0,0.058823529411764705,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0008386298.nii.gz,4,2,2,13,0.5,0.15384615384615385,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0008386298.nii.gz,8,7,1,69,0.875,0.10144927536231885,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0008386298.nii.gz,7,3,4,13,0.42857142857142855,0.23076923076923078,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0008386298.nii.gz,2,1,1,69,0.5,0.014492753623188406,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0008386298.nii.gz,0,0,0,13,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0008386298.nii.gz,9,7,2,69,0.7777777777777778,0.10144927536231885,offline_candidate_audit_only
+S4,HCC,FN_recovery,0008386298.nii.gz,5,3,2,13,0.6,0.23076923076923078,offline_candidate_audit_only
+S4,HCC,FP_removal,0008386298.nii.gz,7,6,1,69,0.8571428571428571,0.08695652173913043,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0008386298.nii.gz,0,0,0,13,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0008386298.nii.gz,8,7,1,69,0.875,0.10144927536231885,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0009808605.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0009808605.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0009808605.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0009808605.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0009808605.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0009808605.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0009808605.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0009808605.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0009808605.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0009808605.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0018128083.nii.gz,193,0,193,0,0.0,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0018128083.nii.gz,927,927,0,8478,1.0,0.10934182590233546,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0018128083.nii.gz,543,0,543,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0018128083.nii.gz,151,151,0,8478,1.0,0.017810804435008258,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0018128083.nii.gz,74,0,74,0,0.0,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0018128083.nii.gz,946,946,0,8478,1.0,0.11158292050011795,offline_candidate_audit_only
+S4,HCC,FN_recovery,0018128083.nii.gz,165,0,165,0,0.0,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0018128083.nii.gz,253,253,0,8478,1.0,0.02984194385468271,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0018128083.nii.gz,41,0,41,0,0.0,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0018128083.nii.gz,325,325,0,8478,1.0,0.03833451285680585,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0032834064.nii.gz,32,0,32,0,0.0,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0032834064.nii.gz,66,66,0,225,1.0,0.29333333333333333,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0032834064.nii.gz,257,0,257,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0032834064.nii.gz,12,12,0,225,1.0,0.05333333333333334,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0032834064.nii.gz,24,0,24,0,0.0,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0032834064.nii.gz,57,57,0,225,1.0,0.25333333333333335,offline_candidate_audit_only
+S4,HCC,FN_recovery,0032834064.nii.gz,29,0,29,0,0.0,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0032834064.nii.gz,35,35,0,225,1.0,0.15555555555555556,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0032834064.nii.gz,36,0,36,0,0.0,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0032834064.nii.gz,24,24,0,225,1.0,0.10666666666666667,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0018199637.nii.gz,77,0,77,0,0.0,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0018199637.nii.gz,15,15,0,73,1.0,0.2054794520547945,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0018199637.nii.gz,1034,0,1034,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0018199637.nii.gz,9,9,0,73,1.0,0.1232876712328767,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0018199637.nii.gz,69,0,69,0,0.0,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0018199637.nii.gz,51,51,0,73,1.0,0.6986301369863014,offline_candidate_audit_only
+S4,HCC,FN_recovery,0018199637.nii.gz,14,0,14,0,0.0,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0018199637.nii.gz,15,15,0,73,1.0,0.2054794520547945,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0018199637.nii.gz,4,0,4,0,0.0,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0018199637.nii.gz,16,16,0,73,1.0,0.2191780821917808,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0021127910.nii.gz,247,15,232,139,0.06072874493927125,0.1079136690647482,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0021127910.nii.gz,294,284,10,3536,0.9659863945578231,0.08031674208144797,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0021127910.nii.gz,400,53,347,139,0.1325,0.381294964028777,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0021127910.nii.gz,92,88,4,3536,0.9565217391304348,0.024886877828054297,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0021127910.nii.gz,231,0,231,139,0.0,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0021127910.nii.gz,245,232,13,3536,0.9469387755102041,0.06561085972850679,offline_candidate_audit_only
+S4,HCC,FN_recovery,0021127910.nii.gz,49,14,35,139,0.2857142857142857,0.10071942446043165,offline_candidate_audit_only
+S4,HCC,FP_removal,0021127910.nii.gz,44,44,0,3536,1.0,0.012443438914027148,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0021127910.nii.gz,18,0,18,139,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0021127910.nii.gz,75,75,0,3536,1.0,0.021210407239819005,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0033498429.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0033498429.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0033498429.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0033498429.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0033498429.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0033498429.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0033498429.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0033498429.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0033498429.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0033498429.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0013482554.nii.gz,0,0,0,257,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0013482554.nii.gz,146,29,117,45,0.19863013698630136,0.6444444444444445,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0013482554.nii.gz,37,23,14,257,0.6216216216216216,0.08949416342412451,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0013482554.nii.gz,1,0,1,45,0.0,0.0,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0013482554.nii.gz,0,0,0,257,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0013482554.nii.gz,146,27,119,45,0.18493150684931506,0.6,offline_candidate_audit_only
+S4,HCC,FN_recovery,0013482554.nii.gz,0,0,0,257,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0013482554.nii.gz,11,10,1,45,0.9090909090909091,0.2222222222222222,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0013482554.nii.gz,0,0,0,257,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0013482554.nii.gz,11,10,1,45,0.9090909090909091,0.2222222222222222,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0002453066.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0002453066.nii.gz,13,13,0,144,1.0,0.09027777777777778,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0002453066.nii.gz,434,0,434,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0002453066.nii.gz,12,12,0,144,1.0,0.08333333333333333,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0002453066.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0002453066.nii.gz,26,26,0,144,1.0,0.18055555555555555,offline_candidate_audit_only
+S4,HCC,FN_recovery,0002453066.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0002453066.nii.gz,17,17,0,144,1.0,0.11805555555555555,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0002453066.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0002453066.nii.gz,10,10,0,144,1.0,0.06944444444444445,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0015953398.nii.gz,12,12,0,175,1.0,0.06857142857142857,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0015953398.nii.gz,9,1,8,6,0.1111111111111111,0.16666666666666666,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0015953398.nii.gz,31,24,7,175,0.7741935483870968,0.13714285714285715,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0015953398.nii.gz,1,0,1,6,0.0,0.0,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0015953398.nii.gz,50,50,0,175,1.0,0.2857142857142857,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0015953398.nii.gz,9,1,8,6,0.1111111111111111,0.16666666666666666,offline_candidate_audit_only
+S4,HCC,FN_recovery,0015953398.nii.gz,13,13,0,175,1.0,0.07428571428571429,offline_candidate_audit_only
+S4,HCC,FP_removal,0015953398.nii.gz,9,1,8,6,0.1111111111111111,0.16666666666666666,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0015953398.nii.gz,14,14,0,175,1.0,0.08,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0015953398.nii.gz,42,5,37,6,0.11904761904761904,0.8333333333333334,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0017354579.nii.gz,0,0,0,136,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0017354579.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0017354579.nii.gz,0,0,0,136,nan,0.0,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0017354579.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0017354579.nii.gz,0,0,0,136,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0017354579.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0017354579.nii.gz,0,0,0,136,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0017354579.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0017354579.nii.gz,0,0,0,136,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0017354579.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0001491294.nii.gz,2,2,0,121,1.0,0.01652892561983471,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0001491294.nii.gz,120,108,12,269,0.9,0.40148698884758366,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0001491294.nii.gz,52,2,50,121,0.038461538461538464,0.01652892561983471,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0001491294.nii.gz,19,19,0,269,1.0,0.07063197026022305,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0001491294.nii.gz,0,0,0,121,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0001491294.nii.gz,129,114,15,269,0.8837209302325582,0.42379182156133827,offline_candidate_audit_only
+S4,HCC,FN_recovery,0001491294.nii.gz,0,0,0,121,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0001491294.nii.gz,14,14,0,269,1.0,0.05204460966542751,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0001491294.nii.gz,2,2,0,121,1.0,0.01652892561983471,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0001491294.nii.gz,13,13,0,269,1.0,0.048327137546468404,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0019873347.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0019873347.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0019873347.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0019873347.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0019873347.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0019873347.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0019873347.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0019873347.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0019873347.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0019873347.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0032812091.nii.gz,3,3,0,123,1.0,0.024390243902439025,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0032812091.nii.gz,122,113,9,507,0.9262295081967213,0.22287968441814596,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0032812091.nii.gz,144,41,103,123,0.2847222222222222,0.3333333333333333,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0032812091.nii.gz,16,15,1,507,0.9375,0.029585798816568046,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0032812091.nii.gz,3,3,0,123,1.0,0.024390243902439025,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0032812091.nii.gz,117,112,5,507,0.9572649572649573,0.22090729783037474,offline_candidate_audit_only
+S4,HCC,FN_recovery,0032812091.nii.gz,0,0,0,123,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0032812091.nii.gz,23,23,0,507,1.0,0.045364891518737675,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0032812091.nii.gz,0,0,0,123,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0032812091.nii.gz,36,32,4,507,0.8888888888888888,0.0631163708086785,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0032710370.nii.gz,40,0,40,0,0.0,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0032710370.nii.gz,51,51,0,622,1.0,0.0819935691318328,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0032710370.nii.gz,97,0,97,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0032710370.nii.gz,68,68,0,622,1.0,0.10932475884244373,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0032710370.nii.gz,64,0,64,0,0.0,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0032710370.nii.gz,120,120,0,622,1.0,0.19292604501607716,offline_candidate_audit_only
+S4,HCC,FN_recovery,0032710370.nii.gz,37,0,37,0,0.0,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0032710370.nii.gz,46,46,0,622,1.0,0.07395498392282958,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0032710370.nii.gz,36,0,36,0,0.0,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0032710370.nii.gz,73,73,0,622,1.0,0.11736334405144695,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0015978449.nii.gz,158,156,2,295,0.9873417721518988,0.5288135593220339,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0015978449.nii.gz,11,9,2,26,0.8181818181818182,0.34615384615384615,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0015978449.nii.gz,113,102,11,295,0.9026548672566371,0.34576271186440677,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0015978449.nii.gz,2,2,0,26,1.0,0.07692307692307693,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0015978449.nii.gz,156,154,2,295,0.9871794871794872,0.5220338983050847,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0015978449.nii.gz,3,3,0,26,1.0,0.11538461538461539,offline_candidate_audit_only
+S4,HCC,FN_recovery,0015978449.nii.gz,0,0,0,295,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0015978449.nii.gz,4,4,0,26,1.0,0.15384615384615385,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0015978449.nii.gz,0,0,0,295,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0015978449.nii.gz,7,5,2,26,0.7142857142857143,0.19230769230769232,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0014186880.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0014186880.nii.gz,8,8,0,9,1.0,0.8888888888888888,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0014186880.nii.gz,6,0,6,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0014186880.nii.gz,1,1,0,9,1.0,0.1111111111111111,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0014186880.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0014186880.nii.gz,8,8,0,9,1.0,0.8888888888888888,offline_candidate_audit_only
+S4,HCC,FN_recovery,0014186880.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0014186880.nii.gz,0,0,0,9,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0014186880.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0014186880.nii.gz,0,0,0,9,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0008006851.nii.gz,2302,422,1880,716,0.1833188531711555,0.5893854748603352,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0008006851.nii.gz,30,30,0,1162,1.0,0.025817555938037865,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0008006851.nii.gz,707,5,702,716,0.007072135785007072,0.006983240223463687,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0008006851.nii.gz,47,44,3,1162,0.9361702127659575,0.0378657487091222,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0008006851.nii.gz,68,8,60,716,0.11764705882352941,0.0111731843575419,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0008006851.nii.gz,30,30,0,1162,1.0,0.025817555938037865,offline_candidate_audit_only
+S4,HCC,FN_recovery,0008006851.nii.gz,2274,422,1852,716,0.18557607739665788,0.5893854748603352,offline_candidate_audit_only
+S4,HCC,FP_removal,0008006851.nii.gz,0,0,0,1162,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0008006851.nii.gz,78,13,65,716,0.16666666666666666,0.018156424581005588,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0008006851.nii.gz,0,0,0,1162,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0015855177.nii.gz,4,0,4,30,0.0,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0015855177.nii.gz,21,21,0,128,1.0,0.1640625,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0015855177.nii.gz,226,0,226,30,0.0,0.0,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0015855177.nii.gz,1,1,0,128,1.0,0.0078125,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0015855177.nii.gz,2,0,2,30,0.0,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0015855177.nii.gz,106,106,0,128,1.0,0.828125,offline_candidate_audit_only
+S4,HCC,FN_recovery,0015855177.nii.gz,4,0,4,30,0.0,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0015855177.nii.gz,19,19,0,128,1.0,0.1484375,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0015855177.nii.gz,3,0,3,30,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0015855177.nii.gz,19,19,0,128,1.0,0.1484375,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0000503556.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0000503556.nii.gz,0,0,0,42,nan,0.0,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0000503556.nii.gz,37,0,37,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0000503556.nii.gz,7,7,0,42,1.0,0.16666666666666666,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0000503556.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0000503556.nii.gz,0,0,0,42,nan,0.0,offline_candidate_audit_only
+S4,HCC,FN_recovery,0000503556.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0000503556.nii.gz,0,0,0,42,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0000503556.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0000503556.nii.gz,0,0,0,42,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0008877866.nii.gz,64,0,64,26,0.0,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0008877866.nii.gz,28,28,0,160,1.0,0.175,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0008877866.nii.gz,43,6,37,26,0.13953488372093023,0.23076923076923078,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0008877866.nii.gz,20,19,1,160,0.95,0.11875,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0008877866.nii.gz,0,0,0,26,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0008877866.nii.gz,41,41,0,160,1.0,0.25625,offline_candidate_audit_only
+S4,HCC,FN_recovery,0008877866.nii.gz,0,0,0,26,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0008877866.nii.gz,12,12,0,160,1.0,0.075,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0008877866.nii.gz,64,0,64,26,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0008877866.nii.gz,9,9,0,160,1.0,0.05625,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0001439686.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0001439686.nii.gz,40,40,0,265,1.0,0.1509433962264151,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0001439686.nii.gz,180,0,180,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0001439686.nii.gz,80,80,0,265,1.0,0.3018867924528302,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0001439686.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0001439686.nii.gz,0,0,0,265,nan,0.0,offline_candidate_audit_only
+S4,HCC,FN_recovery,0001439686.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0001439686.nii.gz,36,36,0,265,1.0,0.13584905660377358,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0001439686.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0001439686.nii.gz,36,36,0,265,1.0,0.13584905660377358,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0013837968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0013837968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0013837968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0013837968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0013837968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0013837968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0013837968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0013837968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0013837968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0013837968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0009818705.nii.gz,0,0,0,41,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0009818705.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0009818705.nii.gz,101,0,101,41,0.0,0.0,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0009818705.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0009818705.nii.gz,0,0,0,41,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0009818705.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0009818705.nii.gz,0,0,0,41,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0009818705.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0009818705.nii.gz,0,0,0,41,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0009818705.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0032677922.nii.gz,0,0,0,20,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0032677922.nii.gz,119,70,49,135,0.5882352941176471,0.5185185185185185,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0032677922.nii.gz,9,4,5,20,0.4444444444444444,0.2,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0032677922.nii.gz,4,4,0,135,1.0,0.02962962962962963,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0032677922.nii.gz,0,0,0,20,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0032677922.nii.gz,120,71,49,135,0.5916666666666667,0.5259259259259259,offline_candidate_audit_only
+S4,HCC,FN_recovery,0032677922.nii.gz,0,0,0,20,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0032677922.nii.gz,0,0,0,135,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0032677922.nii.gz,0,0,0,20,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0032677922.nii.gz,0,0,0,135,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0003081296.nii.gz,1953,1934,19,5429,0.9902713773681515,0.3562350340762571,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0003081296.nii.gz,119,18,101,79,0.15126050420168066,0.22784810126582278,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0003081296.nii.gz,659,615,44,5429,0.9332321699544764,0.11328053048443544,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0003081296.nii.gz,11,2,9,79,0.18181818181818182,0.02531645569620253,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0003081296.nii.gz,1838,1822,16,5429,0.9912948857453754,0.335605083809173,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0003081296.nii.gz,2,2,0,79,1.0,0.02531645569620253,offline_candidate_audit_only
+S4,HCC,FN_recovery,0003081296.nii.gz,212,209,3,5429,0.9858490566037735,0.0384969607662553,offline_candidate_audit_only
+S4,HCC,FP_removal,0003081296.nii.gz,1,0,1,79,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0003081296.nii.gz,71,71,0,5429,1.0,0.013077914901455148,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0003081296.nii.gz,118,17,101,79,0.1440677966101695,0.21518987341772153,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0019218185.nii.gz,0,0,0,955,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0019218185.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0019218185.nii.gz,0,0,0,955,nan,0.0,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0019218185.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0019218185.nii.gz,0,0,0,955,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0019218185.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0019218185.nii.gz,0,0,0,955,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0019218185.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0019218185.nii.gz,0,0,0,955,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0019218185.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0000155006.nii.gz,27,0,27,119,0.0,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0000155006.nii.gz,55,48,7,553,0.8727272727272727,0.0867992766726944,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0000155006.nii.gz,162,27,135,119,0.16666666666666666,0.226890756302521,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0000155006.nii.gz,96,96,0,553,1.0,0.1735985533453888,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0000155006.nii.gz,0,0,0,119,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0000155006.nii.gz,55,48,7,553,0.8727272727272727,0.0867992766726944,offline_candidate_audit_only
+S4,HCC,FN_recovery,0000155006.nii.gz,27,0,27,119,0.0,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0000155006.nii.gz,13,10,3,553,0.7692307692307693,0.018083182640144666,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0000155006.nii.gz,0,0,0,119,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0000155006.nii.gz,9,7,2,553,0.7777777777777778,0.012658227848101266,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0018122332.nii.gz,6,1,5,209,0.16666666666666666,0.004784688995215311,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0018122332.nii.gz,121,86,35,388,0.7107438016528925,0.22164948453608246,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0018122332.nii.gz,133,71,62,209,0.5338345864661654,0.3397129186602871,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0018122332.nii.gz,34,30,4,388,0.8823529411764706,0.07731958762886598,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0018122332.nii.gz,0,0,0,209,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0018122332.nii.gz,126,88,38,388,0.6984126984126984,0.2268041237113402,offline_candidate_audit_only
+S4,HCC,FN_recovery,0018122332.nii.gz,5,1,4,209,0.2,0.004784688995215311,offline_candidate_audit_only
+S4,HCC,FP_removal,0018122332.nii.gz,16,8,8,388,0.5,0.020618556701030927,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0018122332.nii.gz,0,0,0,209,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0018122332.nii.gz,24,16,8,388,0.6666666666666666,0.041237113402061855,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0033655986.nii.gz,0,0,0,238,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0033655986.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0033655986.nii.gz,0,0,0,238,nan,0.0,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0033655986.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0033655986.nii.gz,0,0,0,238,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0033655986.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0033655986.nii.gz,0,0,0,238,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0033655986.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0033655986.nii.gz,0,0,0,238,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0033655986.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0033052451.nii.gz,75,45,30,1398,0.6,0.032188841201716736,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0033052451.nii.gz,527,476,51,1653,0.9032258064516129,0.28796128251663644,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0033052451.nii.gz,507,223,284,1398,0.43984220907297833,0.15951359084406294,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0033052451.nii.gz,135,119,16,1653,0.8814814814814815,0.07199032062915911,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0033052451.nii.gz,43,28,15,1398,0.6511627906976745,0.020028612303290415,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0033052451.nii.gz,543,486,57,1653,0.8950276243093923,0.294010889292196,offline_candidate_audit_only
+S4,HCC,FN_recovery,0033052451.nii.gz,68,44,24,1398,0.6470588235294118,0.031473533619456366,offline_candidate_audit_only
+S4,HCC,FP_removal,0033052451.nii.gz,137,119,18,1653,0.8686131386861314,0.07199032062915911,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0033052451.nii.gz,31,11,20,1398,0.3548387096774194,0.007868383404864092,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0033052451.nii.gz,163,136,27,1653,0.8343558282208589,0.0822746521476104,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0018290394.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0018290394.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0018290394.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0018290394.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0018290394.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0018290394.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0018290394.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0018290394.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0018290394.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0018290394.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0006150559.nii.gz,8,2,6,174,0.25,0.011494252873563218,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0006150559.nii.gz,4,4,0,43,1.0,0.09302325581395349,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0006150559.nii.gz,47,1,46,174,0.02127659574468085,0.005747126436781609,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0006150559.nii.gz,7,7,0,43,1.0,0.16279069767441862,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0006150559.nii.gz,2,0,2,174,0.0,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0006150559.nii.gz,5,5,0,43,1.0,0.11627906976744186,offline_candidate_audit_only
+S4,HCC,FN_recovery,0006150559.nii.gz,7,2,5,174,0.2857142857142857,0.011494252873563218,offline_candidate_audit_only
+S4,HCC,FP_removal,0006150559.nii.gz,2,2,0,43,1.0,0.046511627906976744,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0006150559.nii.gz,0,0,0,174,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0006150559.nii.gz,2,2,0,43,1.0,0.046511627906976744,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0032961497.nii.gz,6,1,5,3,0.16666666666666666,0.3333333333333333,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0032961497.nii.gz,86,86,0,367,1.0,0.23433242506811988,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0032961497.nii.gz,19,0,19,3,0.0,0.0,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0032961497.nii.gz,51,51,0,367,1.0,0.13896457765667575,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0032961497.nii.gz,4,1,3,3,0.25,0.3333333333333333,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0032961497.nii.gz,92,92,0,367,1.0,0.2506811989100817,offline_candidate_audit_only
+S4,HCC,FN_recovery,0032961497.nii.gz,3,1,2,3,0.3333333333333333,0.3333333333333333,offline_candidate_audit_only
+S4,HCC,FP_removal,0032961497.nii.gz,75,75,0,367,1.0,0.20435967302452315,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0032961497.nii.gz,0,0,0,3,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0032961497.nii.gz,157,157,0,367,1.0,0.42779291553133514,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0008446207.nii.gz,22,1,21,187,0.045454545454545456,0.0053475935828877,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0008446207.nii.gz,258,255,3,2851,0.9883720930232558,0.08944230094703613,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0008446207.nii.gz,382,25,357,187,0.06544502617801047,0.13368983957219252,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0008446207.nii.gz,116,108,8,2851,0.9310344827586207,0.03788144510698001,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0008446207.nii.gz,1,0,1,187,0.0,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0008446207.nii.gz,391,382,9,2851,0.9769820971867008,0.13398807435987373,offline_candidate_audit_only
+S4,HCC,FN_recovery,0008446207.nii.gz,18,1,17,187,0.05555555555555555,0.0053475935828877,offline_candidate_audit_only
+S4,HCC,FP_removal,0008446207.nii.gz,132,131,1,2851,0.9924242424242424,0.04594878989828131,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0008446207.nii.gz,7,0,7,187,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0008446207.nii.gz,119,119,0,2851,1.0,0.041739740441950196,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0033315871.nii.gz,0,0,0,40,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0033315871.nii.gz,98,79,19,138,0.8061224489795918,0.572463768115942,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0033315871.nii.gz,63,4,59,40,0.06349206349206349,0.1,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0033315871.nii.gz,7,5,2,138,0.7142857142857143,0.036231884057971016,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0033315871.nii.gz,0,0,0,40,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0033315871.nii.gz,104,82,22,138,0.7884615384615384,0.5942028985507246,offline_candidate_audit_only
+S4,HCC,FN_recovery,0033315871.nii.gz,0,0,0,40,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0033315871.nii.gz,16,15,1,138,0.9375,0.10869565217391304,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0033315871.nii.gz,0,0,0,40,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0033315871.nii.gz,7,7,0,138,1.0,0.050724637681159424,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0033164178.nii.gz,0,0,0,72,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0033164178.nii.gz,66,39,27,142,0.5909090909090909,0.2746478873239437,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0033164178.nii.gz,34,13,21,72,0.38235294117647056,0.18055555555555555,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0033164178.nii.gz,3,3,0,142,1.0,0.02112676056338028,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0033164178.nii.gz,0,0,0,72,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0033164178.nii.gz,68,40,28,142,0.5882352941176471,0.28169014084507044,offline_candidate_audit_only
+S4,HCC,FN_recovery,0033164178.nii.gz,0,0,0,72,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0033164178.nii.gz,8,2,6,142,0.25,0.014084507042253521,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0033164178.nii.gz,0,0,0,72,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0033164178.nii.gz,9,3,6,142,0.3333333333333333,0.02112676056338028,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0017224470.nii.gz,52,0,52,31,0.0,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0017224470.nii.gz,0,0,0,4,nan,0.0,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0017224470.nii.gz,173,12,161,31,0.06936416184971098,0.3870967741935484,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0017224470.nii.gz,0,0,0,4,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0017224470.nii.gz,0,0,0,31,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0017224470.nii.gz,0,0,0,4,nan,0.0,offline_candidate_audit_only
+S4,HCC,FN_recovery,0017224470.nii.gz,52,0,52,31,0.0,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0017224470.nii.gz,0,0,0,4,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0017224470.nii.gz,0,0,0,31,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0017224470.nii.gz,0,0,0,4,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0016377191.nii.gz,5,1,4,7,0.2,0.14285714285714285,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0016377191.nii.gz,20,20,0,69,1.0,0.2898550724637681,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0016377191.nii.gz,15,2,13,7,0.13333333333333333,0.2857142857142857,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0016377191.nii.gz,6,6,0,69,1.0,0.08695652173913043,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0016377191.nii.gz,6,3,3,7,0.5,0.42857142857142855,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0016377191.nii.gz,20,20,0,69,1.0,0.2898550724637681,offline_candidate_audit_only
+S4,HCC,FN_recovery,0016377191.nii.gz,5,1,4,7,0.2,0.14285714285714285,offline_candidate_audit_only
+S4,HCC,FP_removal,0016377191.nii.gz,3,3,0,69,1.0,0.043478260869565216,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0016377191.nii.gz,5,1,4,7,0.2,0.14285714285714285,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0016377191.nii.gz,3,3,0,69,1.0,0.043478260869565216,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0019227930.nii.gz,84,66,18,316,0.7857142857142857,0.2088607594936709,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0019227930.nii.gz,563,563,0,3065,1.0,0.1836867862969005,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0019227930.nii.gz,365,41,324,316,0.11232876712328767,0.12974683544303797,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0019227930.nii.gz,192,192,0,3065,1.0,0.06264274061990212,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0019227930.nii.gz,47,45,2,316,0.9574468085106383,0.14240506329113925,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0019227930.nii.gz,618,618,0,3065,1.0,0.20163132137030995,offline_candidate_audit_only
+S4,HCC,FN_recovery,0019227930.nii.gz,105,66,39,316,0.6285714285714286,0.2088607594936709,offline_candidate_audit_only
+S4,HCC,FP_removal,0019227930.nii.gz,307,307,0,3065,1.0,0.100163132137031,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0019227930.nii.gz,50,50,0,316,1.0,0.15822784810126583,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0019227930.nii.gz,312,312,0,3065,1.0,0.10179445350734094,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0018689853.nii.gz,4,0,4,0,0.0,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0018689853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0018689853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0018689853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0018689853.nii.gz,4,0,4,0,0.0,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0018689853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0018689853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0018689853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0018689853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0018689853.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0007059954.nii.gz,242,0,242,214,0.0,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0007059954.nii.gz,1,1,0,160,1.0,0.00625,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0007059954.nii.gz,1756,3,1753,214,0.0017084282460136675,0.014018691588785047,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0007059954.nii.gz,3,3,0,160,1.0,0.01875,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0007059954.nii.gz,300,0,300,214,0.0,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0007059954.nii.gz,1,1,0,160,1.0,0.00625,offline_candidate_audit_only
+S4,HCC,FN_recovery,0007059954.nii.gz,490,0,490,214,0.0,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0007059954.nii.gz,0,0,0,160,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0007059954.nii.gz,235,0,235,214,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0007059954.nii.gz,0,0,0,160,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0000321625.nii.gz,15,0,15,0,0.0,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0000321625.nii.gz,65,65,0,632,1.0,0.10284810126582279,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0000321625.nii.gz,43,0,43,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0000321625.nii.gz,59,59,0,632,1.0,0.09335443037974683,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0000321625.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0000321625.nii.gz,277,277,0,632,1.0,0.43829113924050633,offline_candidate_audit_only
+S4,HCC,FN_recovery,0000321625.nii.gz,15,0,15,0,0.0,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0000321625.nii.gz,57,57,0,632,1.0,0.09018987341772151,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0000321625.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0000321625.nii.gz,58,58,0,632,1.0,0.09177215189873418,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0006317240.nii.gz,294,278,16,746,0.9455782312925171,0.3726541554959786,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0006317240.nii.gz,1575,1575,0,4352,1.0,0.36190257352941174,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0006317240.nii.gz,802,221,581,746,0.27556109725685785,0.29624664879356566,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0006317240.nii.gz,249,249,0,4352,1.0,0.05721507352941176,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0006317240.nii.gz,34,30,4,746,0.8823529411764706,0.040214477211796246,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0006317240.nii.gz,1614,1614,0,4352,1.0,0.3708639705882353,offline_candidate_audit_only
+S4,HCC,FN_recovery,0006317240.nii.gz,294,279,15,746,0.9489795918367347,0.3739946380697051,offline_candidate_audit_only
+S4,HCC,FP_removal,0006317240.nii.gz,227,227,0,4352,1.0,0.05215992647058824,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0006317240.nii.gz,31,30,1,746,0.967741935483871,0.040214477211796246,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0006317240.nii.gz,156,156,0,4352,1.0,0.035845588235294115,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0017484860.nii.gz,2,2,0,27,1.0,0.07407407407407407,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0017484860.nii.gz,39,36,3,130,0.9230769230769231,0.27692307692307694,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0017484860.nii.gz,20,10,10,27,0.5,0.37037037037037035,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0017484860.nii.gz,6,6,0,130,1.0,0.046153846153846156,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0017484860.nii.gz,1,1,0,27,1.0,0.037037037037037035,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0017484860.nii.gz,55,53,2,130,0.9636363636363636,0.4076923076923077,offline_candidate_audit_only
+S4,HCC,FN_recovery,0017484860.nii.gz,0,0,0,27,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0017484860.nii.gz,35,33,2,130,0.9428571428571428,0.25384615384615383,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0017484860.nii.gz,0,0,0,27,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0017484860.nii.gz,45,39,6,130,0.8666666666666667,0.3,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0019971803.nii.gz,7,7,0,57,1.0,0.12280701754385964,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0019971803.nii.gz,22,22,0,72,1.0,0.3055555555555556,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0019971803.nii.gz,32,1,31,57,0.03125,0.017543859649122806,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0019971803.nii.gz,2,0,2,72,0.0,0.0,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0019971803.nii.gz,0,0,0,57,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0019971803.nii.gz,76,72,4,72,0.9473684210526315,1.0,offline_candidate_audit_only
+S4,HCC,FN_recovery,0019971803.nii.gz,7,7,0,57,1.0,0.12280701754385964,offline_candidate_audit_only
+S4,HCC,FP_removal,0019971803.nii.gz,23,23,0,72,1.0,0.3194444444444444,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0019971803.nii.gz,0,0,0,57,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0019971803.nii.gz,23,23,0,72,1.0,0.3194444444444444,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0016804070.nii.gz,0,0,0,37,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0016804070.nii.gz,117,60,57,89,0.5128205128205128,0.6741573033707865,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0016804070.nii.gz,70,10,60,37,0.14285714285714285,0.2702702702702703,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0016804070.nii.gz,11,11,0,89,1.0,0.12359550561797752,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0016804070.nii.gz,0,0,0,37,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0016804070.nii.gz,119,61,58,89,0.5126050420168067,0.6853932584269663,offline_candidate_audit_only
+S4,HCC,FN_recovery,0016804070.nii.gz,0,0,0,37,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0016804070.nii.gz,15,12,3,89,0.8,0.1348314606741573,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0016804070.nii.gz,0,0,0,37,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0016804070.nii.gz,16,13,3,89,0.8125,0.14606741573033707,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0016011685.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0016011685.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0016011685.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0016011685.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0016011685.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0016011685.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0016011685.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0016011685.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0016011685.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0016011685.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0015988711.nii.gz,2,1,1,3,0.5,0.3333333333333333,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0015988711.nii.gz,2,2,0,18,1.0,0.1111111111111111,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0015988711.nii.gz,12,1,11,3,0.08333333333333333,0.3333333333333333,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0015988711.nii.gz,1,1,0,18,1.0,0.05555555555555555,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0015988711.nii.gz,0,0,0,3,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0015988711.nii.gz,2,2,0,18,1.0,0.1111111111111111,offline_candidate_audit_only
+S4,HCC,FN_recovery,0015988711.nii.gz,3,2,1,3,0.6666666666666666,0.6666666666666666,offline_candidate_audit_only
+S4,HCC,FP_removal,0015988711.nii.gz,0,0,0,18,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0015988711.nii.gz,0,0,0,3,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0015988711.nii.gz,0,0,0,18,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0034092512.nii.gz,22,5,17,118,0.22727272727272727,0.0423728813559322,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0034092512.nii.gz,93,92,1,254,0.989247311827957,0.36220472440944884,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0034092512.nii.gz,314,4,310,118,0.012738853503184714,0.03389830508474576,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0034092512.nii.gz,1,1,0,254,1.0,0.003937007874015748,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0034092512.nii.gz,22,5,17,118,0.22727272727272727,0.0423728813559322,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0034092512.nii.gz,95,95,0,254,1.0,0.37401574803149606,offline_candidate_audit_only
+S4,HCC,FN_recovery,0034092512.nii.gz,6,1,5,118,0.16666666666666666,0.00847457627118644,offline_candidate_audit_only
+S4,HCC,FP_removal,0034092512.nii.gz,7,7,0,254,1.0,0.027559055118110236,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0034092512.nii.gz,4,0,4,118,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0034092512.nii.gz,17,16,1,254,0.9411764705882353,0.06299212598425197,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0010909045.nii.gz,2,2,0,7,1.0,0.2857142857142857,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0010909045.nii.gz,25,25,0,312,1.0,0.08012820512820513,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0010909045.nii.gz,5,1,4,7,0.2,0.14285714285714285,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0010909045.nii.gz,59,59,0,312,1.0,0.1891025641025641,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0010909045.nii.gz,0,0,0,7,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0010909045.nii.gz,55,53,2,312,0.9636363636363636,0.16987179487179488,offline_candidate_audit_only
+S4,HCC,FN_recovery,0010909045.nii.gz,2,2,0,7,1.0,0.2857142857142857,offline_candidate_audit_only
+S4,HCC,FP_removal,0010909045.nii.gz,23,23,0,312,1.0,0.07371794871794872,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0010909045.nii.gz,0,0,0,7,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0010909045.nii.gz,26,26,0,312,1.0,0.08333333333333333,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0018022330.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0018022330.nii.gz,922,922,0,1624,1.0,0.5677339901477833,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0018022330.nii.gz,1627,0,1627,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0018022330.nii.gz,19,19,0,1624,1.0,0.011699507389162561,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0018022330.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0018022330.nii.gz,965,965,0,1624,1.0,0.5942118226600985,offline_candidate_audit_only
+S4,HCC,FN_recovery,0018022330.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0018022330.nii.gz,108,108,0,1624,1.0,0.0665024630541872,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0018022330.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0018022330.nii.gz,95,95,0,1624,1.0,0.058497536945812806,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0017815612.nii.gz,542,529,13,1122,0.9760147601476015,0.4714795008912656,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0017815612.nii.gz,103,56,47,521,0.5436893203883495,0.10748560460652591,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0017815612.nii.gz,289,211,78,1122,0.7301038062283737,0.18805704099821746,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0017815612.nii.gz,37,16,21,521,0.43243243243243246,0.030710172744721688,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0017815612.nii.gz,533,527,6,1122,0.9887429643527205,0.4696969696969697,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0017815612.nii.gz,110,61,49,521,0.5545454545454546,0.11708253358925144,offline_candidate_audit_only
+S4,HCC,FN_recovery,0017815612.nii.gz,30,21,9,1122,0.7,0.01871657754010695,offline_candidate_audit_only
+S4,HCC,FP_removal,0017815612.nii.gz,24,9,15,521,0.375,0.01727447216890595,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0017815612.nii.gz,12,12,0,1122,1.0,0.0106951871657754,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0017815612.nii.gz,33,11,22,521,0.3333333333333333,0.02111324376199616,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0033923781.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0033923781.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0033923781.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0033923781.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0033923781.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0033923781.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0033923781.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0033923781.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0033923781.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0033923781.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0034131385.nii.gz,7,1,6,736,0.14285714285714285,0.001358695652173913,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0034131385.nii.gz,217,196,21,1241,0.9032258064516129,0.1579371474617244,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0034131385.nii.gz,1003,100,903,736,0.09970089730807577,0.1358695652173913,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0034131385.nii.gz,16,12,4,1241,0.75,0.009669621273166801,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0034131385.nii.gz,5,1,4,736,0.2,0.001358695652173913,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0034131385.nii.gz,227,203,24,1241,0.8942731277533039,0.1635777598710717,offline_candidate_audit_only
+S4,HCC,FN_recovery,0034131385.nii.gz,2,0,2,736,0.0,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0034131385.nii.gz,46,42,4,1241,0.9130434782608695,0.03384367445608381,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0034131385.nii.gz,0,0,0,736,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0034131385.nii.gz,86,75,11,1241,0.872093023255814,0.060435132957292505,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0015743530.nii.gz,3,2,1,123,0.6666666666666666,0.016260162601626018,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0015743530.nii.gz,208,208,0,492,1.0,0.42276422764227645,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0015743530.nii.gz,9,1,8,123,0.1111111111111111,0.008130081300813009,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0015743530.nii.gz,8,2,6,492,0.25,0.0040650406504065045,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0015743530.nii.gz,3,2,1,123,0.6666666666666666,0.016260162601626018,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0015743530.nii.gz,251,251,0,492,1.0,0.5101626016260162,offline_candidate_audit_only
+S4,HCC,FN_recovery,0015743530.nii.gz,0,0,0,123,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0015743530.nii.gz,201,201,0,492,1.0,0.40853658536585363,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0015743530.nii.gz,0,0,0,123,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0015743530.nii.gz,277,274,3,492,0.9891696750902527,0.556910569105691,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0018806748.nii.gz,0,0,0,275,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0018806748.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0018806748.nii.gz,0,0,0,275,nan,0.0,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0018806748.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0018806748.nii.gz,0,0,0,275,nan,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0018806748.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FN_recovery,0018806748.nii.gz,0,0,0,275,nan,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0018806748.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0018806748.nii.gz,0,0,0,275,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0018806748.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0032929968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0032929968.nii.gz,57,57,0,81,1.0,0.7037037037037037,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0032929968.nii.gz,28,0,28,0,0.0,nan,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0032929968.nii.gz,7,7,0,81,1.0,0.08641975308641975,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0032929968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0032929968.nii.gz,57,57,0,81,1.0,0.7037037037037037,offline_candidate_audit_only
+S4,HCC,FN_recovery,0032929968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,HCC,FP_removal,0032929968.nii.gz,0,0,0,81,nan,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0032929968.nii.gz,0,0,0,0,nan,nan,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0032929968.nii.gz,0,0,0,81,nan,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FN_recovery,0000480919.nii.gz,10,0,10,42,0.0,0.0,offline_candidate_audit_only
+S1,prompt_consensus,FP_removal,0000480919.nii.gz,140,64,76,108,0.45714285714285713,0.5925925925925926,offline_candidate_audit_only
+S2,visual_similarity,FN_recovery,0000480919.nii.gz,84,7,77,42,0.08333333333333333,0.16666666666666666,offline_candidate_audit_only
+S2,visual_similarity,FP_removal,0000480919.nii.gz,8,8,0,108,1.0,0.07407407407407407,offline_candidate_audit_only
+S4,liver tumor,FN_recovery,0000480919.nii.gz,7,0,7,42,0.0,0.0,offline_candidate_audit_only
+S4,liver tumor,FP_removal,0000480919.nii.gz,149,69,80,108,0.46308724832214765,0.6388888888888888,offline_candidate_audit_only
+S4,HCC,FN_recovery,0000480919.nii.gz,19,0,19,42,0.0,0.0,offline_candidate_audit_only
+S4,HCC,FP_removal,0000480919.nii.gz,39,22,17,108,0.5641025641025641,0.2037037037037037,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FN_recovery,0000480919.nii.gz,8,0,8,42,0.0,0.0,offline_candidate_audit_only
+S4,hepatocellular carcinoma,FP_removal,0000480919.nii.gz,30,17,13,108,0.5666666666666667,0.1574074074074074,offline_candidate_audit_only
