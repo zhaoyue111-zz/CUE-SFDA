@@ -386,6 +386,15 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
         if self.stage2_method not in STAGE_METHODS:
             raise ValueError(f"Unknown stage-two method: {method}")
         self.variant = f"P3a-{self.stage2_method}"
+        self.low_supervision_direction = str(
+            config["p3a_stage2"].get("low_supervision_direction", "both")
+        )
+        if self.low_supervision_direction not in {"both", "fp_only", "fn_only"}:
+            raise ValueError(
+                "p3a_stage2.low_supervision_direction must be both, fp_only, or fn_only"
+            )
+        if self.stage2_method != "S1" and self.low_supervision_direction != "both":
+            raise ValueError("Directional ablation is only supported for S1")
         self.pe = FixedOtsuReliability(config["p3a_stage2"]["p3a_mask_dir"], train_cases)
         self.cache = _Stage2Cache(supervision_dir, train_cases)
         self.s2_cache = _Stage2Cache(config["p3a_stage2"]["s2_mask_cache_dir"], train_cases)
@@ -415,6 +424,8 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             fn_key, fp_key = (("s1_fn", "s1_fp") if method == "S1" else ("s2_fn", "s2_fp"))
             fn = self.cache.patch(fn_key, case, slicer, self.device).bool()
             fp = self.cache.patch(fp_key, case, slicer, self.device).bool()
+            if method == "S1":
+                fn, fp = self._directional_s1_masks(fn, fp)
             zero = torch.zeros_like(fn)
             target = fn.float()
             low = _directional_soft_bce(prob, target, fn, fp)
@@ -430,6 +441,14 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             in_range = (prob >= lower) & (prob <= upper) & (uf | ub)
             return low, int((uf | ub).sum()), int(needs_up.sum()), int(needs_down.sum()), (uf | ub)
         raise ValueError(f"Low loss not supported by {method}")
+
+    def _directional_s1_masks(self, fn: torch.Tensor, fp: torch.Tensor):
+        """Keep candidate construction fixed while ablating only S1 loss direction."""
+        if self.low_supervision_direction == "fp_only":
+            return torch.zeros_like(fn), fp
+        if self.low_supervision_direction == "fn_only":
+            return fn, torch.zeros_like(fp)
+        return fn, fp
 
     def train_iteration(self, case, partner):
         from cue_sfda.method.losses import balanced_masked_binary_cross_entropy, masked_soft_dice_loss
@@ -471,6 +490,12 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             if self.stage2_method in {"S1", "S2"}:
                 key_fn, key_fp = (("s1_fn", "s1_fp") if self.stage2_method == "S1" else ("s2_fn", "s2_fp"))
                 low_mask_for_gate = low_cache.patch(key_fn, case, slicer, self.device).bool() | low_cache.patch(key_fp, case, slicer, self.device).bool()
+                if self.stage2_method == "S1":
+                    gate_fn, gate_fp = self._directional_s1_masks(
+                        low_cache.patch(key_fn, case, slicer, self.device).bool(),
+                        low_cache.patch(key_fp, case, slicer, self.device).bool(),
+                    )
+                    low_mask_for_gate = gate_fn | gate_fp
             elif self.stage2_method == "S3":
                 low_mask_for_gate = self.cache.patch("uf", case, slicer, self.device).bool() | self.cache.patch("ub", case, slicer, self.device).bool()
             elif self.stage2_method == "S4":
@@ -516,6 +541,8 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
                 fp = low_cache.patch(
                     "s1_fp" if self.stage2_method == "S1" else "s2_fp", case, slicer, self.device
                 ).bool()
+                if self.stage2_method == "S1":
+                    fn, fp = self._directional_s1_masks(fn, fp)
                 low_target = fn.float()
                 low_loss = _directional_soft_bce(student_probability, low_target, fn, fp)
                 active_voxels = int(fn.sum() + fp.sum())
@@ -643,6 +670,7 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
         details = dict(extra or {})
         details.update({
             "stage2_method": self.stage2_method,
+            "low_supervision_direction": self.low_supervision_direction,
             "amp_overflow_skips": int(self.amp_overflows),
         })
         return self.save_checkpoint(path, iteration, details)
@@ -742,7 +770,11 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
     supervision_dir = Path(config["p3a_stage2"]["supervision_cache_dir"]).resolve()
     prepare_stage2_masks(config, train_cases, config["p3a_stage2"]["p3a_mask_dir"], supervision_dir)
     experiment = P3aStage2Experiment(config, runtime, train_cases, logger, method, output, supervision_dir)
-    experiment.variant = f"P3a-{method}"
+    direction = experiment.low_supervision_direction
+    method_label = (
+        f"S1-{direction.removesuffix('_only').upper()}"
+        if method == "S1" and direction != "both" else method
+    )
     if method == "S2":
         feature_dir = Path(config["p3a_stage2"]["s2_feature_cache_dir"]).resolve()
         feature_dir.mkdir(parents=True, exist_ok=True)
@@ -767,6 +799,12 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
             saved_method = experiment_name.removeprefix("P3a-") if experiment_name.startswith("P3a-") else None
         if saved_method != method:
             raise ValueError(f"Resume checkpoint belongs to {saved_method}, not {method}")
+        saved_direction = saved.get("extra", {}).get("low_supervision_direction", "both")
+        expected_direction = str(config["p3a_stage2"].get("low_supervision_direction", "both"))
+        if saved_direction != expected_direction:
+            raise ValueError(
+                f"Resume checkpoint direction {saved_direction} != requested {expected_direction}"
+            )
         start_iteration = _restore_checkpoint(experiment, last)
         experiment.amp_overflows = int(saved.get("extra", {}).get("amp_overflow_skips", 0))
         training_rows = list(csv.DictReader((output / "training_curve.csv").open(newline="", encoding="utf-8"))) if (output / "training_curve.csv").is_file() else []
@@ -785,6 +823,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         training_rows, summary_rows, case_rows = [], [], []
         experiment.save_stage2_checkpoint(checkpoint_dir / "iteration_000300.pt", 300, {
             "stage2_method": method, "base_checkpoint": str(base_path),
+                "low_supervision_direction": experiment.low_supervision_direction,
             "base_rng_missing": ["python", "numpy", "torch", "cuda"],
         })
 
@@ -828,7 +867,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
             standard_metrics["mean_predicted_volume_mm3"] = float(np.mean([float(values[cid]["predicted_volume_mm3"]) for cid in test_ids]))
             standard_metrics["empty_prediction_cases"] = sum(int(values[cid]["empty_prediction"]) for cid in test_ids)
             prompt_rows.append({
-                "method": method, "iteration": iteration, "model": "student",
+                "method": method_label, "iteration": iteration, "model": "student",
                 "prompt": PROMPTS[0], "group": "test", **standard_metrics,
             })
             alternate = getattr(runtime, "stage2_prompt_embeddings", {})
@@ -851,7 +890,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
                     if name in {"hd95", "asd"}:
                         finite_prompt_metrics[f"{name}_valid_cases"] = len(finite_values)
                 prompt_rows.append({
-                    "method": method, "iteration": iteration, "model": "student",
+                    "method": method_label, "iteration": iteration, "model": "student",
                     "prompt": prompt, "group": "test",
                     **finite_prompt_metrics,
                     "num_cases": len(prompt_case_rows),
@@ -861,7 +900,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
                 })
             _write_csv(output / "prompt_metrics_summary.csv", prompt_rows)
             runtime.embedding = experiment.embedding
-        logger.info("STAGE2_EVAL method=%s iteration=%d dice_all=%.6f", method, iteration, eval_summary["mean_dice"])
+        logger.info("STAGE2_EVAL method=%s iteration=%d dice_all=%.6f", method_label, iteration, eval_summary["mean_dice"])
         return eval_summary
 
     completed_at_start = any(int(row.get("iteration", -1)) == start_iteration for row in summary_rows)
@@ -884,19 +923,21 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         training_rows.append({"iteration": iteration, **metrics})
         if iteration == start_iteration + 1 or iteration % int(config["train"]["log_every"]) == 0:
             logger.info("iteration=%d/600 method=%s loss=%.6f high=%.6f low=%.6f patches=%d/%d lowvox=%d steps=%d amp_skip=%d ema=%d",
-                        iteration, method, metrics["loss"], metrics["loss_high"], metrics["loss_low"],
+                        iteration, method_label, metrics["loss"], metrics["loss_high"], metrics["loss_low"],
                         metrics["effective_patches"], metrics["patches"], metrics["low_patch_voxels"],
                         metrics["successful_optimizer_steps"], metrics["amp_overflow_skips"], metrics["ema_update_count"])
         if iteration % 30 == 0 or iteration == total_iterations:
             _write_csv(output / "training_curve.csv", training_rows)
             experiment.save_stage2_checkpoint(checkpoint_dir / f"iteration_{iteration:06d}.pt", iteration, {
                 "stage2_method": method, "base_checkpoint": str(base_path),
+                "low_supervision_direction": experiment.low_supervision_direction,
                 "base_rng_missing": ["python", "numpy", "torch", "cuda"],
             })
             evaluate_node(iteration)
     _write_csv(output / "training_curve.csv", training_rows)
     summary = {
-        "method": method, "start_iteration": 300, "final_iteration": total_iterations,
+        "method": method_label, "low_supervision_direction": direction,
+        "start_iteration": 300, "final_iteration": total_iterations,
         "successful_optimizer_steps": experiment.successful_steps,
         "ema_update_count": experiment.teacher.update_count,
         "amp_overflow_skips": experiment.amp_overflows,

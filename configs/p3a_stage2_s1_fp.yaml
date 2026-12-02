@@ -1,0 +1,138 @@
+experiment:
+  seed: 42
+  gpu_id: 0
+  output_dir: outputs/p3a_stage2_directional/S1-FP
+data:
+  image_dir: /data/hilab/datasets/WCH_MRI145/DWI/images
+  split_json: /data/hilab/datasets/WCH_MRI145/DWI/split.json
+  patch_size:
+  - 192
+  - 192
+  - 192
+model:
+  voxtell_root: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk
+  model_dir: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model
+  text_encoder: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B
+  prompt: liver cancer
+  amp: true
+  lora_rank: 8
+  lora_alpha: 16.0
+  lora_dropout: 0.0
+  lora_linear_targets:
+  - text_projection
+  - final_mask_projection
+method:
+  iterations: 600
+  calibration_cases: 0
+  num_views: 10
+  mixup_alpha: 0.75
+  probability_threshold: 0.5
+  chebyshev_threshold: 0.8
+  quality_threshold: 0.5
+  confidence_ema: 0.9
+  source_only_confidence: true
+  update_confidence_partition: false
+  high_quality_sampling_probability: 1.0
+  low_quality_views: 3
+  style_mix_probability: 0.75
+  noise_std: 0.08
+  gamma_range:
+  - 0.7
+  - 1.5
+  random_walk_size:
+  - 16
+  - 32
+  - 32
+  random_walk_steps: 4
+  random_walk_alpha: 0.0
+  affinity_temperature: 0.15
+  random_walk_score_pooling: max
+  preserve_raw_foreground: true
+  min_pseudo_foreground_voxels: 8
+  min_case_pseudo_foreground_voxels: 64
+  routing_mode: joint_empty_to_low
+  routing_high_cases: 59
+  high_pseudo_target: source
+  high_pseudo_refinement: none
+train:
+  learning_rate: 1.0e-05
+  weight_decay: 0.0001
+  tile_step_size: 0.5
+  validation_every: 30
+  early_stopping_patience: 0
+  save_validation_predictions: false
+  validate_at_start: true
+  max_grad_norm: 1.0
+  high_dice_weight: 1.0
+  high_bce_weight: 1.0
+  high_foreground_weight: 5.0
+  balance_high_bce: true
+  low_consistency_weight: 1.0
+  low_foreground_weight: 5.0
+  balance_low_consistency: true
+  low_entropy_weight: 0.0
+  log_every: 10
+  save_every: 30
+evaluation:
+  tile_step_size: 0.5
+  threshold: 0.5
+  label_value: 1
+dynamic_hard:
+  mode: none
+high_selection:
+  mode: none
+gradient_accumulation:
+  cases_per_optimizer_step: 1
+ema_self_training:
+  variant: P1
+  ema_decay: 0.99
+  ema_update_every_successful_steps: 100
+  evaluation_every: 60
+otsu_self_training:
+  variant: P3a
+  source_probability_dir: analysis/hierarchical_uncertainty/stage1_image_level/probabilities
+  pixel_pe_cache_dir: analysis/hierarchical_dynamic/fixed_pixel_uncertainty
+  p0_partition_scores_csv: analysis/hierarchical_uncertainty/stage1_image_level/fusion_weight_ablation/per_case_scores.csv
+p3a_stage2:
+  base_checkpoint: outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt
+  p3a_mask_dir: outputs/ema_self_training/P3a/fixed_otsu_masks
+  supervision_cache_dir: outputs/p3a_stage2_low_confidence/shared_supervision
+  s2_feature_cache_dir: outputs/p3a_stage2_low_confidence/s2_d5_sparse
+  s2_mask_cache_dir: outputs/p3a_stage2_low_confidence/s2_visual_masks
+  fixed_partition_csv: outputs/ema_self_training/P3a/evaluation_partition_train101.csv
+  zero_shot_train_metrics_csv: outputs/fixed_pairwise_hard_high_only/evaluations/iteration_000000/metrics_per_case.csv
+  zero_shot_test_metrics_csv: analysis/hierarchical_dynamic/validation_per_case.csv
+  gt_path: /data/hilab/datasets/WCH_MRI145/DWI/labels
+  prompts:
+  - liver cancer
+  - liver tumor
+  - HCC
+  - hepatocellular carcinoma
+  full_training_iterations: 300
+  total_global_iteration: 600
+  low_loss_weight: 1.0
+  reference_neighbor_radius_voxels: 5
+  feature_reference_cap: 4096
+  base_checkpoint_rng_missing:
+  - python
+  - numpy
+  - torch
+  - cuda
+  method: S1
+  low_supervision_direction: fp_only
+p3a_directional:
+  method: S1-FP
+  train_gate_cache_dir: outputs/p3a_stage2_low_confidence/shared_supervision
+  test_gate_cache_dir: outputs/p3a_stage2_directional/test_gate_cache
+  prompt_cache_dir: analysis/p3a_single_augmentation_20261201/benchmark/prompt_cache_fp16
+  source_views_config: analysis/hierarchical_uncertainty/stage1_image_level/resolved_config.json
+  cache_schema: p3a-directional-gates-v1
+  d5_expected_channels: 32
+  residual_input_channels: 42
+  residual_hidden_channels: 32
+  residual_head: Linear(42,32)->GELU->Linear(32,1)
+  spatial_alignment: raw cropped image; original-coordinate masks and sparse D5 candidate
+    coordinates
+  evaluations_every: 30
+  global_start_iteration: 300
+  global_end_iteration: 600
