@@ -1,0 +1,8 @@
+{
+  "variant": "M5",
+  "final_iteration": 1000,
+  "successful_optimizer_steps": 790,
+  "ema_update_count": 7,
+  "last_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/foreground_recovery/M5/checkpoints/last.pt",
+  "best_checkpoint": null
+}

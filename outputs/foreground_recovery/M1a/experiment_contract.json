@@ -1,0 +1,15 @@
+{
+  "variant": "M1a",
+  "mask_refresh": false,
+  "threshold_gt_usage": false,
+  "training_gt_usage": false,
+  "early_stopping": false,
+  "checkpoint_selection": "fixed schedule only",
+  "training_sampling": "uniform all 101 cases",
+  "evaluation_groups_only": {
+    "high": 59,
+    "low": 42,
+    "test": 44,
+    "all": 145
+  }
+}
