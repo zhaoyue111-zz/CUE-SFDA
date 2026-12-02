@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import csv
-import contextlib
 import fcntl
 import hashlib
 import json
@@ -28,6 +27,71 @@ from cue_sfda.evaluation import binary_metrics_full
 from cue_sfda.modeling.lora import load_lora_state_dict, lora_disabled
 from cue_sfda.utils import save_json
 
+TEST_GATE_SCHEMA = "p3a-directional-gates-v2"
+TEST_GATE_ALGORITHM = "p3a-pe-log2-mean10-image-mean4-prompt-otsu-v1"
+_SOURCE_CHECKPOINT_HASH_CACHE: dict[tuple[str, int, int], str] = {}
+
+
+def _fingerprint_digest(value) -> str:
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _resolve_source_views_config(config: dict) -> Path:
+    path = Path(config["p3a_directional"]["source_views_config"]).expanduser()
+    if not path.is_absolute():
+        path = Path(__file__).resolve().parents[3] / path
+    path = path.resolve()
+    if not path.is_file():
+        raise FileNotFoundError(f"Historical source Image/Prompt views config missing: {path}")
+    return path
+
+
+def _test_gate_fingerprint_base(config: dict, source_views_path: Path) -> dict:
+    source_model = Path(config["model"]["model_dir"]).expanduser().resolve() / "checkpoint_final.pth"
+    if not source_model.is_file():
+        raise FileNotFoundError(f"Frozen source model checkpoint missing: {source_model}")
+    stat = source_model.stat()
+    cache_key = (str(source_model), int(stat.st_size), int(stat.st_mtime_ns))
+    if cache_key not in _SOURCE_CHECKPOINT_HASH_CACHE:
+        _SOURCE_CHECKPOINT_HASH_CACHE[cache_key] = sha256_file(source_model)
+    return {
+        "schema": TEST_GATE_SCHEMA,
+        "algorithm": TEST_GATE_ALGORITHM,
+        "source_model_checkpoint": str(source_model),
+        "source_model_sha256": _SOURCE_CHECKPOINT_HASH_CACHE[cache_key],
+        "source_views_config": str(source_views_path),
+        "source_views_config_sha256": sha256_file(source_views_path),
+        "prompt_order": list(PROMPTS),
+        "pe_algorithm": "0.5*H2(mean(image10))+0.5*H2(mean(prompt4)); epsilon=1e-6",
+        "otsu_algorithm": "p3a_reliable_from_pe-classwise-low-pe-v1; S1-consensus-min2-v1",
+    }
+
+
+def _stable_case_seed(base_seed: int, case_id: str) -> int:
+    digest = hashlib.sha256(f"{int(base_seed)}:{case_id}:image-view-rng-v1".encode()).digest()
+    return int.from_bytes(digest[:8], "big") % (2**31 - 1)
+
+
+def _geometry_fingerprint_fields(geometry: dict) -> dict:
+    return {
+        "roi_shape": [int(v) for v in geometry["roi_shape"]],
+        "padded_shape": [int(v) for v in geometry["padded_shape"]],
+        "roi_slicer": [[int(s.start or 0), int(s.stop)] for s in geometry["roi_slicer"]],
+        "spacing": [float(v) for v in geometry["spacing"]],
+    }
+
+
+def _runtime_roi_slicer(geometry: dict) -> tuple[slice, slice, slice]:
+    roi = geometry["roi_slicer"]
+    if len(roi) != 3 or any(not isinstance(item, slice) for item in roi):
+        raise TypeError("Runtime geometry['roi_slicer'] must be a tuple of three slice objects")
+    return roi
+
+
+def _case_gate_fingerprint_inputs(base: dict, case_id: str, geometry: dict) -> dict:
+    return {"base": base, "case_id": str(case_id), **_geometry_fingerprint_fields(geometry)}
+
 
 def prepare_test_gate_cache(config: dict, test_cases, cache_dir: str | Path, device: int) -> dict:
     """Generate frozen-source, label-free test gates. Never reads GT or trains."""
@@ -41,16 +105,34 @@ def prepare_test_gate_cache(config: dict, test_cases, cache_dir: str | Path, dev
     prompt_cache = Path(config["p3a_directional"]["prompt_cache_dir"]).expanduser().resolve()
     with lock_path.open("a+") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        source_views_path = _resolve_source_views_config(config)
+        fingerprint_base = _test_gate_fingerprint_base(config, source_views_path)
         missing = [case for case in test_cases if not (output / f"{_case_id(case.name)}.npz").is_file()]
+        manifest_path = output / "manifest.json"
+        if manifest_path.is_file():
+            old_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if old_manifest.get("fingerprint_base") != fingerprint_base:
+                raise ValueError("Test gate manifest fingerprint does not match current model/view config")
+            if (old_manifest.get("split") != "test44" or
+                    int(old_manifest.get("case_count", -1)) != len(test_cases) or
+                    old_manifest.get("cache_schema") != TEST_GATE_SCHEMA):
+                raise ValueError("Test gate manifest split/count/schema mismatch")
+        for case in test_cases:
+            if (output / f"{_case_id(case.name)}.npz").is_file():
+                _load_test_gate_data(case, output, expected_fingerprint_base=fingerprint_base)
         if not missing:
-            for case in test_cases:
-                _load_test_gate_data(case, output)
             manifest = {
                 "split": "test44", "case_count": len(test_cases), "generated_now": 0,
-                "cache_schema": "p3a-directional-gates-v1", "gt_used": False,
+                "cache_schema": TEST_GATE_SCHEMA, "gt_used": False,
+                "fingerprint_base": fingerprint_base,
+                "source_views_config_absolute": str(source_views_path),
                 "train_cache_dir": str(Path(config["p3a_directional"]["train_gate_cache_dir"]).resolve()),
             }
-            if not (output / "manifest.json").is_file():
+            if manifest_path.is_file():
+                existing = json.loads(manifest_path.read_text(encoding="utf-8"))
+                if existing.get("fingerprint_base") != fingerprint_base:
+                    raise ValueError("Test gate manifest fingerprint does not match current model/view config")
+            else:
                 save_json(manifest, output / "manifest.json")
             return {"generated": 0, "existing": len(test_cases), "cache_dir": str(output)}
         config["experiment"]["gpu_id"] = int(device)
@@ -64,27 +146,22 @@ def prepare_test_gate_cache(config: dict, test_cases, cache_dir: str | Path, dev
             for prompt in PROMPTS[1:]
         })
         store = TargetVolumeStore(tuple(int(value) for value in config["data"]["patch_size"]), cache_size=1)
-        source_views_path = Path(config["p3a_directional"]["source_views_config"]).expanduser()
-        if not source_views_path.is_absolute():
-            source_views_path = Path(__file__).resolve().parents[2] / source_views_path
         source_views_config = load_config(source_views_path)
         if int(source_views_config["method"]["num_views"]) != 10:
             raise ValueError("Resolved historical source-view config must use 10 Image views")
-        views = StrongViewGenerator(source_views_config["method"],
-                                    int(source_views_config["experiment"]["seed"]) + 1)
         amp = bool(config["model"].get("amp", True)) and runtime.device.type == "cuda"
         from scripts.run_image_level_benchmark import predict_group
         generated = 0
         for case in sorted(missing, key=lambda row: row.name):
             target = output / f"{_case_id(case.name)}.npz"
             if target.exists():
-                with np.load(target, allow_pickle=False) as z:
-                    if str(json.loads(str(z["metadata"].item())).get("case_id")) == case.name:
-                        continue
-                target.unlink()
+                _load_test_gate_data(case, output, expected_fingerprint_base=fingerprint_base)
+                continue
             volume, slicers, geometry = store.sliding_window_with_geometry(
                 case, float(config["train"]["tile_step_size"])
             )
+            case_seed = _stable_case_seed(int(source_views_config["experiment"]["seed"]) + 1, case.name)
+            views = StrongViewGenerator(source_views_config["method"], case_seed)
             original = predict_group(runtime, store, volume, slicers, geometry,
                                      embeddings[PROMPTS[0]], amp)[0]
             image_views = predict_group(runtime, store, volume, slicers, geometry,
@@ -105,8 +182,18 @@ def prepare_test_gate_cache(config: dict, test_cases, cache_dir: str | Path, dev
                 "source_lora": "disabled_frozen_source",
                 "prompt_order": PROMPTS,
                 "test_cache_only": True,
-                "cache_schema": "p3a-directional-gates-v1",
+                "cache_schema": TEST_GATE_SCHEMA,
+                "source_views_config_absolute": str(source_views_path),
+                "case_view_seed": case_seed,
+                "view_rng_strategy": "sha256(base_seed,case_id), independent per case; resumable",
+                "probability_storage_dtype": "float32",
+                "candidate_evidence_storage_dtype": "float32",
+                "pe_storage_dtype": "float32",
+                "fingerprint_inputs": _case_gate_fingerprint_inputs(
+                    fingerprint_base, case.name, geometry
+                ),
             }
+            metadata["fingerprint"] = _fingerprint_digest(metadata["fingerprint_inputs"])
             payload = build_case_gate_payload(original, image_views, prompt_views, pe, metadata)
             temp = target.with_suffix(f".npz.{os.getpid()}.tmp")
             with temp.open("wb") as handle:
@@ -116,14 +203,17 @@ def prepare_test_gate_cache(config: dict, test_cases, cache_dir: str | Path, dev
             generated += 1
         manifest = {
             "split": "test44", "case_count": len(test_cases), "generated_now": generated,
-            "cache_schema": "p3a-directional-gates-v1", "gt_used": False,
+            "cache_schema": TEST_GATE_SCHEMA, "gt_used": False,
+            "fingerprint_base": fingerprint_base,
+            "source_views_config_absolute": str(source_views_path),
+            "view_rng_strategy": "sha256(base_seed,case_id), independent per case; resumable",
             "train_cache_dir": str(Path(config["p3a_directional"]["train_gate_cache_dir"]).resolve()),
         }
         save_json(manifest, output / "manifest.json")
         return {"generated": generated, "existing": len(test_cases) - generated, "cache_dir": str(output)}
 
 
-def _load_test_gate_data(case, cache_dir: str | Path) -> dict:
+def _load_test_gate_data(case, cache_dir: str | Path, expected_fingerprint_base=None) -> dict:
     path = Path(cache_dir) / f"{_case_id(case.name)}.npz"
     if not path.is_file():
         raise FileNotFoundError(f"Test gate missing: {path}. Run prepare_test_gates.py before R1.")
@@ -131,7 +221,24 @@ def _load_test_gate_data(case, cache_dir: str | Path) -> dict:
         metadata = json.loads(str(z["metadata"].item()))
         if metadata.get("case_id") != case.name or metadata.get("gt_used") is not False:
             raise ValueError(f"Invalid or label-dependent test gate cache: {path}")
+        if metadata.get("cache_schema") != TEST_GATE_SCHEMA:
+            raise ValueError(f"Unsupported test gate schema in {path}: {metadata.get('cache_schema')}")
         result = {key: z[key].copy() for key in z.files if key != "metadata"} | {"metadata": metadata}
+    if list(metadata.get("prompt_order", ())) != list(PROMPTS):
+        raise ValueError(f"Test cache Prompt order differs from historical S1 in {path}")
+    if metadata.get("probability_storage_dtype") != "float32" or \
+            metadata.get("candidate_evidence_storage_dtype") != "float32" or \
+            metadata.get("pe_storage_dtype") != "float32":
+        raise ValueError(f"Train/test probability, sparse evidence, and PE storage must all be float32: {path}")
+    inputs = metadata.get("fingerprint_inputs")
+    if not isinstance(inputs, dict) or metadata.get("fingerprint") != _fingerprint_digest(inputs):
+        raise ValueError(f"Test gate fingerprint is missing or corrupt: {path}")
+    if inputs.get("case_id") != case.name or any(
+            inputs.get(key) != metadata.get(key)
+            for key in ("roi_shape", "padded_shape", "roi_slicer", "spacing")):
+        raise ValueError(f"Test gate fingerprint geometry/case metadata mismatch: {path}")
+    if expected_fingerprint_base is not None and inputs.get("base") != expected_fingerprint_base:
+        raise ValueError(f"Test gate model/config fingerprint mismatch: {path}")
     expected_shape = (1, *tuple(int(v) for v in metadata["padded_shape"]))
     for key in ("valid", "reliable", "uf", "ub", "s1_fp", "s1_fn"):
         if key not in result or result[key].shape != expected_shape:
@@ -139,13 +246,70 @@ def _load_test_gate_data(case, cache_dir: str | Path) -> dict:
             raise ValueError(f"Test gate {key} geometry mismatch in {path}: expected {expected_shape}, got {actual}")
     if result["candidate_coords"].ndim != 2 or result["candidate_coords"].shape[1] != 3:
         raise ValueError(f"Invalid sparse candidate coordinate shape in {path}")
+    if result["candidate_coords"].dtype.kind not in "iu":
+        raise ValueError(f"Sparse candidate coordinates must be integer-valued in {path}")
     if result["candidate_fields"].shape != (len(result["candidate_coords"]), 9):
         raise ValueError(f"Sparse feature rows do not align with candidates in {path}")
+    if result["candidate_fields"].dtype != np.float32:
+        raise ValueError(f"Test candidate evidence must use float32 to match historical train cache: {path}")
     if result["candidate_direction"].shape != (len(result["candidate_coords"]),):
         raise ValueError(f"Sparse direction rows do not align with candidates in {path}")
+    if result["candidate_direction"].dtype.kind not in "iu":
+        raise ValueError(f"Sparse candidate directions must use integer codes in {path}")
     if np.any((result["candidate_direction"] != -1) & (result["candidate_direction"] != 1)):
         raise ValueError(f"Invalid directional candidate code in {path}")
+    _validate_sparse_gate_consistency(result, metadata, path)
     return result
+
+
+def _validate_sparse_gate_consistency(result: dict, metadata: dict, path: Path | str) -> None:
+    shape = tuple(int(v) for v in metadata["padded_shape"])
+    roi_shape = tuple(int(v) for v in metadata["roi_shape"])
+    bounds = tuple((int(a), int(b)) for a, b in metadata["roi_slicer"])
+    if len(shape) != 3 or len(roi_shape) != 3 or len(bounds) != 3:
+        raise ValueError(f"Malformed spatial metadata in {path}")
+    if tuple(b - a for a, b in bounds) != roi_shape:
+        raise ValueError(f"ROI bounds and shape disagree in {path}")
+    roi = tuple(slice(a, b) for a, b in bounds)
+    valid, reliable, uf, ub, fp, fn = (
+        result[key][0].astype(bool, copy=False)
+        for key in ("valid", "reliable", "uf", "ub", "s1_fp", "s1_fn")
+    )
+    expected_valid = np.zeros(shape, dtype=bool)
+    expected_valid[roi] = True
+    if not np.array_equal(valid, expected_valid):
+        raise ValueError(f"Valid mask is inconsistent with ROI/padding in {path}")
+    if np.any(uf & ub) or np.any((uf | ub | reliable) & ~valid) or np.any((uf | ub) & reliable):
+        raise ValueError(f"Low-confidence/reliable masks overlap or enter padding in {path}")
+    if np.any(fp & ~uf) or np.any(fn & ~ub) or np.any((fp | fn) & reliable):
+        raise ValueError(f"Directional gate escapes its low-confidence class in {path}")
+    coords = np.asarray(result["candidate_coords"], dtype=np.int64)
+    codes = np.asarray(result["candidate_direction"], dtype=np.int8)
+    fields = np.asarray(result["candidate_fields"])
+    if not np.isfinite(fields).all():
+        raise ValueError(f"Nonfinite candidate evidence in {path}")
+    if len(coords):
+        if np.any(coords < 0) or np.any(coords >= np.asarray(shape)):
+            raise ValueError(f"Candidate coordinate is outside padded grid in {path}")
+        if len(np.unique(coords, axis=0)) != len(coords):
+            raise ValueError(f"Duplicate sparse candidate coordinates in {path}")
+        starts = np.asarray([a for a, _ in bounds])
+        stops = np.asarray([b for _, b in bounds])
+        if np.any(coords < starts) or np.any(coords >= stops):
+            raise ValueError(f"Candidate coordinate is outside valid ROI in {path}")
+    coords_fp = coords[codes < 0]
+    coords_fn = coords[codes > 0]
+    observed_fp = np.argwhere(fp)
+    observed_fn = np.argwhere(fn)
+    if len(coords) != int(fp.sum() + fn.sum()) or len(coords_fp) != int(fp.sum()) or len(coords_fn) != int(fn.sum()):
+        raise ValueError(f"Sparse candidate count does not match dense gates in {path}")
+    key_fp = np.lexsort(coords_fp.T[::-1]) if len(coords_fp) else np.empty(0, dtype=int)
+    key_fn = np.lexsort(coords_fn.T[::-1]) if len(coords_fn) else np.empty(0, dtype=int)
+    obs_fp = np.lexsort(observed_fp.T[::-1]) if len(observed_fp) else np.empty(0, dtype=int)
+    obs_fn = np.lexsort(observed_fn.T[::-1]) if len(observed_fn) else np.empty(0, dtype=int)
+    if not (np.array_equal(coords_fp[key_fp], observed_fp[obs_fp]) and
+            np.array_equal(coords_fn[key_fn], observed_fn[obs_fn])):
+        raise ValueError(f"Sparse coordinates/directions disagree with dense FP/FN gates in {path}")
 
 
 def _cache_to_case_fields(cache: dict) -> dict:
@@ -311,7 +475,8 @@ class R1ResidualExperiment:
             losses.append(float(loss.detach()))
             candidate_patch_voxels += len(codes)
             starts = [int(item.start) for item in slicer]
-            seen_coords.update(tuple((local + np.asarray(starts)).tolist()[i]) for i in range(len(local)))
+            global_coords = local + np.asarray(starts, dtype=local.dtype)
+            seen_coords.update(map(tuple, global_coords.tolist()))
 
         step = False
         if losses:
@@ -405,7 +570,7 @@ class R1ResidualExperiment:
 
 
 @torch.inference_mode()
-def predict_residual_case(runtime, head, case, config, cache, method, device):
+def predict_residual_case(runtime, head, case, config, cache, method, device, return_debug=False):
     from acvl_utils.cropping_and_padding.bounding_boxes import insert_crop_into_image
     from nnunetv2.inference.sliding_window_prediction import compute_gaussian
     from nnunetv2.imageio.nibabel_reader_writer import NibabelIOWithReorient
@@ -415,6 +580,13 @@ def predict_residual_case(runtime, head, case, config, cache, method, device):
     volume, slicers, geometry = store.sliding_window_with_geometry(case, float(config["evaluation"]["tile_step_size"]))
     if tuple(volume.shape[-3:]) != tuple(cache["g_fp"].shape):
         raise ValueError(f"Gate/padded input geometry mismatch for {case.name}")
+    metadata = cache.get("metadata", {})
+    if metadata.get("test_cache_only"):
+        expected_inputs = _case_gate_fingerprint_inputs(
+            metadata["fingerprint_inputs"]["base"], case.name, geometry
+        )
+        if expected_inputs != metadata.get("fingerprint_inputs"):
+            raise ValueError(f"Actual image ROI geometry differs from Test44 gate metadata for {case.name}")
     amp = bool(config["model"].get("amp", True)) and device.type == "cuda"
     accum_dtype = torch.float16 if amp else torch.float32
     gaussian = compute_gaussian(runtime.patch_size, sigma_scale=1.0 / 8.0,
@@ -458,7 +630,8 @@ def predict_residual_case(runtime, head, case, config, cache, method, device):
     gate_fp = torch.as_tensor(cache["g_fp"], device=device, dtype=torch.bool)
     gate_fn = torch.as_tensor(cache["g_fn"], device=device, dtype=torch.bool)
     active = gate_fp | gate_fn
-    roi = tuple(slice(int(a), int(b)) for a, b in geometry["roi_slicer"])
+    # Runtime geometry contains slice objects; only JSON metadata stores integer pairs.
+    roi = _runtime_roi_slicer(geometry)
     if method.startswith("R-Direct"):
         use_fp = "FP" in method or "Both" in method
         use_fn = "FN" in method or "Both" in method
@@ -486,6 +659,23 @@ def predict_residual_case(runtime, head, case, config, cache, method, device):
     region_full = {name: insert_crop_into_image(np.zeros(raw_image.shape[-3:], dtype=np.uint8), arr.astype(np.uint8), box).astype(bool)
                    for name, arr in {"R": reliable_roi, "UF": uf_roi, "UB": ub_roi,
                                      "C_FP": gate_fp_roi, "C_FN": gate_fn_roi}.items()}
+    if return_debug:
+        base_probability_full = insert_crop_into_image(
+            np.zeros(raw_image.shape[-3:], dtype=np.float32),
+            torch.sigmoid(base[roi]).cpu().numpy().astype(np.float32), box,
+        )
+        valid_grid = torch.zeros_like(active)
+        valid_grid[roi] = True
+        debug = {
+            "base_logits": base.detach().cpu(),
+            "final_logits": (z_final.detach().cpu() if not method.startswith("R-Direct") else base.detach().cpu()),
+            "fused_residual": delta.detach().cpu(),
+            "gate_fp": gate_fp.detach().cpu(), "gate_fn": gate_fn.detach().cpu(),
+            "valid_grid": valid_grid.detach().cpu(),
+            "roi_slicer": roi,
+            "base_probability_full": base_probability_full,
+        }
+        return base_full, final_full, region_full, properties, debug
     return base_full, final_full, region_full, properties
 
 
@@ -498,9 +688,21 @@ def evaluate_residual_all(config, runtime, head, train_cases, test_cases, method
     rows, audit_rows, candidate_audit_rows = [], [], []
     gt_root = Path(config["p3a_stage2"]["gt_path"])
     train_names = {case.name for case in train_cases}
+    source_views_path = _resolve_source_views_config(config)
+    expected_fingerprint_base = _test_gate_fingerprint_base(config, source_views_path)
+    cache_manifest = Path(cache_dir) / "manifest.json"
+    if not cache_manifest.is_file():
+        raise FileNotFoundError(f"Test gate manifest missing: {cache_manifest}")
+    cache_manifest_data = json.loads(cache_manifest.read_text(encoding="utf-8"))
+    if cache_manifest_data.get("fingerprint_base") != expected_fingerprint_base:
+        raise ValueError(f"Test gate manifest fingerprint mismatch: {cache_manifest}")
+    if cache_manifest_data.get("split") != "test44" or int(cache_manifest_data.get("case_count", -1)) != len(test_cases):
+        raise ValueError(f"Test gate manifest split/count mismatch: {cache_manifest}")
     for case in train_cases + test_cases:
         cache = (_load_train_gate_data(case, config) if case.name in train_names
-                 else _cache_to_case_fields(_load_test_gate_data(case, cache_dir)))
+                 else _cache_to_case_fields(_load_test_gate_data(
+                     case, cache_dir, expected_fingerprint_base=expected_fingerprint_base
+                 )))
         cache = _select_direction(cache, method if not method.startswith("R-Direct") else method)
         base, final, regions, properties = predict_residual_case(
             runtime, head, case, config, cache, method, runtime.device
@@ -524,6 +726,11 @@ def evaluate_residual_all(config, runtime, head, train_cases, test_cases, method
             "gate_outside_changed_voxels": int((changed & outside).sum()),
             "gt_role": "offline_evaluation_only",
         }
+        if method.startswith("R1-") and row["gate_outside_changed_voxels"] != 0:
+            raise RuntimeError(
+                f"R1 spatial protection violation for {case.name}: "
+                f"{row['gate_outside_changed_voxels']} changes outside C_FP/C_FN"
+            )
         rows.append(row)
         for region_name in ("R", "UF", "UB"):
             region = regions[region_name]
@@ -606,7 +813,9 @@ def evaluate_residual_all(config, runtime, head, train_cases, test_cases, method
 def run_r1_experiment(config, runtime, train_cases, test_cases, method, output_dir, logger):
     if method not in {"R1-FP", "R1-FN", "R1-Both"}:
         raise ValueError(f"Invalid R1 method: {method}")
-    counts = verify_s1_candidate_cache(train_cases, config["p3a_stage2"]["supervision_cache_dir"])
+    counts = verify_s1_candidate_cache(
+        train_cases, config["p3a_stage2"]["supervision_cache_dir"], config=config
+    )
     exp = R1ResidualExperiment(config, runtime, train_cases, method, output_dir, logger)
     test_cache = Path(config["p3a_directional"]["test_gate_cache_dir"])
     if not (test_cache / "manifest.json").is_file():
@@ -618,13 +827,16 @@ def run_r1_experiment(config, runtime, train_cases, test_cases, method, output_d
     training_rows = []
     if checkpoints:
         start = exp.restore(checkpoints[-1])
+        checkpoint_iteration = int(checkpoints[-1].stem.removeprefix("iteration_"))
+        if start != checkpoint_iteration or start < 300 or start > 600 or (start > 300 and start % 30):
+            raise ValueError(f"R1 checkpoint filename/payload iteration mismatch: {checkpoints[-1]} / {start}")
         curve = out / "training_curve.csv"
         if curve.is_file():
             training_rows = [r for r in csv.DictReader(curve.open(newline="", encoding="utf-8"))
                              if int(r["global_iteration"]) <= start]
         expected_rows = max(0, start - 300)
-        if len(training_rows) != expected_rows or (training_rows and
-                int(training_rows[-1]["global_iteration"]) != start):
+        curve_iterations = [int(row["global_iteration"]) for row in training_rows]
+        if len(curve_iterations) != expected_rows or curve_iterations != list(range(301, start + 1)):
             raise ValueError(
                 f"R1 checkpoint/curve mismatch: checkpoint={start}, "
                 f"training rows={len(training_rows)}, expected={expected_rows}"
@@ -632,8 +844,20 @@ def run_r1_experiment(config, runtime, train_cases, test_cases, method, output_d
     else:
         start = 300
         exp.save_checkpoint(checkpoint_dir / "iteration_000300.pt", 300)
-    completed = set(int(r["global_iteration"]) for r in training_rows)
     eval_nodes = [int(r["global_iteration"]) for r in csv.DictReader((out / "evaluation_nodes.csv").open())] if (out / "evaluation_nodes.csv").is_file() else []
+    if len(set(eval_nodes)) != len(eval_nodes):
+        raise ValueError("R1 evaluation_nodes.csv contains duplicate iterations")
+    expected_nodes = [300, *range(330, start + 1, 30)] if start >= 300 else []
+    allowed_nodes = set(expected_nodes)
+    if any(node not in allowed_nodes for node in eval_nodes):
+        raise ValueError(f"R1 evaluation node is ahead of/mismatched to checkpoint {start}: {eval_nodes}")
+    required_prior_nodes = set(expected_nodes[:-1])
+    if not required_prior_nodes.issubset(eval_nodes):
+        raise ValueError(f"R1 has missing prior evaluation nodes before checkpoint {start}")
+    for node in eval_nodes:
+        summary_path = out / "evaluations" / f"iteration_{node:06d}" / "metrics_summary.csv"
+        if not summary_path.is_file():
+            raise ValueError(f"R1 evaluation node is recorded but its result is missing: {summary_path}")
     if start == 300 and 300 not in eval_nodes:
         evaluate_residual_all(config, runtime, exp.head, train_cases, test_cases, method,
                               test_cache, out / "evaluations" / "iteration_000300", logger)
@@ -909,12 +1133,15 @@ def build_case_gate_payload(original, image_views, prompt_views, pe, metadata):
                for key, value in masks.items() if key in {"valid", "reliable", "uf", "ub", "s1_fn", "s1_fp"}}
     payload.update({
         "candidate_coords": coords,
-        "candidate_fields": fields.astype(np.float16),
+        "candidate_fields": fields.astype(np.float32),
         "candidate_direction": codes,
         "metadata": np.asarray(json.dumps({**metadata, "gt_used": False,
             "view_count_image": 10, "view_count_prompt": 4,
             "candidate_fp": int(masks["s1_fp"].sum()), "candidate_fn": int(masks["s1_fn"].sum()),
-            "cache_schema": "p3a-directional-gates-v1"}, sort_keys=True)),
+            "cache_schema": TEST_GATE_SCHEMA,
+            "probability_storage_dtype": "float32",
+            "candidate_evidence_storage_dtype": "float32",
+            "pe_storage_dtype": "float32"}, sort_keys=True)),
     })
     return payload
 
@@ -975,33 +1202,116 @@ def _load_train_gate_data(case, config):
             "valid": valid, "metadata": sup_meta}
 
 
-def verify_s1_candidate_cache(train_cases, supervision_dir: str | Path) -> dict:
+def verify_s1_candidate_cache(train_cases, supervision_dir: str | Path, config: dict | None = None) -> dict:
     manifest = Path(supervision_dir) / "mask_manifest.csv"
     if not manifest.is_file():
         raise FileNotFoundError(f"Historical S1 candidate manifest missing: {manifest}")
     rows = list(csv.DictReader(manifest.open(newline="", encoding="utf-8")))
-    by_case = {row["case_id"]: row for row in rows}
+    by_case = {_case_id(row["case_id"]): row for row in rows}
+    if len(by_case) != len(rows):
+        raise ValueError(f"Duplicate case IDs in historical S1 manifest: {manifest}")
     missing = [case.name for case in train_cases if _case_id(case.name) not in by_case]
     if missing or len(by_case) != len(train_cases):
         raise ValueError(f"S1 candidate cache case coverage mismatch; missing={missing[:4]} rows={len(by_case)} train={len(train_cases)}")
-    counts = {
-        "s1_fn": sum(int(row["s1_fn_voxels"]) for row in rows),
-        "s1_fp": sum(int(row["s1_fp_voxels"]) for row in rows),
-    }
-    if counts != S1_EXPECTED_CANDIDATES:
-        raise ValueError(f"S1 candidate totals {counts} != audited totals {S1_EXPECTED_CANDIDATES}")
-    for case in train_cases:
-        path = Path(supervision_dir) / f"{_case_id(case.name)}.npz"
+    counts = {"s1_fn": 0, "s1_fp": 0}
+    expected_keys = ("s1_fp", "s1_fn", "uf", "ub", "valid", "reliable")
+    for case_index, case in enumerate(train_cases):
+        cid = _case_id(case.name)
+        row = by_case[cid]
+        path = Path(supervision_dir) / f"{cid}.npz"
         if not path.is_file():
             raise FileNotFoundError(path)
         with np.load(path, allow_pickle=False) as z:
-            for key in ("s1_fp", "s1_fn", "uf", "ub", "valid", "reliable", "metadata"):
+            for key in (*expected_keys, "metadata"):
                 if key not in z.files:
                     raise ValueError(f"S1 candidate cache missing {key}: {path}")
             metadata = json.loads(str(z["metadata"].item()))
+            masks = {key: z[key].astype(bool, copy=False) for key in expected_keys}
         if metadata.get("gt_used", True):
             raise ValueError(f"GT was used to build S1 gate cache: {path}")
+        if metadata.get("case_id") != case.name:
+            raise ValueError(f"S1 cache case ID mismatch in {path}: {metadata.get('case_id')}")
+        padded_shape = tuple(int(v) for v in metadata.get("padded_shape", ()))
+        roi_shape = tuple(int(v) for v in metadata.get("roi_shape", ()))
+        bounds = tuple(tuple(int(v) for v in pair) for pair in metadata.get("roi_slicer", ()))
+        if len(padded_shape) != 3 or len(roi_shape) != 3 or len(bounds) != 3:
+            raise ValueError(f"Missing/invalid ROI metadata in {path}")
+        if tuple(stop - start for start, stop in bounds) != roi_shape:
+            raise ValueError(f"ROI bounds/shape mismatch in {path}")
+        if any(start < 0 or stop > size for (start, stop), size in zip(bounds, padded_shape, strict=True)):
+            raise ValueError(f"ROI bounds exceed padded grid in {path}")
+        expected_mask_shape = (1, *padded_shape)
+        if any(mask.shape != expected_mask_shape for mask in masks.values()):
+            raise ValueError(f"Padded mask shape mismatch in {path}; expected {expected_mask_shape}")
+        fp, fn = masks["s1_fp"][0], masks["s1_fn"][0]
+        uf, ub = masks["uf"][0], masks["ub"][0]
+        valid, reliable = masks["valid"][0], masks["reliable"][0]
+        expected_valid = np.zeros(padded_shape, dtype=bool)
+        expected_valid[tuple(slice(start, stop) for start, stop in bounds)] = True
+        if not np.array_equal(valid, expected_valid):
+            raise ValueError(f"Valid mask does not match ROI bounds/padding in {path}")
+        if np.any((uf | ub | reliable) & ~valid) or np.any(uf & ub) or np.any((uf | ub) & reliable):
+            raise ValueError(f"UF/UB/R masks overlap or enter padding in {path}")
+        if np.any(fp & ~uf):
+            raise ValueError(f"C_FP is not a subset of UF in {path}")
+        if np.any(fn & ~ub):
+            raise ValueError(f"C_FN is not a subset of UB in {path}")
+        if np.any((fp | fn) & ~valid) or np.any((fp | fn) & reliable):
+            raise ValueError(f"Candidate intersects padding/invalid or reliable region in {path}")
+        actual_fn, actual_fp = int(fn.sum()), int(fp.sum())
+        if actual_fn != int(row["s1_fn_voxels"]) or actual_fp != int(row["s1_fp_voxels"]):
+            raise ValueError(f"Per-case mask/manifest candidate count mismatch in {path}")
+        counts["s1_fn"] += actual_fn
+        counts["s1_fp"] += actual_fp
+        if config is not None:
+            _verify_historical_probability_and_pe(
+                case, cid, metadata, config, inspect_arrays=(case_index == 0)
+            )
+    if counts != S1_EXPECTED_CANDIDATES:
+        raise ValueError(f"S1 candidate mask totals {counts} != audited totals {S1_EXPECTED_CANDIDATES}")
     return counts
+
+
+def _verify_historical_probability_and_pe(case, cid: str, sup_meta: dict, config: dict,
+                                          inspect_arrays: bool = False) -> None:
+    probability_path = Path(config["otsu_self_training"]["source_probability_dir"]) / f"{cid}.npz"
+    pe_path = Path(config["otsu_self_training"]["pixel_pe_cache_dir"]) / f"{cid}.npz"
+    if not probability_path.is_file() or not pe_path.is_file():
+        raise FileNotFoundError(f"Historical P0/PE source missing for {case.name}: {probability_path}, {pe_path}")
+    expected_geometry = {key: sup_meta.get(key) for key in ("roi_shape", "padded_shape", "roi_slicer")}
+    with np.load(probability_path, allow_pickle=False) as z:
+        meta = json.loads(str(z["metadata"].item()))
+    if list(meta.get("prompts", ())) != list(PROMPTS):
+        raise ValueError(f"Historical Prompt order differs from S1 for {case.name}: {meta.get('prompts')}")
+    if any(meta.get(key) != value for key, value in expected_geometry.items()):
+        raise ValueError(f"Historical probability ROI differs from S1 masks for {case.name}")
+    if inspect_arrays:
+        with np.load(probability_path, allow_pickle=False) as z:
+            p0, image_views, prompt_views = z["original"], z["image_views"], z["prompt_views"]
+        if any(array.dtype != np.float32 for array in (p0, image_views, prompt_views)):
+            raise ValueError(f"Historical train probability cache must use float32 for {case.name}")
+        if tuple(p0.shape) not in {(1, *tuple(sup_meta["roi_shape"])), tuple(sup_meta["roi_shape"])}:
+            raise ValueError(f"Historical train P0 ROI shape mismatch for {case.name}: {p0.shape}")
+        if tuple(prompt_views.shape) != (4, *tuple(sup_meta["roi_shape"])) or \
+                tuple(image_views.shape) != (10, *tuple(sup_meta["roi_shape"])):
+            raise ValueError(f"Historical 10 Image/4 Prompt probability geometry mismatch for {case.name}")
+    with np.load(pe_path, allow_pickle=False) as z:
+        pe_meta = json.loads(str(z["metadata"].item()))
+        pe_weight = z["weight"] if inspect_arrays else None
+    if inspect_arrays and (pe_weight.dtype != np.float32 or tuple(pe_weight.shape) != (1, *tuple(sup_meta["padded_shape"]))):
+        raise ValueError(f"Historical Pixel PE cache must use float32 for {case.name}")
+    if any(pe_meta.get(key) != value for key, value in expected_geometry.items()):
+        raise ValueError(f"Historical Pixel PE ROI differs from S1 masks for {case.name}")
+    if "log2" not in str(pe_meta.get("entropy_base", "")) or pe_meta.get("weight") != "1-U_pixel":
+        raise ValueError(f"Historical Pixel PE convention mismatch for {case.name}")
+    if inspect_arrays:
+        if "0.5*H(mean(image_views))+0.5*H(mean(prompt_views))" not in str(pe_meta.get("fusion", "")):
+            raise ValueError(f"Historical PE fusion formula differs from S1 in {case.name}")
+        roi = tuple(slice(int(a), int(b)) for a, b in sup_meta["roi_slicer"])
+        expected_pe = p3a_pe_from_views(image_views, prompt_views)
+        actual_pe = 1.0 - pe_weight[0][roi]
+        if not np.allclose(expected_pe, actual_pe, atol=2e-6, rtol=0):
+            raise ValueError(f"Historical PE values differ from 10/4-view formula for {case.name}")
 
 
 def sha256_file(path: str | Path) -> str:

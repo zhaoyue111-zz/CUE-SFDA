@@ -768,6 +768,10 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
     output = Path(output_dir).resolve()
     output.mkdir(parents=True, exist_ok=True)
     supervision_dir = Path(config["p3a_stage2"]["supervision_cache_dir"]).resolve()
+    direction = str(config["p3a_stage2"].get("low_supervision_direction", "both"))
+    if method == "S1" and direction in {"fp_only", "fn_only"}:
+        from cue_sfda.engine.directional_residual import verify_s1_candidate_cache
+        verify_s1_candidate_cache(train_cases, supervision_dir, config=config)
     prepare_stage2_masks(config, train_cases, config["p3a_stage2"]["p3a_mask_dir"], supervision_dir)
     experiment = P3aStage2Experiment(config, runtime, train_cases, logger, method, output, supervision_dir)
     direction = experiment.low_supervision_direction

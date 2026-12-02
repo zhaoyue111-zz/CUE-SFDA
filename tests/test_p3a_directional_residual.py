@@ -22,11 +22,17 @@ from cue_sfda.engine.directional_residual import (
     direct_correct_binary,
     fuse_patch_residuals,
     _load_test_gate_data,
+    _case_gate_fingerprint_inputs,
+    _fingerprint_digest,
     load_frozen_p3a_runtime,
     masked_directional_bce,
     p3a_pe_from_views,
     project_residual_direction,
     verify_s1_candidate_cache,
+    _runtime_roi_slicer,
+    _validate_sparse_gate_consistency,
+    _resolve_source_views_config,
+    _stable_case_seed,
 )
 from cue_sfda.engine.p3a_stage2 import P3aStage2Experiment
 from cue_sfda.modeling.lora import lora_state_dict
@@ -97,6 +103,21 @@ def test_global_gate_outside_logits_are_bitwise_unchanged():
     assert torch.equal(actual[~gate], base[~gate])
 
 
+def test_runtime_geometry_roi_slicer_uses_actual_slice_tuple_interface():
+    geometry = {"roi_slicer": (slice(2, 7), slice(0, 5), slice(3, 8))}
+    roi = _runtime_roi_slicer(geometry)
+    volume = np.zeros((9, 5, 10), np.uint8)
+    volume[roi] = 1
+    assert volume.sum() == 5 * 5 * 5
+    with pytest.raises(TypeError):
+        _runtime_roi_slicer({"roi_slicer": [[2, 7], [0, 5], [3, 8]]})
+
+
+def test_test_view_rng_seed_is_case_local_and_resume_stable():
+    assert _stable_case_seed(43, "a.nii.gz") == _stable_case_seed(43, "a.nii.gz")
+    assert _stable_case_seed(43, "a.nii.gz") != _stable_case_seed(43, "b.nii.gz")
+
+
 def test_direct_correction_thresholds_probability_not_logit():
     logits = torch.tensor([0.2, -0.2, 0.2]).reshape(1, 1, 3)
     fp = torch.tensor([False, False, True]).reshape_as(logits)
@@ -139,7 +160,8 @@ def test_overlapping_patch_fusion_still_applies_global_gate_last():
     local = torch.ones(1)
     idx = (torch.tensor([1]), torch.tensor([1]), torch.tensor([1]))
     fuse_patch_residuals(residual_sum, norm_sum, first, local, idx, gaussian)
-    fuse_patch_residuals(residual_sum, norm_sum, first, local * 3, idx, gaussian)
+    idx_second = (torch.tensor([0]), torch.tensor([0]), torch.tensor([0]))
+    fuse_patch_residuals(residual_sum, norm_sum, second, local * 3, idx_second, gaussian)
     base = torch.randn_like(residual_sum)
     gate = torch.zeros_like(base, dtype=torch.bool)
     gate[1, 1, 1] = True
@@ -147,6 +169,7 @@ def test_overlapping_patch_fusion_still_applies_global_gate_last():
     final = apply_global_spatial_gate(base, fused, gate)
     assert torch.equal(final[~gate], base[~gate])
     assert final[1, 1, 1] != base[1, 1, 1]
+    assert torch.isclose(fused[1, 1, 1], torch.tensor(2.0))
 
 
 def test_residual_input_dimension_and_coordinate_alignment():
@@ -190,6 +213,17 @@ def test_test_gate_payload_coordinates_follow_roi_offset_and_have_no_gt():
     image = np.repeat(p0[None], 10, axis=0)
     metadata = {"case_id": "case.nii.gz", "roi_shape": list(shape),
                 "padded_shape": [9, 8, 8], "roi_slicer": [[2, 7], [1, 6], [1, 6]]}
+    geometry = {"roi_shape": shape, "padded_shape": (9, 8, 8),
+                "roi_slicer": tuple(slice(a, b) for a, b in metadata["roi_slicer"]),
+                "spacing": (1.0, 1.0, 1.0)}
+    base_fingerprint = {"schema": "test", "source_hash": "abc"}
+    metadata["spacing"] = [1.0, 1.0, 1.0]
+    metadata["prompt_order"] = ["liver cancer", "liver tumor", "HCC", "hepatocellular carcinoma"]
+    metadata["probability_storage_dtype"] = "float32"
+    metadata["candidate_evidence_storage_dtype"] = "float32"
+    metadata["pe_storage_dtype"] = "float32"
+    metadata["fingerprint_inputs"] = _case_gate_fingerprint_inputs(base_fingerprint, "case.nii.gz", geometry)
+    metadata["fingerprint"] = _fingerprint_digest(metadata["fingerprint_inputs"])
     payload = build_case_gate_payload(p0, image, prompts, np.zeros(shape, np.float32), metadata)
     assert payload["s1_fp"].shape == (1, 9, 8, 8)
     assert payload["candidate_fields"].shape[1] == 9
@@ -207,11 +241,48 @@ def test_test_gate_cache_roundtrip_has_training_mask_geometry(tmp_path):
     image = np.repeat(p0[None], 10, axis=0)
     meta = {"case_id": "case.nii.gz", "roi_shape": list(shape), "padded_shape": [6, 6, 6],
             "roi_slicer": [[1, 5], [1, 5], [1, 5]]}
+    geometry = {"roi_shape": shape, "padded_shape": (6, 6, 6),
+                "roi_slicer": tuple(slice(a, b) for a, b in meta["roi_slicer"]),
+                "spacing": (1.0, 1.0, 1.0)}
+    base_fingerprint = {"schema": "test", "source_hash": "abc"}
+    meta.update({"spacing": [1.0, 1.0, 1.0], "prompt_order": [
+        "liver cancer", "liver tumor", "HCC", "hepatocellular carcinoma"],
+        "probability_storage_dtype": "float32", "candidate_evidence_storage_dtype": "float32",
+        "pe_storage_dtype": "float32",
+        "fingerprint_inputs": _case_gate_fingerprint_inputs(base_fingerprint, "case.nii.gz", geometry)})
+    meta["fingerprint"] = _fingerprint_digest(meta["fingerprint_inputs"])
     payload = build_case_gate_payload(p0, image, prompts, np.zeros(shape, np.float32), meta)
     path = tmp_path / "case.npz"
     np.savez_compressed(path, **payload)
     result = _load_test_gate_data(SimpleNamespace(name="case.nii.gz"), tmp_path)
     assert result["s1_fn"].shape == (1, 6, 6, 6)
+
+
+def test_test_gate_sparse_coordinates_and_direction_match_dense_masks(tmp_path):
+    shape = (4, 4, 4)
+    valid = np.ones((1, *shape), bool)
+    fp = np.zeros_like(valid); fp[0, 1, 1, 1] = True
+    fn = np.zeros_like(valid); fn[0, 2, 2, 2] = True
+    result = {"valid": valid, "reliable": np.zeros_like(valid),
+        "uf": fp.copy(), "ub": fn.copy(), "s1_fp": fp, "s1_fn": fn,
+        "candidate_coords": np.asarray([[1, 1, 1], [2, 2, 2]], np.int32),
+        "candidate_direction": np.asarray([-1, 1], np.int8),
+        "candidate_fields": np.zeros((2, 9), np.float32)}
+    meta = {"padded_shape": list(shape), "roi_shape": list(shape),
+        "roi_slicer": [[0, 4], [0, 4], [0, 4]]}
+    _validate_sparse_gate_consistency(result, meta, tmp_path / "gate.npz")
+    result["candidate_direction"] = np.asarray([1, -1], np.int8)
+    with pytest.raises(ValueError, match="disagree"):
+        _validate_sparse_gate_consistency(result, meta, tmp_path / "gate.npz")
+
+
+def test_summary_fails_on_any_r1_gate_outside_prediction_change():
+    from scripts.summarize_p3a_directional_residual import _assert_r1_spatial_protection
+    with pytest.raises(RuntimeError, match="gate-outside"):
+        _assert_r1_spatial_protection("R1-Both", 450,
+            [{"gate_outside_changed_voxels": "1"}])
+    assert _assert_r1_spatial_protection("R-Direct-Both", 300,
+        [{"gate_outside_changed_voxels": "1"}]) == 1
 
 
 def test_historical_pe_formula_uses_ten_image_and_four_prompt_views():
@@ -255,11 +326,16 @@ def test_s1_cache_count_and_train_coverage_are_strict(tmp_path):
         fn = fn_q + int(index < fn_r)
         fp = fp_q + int(index < fp_r)
         rows.append({"case_id": case.name[:-7], "s1_fn_voxels": fn, "s1_fp_voxels": fp})
+        n = max(1, fn + fp)
+        fp_mask = np.zeros((1, 1, 1, n), bool); fp_mask[..., :fp] = True
+        fn_mask = np.zeros_like(fp_mask); fn_mask[..., fp:fp + fn] = True
+        uf = fp_mask.copy(); ub = fn_mask.copy()
         with (tmp_path / f"{case.name[:-7]}.npz").open("wb") as handle:
-            np.savez(handle, s1_fp=np.zeros((1, 1, 1, 1), bool), s1_fn=np.zeros((1, 1, 1, 1), bool),
-                uf=np.zeros((1, 1, 1, 1), bool), ub=np.zeros((1, 1, 1, 1), bool),
-                valid=np.ones((1, 1, 1, 1), bool), reliable=np.zeros((1, 1, 1, 1), bool),
-                metadata=np.asarray(json.dumps({"gt_used": False})))
+            np.savez(handle, s1_fp=fp_mask, s1_fn=fn_mask, uf=uf, ub=ub,
+                valid=np.ones_like(fp_mask), reliable=np.zeros_like(fp_mask),
+                    metadata=np.asarray(json.dumps({"gt_used": False, "case_id": case.name,
+                        "roi_shape": [1, 1, n],
+                    "padded_shape": [1, 1, n], "roi_slicer": [[0, 1], [0, 1], [0, n]]})))
     with (tmp_path / "mask_manifest.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0])); writer.writeheader(); writer.writerows(rows)
     assert verify_s1_candidate_cache(cases, tmp_path) == S1_EXPECTED_CANDIDATES
@@ -274,6 +350,8 @@ def test_all_configs_have_unique_outputs_and_training_cache_is_shared():
     assert len({config["p3a_directional"]["train_gate_cache_dir"] for config in configs}) == 1
     assert len({config["p3a_directional"]["test_gate_cache_dir"] for config in configs}) == 1
     assert all(config["p3a_stage2"]["base_checkpoint"].endswith("iteration_000300.pt") for config in configs)
+    source_config = _resolve_source_views_config(configs[2])
+    assert source_config.is_absolute() and source_config.is_file()
 
 
 def test_residual_checkpoint_state_roundtrip_preserves_outputs():
