@@ -7,9 +7,10 @@ from torch import nn
 
 from cue_sfda.engine.otsu_ema_self_training import otsu_threshold
 from cue_sfda.engine.p3a_refreshed_supervision import (
-    build_n_candidates, fingerprint, n3_supervision, n4_patch_mode, pe300,
-    refreshed_patch_mode, refreshed_regions, roi_bounds_to_slicer,
-    roi_slicer_to_bounds,
+    build_n_candidates, compute_refreshed_patch_losses, fingerprint, n3_supervision, n4_patch_mode, pe300,
+    current_evaluation_is_complete, refreshed_patch_mode, refreshed_regions,
+    roi_bounds_to_slicer, roi_slicer_to_bounds, validate_p3a300_checkpoint_payload,
+    validate_refreshed_cache_binding, validate_train_test_split,
 )
 from cue_sfda.engine.p3a_stage2 import _directional_soft_bce
 from cue_sfda.modeling.lora import LoRALinear, lora_disabled
@@ -85,11 +86,36 @@ def test_n3_reconstruction_has_disjoint_direction_masks():
     else: raise AssertionError("overlapping N3 classes were accepted")
 
 
+def test_build_n_candidates_produces_all_four_n3_classes_with_correct_directions():
+    # Four disjoint 12-voxel zones: A/B corrections and C/D confirmations.
+    shape=(1,1,48); p=np.empty(shape,dtype=np.float32); p[...,:12]=.2; p[...,12:24]=.8; p[...,24:36]=.8; p[...,36:]=.2
+    prompts=np.zeros((4,*shape),dtype=np.float32);prompts[0]=p
+    confidence=np.linspace(.60,.98,12,dtype=np.float32)
+    for group,fg in ((slice(0,12),True),(slice(12,24),False),(slice(24,36),True),(slice(36,48),False)):
+        q=confidence if fg else 1.0-confidence
+        prompts[1,0,0,group]=q
+        prompts[2,0,0,group]=np.clip(q-(.01 if fg else -.01),0,1)
+        prompts[3,0,0,group]=np.clip(q-(.02 if fg else -.02),0,1)
+    valid=np.ones(shape,dtype=bool);current_fg=p>=.5;regions={"valid":valid,"reliable":np.zeros(shape,bool),"uncertain":valid,"uf":current_fg,"ub":~current_fg}
+    candidates=build_n_candidates(p,prompts,regions)
+    for key in ("n3_a","n3_b","n3_c","n3_d"):
+        assert candidates[key].any(),f"{key} unexpectedly empty after Otsu"
+    assert not np.any((candidates["n3_a"]|candidates["n3_d"])&current_fg)
+    assert not np.any((candidates["n3_b"]|candidates["n3_c"])&~current_fg)
+    all_masks=[candidates[k] for k in ("n3_a","n3_b","n3_c","n3_d")]
+    for i,left in enumerate(all_masks):
+        for right in all_masks[i+1:]:assert not np.any(left&right)
+    target_fg,target_bg=n3_supervision(candidates)
+    assert np.array_equal(target_fg,candidates["n3_a"]|candidates["n3_c"])
+    assert np.array_equal(target_bg,candidates["n3_b"]|candidates["n3_d"])
+    assert not np.any(target_fg&target_bg)
+
+
 def test_n4_covers_all_patch_gate_combinations():
-    assert [n4_patch_mode(h, l) for h, l in ((1, 1), (1, 0), (0, 1), (0, 0))] == ["high+low", "high", "low", "skip"]
-    for method in ("N1", "N2", "N3"):
-        assert refreshed_patch_mode(method, False, True) == "skip"
-        assert refreshed_patch_mode(method, True, False) == "high"
+    combos=((True,True),(True,False),(False,True),(False,False))
+    assert [n4_patch_mode(h,l) for h,l in combos]==["high+low","high","low","skip"]
+    for method in ("N1","N2","N3"):
+        assert [refreshed_patch_mode(method,h,l) for h,l in combos]==["high+low","high","skip","skip"]
 
 
 def test_roi_runtime_slices_and_json_integer_bounds_are_distinct():
@@ -110,11 +136,33 @@ def test_n4_low_only_patch_has_candidate_gradient_without_high_loss():
     probability = torch.sigmoid(logits).reshape(1, 1, 1, 1, 2)
     fg = torch.tensor([[[[[True, False]]]]]); bg = ~fg
     assert n4_patch_mode(False, True) == "low"
-    loss = _directional_soft_bce(probability, fg.float(), fg, torch.zeros_like(bg))
+    loss = compute_refreshed_patch_losses("N4",probability,fg.float(),torch.zeros_like(fg),fg,torch.zeros_like(bg),False,.5,1,1)
+    assert loss["mode"]=="low" and not loss["use_high"] and loss["use_low"]
+    assert loss["loss_high"].item()==0 and loss["low_patch_voxels"]==1
+    loss=loss["loss_total"]
     loss.backward()
     assert logits.grad is not None and torch.isfinite(logits.grad).all() and logits.grad.abs().sum() > 0
     optimizer.step()
     assert not torch.equal(before, logits.detach())
+
+
+def test_n1_n3_training_loss_path_computes_both_terms_and_changes_gradients():
+    target=torch.tensor([1.,0.,1.,0.,1.,0.]).reshape(1,1,1,1,6)
+    reliable=torch.tensor([1,1,0,0,0,0],dtype=torch.bool).reshape_as(target)
+    low_fg=torch.tensor([0,0,1,0,0,0],dtype=torch.bool).reshape_as(target)
+    low_bg=torch.tensor([0,0,0,1,0,0],dtype=torch.bool).reshape_as(target)
+    for method in ("N1","N2","N3"):
+        both_logits=nn.Parameter(torch.tensor([.2,-.3,.1,.4,-.2,.3]))
+        both=compute_refreshed_patch_losses(method,torch.sigmoid(both_logits).reshape_as(target),target,reliable,low_fg,low_bg,True,.5,1.,1.)
+        assert both["mode"]=="high+low" and both["loss_high"].item()>0 and both["loss_low"].item()>0
+        assert both["low_patch_voxels"]>0
+        both["loss_total"].backward();both_gradient=both_logits.grad.detach().clone()
+        high_logits=nn.Parameter(torch.tensor([.2,-.3,.1,.4,-.2,.3]))
+        empty=torch.zeros_like(low_fg)
+        high_only=compute_refreshed_patch_losses(method,torch.sigmoid(high_logits).reshape_as(target),target,reliable,empty,empty,True,.5,1.,1.)
+        assert high_only["mode"]=="high" and high_only["loss_low"].item()==0
+        high_only["loss_total"].backward()
+        assert not torch.allclose(both_gradient,high_logits.grad),method
 
 
 def test_empty_refreshed_low_directions_are_finite_zero():
@@ -143,4 +191,37 @@ def test_lora_context_default_disables_and_explicit_p3a_keeps_adaptation():
 def test_fingerprint_is_stable_and_sensitive():
     assert fingerprint({"x": 1, "y": 2}) == fingerprint({"y": 2, "x": 1})
     assert fingerprint({"x": 1}) != fingerprint({"x": 2})
+
+
+def test_p3a_checkpoint_and_train_test_cache_binding_validation():
+    validate_p3a300_checkpoint_payload({"iteration":300,"student_lora_state":{"lora":torch.ones(1)}})
+    for payload in ({"iteration":299,"student_lora_state":{"x":1}},{"iteration":300}):
+        try:validate_p3a300_checkpoint_payload(payload)
+        except ValueError:pass
+        else:raise AssertionError("invalid base checkpoint passed validation")
+    train,test=validate_train_test_split(["a","b"],["c"],expected_train=2,expected_test=1)
+    assert train==["a","b"] and test==["c"]
+    try:validate_train_test_split(["a","b"],["b"],expected_train=2,expected_test=1)
+    except ValueError:pass
+    else:raise AssertionError("overlapping split passed validation")
+    contract={"checkpoint_sha256":"abc"};views={"contract":contract,"status":"complete","expected_train_cases":2,"completed_cases":["a","b"]}
+    candidates={"schema":"p3a-refreshed-candidates-v1","status":"complete","case_count":2,"views_contract":contract}
+    validate_refreshed_cache_binding("abc",candidates,views,["a","b"])
+    try:validate_refreshed_cache_binding("different",candidates,views,["a","b"])
+    except ValueError:pass
+    else:raise AssertionError("checkpoint/cache mismatch passed validation")
+
+
+def test_resume_replays_only_missing_or_incomplete_current_evaluation():
+    nodes=(300,330,360,390,420,450)
+    summary=[{"iteration":n,"group":g} for n in nodes for g in ("train","test","all")]
+    cases=[{"iteration":n,"case_id":cid} for n in nodes for cid in ("case-a","case-b")]
+    assert current_evaluation_is_complete(summary,cases,nodes,450,2)
+    assert not current_evaluation_is_complete([r for r in summary if r["iteration"]!=450],cases,nodes,450,2)
+    partial=[r for r in cases if not (r["iteration"]==450 and r["case_id"]=="case-b")]
+    assert not current_evaluation_is_complete(summary,partial,nodes,450,2)
+    with_missing_older=[r for r in summary if not (r["iteration"]==420 and r["group"]=="test")]
+    try:current_evaluation_is_complete(with_missing_older,cases,nodes,450,2)
+    except RuntimeError:pass
+    else:raise AssertionError("earlier incomplete evaluation should not be replayed")
 

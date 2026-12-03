@@ -29,6 +29,63 @@ def fingerprint(payload: dict) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+def validate_p3a300_checkpoint_payload(payload: dict) -> None:
+    if int(payload.get("iteration", -1)) != 300:
+        raise ValueError(f"Expected P3a checkpoint iteration 300, got {payload.get('iteration')}")
+    if not isinstance(payload.get("student_lora_state"), dict) or not payload["student_lora_state"]:
+        raise ValueError("P3a@300 checkpoint must contain a nonempty student_lora_state")
+
+
+def validate_train_test_split(train_cases, test_cases, expected_train=101, expected_test=44):
+    train_names = [str(getattr(case, "name", case)) for case in train_cases]
+    test_names = [str(getattr(case, "name", case)) for case in test_cases]
+    if len(train_names) != expected_train or len(test_names) != expected_test:
+        raise ValueError(f"Expected Train{expected_train}/Test{expected_test}, found {len(train_names)}/{len(test_names)}")
+    if len(set(train_names)) != len(train_names) or len(set(test_names)) != len(test_names):
+        raise ValueError("Train/Test split contains duplicate case IDs")
+    overlap = set(train_names) & set(test_names)
+    if overlap:
+        raise ValueError(f"Train/Test split overlaps: {sorted(overlap)[:5]}")
+    return train_names, test_names
+
+
+def validate_refreshed_cache_binding(checkpoint_sha256, candidate_manifest, views_manifest, train_case_names):
+    contract = views_manifest.get("contract", {})
+    if views_manifest.get("status") != "complete":
+        raise ValueError("P3a@300 views manifest is not complete")
+    if contract.get("checkpoint_sha256") != checkpoint_sha256:
+        raise ValueError("P3a@300 checkpoint SHA256 differs from cached views")
+    if candidate_manifest.get("views_contract") != contract:
+        raise ValueError("Candidate cache is not bound to this complete P3a@300 views cache")
+    expected = set(train_case_names)
+    completed = set(views_manifest.get("completed_cases", []))
+    if completed != expected or int(views_manifest.get("expected_train_cases", -1)) != len(expected):
+        raise ValueError("P3a@300 views manifest does not exactly cover Train101")
+    if candidate_manifest.get("schema") != "p3a-refreshed-candidates-v1" or candidate_manifest.get("status") != "complete" or int(candidate_manifest.get("case_count", -1)) != len(expected):
+        raise ValueError("Candidate manifest is incomplete or has an unsupported schema")
+
+
+def current_evaluation_is_complete(summary_rows, case_rows, expected_nodes, current_node, case_count):
+    """Allow only the saved checkpoint's own evaluation node to be replayed."""
+    expected_nodes = set(map(int, expected_nodes))
+    observed_nodes = {int(row["iteration"]) for row in summary_rows}
+    if observed_nodes - expected_nodes:
+        raise RuntimeError(f"Unexpected evaluation nodes: {sorted(observed_nodes - expected_nodes)}")
+    if int(current_node) not in expected_nodes:
+        raise ValueError(f"Current checkpoint iteration {current_node} is not an evaluation node")
+    for node in sorted(expected_nodes):
+        node_summary = [row for row in summary_rows if int(row["iteration"]) == node]
+        node_cases = [row for row in case_rows if int(row["iteration"]) == node]
+        groups_complete = {"train", "test", "all"}.issubset({row.get("group") for row in node_summary})
+        cases_complete = len(node_cases) == int(case_count) and len({row.get("case_id") for row in node_cases}) == int(case_count)
+        if groups_complete and cases_complete:
+            continue
+        if node == int(current_node):
+            return False
+        raise RuntimeError(f"Earlier evaluation node {node} is missing or incomplete")
+    return True
+
+
 def normalized_binary_entropy(probability: np.ndarray) -> np.ndarray:
     # Match prepare_hierarchical_pe_cache.py, including its epsilon and log2.
     p = np.clip(np.asarray(probability, dtype=np.float32), 1e-6, 1.0 - 1e-6)
@@ -109,12 +166,12 @@ def build_n_candidates(p300, prompt_views, regions, n1_u0=None, r0=None):
     for key, mask in result.items():
         if np.any(mask & pad):
             raise AssertionError(f"Candidate enters padding: {key}")
-        if key.endswith("_fn") or key in {"n3_a", "n3_c"}:
+        if key.endswith("_fn") or key in {"n3_a", "n3_d"}:
             if np.any(mask & current_fg):
-                raise AssertionError(f"FN/foreground candidate direction mismatch: {key}")
-        if key.endswith("_fp") or key in {"n3_b", "n3_d"}:
+                raise AssertionError(f"Expected current background: {key}")
+        if key.endswith("_fp") or key in {"n3_b", "n3_c"}:
             if np.any(mask & ~current_fg):
-                raise AssertionError(f"FP/background candidate direction mismatch: {key}")
+                raise AssertionError(f"Expected current foreground: {key}")
     if np.any(n2_fn & regions["reliable"]) or np.any(n2_fp & regions["reliable"]):
         raise AssertionError("N2 candidate overlaps refreshed reliable region")
     return result
@@ -147,7 +204,40 @@ def refreshed_patch_mode(method: str, high_valid: bool, low_valid: bool) -> str:
         return n4_patch_mode(high_valid, low_valid)
     if method not in {"N1", "N2", "N3"}:
         raise ValueError(f"Unknown refreshed method: {method}")
-    return "high" if high_valid else "skip"
+    if not high_valid:
+        return "skip"
+    return "high+low" if low_valid else "high"
+
+
+def compute_refreshed_patch_losses(
+    method, probability, teacher_target, reliable, low_fg, low_bg,
+    high_valid, threshold, high_bce_weight, high_dice_weight,
+):
+    """Shared N1--N4 patch loss path, exercised by both training and tests."""
+    from cue_sfda.engine.p3a_stage2 import _directional_soft_bce
+    from cue_sfda.method.losses import balanced_masked_binary_cross_entropy, masked_soft_dice_loss
+
+    low_valid = bool((low_fg | low_bg).any())
+    mode = refreshed_patch_mode(method, bool(high_valid), low_valid)
+    use_high = mode in {"high", "high+low"}
+    use_low = mode in {"low", "high+low"}
+    zero = probability.sum() * 0.0
+    if use_high:
+        high_bce = balanced_masked_binary_cross_entropy(
+            probability, teacher_target, reliable.float(), threshold=float(threshold)
+        )
+        high_dice = masked_soft_dice_loss(probability, teacher_target, reliable.float())
+    else:
+        high_bce = high_dice = zero
+    loss_high = float(high_bce_weight) * high_bce + float(high_dice_weight) * high_dice
+    loss_low = _directional_soft_bce(probability, low_fg.float(), low_fg, low_bg) if use_low else zero
+    loss_total = (loss_high if use_high else zero) + (loss_low if use_low else zero)
+    return {
+        "mode": mode, "use_high": use_high, "use_low": use_low,
+        "loss_high": loss_high, "loss_low": loss_low, "loss_total": loss_total,
+        "bce_high": high_bce, "dice_high": high_dice,
+        "low_patch_voxels": int((low_fg | low_bg).sum()) if use_low else 0,
+    }
 
 
 def roi_slicer_to_bounds(roi_slicer) -> list[list[int]]:

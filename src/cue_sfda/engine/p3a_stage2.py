@@ -480,7 +480,7 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
         case_volume, case_slicers = self.store.sliding_window(case, self.tile_step_size)
         partner_volume, partner_slicers = self.store.sliding_window(partner, self.tile_step_size)
         if self.refreshed:
-            from cue_sfda.engine.p3a_refreshed_supervision import refreshed_patch_mode
+            from cue_sfda.engine.p3a_refreshed_supervision import compute_refreshed_patch_losses, refreshed_patch_mode
             cdata, cmeta = self.refreshed_cache.load(case)
             if tuple(map(int, cmeta.get("padded_shape", ()))) != tuple(int(x) for x in case_volume.shape[1:]):
                 raise ValueError(f"Candidate cache padded geometry mismatch for {case.name}")
@@ -556,18 +556,18 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
                 with self._autocast():
                     student_logits = self.model(student_view.image, self.embedding)
                 student_probability = student_view.align(torch.sigmoid(student_logits.float()))
-                zero = student_probability.sum() * 0.0
-                high_bce = balanced_masked_binary_cross_entropy(student_probability, target, reliable.float(), threshold=threshold) if use_high else zero
-                high_dice = masked_soft_dice_loss(student_probability, target, reliable.float()) if use_high else zero
-                high_loss = bce_weight * high_bce + dice_weight * high_dice
-                low_loss = _directional_soft_bce(student_probability, low_fg.float(), low_fg, low_bg) if use_low else zero
-                total_loss = (high_loss if use_high else zero) + (low_loss if use_low else zero)
+                losses = compute_refreshed_patch_losses(
+                    self.stage2_method, student_probability, target, reliable,
+                    low_fg, low_bg, high_valid, threshold, bce_weight, dice_weight,
+                )
+                high_bce, high_dice = losses["bce_high"], losses["dice_high"]
+                high_loss, low_loss, total_loss = losses["loss_high"], losses["loss_low"], losses["loss_total"]
                 if not torch.isfinite(total_loss):
                     raise FloatingPointError(f"Non-finite {self.stage2_method} loss at {case.name} patch {patch_index}")
                 self.scaler.scale(total_loss).backward()
                 probability_min = min(probability_min, float(student_probability.detach().min()))
                 probability_max = max(probability_max, float(student_probability.detach().max()))
-                active_voxels = int((low_fg | low_bg).sum()) if use_low else 0
+                active_voxels = losses["low_patch_voxels"]
                 low_patch_voxels += active_voxels
                 low_direction_a += int(low_fg.sum()) if use_low else 0
                 low_direction_b += int(low_bg.sum()) if use_low else 0
@@ -915,6 +915,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
     checkpoint_dir = output / "checkpoints"
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     base_path = Path(config["p3a_stage2"]["base_checkpoint"])
+    current_eval_complete = None
     base_checkpoint_sha256 = None
     if method in REFRESHED_METHODS:
         digest = hashlib.sha256()
@@ -957,21 +958,15 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         if start_iteration > 300 and (not training_rows or int(training_rows[-1]["iteration"]) != start_iteration):
             raise RuntimeError("Stage2 checkpoint/training curve mismatch")
         if method in REFRESHED_METHODS:
+            from cue_sfda.engine.p3a_refreshed_supervision import current_evaluation_is_complete
             observed_train = [int(row["iteration"]) for row in training_rows]
             expected_train = list(range(301, start_iteration + 1))
             if observed_train != expected_train:
                 raise RuntimeError("N1-N4 checkpoint and per-iteration training curve are inconsistent")
-            observed_eval = {int(row["iteration"]) for row in summary_rows}
             expected_eval = {300, *range(330, start_iteration + 1, 30)}
-            if observed_eval != expected_eval:
-                raise RuntimeError(f"N1-N4 checkpoint/evaluation nodes mismatch: expected {sorted(expected_eval)}, got {sorted(observed_eval)}")
-            for node in expected_eval:
-                node_summary = [row for row in summary_rows if int(row["iteration"]) == node]
-                if not {"train", "test", "all"}.issubset({row["group"] for row in node_summary}):
-                    raise RuntimeError(f"N1-N4 evaluation summary is incomplete at iteration {node}")
-                node_cases = [row for row in case_rows if int(row["iteration"]) == node]
-                if len(node_cases) != len(train_cases) + len(test_cases) or len({row["case_id"] for row in node_cases}) != len(node_cases):
-                    raise RuntimeError(f"N1-N4 per-case evaluation rows are incomplete at iteration {node}")
+            current_eval_complete = current_evaluation_is_complete(
+                summary_rows, case_rows, expected_eval, start_iteration, len(train_cases) + len(test_cases)
+            )
         logger.info("Resume %s from global iteration %d", method, start_iteration)
     else:
         start_iteration = _restore_checkpoint(experiment, base_path)
@@ -1062,7 +1057,10 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         logger.info("STAGE2_EVAL method=%s iteration=%d dice_all=%.6f", method_label, iteration, eval_summary["mean_dice"])
         return eval_summary
 
-    completed_at_start = any(int(row.get("iteration", -1)) == start_iteration for row in summary_rows)
+    completed_at_start = (
+        current_eval_complete if method in REFRESHED_METHODS
+        else any(int(row.get("iteration", -1)) == start_iteration for row in summary_rows)
+    )
     if not completed_at_start:
         evaluate_node(start_iteration)
     else:

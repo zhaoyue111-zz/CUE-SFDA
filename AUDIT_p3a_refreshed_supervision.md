@@ -28,7 +28,7 @@ The cache fingerprint records the P3a checkpoint SHA256, historical resolved-con
 ## Validation performed
 
 - `py_compile`: passed for all touched Python files after fixing one syntax typo found during the first compile.
-- `pytest`: the final combined run passed all 53 refreshed logic, LoRA, checkpoint, legacy P3a Stage2, directional and RDF tests, including runtime-slice versus JSON-bound handling and N1–N3 versus N4 gate behavior. The first collection attempt omitted `PYTHONPATH`; the successful run used `PYTHONPATH=src:.`.
+- `pytest`: the follow-up targeted fix passed all 57 refreshed logic, LoRA, checkpoint, legacy P3a Stage2, directional and RDF tests, including actual high/low loss gradients, four nonempty N3 classes, checkpoint/cache binding and interrupted-evaluation recovery. The successful run used `PYTHONPATH=src:.`.
 - `bash -n`: passed for both queue scripts.
 - YAML parse and contract assertions: all four N1–N4 configs passed, each points to P3a@300 and its separate output directory.
 - Existing cache/checkpoint metadata inspection was read-only. No generation, training or evaluation was launched.
@@ -87,3 +87,16 @@ After experiments complete:
 python scripts/summarize_p3a_refreshed_supervision.py
 PYTHONPATH=src:. pytest -q tests/test_p3a_refreshed_supervision.py tests/test_p3a_stage2.py tests/test_p3a_directional_residual.py tests/test_p3a_rdf_recovery.py tests/test_lora.py tests/test_checkpoint.py
 ```
+
+## Targeted fixes for commit `eec3a706589f004149ff57c3016986c58044c9b9`
+
+The follow-up patch fixes four launch-blocking issues without changing candidate or training hyperparameter design:
+
+1. `refreshed_patch_mode` now returns `high+low` for N1–N3 when both gates are valid. The training branch calls the shared `compute_refreshed_patch_losses` path, which calculates and backpropagates both losses; N4 low-only still excludes high BCE/Dice.
+2. N3 direction assertions now place A/D in current-background voxels and B/C in current-foreground voxels. A synthetic `build_n_candidates` test uses four independent, varying-evidence regions and asserts every Otsu-filtered class is nonempty, correctly directed, disjoint and mapped to the right target.
+3. The cache generator requires checkpoint iteration 300 and `student_lora_state`. The training entry point verifies Train101/Test44 disjointness, exact case coverage, P3a checkpoint SHA256 equality with the views contract, and candidate selection membership before constructing the GPU model.
+4. Resume validation still requires every earlier evaluation node to be complete. It permits only the current checkpoint node to be missing or incomplete; `evaluate_node` then rewrites that node and replaces its rows without duplicating prior nodes.
+
+The targeted synthetic tests cover all four gate combinations for N1–N4, combined high/low gradients versus high-only gradients, N4 low-only updates, all four nonempty N3 candidate classes, checkpoint/cache binding, Train/Test split checks and interrupted evaluation recovery.
+
+Final verification for the targeted patch: `PYTHONPATH=src:. pytest -q tests/test_p3a_refreshed_supervision.py` passed 15 tests; the full relevant suite passed 57 tests. `py_compile`, both queue scripts' `bash -n`, and `git diff --check` passed. No training, inference, audit or cache generation was run.

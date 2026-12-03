@@ -12,7 +12,7 @@ import torch
 import yaml
 from cue_sfda.data import TargetVolumeStore, load_split
 from cue_sfda.engine.otsu_ema_self_training import _case_id
-from cue_sfda.engine.p3a_refreshed_supervision import SCHEMA, PROMPTS, pe300, refreshed_regions, sha256_file, fingerprint, roi_slicer_to_bounds
+from cue_sfda.engine.p3a_refreshed_supervision import SCHEMA, PROMPTS, pe300, refreshed_regions, sha256_file, fingerprint, roi_slicer_to_bounds, validate_p3a300_checkpoint_payload
 from cue_sfda.method.augmentations import StrongViewGenerator
 from cue_sfda.modeling import build_runtime, load_prompt_embedding
 from cue_sfda.modeling.lora import load_lora_state_dict
@@ -54,6 +54,8 @@ def main():
     cases = sorted(train, key=lambda c: c.name)
     if args.limit_cases is not None: cases = cases[:max(0, args.limit_cases)]
     if not args.checkpoint.is_file(): raise FileNotFoundError(args.checkpoint)
+    payload = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
+    validate_p3a300_checkpoint_payload(payload)
     checkpoint_sha = sha256_file(args.checkpoint)
     source_cfg_path = ROOT / "analysis/hierarchical_uncertainty/stage1_image_level/resolved_config.json"
     source_cfg = json.loads(source_cfg_path.read_text())
@@ -82,7 +84,6 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_UN)
     prompt_cache = ROOT / "analysis/p3a_single_augmentation_20261201/benchmark/prompt_cache_fp16"
     runtime = build_runtime(cfg, prompt_cache)
-    payload = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
     load_lora_state_dict(runtime.model, payload["student_lora_state"])
     for param in runtime.model.parameters(): param.requires_grad_(False)
     runtime.model.eval()
