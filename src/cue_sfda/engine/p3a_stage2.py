@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 import random
@@ -43,6 +44,7 @@ from cue_sfda.utils import save_json
 
 PROMPTS = ["liver cancer", "liver tumor", "HCC", "hepatocellular carcinoma"]
 STAGE_METHODS = {"S0", "S1", "S2", "S3", "S4"}
+REFRESHED_METHODS = {"N1", "N2", "N3", "N4"}
 BASE_CHECKPOINT = Path(
     "outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt"
 )
@@ -332,9 +334,10 @@ def build_s2_visual_masks(
 
 
 class _Stage2Cache:
-    def __init__(self, root: str | Path, cases) -> None:
+    def __init__(self, root: str | Path, cases, keys=None) -> None:
         self.root = Path(root)
         self.cases = {_case_id(case.name): case.name for case in cases}
+        self.keys = None if keys is None else set(keys)
         self.case = None
         self.arrays = None
         self.meta = None
@@ -343,7 +346,10 @@ class _Stage2Cache:
         cid = _case_id(case.name)
         if self.case != cid:
             with np.load(self.root / f"{cid}.npz", allow_pickle=False) as z:
-                self.arrays = {key: z[key].copy() for key in z.files if key != "metadata"}
+                self.arrays = {
+                    key: z[key].copy() for key in z.files
+                    if key != "metadata" and (self.keys is None or key in self.keys)
+                }
                 self.meta = json.loads(str(z["metadata"].item()))
             self.case = cid
         return self.arrays, self.meta
@@ -383,7 +389,7 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
     def __init__(self, config, runtime, train_cases, logger, method, output_dir, supervision_dir):
         super().__init__(config, runtime, train_cases, logger)
         self.stage2_method = str(method)
-        if self.stage2_method not in STAGE_METHODS:
+        if self.stage2_method not in STAGE_METHODS | REFRESHED_METHODS:
             raise ValueError(f"Unknown stage-two method: {method}")
         self.variant = f"P3a-{self.stage2_method}"
         self.low_supervision_direction = str(
@@ -395,7 +401,19 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             )
         if self.stage2_method != "S1" and self.low_supervision_direction != "both":
             raise ValueError("Directional ablation is only supported for S1")
-        self.pe = FixedOtsuReliability(config["p3a_stage2"]["p3a_mask_dir"], train_cases)
+        self.refreshed = self.stage2_method in REFRESHED_METHODS
+        if self.refreshed:
+            method_keys = {
+                "N1": ("n1_reliable", "n1_fn", "n1_fp"),
+                "N2": ("n2_reliable", "n2_fn", "n2_fp"),
+                "N3": ("n2_reliable", "n3_fg", "n3_bg", "n3_a", "n3_b", "n3_c", "n3_d"),
+                "N4": ("n2_reliable", "n4_fn", "n4_fp"),
+            }[self.stage2_method]
+            self.refreshed_cache = _Stage2Cache(config["p3a_stage2"]["refreshed_candidate_dir"], train_cases, keys=method_keys)
+            self.pe = None
+        else:
+            self.refreshed_cache = None
+            self.pe = FixedOtsuReliability(config["p3a_stage2"]["p3a_mask_dir"], train_cases)
         self.cache = _Stage2Cache(supervision_dir, train_cases)
         self.s2_cache = _Stage2Cache(config["p3a_stage2"]["s2_mask_cache_dir"], train_cases)
         self.output_dir = Path(output_dir)
@@ -455,6 +473,11 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
 
         case_volume, case_slicers = self.store.sliding_window(case, self.tile_step_size)
         partner_volume, partner_slicers = self.store.sliding_window(partner, self.tile_step_size)
+        if self.refreshed:
+            from cue_sfda.engine.p3a_refreshed_supervision import n4_patch_mode
+            cdata, cmeta = self.refreshed_cache.load(case)
+            if tuple(map(int, cmeta.get("padded_shape", ()))) != tuple(int(x) for x in case_volume.shape[1:]):
+                raise ValueError(f"Candidate cache padded geometry mismatch for {case.name}")
         self.optimizer.zero_grad(set_to_none=True)
         was_training = self.model.training
         threshold = float(self.config["method"]["probability_threshold"])
@@ -465,6 +488,8 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
         patches = skipped = low_patch_voxels = low_skipped_gate = 0
         raw_fg_total = reliable_fg_total = amp_skips = 0
         low_direction_a = low_direction_b = low_up = low_down = low_inrange = 0
+        n4_low_only_patches = n4_low_only_voxels = n4_low_only_fn = n4_low_only_fp = 0
+        n3_a_used = n3_b_used = n3_c_used = n3_d_used = 0
         shape = tuple(int(x) for x in case_volume.shape[1:])
         unique_low = np.zeros(shape, dtype=bool)
         probability_min, probability_max = 1.0, 0.0
@@ -480,11 +505,77 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
                 target = torch.sigmoid(teacher_logits.float()).detach()
             raw_fg = int((target >= threshold).sum().item())
             raw_fg_total += raw_fg
-            reliable = self.pe.patch(case, slicer, self.device) > 0
+            if self.refreshed:
+                reliable_key = "n1_reliable" if self.stage2_method == "N1" else "n2_reliable"
+                reliable = self.refreshed_cache.patch(reliable_key, case, slicer, self.device) > 0
+            else:
+                cdata = None
+                reliable = self.pe.patch(case, slicer, self.device) > 0
             reliable_fg = int(((target >= threshold) & reliable).sum().item())
             reliable_fg_total += reliable_fg
-            data, meta = self.cache.load(case)
-            low_cache = self.s2_cache if self.stage2_method == "S2" else self.cache
+            if self.refreshed:
+                data, meta = {}, {}
+                low_cache = self.cache
+            else:
+                data, meta = self.cache.load(case)
+                low_cache = self.s2_cache if self.stage2_method == "S2" else self.cache
+
+            if self.refreshed:
+                if self.stage2_method == "N1":
+                    fn_key, fp_key = "n1_fn", "n1_fp"
+                elif self.stage2_method == "N3":
+                    fn_key, fp_key = "n3_fg", "n3_bg"
+                else:
+                    fn_key, fp_key = ("n4_fn", "n4_fp") if self.stage2_method == "N4" else ("n2_fn", "n2_fp")
+                low_fg = self.refreshed_cache.patch(fn_key, case, slicer, self.device).bool()
+                low_bg = self.refreshed_cache.patch(fp_key, case, slicer, self.device).bool()
+                low_valid = bool((low_fg | low_bg).any())
+                high_valid = raw_fg >= minimum and reliable_fg >= minimum
+                patch_mode = n4_patch_mode(high_valid, low_valid) if self.stage2_method == "N4" else ("high+low" if low_valid else "high")
+                use_high = patch_mode in {"high", "high+low"}
+                use_low = patch_mode in {"low", "high+low"}
+                if self.stage2_method != "N4" and not high_valid:
+                    skipped += 1
+                    low_skipped_gate += int((low_fg | low_bg).sum())
+                    continue
+                if self.stage2_method == "N4" and patch_mode == "skip":
+                    skipped += 1
+                    continue
+                if self.stage2_method == "N4" and patch_mode == "low":
+                    n4_low_only_patches += 1
+                    n4_low_only_voxels += int((low_fg | low_bg).sum())
+                    n4_low_only_fn += int(low_fg.sum()); n4_low_only_fp += int(low_bg.sum())
+                student_view = self.views.make_views(image, partner_image, count=2)[1]
+                self.model.train()
+                with self._autocast():
+                    student_logits = self.model(student_view.image, self.embedding)
+                student_probability = student_view.align(torch.sigmoid(student_logits.float()))
+                zero = student_probability.sum() * 0.0
+                high_bce = balanced_masked_binary_cross_entropy(student_probability, target, reliable.float(), threshold=threshold) if use_high else zero
+                high_dice = masked_soft_dice_loss(student_probability, target, reliable.float()) if use_high else zero
+                high_loss = bce_weight * high_bce + dice_weight * high_dice
+                low_loss = _directional_soft_bce(student_probability, low_fg.float(), low_fg, low_bg) if use_low else zero
+                total_loss = (high_loss if use_high else zero) + (low_loss if use_low else zero)
+                if not torch.isfinite(total_loss):
+                    raise FloatingPointError(f"Non-finite {self.stage2_method} loss at {case.name} patch {patch_index}")
+                self.scaler.scale(total_loss).backward()
+                probability_min = min(probability_min, float(student_probability.detach().min()))
+                probability_max = max(probability_max, float(student_probability.detach().max()))
+                active_voxels = int((low_fg | low_bg).sum()) if use_low else 0
+                low_patch_voxels += active_voxels
+                low_direction_a += int(low_fg.sum()) if use_low else 0
+                low_direction_b += int(low_bg.sum()) if use_low else 0
+                if active_voxels:
+                    unique_low[tuple(slicer)] |= (low_fg | low_bg)[0, 0].detach().cpu().numpy()
+                    if self.stage2_method == "N3":
+                        n3_a_used += int(np.count_nonzero(cdata["n3_a"][tuple(slicer)]))
+                        n3_b_used += int(np.count_nonzero(cdata["n3_b"][tuple(slicer)]))
+                        n3_c_used += int(np.count_nonzero(cdata["n3_c"][tuple(slicer)]))
+                        n3_d_used += int(np.count_nonzero(cdata["n3_d"][tuple(slicer)]))
+                sums["total"] += float(total_loss.detach()); sums["high"] += float(high_loss.detach()); sums["low"] += float(low_loss.detach())
+                sums["bce"] += float(high_bce.detach()); sums["dice"] += float(high_dice.detach())
+                patches += 1
+                continue
 
             low_mask_for_gate = None
             if self.stage2_method in {"S1", "S2"}:
@@ -664,6 +755,14 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             "student_probability_max": probability_max,
             "gpu_peak_allocated_bytes": int(torch.cuda.max_memory_allocated(self.device)) if self.device.type == "cuda" else 0,
             "cpu_maxrss_bytes": int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024),
+            **({"n4_low_only_patches": n4_low_only_patches,
+                "n4_low_only_case": int(n4_low_only_patches > 0),
+                "n4_low_only_candidate_voxels": n4_low_only_voxels,
+                "n4_low_only_fn_voxels": n4_low_only_fn,
+                "n4_low_only_fp_voxels": n4_low_only_fp,
+                "n3_a_used_voxels": n3_a_used, "n3_b_used_voxels": n3_b_used,
+                "n3_c_used_voxels": n3_c_used, "n3_d_used_voxels": n3_d_used}
+               if self.refreshed else {}),
         }
 
     def save_stage2_checkpoint(self, path, iteration, extra=None):
@@ -763,7 +862,7 @@ def _regional_summary(rows, path: Path):
 
 def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir, logger):
     method = str(method)
-    if method not in STAGE_METHODS:
+    if method not in STAGE_METHODS | REFRESHED_METHODS:
         raise ValueError(f"Unknown method {method}")
     output = Path(output_dir).resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -772,7 +871,24 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
     if method == "S1" and direction in {"fp_only", "fn_only"}:
         from cue_sfda.engine.directional_residual import verify_s1_candidate_cache
         verify_s1_candidate_cache(train_cases, supervision_dir, config=config)
-    prepare_stage2_masks(config, train_cases, config["p3a_stage2"]["p3a_mask_dir"], supervision_dir)
+    if method in STAGE_METHODS:
+        prepare_stage2_masks(config, train_cases, config["p3a_stage2"]["p3a_mask_dir"], supervision_dir)
+    else:
+        candidate_dir = Path(config["p3a_stage2"]["refreshed_candidate_dir"]).resolve()
+        candidate_manifest = json.loads((candidate_dir / "manifest.json").read_text())
+        if candidate_manifest.get("status") != "complete" or int(candidate_manifest.get("case_count", -1)) != len(train_cases):
+            raise RuntimeError("N1-N4 candidate cache is incomplete or has the wrong Train101 coverage")
+        for case in train_cases:
+            cache_path = candidate_dir / f"{_case_id(case.name)}.npz"
+            if not cache_path.is_file():
+                raise FileNotFoundError(f"Candidate cache missing {case.name}: {cache_path}")
+            with np.load(cache_path, allow_pickle=False) as payload:
+                cache_meta = json.loads(str(payload["metadata"].item()))
+            if cache_meta.get("case_id") != case.name or cache_meta.get("views_contract") != candidate_manifest.get("views_contract"):
+                raise ValueError(f"Candidate cache metadata/fingerprint mismatch: {case.name}")
+        missing = [case.name for case in train_cases if not (supervision_dir / f"{_case_id(case.name)}.npz").is_file()]
+        if missing:
+            raise FileNotFoundError(f"N1 requires historical S1 R0/U0 cache files: {missing[:5]}")
     experiment = P3aStage2Experiment(config, runtime, train_cases, logger, method, output, supervision_dir)
     direction = experiment.low_supervision_direction
     method_label = (
@@ -793,6 +909,13 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
     checkpoint_dir = output / "checkpoints"
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     base_path = Path(config["p3a_stage2"]["base_checkpoint"])
+    base_checkpoint_sha256 = None
+    if method in REFRESHED_METHODS:
+        digest = hashlib.sha256()
+        with base_path.open("rb") as handle:
+            for block in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(block)
+        base_checkpoint_sha256 = digest.hexdigest()
     checkpoints = sorted(checkpoint_dir.glob("iteration_*.pt"))
     if checkpoints:
         last = checkpoints[-1]
@@ -803,6 +926,12 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
             saved_method = experiment_name.removeprefix("P3a-") if experiment_name.startswith("P3a-") else None
         if saved_method != method:
             raise ValueError(f"Resume checkpoint belongs to {saved_method}, not {method}")
+        if method in REFRESHED_METHODS:
+            expected_fp = candidate_manifest["fingerprint"]
+            if saved.get("extra", {}).get("candidate_cache_fingerprint") != expected_fp:
+                raise ValueError("Resume checkpoint candidate cache fingerprint mismatch")
+            if saved.get("extra", {}).get("base_checkpoint_sha256") != base_checkpoint_sha256:
+                raise ValueError("Resume checkpoint P3a@300 base fingerprint mismatch")
         saved_direction = saved.get("extra", {}).get("low_supervision_direction", "both")
         expected_direction = str(config["p3a_stage2"].get("low_supervision_direction", "both"))
         if saved_direction != expected_direction:
@@ -810,6 +939,8 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
                 f"Resume checkpoint direction {saved_direction} != requested {expected_direction}"
             )
         start_iteration = _restore_checkpoint(experiment, last)
+        if method in REFRESHED_METHODS and last.stem != f"iteration_{start_iteration:06d}":
+            raise RuntimeError(f"Checkpoint filename/iteration mismatch: {last.name} contains {start_iteration}")
         experiment.amp_overflows = int(saved.get("extra", {}).get("amp_overflow_skips", 0))
         training_rows = list(csv.DictReader((output / "training_curve.csv").open(newline="", encoding="utf-8"))) if (output / "training_curve.csv").is_file() else []
         summary_rows = list(csv.DictReader((output / "metrics_summary.csv").open(newline="", encoding="utf-8"))) if (output / "metrics_summary.csv").is_file() else []
@@ -819,6 +950,15 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         case_rows = [row for row in case_rows if int(row["iteration"]) <= start_iteration]
         if start_iteration > 300 and (not training_rows or int(training_rows[-1]["iteration"]) != start_iteration):
             raise RuntimeError("Stage2 checkpoint/training curve mismatch")
+        if method in REFRESHED_METHODS:
+            observed_train = [int(row["iteration"]) for row in training_rows]
+            expected_train = list(range(301, start_iteration + 1))
+            if observed_train != expected_train:
+                raise RuntimeError("N1-N4 checkpoint and per-iteration training curve are inconsistent")
+            observed_eval = {int(row["iteration"]) for row in summary_rows}
+            expected_eval = {300, *range(330, start_iteration + 1, 30)}
+            if observed_eval != expected_eval:
+                raise RuntimeError(f"N1-N4 checkpoint/evaluation nodes mismatch: expected {sorted(expected_eval)}, got {sorted(observed_eval)}")
         logger.info("Resume %s from global iteration %d", method, start_iteration)
     else:
         start_iteration = _restore_checkpoint(experiment, base_path)
@@ -829,6 +969,8 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
             "stage2_method": method, "base_checkpoint": str(base_path),
                 "low_supervision_direction": experiment.low_supervision_direction,
             "base_rng_missing": ["python", "numpy", "torch", "cuda"],
+                **({"candidate_cache_fingerprint": candidate_manifest["fingerprint"]} if method in REFRESHED_METHODS else {}),
+                **({"base_checkpoint_sha256": base_checkpoint_sha256} if method in REFRESHED_METHODS else {}),
         })
 
     all_cases = train_cases + test_cases
@@ -936,6 +1078,8 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
                 "stage2_method": method, "base_checkpoint": str(base_path),
                 "low_supervision_direction": experiment.low_supervision_direction,
                 "base_rng_missing": ["python", "numpy", "torch", "cuda"],
+                **({"candidate_cache_fingerprint": candidate_manifest["fingerprint"]} if method in REFRESHED_METHODS else {}),
+                **({"base_checkpoint_sha256": base_checkpoint_sha256} if method in REFRESHED_METHODS else {}),
             })
             evaluate_node(iteration)
     _write_csv(output / "training_curve.csv", training_rows)
@@ -949,6 +1093,11 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         "base_rng_missing": ["python", "numpy", "torch", "cuda"],
         "final_checkpoint": str(checkpoint_dir / "iteration_000600.pt"),
         "gt_used_for_training_decisions": False,
+        **({"candidate_cache_fingerprint": candidate_manifest["fingerprint"],
+            "candidate_cache_dir": str(Path(config["p3a_stage2"]["refreshed_candidate_dir"]).resolve()),
+            "candidate_cache_totals": candidate_manifest.get("totals", {}),
+            "base_checkpoint_sha256": base_checkpoint_sha256}
+           if method in REFRESHED_METHODS else {}),
     }
     save_json(summary, output / "training_summary.json")
     return summary

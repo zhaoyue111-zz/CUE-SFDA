@@ -15,6 +15,7 @@ import os
 import shutil
 import subprocess
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 
 import numpy as np
@@ -43,7 +44,12 @@ def atomic_npz(path: Path, **arrays) -> None:
     tmp.replace(path)
 
 
-def predict_group(runtime, store, volume, slicers, geometry, embedding, amp, views=None, view_count=1, view_type_counts=None):
+def prediction_lora_context(model, disable_lora=True):
+    """Keep source-only benchmark default while allowing explicit P3a views."""
+    return lora_disabled(model) if disable_lora else nullcontext()
+
+
+def predict_group(runtime, store, volume, slicers, geometry, embedding, amp, views=None, view_count=1, view_type_counts=None, disable_lora=True):
     device = runtime.device
     padded_shape = tuple(geometry["padded_shape"])
     roi_slicer = geometry["roi_slicer"]
@@ -52,7 +58,8 @@ def predict_group(runtime, store, volume, slicers, geometry, embedding, amp, vie
                                 dtype=accumulation_dtype, device=device)
     accumulations = [torch.zeros(padded_shape, dtype=accumulation_dtype, device=device) for _ in range(view_count)]
     normalization = torch.zeros(padded_shape, dtype=accumulation_dtype, device=device)
-    with torch.inference_mode(), lora_disabled(runtime.model):
+    lora_context = prediction_lora_context(runtime.model, disable_lora=disable_lora)
+    with torch.inference_mode(), lora_context:
         for slicer in slicers:
             patch = store.extract_patch(volume, slicer).unsqueeze(0).to(device)
             patch_views = views.make_uncertainty_views(patch) if views is not None else None
