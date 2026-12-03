@@ -139,3 +139,40 @@ def n4_patch_mode(high_valid: bool, low_valid: bool) -> str:
         return "low"
     return "skip"
 
+
+def refreshed_patch_mode(method: str, high_valid: bool, low_valid: bool) -> str:
+    """N1--N3 retain the original high gate; only N4 adds a low gate entry."""
+    method = str(method).upper()
+    if method == "N4":
+        return n4_patch_mode(high_valid, low_valid)
+    if method not in {"N1", "N2", "N3"}:
+        raise ValueError(f"Unknown refreshed method: {method}")
+    return "high" if high_valid else "skip"
+
+
+def roi_slicer_to_bounds(roi_slicer) -> list[list[int]]:
+    """Serialize TargetVolumeStore's runtime tuple[slice] geometry."""
+    if len(roi_slicer) != 3 or any(not isinstance(axis, slice) for axis in roi_slicer):
+        raise TypeError("Runtime ROI geometry must be three slice objects")
+    result = []
+    for axis in roi_slicer:
+        if axis.start is None or axis.stop is None or axis.step not in (None, 1):
+            raise ValueError("ROI slices require finite start/stop and unit stride")
+        result.append([int(axis.start), int(axis.stop)])
+    return result
+
+
+def roi_bounds_to_slicer(bounds) -> tuple[slice, slice, slice]:
+    """Decode JSON metadata integer bounds, never unpack runtime slice objects."""
+    if len(bounds) != 3:
+        raise ValueError("ROI metadata must contain three integer-bound pairs")
+    parsed = []
+    for axis in bounds:
+        if len(axis) != 2 or any(not isinstance(v, (int, np.integer)) for v in axis):
+            raise TypeError("ROI metadata must use integer [start, stop] pairs")
+        start, stop = map(int, axis)
+        if start < 0 or stop <= start:
+            raise ValueError("Invalid ROI metadata bounds")
+        parsed.append(slice(start, stop))
+    return tuple(parsed)
+

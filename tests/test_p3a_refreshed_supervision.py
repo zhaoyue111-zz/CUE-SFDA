@@ -8,7 +8,8 @@ from torch import nn
 from cue_sfda.engine.otsu_ema_self_training import otsu_threshold
 from cue_sfda.engine.p3a_refreshed_supervision import (
     build_n_candidates, fingerprint, n3_supervision, n4_patch_mode, pe300,
-    refreshed_regions,
+    refreshed_patch_mode, refreshed_regions, roi_bounds_to_slicer,
+    roi_slicer_to_bounds,
 )
 from cue_sfda.engine.p3a_stage2 import _directional_soft_bce
 from cue_sfda.modeling.lora import LoRALinear, lora_disabled
@@ -56,13 +57,17 @@ def test_n1_regions_remain_u0_but_candidate_direction_uses_p300():
     for i, val in enumerate((.55, .7, .9)):
         prompts[i + 1] = val
     prompts[1, :, :, 1::2] = .1; prompts[2, :, :, 1::2] = .2; prompts[3, :, :, 1::2] = .4
-    valid = np.ones(shape, bool); reliable = np.zeros(shape, bool)
-    regions = {"valid": valid, "reliable": reliable, "uncertain": valid, "uf": p >= .5, "ub": p < .5}
-    u0 = np.ones(shape, bool); u0[0, 0, 0] = False
+    valid = np.ones(shape, bool); valid[0, 0, 1] = False; reliable = np.zeros(shape, bool)
+    regions = {"valid": valid, "reliable": reliable, "uncertain": valid, "uf": valid & (p >= .5), "ub": valid & (p < .5)}
+    u0 = valid.copy(); u0[0, 0, 0] = False
     c = build_n_candidates(p, prompts, regions, n1_u0=u0)
     assert not (c["n1_fn"] & (p >= .5)).any()
     assert not (c["n1_fp"] & (p < .5)).any()
     assert not (c["n1_fn"] | c["n1_fp"])[0, 0, 0]
+    for key, mask in c.items():
+        assert not (mask & ~valid).any(), key
+    assert not (c["n2_fn"] & (p >= .5)).any()
+    assert not (c["n2_fp"] & (p < .5)).any()
     assert np.array_equal(c["n3_a"], c["n2_fn"])
     assert np.array_equal(c["n3_b"], c["n2_fp"])
     assert not (c["n2_fn"] & reliable).any() and not (c["n2_fp"] & reliable).any()
@@ -82,6 +87,20 @@ def test_n3_reconstruction_has_disjoint_direction_masks():
 
 def test_n4_covers_all_patch_gate_combinations():
     assert [n4_patch_mode(h, l) for h, l in ((1, 1), (1, 0), (0, 1), (0, 0))] == ["high+low", "high", "low", "skip"]
+    for method in ("N1", "N2", "N3"):
+        assert refreshed_patch_mode(method, False, True) == "skip"
+        assert refreshed_patch_mode(method, True, False) == "high"
+
+
+def test_roi_runtime_slices_and_json_integer_bounds_are_distinct():
+    runtime=(slice(83,108),slice(0,297),slice(0,376))
+    assert roi_slicer_to_bounds(runtime)==[[83,108],[0,297],[0,376]]
+    decoded=roi_bounds_to_slicer([[83,108],[0,297],[0,376]])
+    assert all(isinstance(x,slice) for x in decoded)
+    assert tuple((x.start,x.stop) for x in decoded)==((83,108),(0,297),(0,376))
+    try: roi_slicer_to_bounds([[83,108],[0,297],[0,376]])
+    except TypeError: pass
+    else: raise AssertionError("JSON bounds were treated as runtime slices")
 
 
 def test_n4_low_only_patch_has_candidate_gradient_without_high_loss():

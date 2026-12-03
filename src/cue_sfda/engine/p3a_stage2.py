@@ -351,6 +351,12 @@ class _Stage2Cache:
                     if key != "metadata" and (self.keys is None or key in self.keys)
                 }
                 self.meta = json.loads(str(z["metadata"].item()))
+            if self.keys is not None:
+                expected_hashes = self.meta.get("mask_sha256_by_key", {})
+                for key, value in self.arrays.items():
+                    actual = hashlib.sha256(value.tobytes()).hexdigest()
+                    if expected_hashes.get(key) != actual:
+                        raise ValueError(f"Candidate mask payload fingerprint mismatch: {cid}/{key}")
             self.case = cid
         return self.arrays, self.meta
 
@@ -474,7 +480,7 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
         case_volume, case_slicers = self.store.sliding_window(case, self.tile_step_size)
         partner_volume, partner_slicers = self.store.sliding_window(partner, self.tile_step_size)
         if self.refreshed:
-            from cue_sfda.engine.p3a_refreshed_supervision import n4_patch_mode
+            from cue_sfda.engine.p3a_refreshed_supervision import refreshed_patch_mode
             cdata, cmeta = self.refreshed_cache.load(case)
             if tuple(map(int, cmeta.get("padded_shape", ()))) != tuple(int(x) for x in case_volume.shape[1:]):
                 raise ValueError(f"Candidate cache padded geometry mismatch for {case.name}")
@@ -531,7 +537,7 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
                 low_bg = self.refreshed_cache.patch(fp_key, case, slicer, self.device).bool()
                 low_valid = bool((low_fg | low_bg).any())
                 high_valid = raw_fg >= minimum and reliable_fg >= minimum
-                patch_mode = n4_patch_mode(high_valid, low_valid) if self.stage2_method == "N4" else ("high+low" if low_valid else "high")
+                patch_mode = refreshed_patch_mode(self.stage2_method, high_valid, low_valid)
                 use_high = patch_mode in {"high", "high+low"}
                 use_low = patch_mode in {"low", "high+low"}
                 if self.stage2_method != "N4" and not high_valid:
@@ -876,7 +882,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
     else:
         candidate_dir = Path(config["p3a_stage2"]["refreshed_candidate_dir"]).resolve()
         candidate_manifest = json.loads((candidate_dir / "manifest.json").read_text())
-        if candidate_manifest.get("status") != "complete" or int(candidate_manifest.get("case_count", -1)) != len(train_cases):
+        if candidate_manifest.get("schema") != "p3a-refreshed-candidates-v1" or candidate_manifest.get("status") != "complete" or int(candidate_manifest.get("case_count", -1)) != len(train_cases):
             raise RuntimeError("N1-N4 candidate cache is incomplete or has the wrong Train101 coverage")
         for case in train_cases:
             cache_path = candidate_dir / f"{_case_id(case.name)}.npz"
@@ -959,6 +965,13 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
             expected_eval = {300, *range(330, start_iteration + 1, 30)}
             if observed_eval != expected_eval:
                 raise RuntimeError(f"N1-N4 checkpoint/evaluation nodes mismatch: expected {sorted(expected_eval)}, got {sorted(observed_eval)}")
+            for node in expected_eval:
+                node_summary = [row for row in summary_rows if int(row["iteration"]) == node]
+                if not {"train", "test", "all"}.issubset({row["group"] for row in node_summary}):
+                    raise RuntimeError(f"N1-N4 evaluation summary is incomplete at iteration {node}")
+                node_cases = [row for row in case_rows if int(row["iteration"]) == node]
+                if len(node_cases) != len(train_cases) + len(test_cases) or len({row["case_id"] for row in node_cases}) != len(node_cases):
+                    raise RuntimeError(f"N1-N4 per-case evaluation rows are incomplete at iteration {node}")
         logger.info("Resume %s from global iteration %d", method, start_iteration)
     else:
         start_iteration = _restore_checkpoint(experiment, base_path)

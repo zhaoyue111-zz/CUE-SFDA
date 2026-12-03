@@ -10,6 +10,7 @@ from nnunetv2.preprocessing.cropping.cropping import crop_to_nonzero
 from cue_sfda.data import load_split
 from cue_sfda.engine.otsu_ema_self_training import _case_id
 from cue_sfda.engine.ema_self_training import _write_csv
+from cue_sfda.engine.p3a_refreshed_supervision import roi_bounds_to_slicer
 
 def main():
  ap=argparse.ArgumentParser();ap.add_argument("--config",type=Path,default=ROOT/"configs/p3a_stage2_s1.yaml");ap.add_argument("--views",type=Path,default=ROOT/"analysis/p3a_refreshed_views/probabilities");ap.add_argument("--candidates",type=Path,default=ROOT/"analysis/p3a_refreshed_candidates");ap.add_argument("--legacy",type=Path,default=ROOT/"outputs/p3a_stage2_low_confidence/shared_supervision");ap.add_argument("--output",type=Path,default=ROOT/"analysis/p3a_refreshed_candidates/candidate_offline_gt_audit.csv");a=ap.parse_args()
@@ -19,7 +20,7 @@ def main():
  for case in sorted(train,key=lambda x:x.name):
   cid=_case_id(case.name)
   with np.load(a.views/f"{cid}.npz",allow_pickle=False) as z: meta=json.loads(str(z["metadata"].item()));p=z["p300"]>=.5
-  roi=tuple(slice(int(lo),int(hi)) for lo,hi in meta["roi_slicer"])
+  roi=roi_bounds_to_slicer(meta["roi_slicer"])
   gt,_=reader.read_seg(str(gtroot/case.name));img,_=reader.read_images([str(case.image_path)]);_,_,crop=crop_to_nonzero(img.astype(np.float32,copy=False),None);cs=tuple(slice(int(lo),int(hi)) for lo,hi in crop);truth=(np.squeeze(gt)==int(cfg["evaluation"]["label_value"]))[cs]
   if truth.shape!=p.shape:raise ValueError(f"GT/cache ROI mismatch {case.name}: {truth.shape} vs {p.shape}")
   with np.load(a.candidates/f"{cid}.npz",allow_pickle=False) as z, np.load(a.legacy/f"{cid}.npz",allow_pickle=False) as old:

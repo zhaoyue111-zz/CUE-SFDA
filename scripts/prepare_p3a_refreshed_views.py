@@ -12,7 +12,7 @@ import torch
 import yaml
 from cue_sfda.data import TargetVolumeStore, load_split
 from cue_sfda.engine.otsu_ema_self_training import _case_id
-from cue_sfda.engine.p3a_refreshed_supervision import SCHEMA, PROMPTS, pe300, refreshed_regions, sha256_file, fingerprint
+from cue_sfda.engine.p3a_refreshed_supervision import SCHEMA, PROMPTS, pe300, refreshed_regions, sha256_file, fingerprint, roi_slicer_to_bounds
 from cue_sfda.method.augmentations import StrongViewGenerator
 from cue_sfda.modeling import build_runtime, load_prompt_embedding
 from cue_sfda.modeling.lora import load_lora_state_dict
@@ -60,12 +60,16 @@ def main():
     # Historical cache used the combined 10-view augmentation; retain those exact settings.
     if source_cfg["method"].get("uncertainty_view_mode", "combined") != "combined":
         raise ValueError("Historical Image views are not combined; refusing to change cache semantics")
+    if list(cfg["data"]["patch_size"]) != [192, 192, 192] or list(source_cfg["data"]["patch_size"]) != [192, 192, 192]:
+        raise ValueError("P3a refreshed views require the historical 192^3 patch size")
+    if float(cfg["train"]["tile_step_size"]) != 0.5 or float(source_cfg["train"]["tile_step_size"]) != 0.5:
+        raise ValueError("P3a refreshed views require the historical tile step size 0.5")
     method_cfg = dict(source_cfg["method"])
     for key in ("num_views", "mixup_alpha", "style_mix_probability", "noise_std", "gamma_range"):
         if key in cfg["method"] and cfg["method"][key] != method_cfg.get(key):
             raise ValueError(f"P3a stage-two {key} differs from historical Image views config")
     method_cfg["uncertainty_view_mode"] = "combined"
-    views_signature = {"mode": "combined", "method": method_cfg, "prompts": PROMPTS, "patch_size": cfg["data"]["patch_size"], "tile_step_size": cfg["train"]["tile_step_size"]}
+    views_signature = {"mode": "combined", "method": method_cfg, "prompts": PROMPTS, "patch_size": cfg["data"]["patch_size"], "tile_step_size": cfg["train"]["tile_step_size"], "amp": bool(cfg["model"].get("amp", True)), "probability_dtype": "float32"}
     cache_contract = {"schema": SCHEMA, "checkpoint_sha256": checkpoint_sha, "historical_config_sha256": sha256_file(source_cfg_path), "view_signature": fingerprint(views_signature), "prompt_order": PROMPTS, "pe_algorithm_version": "historical-p3a-log2-eps1e-6-v1", "otsu_algorithm_version": "cue-otsu-256-v1", "lora_enabled": True}
     manifest = output / "manifest.json"
     with (output / ".generation.lock").open("a+") as lock:
@@ -103,8 +107,8 @@ def main():
         prompt_probs = np.concatenate([predict_group(runtime, store, volume, slicers, geometry, emb, amp, disable_lora=False) for emb in embeddings], axis=0)
         pe = pe300(image_probs, prompt_probs)
         valid = np.ones(p300.shape, dtype=bool); regions = refreshed_regions(p300, pe, valid)
-        roi = [[int(s.start or 0), int(s.stop)] for s in geometry["roi_slicer"]]
-        metadata = {"case_id": case.name, "schema": SCHEMA, "contract": cache_contract, "checkpoint_sha256": checkpoint_sha, "lora_enabled": True, "lora_state": "P3a@300 student restored", "prompt_order": PROMPTS, "view_seed": seed, "view_rng_strategy": "sha256(global_seed:case_id)", "image_view_mode": "combined", "image_view_count": 10, "prompt_view_count": 4, "roi_shape": list(geometry["roi_shape"]), "padded_shape": list(geometry["padded_shape"]), "roi_slicer": roi, "spacing": list(geometry["spacing"]), "patch_size": list(runtime.patch_size), "tile_step_size": float(cfg["train"]["tile_step_size"]), "otsu": regions["details"], "gt_used": False}
+        roi = roi_slicer_to_bounds(geometry["roi_slicer"])
+        metadata = {"case_id": case.name, "schema": SCHEMA, "contract": cache_contract, "checkpoint_sha256": checkpoint_sha, "lora_enabled": True, "lora_state": "P3a@300 student restored", "prompt_order": PROMPTS, "view_seed": seed, "view_rng_strategy": "sha256(global_seed:case_id)", "image_view_mode": "combined", "image_view_count": 10, "prompt_view_count": 4, "probability_dtype": "float32", "pe_dtype": "float32", "roi_shape": list(geometry["roi_shape"]), "padded_shape": list(geometry["padded_shape"]), "roi_slicer": roi, "spacing": list(geometry["spacing"]), "patch_size": list(runtime.patch_size), "tile_step_size": float(cfg["train"]["tile_step_size"]), "otsu": regions["details"], "gt_used": False}
         # Probability precision follows historical cache float32; masks are packed by NPZ compression.
         atomic_npz(path, p300=p300.astype(np.float32), image_views=image_probs.astype(np.float32), prompt_views=prompt_probs.astype(np.float32), pe300=pe.astype(np.float32), reliable=regions["reliable"], uncertain=regions["uncertain"], uf=regions["uf"], ub=regions["ub"], valid=valid, metadata=np.asarray(json.dumps(metadata, sort_keys=True)))
     with (output / ".generation.lock").open("a+") as lock:

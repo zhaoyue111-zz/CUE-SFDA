@@ -28,7 +28,7 @@ The cache fingerprint records the P3a checkpoint SHA256, historical resolved-con
 ## Validation performed
 
 - `py_compile`: passed for all touched Python files after fixing one syntax typo found during the first compile.
-- `pytest`: the final combined run passed all 52 refreshed logic, LoRA, checkpoint, legacy P3a Stage2, directional and RDF tests. The first collection attempt omitted `PYTHONPATH`; the successful run used `PYTHONPATH=src:.`.
+- `pytest`: the final combined run passed all 53 refreshed logic, LoRA, checkpoint, legacy P3a Stage2, directional and RDF tests, including runtime-slice versus JSON-bound handling and N1–N3 versus N4 gate behavior. The first collection attempt omitted `PYTHONPATH`; the successful run used `PYTHONPATH=src:.`.
 - `bash -n`: passed for both queue scripts.
 - YAML parse and contract assertions: all four N1–N4 configs passed, each points to P3a@300 and its separate output directory.
 - Existing cache/checkpoint metadata inspection was read-only. No generation, training or evaluation was launched.

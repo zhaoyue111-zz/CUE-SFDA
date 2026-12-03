@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT / "src")
 import numpy as np
 from cue_sfda.data import load_split
 from cue_sfda.engine.otsu_ema_self_training import _case_id
-from cue_sfda.engine.p3a_refreshed_supervision import build_n_candidates, n3_supervision, fingerprint
+from cue_sfda.engine.p3a_refreshed_supervision import build_n_candidates, n3_supervision, fingerprint, roi_bounds_to_slicer
 from cue_sfda.engine.ema_self_training import _write_csv
 
 def main():
@@ -27,7 +27,7 @@ def main():
         if p.shape!=tuple(meta.get("roi_shape",())) or valid.shape!=p.shape or prompts.shape!=(4,*p.shape):
             raise ValueError(f"P3a@300 view cache array geometry mismatch: {case.name}")
         with np.load(args.legacy/f"{cid}.npz",allow_pickle=False) as z:
-            oldmeta=json.loads(str(z["metadata"].item())); roi=tuple(slice(int(a),int(b)) for a,b in meta["roi_slicer"])
+            oldmeta=json.loads(str(z["metadata"].item())); roi=roi_bounds_to_slicer(meta["roi_slicer"])
             if oldmeta.get("roi_slicer")!=meta["roi_slicer"] or oldmeta.get("padded_shape")!=meta.get("padded_shape"): raise ValueError(f"N1/historical cache ROI/padding mismatch: {cid}")
             r0=z["reliable"].astype(bool)[0][roi]; u0=z["candidate"].astype(bool)[0][roi]
             shape=tuple(map(int,oldmeta["padded_shape"]))
@@ -42,7 +42,8 @@ def main():
         fg,bg=n3_supervision(cands); arrays["n3_fg"]=np.zeros(shape,dtype=bool); arrays["n3_bg"]=np.zeros(shape,dtype=bool); arrays["n3_fg"][roi]=fg; arrays["n3_bg"][roi]=bg
         digest=hashlib.sha256()
         for key in sorted(arrays):digest.update(key.encode());digest.update(arrays[key].tobytes())
-        metadata={"case_id":case.name,"roi_slicer":meta["roi_slicer"],"padded_shape":list(shape),"roi_shape":meta["roi_shape"],"spacing":meta.get("spacing"),"views_contract":manifest["contract"],"candidate_schema":"p3a-refreshed-candidates-v1","candidate_algorithm":"historical-s1-consensus-otsu-v1","mask_sha256":digest.hexdigest(),"gt_used":False,"candidates":{k:int(v.sum()) for k,v in cands.items()}}
+        per_key_hash={key:hashlib.sha256(value.tobytes()).hexdigest() for key,value in arrays.items()}
+        metadata={"case_id":case.name,"roi_slicer":meta["roi_slicer"],"padded_shape":list(shape),"roi_shape":meta["roi_shape"],"spacing":meta.get("spacing"),"views_contract":manifest["contract"],"candidate_schema":"p3a-refreshed-candidates-v1","candidate_algorithm":"historical-s1-consensus-otsu-v1","mask_sha256":digest.hexdigest(),"mask_sha256_by_key":per_key_hash,"gt_used":False,"candidates":{k:int(v.sum()) for k,v in cands.items()}}
         path=out/f"{cid}.npz"
         if path.exists():
             with np.load(path,allow_pickle=False) as z:
