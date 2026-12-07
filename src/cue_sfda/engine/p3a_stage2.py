@@ -381,12 +381,23 @@ def _masked_soft_interval_loss(prob, lower, upper, region_masks):
     return torch.stack(terms).mean() if terms else prob.sum() * 0.0
 
 
-def _directional_soft_bce(prob, target, fg_mask, bg_mask):
+def _directional_soft_bce(prob, target, fg_mask, bg_mask, fg_weight=1.0, bg_weight=1.0):
     element = F.binary_cross_entropy(
         prob.float().clamp(1e-6, 1.0 - 1e-6), target.float(), reduction="none"
     )
-    terms = [element[mask].mean() for mask in (fg_mask, bg_mask) if bool(mask.any())]
-    return torch.stack(terms).mean() if terms else prob.sum() * 0.0
+    weighted_terms = [
+        (element[mask].mean(), float(weight))
+        for mask, weight in ((fg_mask, fg_weight), (bg_mask, bg_weight))
+        if bool(mask.any())
+    ]
+    if not weighted_terms:
+        return prob.sum() * 0.0
+    if all(weight == 1.0 for _, weight in weighted_terms):
+        return torch.stack([term for term, _ in weighted_terms]).mean()
+    weights = sum(weight for _, weight in weighted_terms)
+    if weights <= 0:
+        raise ValueError("At least one active direction must have positive weight")
+    return sum(term * weight for term, weight in weighted_terms) / weights
 
 
 class P3aStage2Experiment(EMASelfTrainingExperiment):
@@ -423,7 +434,7 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
         self.cache = _Stage2Cache(supervision_dir, train_cases)
         self.s2_cache = _Stage2Cache(config["p3a_stage2"]["s2_mask_cache_dir"], train_cases)
         self.output_dir = Path(output_dir)
-        self.prompt_names = list(PROMPTS)
+        self.prompt_names = list(config.get("liver_n1", {}).get("prompts", PROMPTS))
         self.prompt_embeddings = [self.embedding]
         self.prompt_generator = torch.Generator(device="cpu").manual_seed(
             int(config["experiment"]["seed"]) + 2_000_300
@@ -559,6 +570,9 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
                 losses = compute_refreshed_patch_losses(
                     self.stage2_method, student_probability, target, reliable,
                     low_fg, low_bg, high_valid, threshold, bce_weight, dice_weight,
+                    low_loss_weight=float(self.config["p3a_stage2"].get("low_loss_weight", 1.0)),
+                    fn_loss_weight=float(self.config["p3a_stage2"].get("fn_loss_weight", 1.0)),
+                    fp_loss_weight=float(self.config["p3a_stage2"].get("fp_loss_weight", 1.0)),
                 )
                 high_bce, high_dice = losses["bce_high"], losses["dice_high"]
                 high_loss, low_loss, total_loss = losses["loss_high"], losses["loss_low"], losses["loss_total"]

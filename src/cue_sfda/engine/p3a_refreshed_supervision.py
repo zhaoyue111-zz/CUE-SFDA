@@ -212,6 +212,7 @@ def refreshed_patch_mode(method: str, high_valid: bool, low_valid: bool) -> str:
 def compute_refreshed_patch_losses(
     method, probability, teacher_target, reliable, low_fg, low_bg,
     high_valid, threshold, high_bce_weight, high_dice_weight,
+    low_loss_weight=1.0, fn_loss_weight=1.0, fp_loss_weight=1.0,
 ):
     """Shared N1--N4 patch loss path, exercised by both training and tests."""
     from cue_sfda.engine.p3a_stage2 import _directional_soft_bce
@@ -230,7 +231,12 @@ def compute_refreshed_patch_losses(
     else:
         high_bce = high_dice = zero
     loss_high = float(high_bce_weight) * high_bce + float(high_dice_weight) * high_dice
-    loss_low = _directional_soft_bce(probability, low_fg.float(), low_fg, low_bg) if use_low else zero
+    loss_low = (
+        float(low_loss_weight) * _directional_soft_bce(
+            probability, low_fg.float(), low_fg, low_bg,
+            fg_weight=float(fn_loss_weight), bg_weight=float(fp_loss_weight),
+        ) if use_low else zero
+    )
     loss_total = (loss_high if use_high else zero) + (loss_low if use_low else zero)
     return {
         "mode": mode, "use_high": use_high, "use_low": use_low,

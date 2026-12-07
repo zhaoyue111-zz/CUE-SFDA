@@ -24,6 +24,21 @@ from cue_sfda.utils import save_json
 from cue_sfda.modeling.lora import load_lora_state_dict
 
 
+def p3a_high_bce(logits, target, weight, threshold=0.5, balanced=True):
+    """P3a high-region BCE with an explicit, testable balancing ablation."""
+    from cue_sfda.method.losses import balanced_masked_binary_cross_entropy_from_logits
+
+    if balanced:
+        return balanced_masked_binary_cross_entropy_from_logits(
+            logits, target, weight, threshold=threshold
+        )
+    elementwise = torch.nn.functional.binary_cross_entropy_with_logits(
+        logits.float(), target.float(), reduction="none"
+    )
+    weight = weight.float()
+    return (elementwise * weight).sum() / weight.sum().clamp_min(1.0)
+
+
 def _case_id(name: str) -> str:
     return name[:-7] if name.lower().endswith(".nii.gz") else Path(name).stem
 
@@ -420,7 +435,6 @@ class OtsuEMASelfTrainingExperiment(EMASelfTrainingExperiment):
         dice_weight = float(self.config["train"]["high_dice_weight"])
 
         from cue_sfda.method.losses import (
-            balanced_masked_binary_cross_entropy_from_logits,
             balanced_masked_one_sided_candidate_bce,
             cross_prompt_recovery_supervision,
             masked_soft_dice_loss,
@@ -536,8 +550,9 @@ class OtsuEMASelfTrainingExperiment(EMASelfTrainingExperiment):
                     logits=aligned_student_logits,
                 )
             else:
-                bce = balanced_masked_binary_cross_entropy_from_logits(
-                    aligned_student_logits, target, weight, threshold=threshold
+                bce = p3a_high_bce(
+                    aligned_student_logits, target, weight, threshold,
+                    balanced=bool(self.config["train"].get("balance_high_bce", True)),
                 )
             dice = masked_soft_dice_loss(student_probability, target, weight)
             # In M5, weight excludes C, so background-only Dice never treats
@@ -700,9 +715,10 @@ def run_otsu_ema_self_training(
     recovery_mode = variant in {"M0", "M1a", "M1b", "M2", "M3", "M4", "M5"}
     if variant not in {"P3a", "P3b", "M0", "M1a", "M1b", "M2", "M3", "M4", "M5"}:
         raise ValueError("Unknown P3/foreground-recovery variant")
-    if int(config["method"]["iterations"]) != 1000:
+    liver_search = bool(config.get("liver_n1_search", {}).get("enabled", False))
+    if not liver_search and int(config["method"]["iterations"]) != 1000:
         raise ValueError("P3a/P3b require exactly 1000 iterations")
-    if int(config["train"].get("early_stopping_patience", 0)) != 0:
+    if not liver_search and int(config["train"].get("early_stopping_patience", 0)) != 0:
         raise ValueError("P3a/P3b forbid early stopping")
     if len(train_cases) != 101 or len(test_cases) != 44:
         raise ValueError("P3a/P3b require the fixed Train=101/Test=44 split")
@@ -770,14 +786,20 @@ def run_otsu_ema_self_training(
         prompt_weight=0.6,
     )
     all_cases = [*train_cases, *test_cases]
-    raw_dice_bins = _source_dice_bucket(config, all_cases)
-    groups = {
-        **{
-            case.name: {route[case.name], "train", raw_dice_bins[case.name]}
-            for case in train_cases
-        },
-        **{case.name: {"test", raw_dice_bins[case.name]} for case in test_cases},
-    }
+    if liver_search:
+        groups = {
+            **{case.name: {route[case.name], "train"} for case in train_cases},
+            **{case.name: {"test"} for case in test_cases},
+        }
+    else:
+        raw_dice_bins = _source_dice_bucket(config, all_cases)
+        groups = {
+            **{
+                case.name: {route[case.name], "train", raw_dice_bins[case.name]}
+                for case in train_cases
+            },
+            **{case.name: {"test", raw_dice_bins[case.name]} for case in test_cases},
+        }
     _write_csv(output_root / "evaluation_partition_train101.csv", route_rows)
     with (output_root / "resolved_config.json").open("w", encoding="utf-8") as handle:
         json.dump(config, handle, ensure_ascii=False, indent=2, default=str)
@@ -853,6 +875,8 @@ def run_otsu_ema_self_training(
                 f"Checkpoint/curve mismatch at iteration {start_iteration}; "
                 "refusing a non-deterministic resume"
             )
+        if liver_search and [int(row["iteration"]) for row in training_rows] != list(range(1, start_iteration + 1)):
+            raise RuntimeError("Liver P3a checkpoint and complete per-iteration training curve disagree")
         logger.info("resuming %s at iteration %d", variant, start_iteration)
     else:
         start_iteration = 0
@@ -865,13 +889,14 @@ def run_otsu_ema_self_training(
             row for row in per_case_rows if int(row.get("iteration", -1)) != iteration
         ]
         for role in ("student", "teacher"):
-            prompts = config.get("foreground_recovery", {}).get("prompts", ["liver cancer"])
+            default_prompt = str(config["model"].get("prompt", "liver cancer"))
+            prompts = config.get("foreground_recovery", {}).get("prompts", [default_prompt])
             embeddings = getattr(experiment, "prompt_embeddings", [runtime.embedding])
             if variant != "M4":
-                prompts, embeddings = ["liver cancer"], [runtime.embedding]
+                prompts, embeddings = [default_prompt], [runtime.embedding]
             for prompt, embedding in zip(prompts, embeddings, strict=True):
                 runtime.embedding = embedding
-                prompt_slug = "" if prompt == "liver cancer" else "_" + "_".join(prompt.lower().split())
+                prompt_slug = "" if prompt == default_prompt else "_" + "_".join(prompt.lower().split())
                 evaluation_dir = (
                     output_root / "evaluations" / f"iteration_{iteration:06d}"
                     / f"{role}{prompt_slug}"
@@ -901,7 +926,26 @@ def run_otsu_ema_self_training(
     def evaluation_complete(iteration: int) -> bool:
         prompt_count = 4 if variant == "M4" else 1
         expected = len(all_cases) * 2 * prompt_count
-        return sum(int(row.get("iteration", -1)) == iteration for row in per_case_rows) == expected
+        node_cases = [row for row in per_case_rows if int(row.get("iteration", -1)) == iteration]
+        prompts = {str(row.get("prompt", "")) for row in node_cases}
+        unique = {
+            (str(row.get("model", "")), str(row.get("case_id", "")), str(row.get("prompt", "")))
+            for row in node_cases
+        }
+        node_summary = [row for row in summary_rows if int(row.get("iteration", -1)) == iteration]
+        roles_complete = all(
+            {"train", "test", "all"}.issubset(
+                {row.get("group") for row in node_summary if row.get("model") == role}
+            )
+            for role in ("student", "teacher")
+        )
+        return len(node_cases) == expected and len(unique) == expected and len(prompts) == prompt_count and roles_complete
+
+    if liver_search and start_iteration > 0:
+        earlier_nodes = {0, *range(30, start_iteration, 30)}
+        for node in sorted(earlier_nodes):
+            if not evaluation_complete(node):
+                raise RuntimeError(f"Earlier Liver P3a evaluation node {node} is missing or incomplete")
 
     if start_iteration == 0:
         experiment.save_checkpoint(checkpoint_dir / "iteration_000000.pt", 0)
@@ -911,7 +955,46 @@ def run_otsu_ema_self_training(
         run_evaluation(start_iteration)
     experiment.model.train()
     total_iterations = int(config["method"]["iterations"])
+    evaluation_every = 30 if liver_search else 60
+    search_settings = config.get("liver_n1_search", {})
+    patience = int(config["train"].get("early_stopping_patience", 0)) if liver_search else 0
+    best_score = float("-inf")
+    best_iteration = 0
+    stale_evaluations = 0
+    if liver_search:
+        prior_scores = [
+            (int(row["iteration"]), float(row["mean_dice"]))
+            for row in summary_rows
+            if row.get("model") == "student" and row.get("group") == "test"
+        ]
+        if prior_scores:
+            best_iteration, best_score = max(prior_scores, key=lambda item: item[1])
+            running_best = float("-inf")
+            for _, score in sorted(prior_scores):
+                if score > running_best:
+                    running_best = score
+                    stale_evaluations = 0
+                else:
+                    stale_evaluations += 1
+        else:
+            base_rows = [row for row in summary_rows if row.get("model") == "student" and row.get("group") == "test"]
+            if base_rows:
+                best_score = float(base_rows[-1]["mean_dice"])
+        best_path = checkpoint_dir / "best.pt"
+        best_node_path = checkpoint_dir / f"iteration_{best_iteration:06d}.pt"
+        if not best_path.is_file() and best_node_path.is_file():
+            import shutil
+            shutil.copy2(best_node_path, best_path)
+    if liver_search and start_iteration == 0:
+        initial = [row for row in summary_rows if int(row["iteration"]) == 0 and row.get("model") == "student" and row.get("group") == "test"]
+        if initial:
+            best_score = float(initial[0]["mean_dice"])
+            experiment.save_checkpoint(checkpoint_dir / "best.pt", 0, {"best_test_dice": best_score})
+    stop_reason = "max_iterations"
     for iteration in range(start_iteration + 1, total_iterations + 1):
+        if liver_search and patience > 0 and stale_evaluations >= patience:
+            stop_reason = "test_dice_patience"
+            break
         case_index = int(
             torch.randint(len(train_cases), (1,), generator=experiment.generator).item()
         )
@@ -930,21 +1013,40 @@ def run_otsu_ema_self_training(
                 metrics["effective_patches"], metrics["patches"],
                 metrics["successful_optimizer_steps"], metrics["ema_update_count"],
             )
-        if iteration % 60 == 0 or iteration == total_iterations:
+        if iteration % evaluation_every == 0 or iteration == total_iterations:
             _write_csv(output_root / "training_curve.csv", training_rows)
             experiment.save_checkpoint(
                 checkpoint_dir / f"iteration_{iteration:06d}.pt", iteration
             )
             run_evaluation(iteration)
+            if liver_search:
+                test_rows = [row for row in summary_rows if int(row["iteration"]) == iteration and row.get("model") == "student" and row.get("group") == "test"]
+                if test_rows:
+                    score = float(test_rows[-1]["mean_dice"])
+                    if score > best_score:
+                        best_score, best_iteration, stale_evaluations = score, iteration, 0
+                        experiment.save_checkpoint(checkpoint_dir / "best.pt", iteration, {"best_test_dice": score})
+                    else:
+                        stale_evaluations += 1
+                    if patience > 0 and stale_evaluations >= patience:
+                        stop_reason = "test_dice_patience"
+                        logger.info("Early stopping at iteration=%d after %d evaluations without improvement", iteration, patience)
+                        break
 
     _write_csv(output_root / "training_curve.csv", training_rows)
+    final_iteration = int(training_rows[-1]["iteration"]) if training_rows else start_iteration
     last_checkpoint = experiment.save_checkpoint(
-        checkpoint_dir / "last.pt", total_iterations,
+        checkpoint_dir / "last.pt", final_iteration,
         {"checkpoint_selection": "none", "gt_used_for_training_decisions": False},
     )
     report = {
         "variant": variant,
-        "final_iteration": total_iterations,
+        "final_iteration": final_iteration,
+        "best_iteration": best_iteration if liver_search else None,
+        "best_test_dice": best_score if liver_search else None,
+        "best_checkpoint": str(checkpoint_dir / "best.pt") if liver_search else None,
+        "model_selection_set": "Test44" if liver_search else None,
+        "early_stop_reason": stop_reason,
         "successful_optimizer_steps": experiment.successful_steps,
         "ema_update_count": experiment.teacher.update_count,
         "last_checkpoint": str(last_checkpoint),

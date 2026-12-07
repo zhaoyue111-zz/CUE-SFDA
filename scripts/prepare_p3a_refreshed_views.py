@@ -31,6 +31,9 @@ def main():
     ap.add_argument("--config", type=Path, default=ROOT / "configs/p3a_stage2_s1.yaml")
     ap.add_argument("--checkpoint", type=Path, default=ROOT / "outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt")
     ap.add_argument("--output", type=Path, default=ROOT / "analysis/p3a_refreshed_views")
+    ap.add_argument("--prompt-cache", type=Path, default=ROOT / "analysis/p3a_single_augmentation_20261201/benchmark/prompt_cache_fp16")
+    ap.add_argument("--prompts", nargs=4, default=None, help="standard prompt followed by three alternates")
+    ap.add_argument("--expected-iteration", type=int, default=300)
     ap.add_argument("--gpu-id", type=int, required=True)
     ap.add_argument("--devices", type=int, nargs="+")
     ap.add_argument("--limit-cases", type=int)
@@ -39,6 +42,9 @@ def main():
     if args.force:
         raise ValueError("Immutable cache overwrite is prohibited; choose a new output directory")
     cfg = yaml.safe_load(args.config.read_text())
+    prompts = list(args.prompts or PROMPTS)
+    if len(prompts) != 4 or prompts[0] != str(cfg["model"]["prompt"]):
+        raise ValueError("--prompts must contain four entries and start with model.prompt")
     cfg["experiment"]["gpu_id"] = args.gpu_id
     device_ids = args.devices or [args.gpu_id]
     if args.gpu_id not in device_ids:
@@ -55,7 +61,10 @@ def main():
     if args.limit_cases is not None: cases = cases[:max(0, args.limit_cases)]
     if not args.checkpoint.is_file(): raise FileNotFoundError(args.checkpoint)
     payload = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
-    validate_p3a300_checkpoint_payload(payload)
+    if int(payload.get("iteration", -1)) != int(args.expected_iteration):
+        raise ValueError(f"Expected checkpoint iteration {args.expected_iteration}, got {payload.get('iteration')}")
+    if not isinstance(payload.get("student_lora_state"), dict) or not payload["student_lora_state"]:
+        raise ValueError("Checkpoint must contain a nonempty student_lora_state")
     checkpoint_sha = sha256_file(args.checkpoint)
     source_cfg_path = ROOT / "analysis/hierarchical_uncertainty/stage1_image_level/resolved_config.json"
     source_cfg = json.loads(source_cfg_path.read_text())
@@ -71,8 +80,8 @@ def main():
         if key in cfg["method"] and cfg["method"][key] != method_cfg.get(key):
             raise ValueError(f"P3a stage-two {key} differs from historical Image views config")
     method_cfg["uncertainty_view_mode"] = "combined"
-    views_signature = {"mode": "combined", "method": method_cfg, "prompts": PROMPTS, "patch_size": cfg["data"]["patch_size"], "tile_step_size": cfg["train"]["tile_step_size"], "amp": bool(cfg["model"].get("amp", True)), "probability_dtype": "float32"}
-    cache_contract = {"schema": SCHEMA, "checkpoint_sha256": checkpoint_sha, "historical_config_sha256": sha256_file(source_cfg_path), "view_signature": fingerprint(views_signature), "prompt_order": PROMPTS, "pe_algorithm_version": "historical-p3a-log2-eps1e-6-v1", "otsu_algorithm_version": "cue-otsu-256-v1", "lora_enabled": True}
+    views_signature = {"mode": "combined", "method": method_cfg, "prompts": prompts, "patch_size": cfg["data"]["patch_size"], "tile_step_size": cfg["train"]["tile_step_size"], "amp": bool(cfg["model"].get("amp", True)), "probability_dtype": "float32"}
+    cache_contract = {"schema": SCHEMA, "checkpoint_sha256": checkpoint_sha, "checkpoint_iteration": int(args.expected_iteration), "historical_config_sha256": sha256_file(source_cfg_path), "view_signature": fingerprint(views_signature), "prompt_order": prompts, "pe_algorithm_version": "historical-p3a-log2-eps1e-6-v1", "otsu_algorithm_version": "cue-otsu-256-v1", "lora_enabled": True}
     manifest = output / "manifest.json"
     with (output / ".generation.lock").open("a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -82,12 +91,13 @@ def main():
         else:
             tmp = manifest.with_suffix(".tmp"); tmp.write_text(json.dumps({"contract": cache_contract, "expected_train_cases": len(train), "status": "incomplete"}, indent=2)); tmp.replace(manifest)
         fcntl.flock(lock, fcntl.LOCK_UN)
-    prompt_cache = ROOT / "analysis/p3a_single_augmentation_20261201/benchmark/prompt_cache_fp16"
+    prompt_cache = args.prompt_cache.expanduser().resolve()
+    prompt_cache.mkdir(parents=True, exist_ok=True)
     runtime = build_runtime(cfg, prompt_cache)
     load_lora_state_dict(runtime.model, payload["student_lora_state"])
     for param in runtime.model.parameters(): param.requires_grad_(False)
     runtime.model.eval()
-    embeddings = [runtime.embedding] + [load_prompt_embedding(cfg, p, prompt_cache, runtime.device) for p in PROMPTS[1:]]
+    embeddings = [runtime.embedding] + [load_prompt_embedding(cfg, p, prompt_cache, runtime.device) for p in prompts[1:]]
     store = TargetVolumeStore(tuple(cfg["data"]["patch_size"]), cache_size=1)
     amp = bool(cfg["model"].get("amp", True)) and runtime.device.type == "cuda"
     for case in (c for i, c in enumerate(cases) if i % world == rank):
@@ -109,7 +119,7 @@ def main():
         pe = pe300(image_probs, prompt_probs)
         valid = np.ones(p300.shape, dtype=bool); regions = refreshed_regions(p300, pe, valid)
         roi = roi_slicer_to_bounds(geometry["roi_slicer"])
-        metadata = {"case_id": case.name, "schema": SCHEMA, "contract": cache_contract, "checkpoint_sha256": checkpoint_sha, "lora_enabled": True, "lora_state": "P3a@300 student restored", "prompt_order": PROMPTS, "view_seed": seed, "view_rng_strategy": "sha256(global_seed:case_id)", "image_view_mode": "combined", "image_view_count": 10, "prompt_view_count": 4, "probability_dtype": "float32", "pe_dtype": "float32", "roi_shape": list(geometry["roi_shape"]), "padded_shape": list(geometry["padded_shape"]), "roi_slicer": roi, "spacing": list(geometry["spacing"]), "patch_size": list(runtime.patch_size), "tile_step_size": float(cfg["train"]["tile_step_size"]), "otsu": regions["details"], "gt_used": False}
+        metadata = {"case_id": case.name, "schema": SCHEMA, "contract": cache_contract, "checkpoint_sha256": checkpoint_sha, "checkpoint_iteration": int(args.expected_iteration), "lora_enabled": True, "lora_state": "adapted student LoRA restored", "prompt_order": prompts, "view_seed": seed, "view_rng_strategy": "sha256(global_seed:case_id)", "image_view_mode": "combined", "image_view_count": 10, "prompt_view_count": 4, "probability_dtype": "float32", "pe_dtype": "float32", "roi_shape": list(geometry["roi_shape"]), "padded_shape": list(geometry["padded_shape"]), "roi_slicer": roi, "spacing": list(geometry["spacing"]), "patch_size": list(runtime.patch_size), "tile_step_size": float(cfg["train"]["tile_step_size"]), "otsu": regions["details"], "gt_used": False}
         # Probability precision follows historical cache float32; masks are packed by NPZ compression.
         atomic_npz(path, p300=p300.astype(np.float32), image_views=image_probs.astype(np.float32), prompt_views=prompt_probs.astype(np.float32), pe300=pe.astype(np.float32), reliable=regions["reliable"], uncertain=regions["uncertain"], uf=regions["uf"], ub=regions["ub"], valid=valid, metadata=np.asarray(json.dumps(metadata, sort_keys=True)))
     with (output / ".generation.lock").open("a+") as lock:

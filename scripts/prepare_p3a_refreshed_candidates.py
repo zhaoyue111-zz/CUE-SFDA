@@ -11,12 +11,19 @@ from cue_sfda.engine.p3a_refreshed_supervision import build_n_candidates, n3_sup
 from cue_sfda.engine.ema_self_training import _write_csv
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument("--config",type=Path,default=ROOT/"configs/p3a_stage2_s1.yaml"); ap.add_argument("--views",type=Path,default=ROOT/"analysis/p3a_refreshed_views"); ap.add_argument("--legacy",type=Path,default=ROOT/"outputs/p3a_stage2_low_confidence/shared_supervision"); ap.add_argument("--output",type=Path,default=ROOT/"analysis/p3a_refreshed_candidates"); args=ap.parse_args()
+    ap=argparse.ArgumentParser(); ap.add_argument("--config",type=Path,default=ROOT/"configs/p3a_stage2_s1.yaml"); ap.add_argument("--views",type=Path,default=ROOT/"analysis/p3a_refreshed_views"); ap.add_argument("--legacy",type=Path); ap.add_argument("--source-mask-dir",type=Path); ap.add_argument("--output",type=Path,default=ROOT/"analysis/p3a_refreshed_candidates"); args=ap.parse_args()
     import yaml
     cfg=yaml.safe_load(args.config.read_text()); train,_=load_split(cfg["data"]["image_dir"],cfg["data"]["split_json"]); train=sorted(train,key=lambda x:x.name)
     if len(train)!=101: raise ValueError(f"Expected fixed Train101 split, found {len(train)} cases")
+    source_masks = args.source_mask_dir or args.legacy
+    if source_masks is None:
+        raise ValueError("--source-mask-dir is required; cancer-task reliability masks are never implicit")
     manifest=json.loads((args.views/"manifest.json").read_text())
-    if manifest.get("status")!="complete" or len(manifest.get("completed_cases",[]))!=len(train): raise RuntimeError("P3a@300 shared view cache is incomplete")
+    if manifest.get("status")!="complete" or len(manifest.get("completed_cases",[]))!=len(train): raise RuntimeError("P_best shared view cache is incomplete")
+    if set(manifest.get("completed_cases",[]))!={case.name for case in train}:raise ValueError("P_best view cache does not exactly cover Train101")
+    expected_prompts=list(cfg.get("liver_n1",{}).get("prompts",[]))
+    if expected_prompts and manifest.get("contract",{}).get("prompt_order")!=expected_prompts:
+        raise ValueError("P_best view cache Prompt order differs from the active Liver task config")
     out=args.output.resolve(); out.mkdir(parents=True,exist_ok=True); rows=[]
     for case in train:
         cid=_case_id(case.name)
@@ -26,11 +33,19 @@ def main():
             raise ValueError(f"P3a@300 view cache case/fingerprint mismatch: {case.name}")
         if p.shape!=tuple(meta.get("roi_shape",())) or valid.shape!=p.shape or prompts.shape!=(4,*p.shape):
             raise ValueError(f"P3a@300 view cache array geometry mismatch: {case.name}")
-        with np.load(args.legacy/f"{cid}.npz",allow_pickle=False) as z:
+        with np.load(source_masks/f"{cid}.npz",allow_pickle=False) as z:
             oldmeta=json.loads(str(z["metadata"].item())); roi=roi_bounds_to_slicer(meta["roi_slicer"])
-            if oldmeta.get("roi_slicer")!=meta["roi_slicer"] or oldmeta.get("padded_shape")!=meta.get("padded_shape"): raise ValueError(f"N1/historical cache ROI/padding mismatch: {cid}")
-            r0=z["reliable"].astype(bool)[0][roi]; u0=z["candidate"].astype(bool)[0][roi]
+            if oldmeta.get("roi_slicer")!=meta["roi_slicer"] or oldmeta.get("padded_shape")!=meta.get("padded_shape"): raise ValueError(f"P0 reliability/source geometry mismatch: {cid}")
+            if "mask" in z:
+                r0=z["mask"].astype(bool,copy=False)[0][roi]
+                u0=~r0
+            else:
+                r0=z["reliable"].astype(bool,copy=False)[0][roi]
+                u0=z["candidate"].astype(bool,copy=False)[0][roi]
             shape=tuple(map(int,oldmeta["padded_shape"]))
+        u0 &= valid
+        if np.any(r0 & u0) or not np.all((r0 | u0) == valid):
+            raise ValueError(f"Liver source R0/U0 do not partition valid ROI: {cid}")
         cands=build_n_candidates(p,prompts,regions,n1_u0=u0,r0=r0)
         arrays={k:np.zeros(shape,dtype=bool) for k in cands}
         for key,val in cands.items(): arrays[key][roi]=val

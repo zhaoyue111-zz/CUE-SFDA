@@ -170,7 +170,7 @@ class EMASelfTrainingExperiment:
         )
         self.successful_steps = 0
         self.ema_interval = int(self.settings["ema_update_every_successful_steps"])
-        if self.ema_interval != 100:
+        if self.ema_interval != 100 and not bool(config.get("allow_ema_interval_search", False)):
             raise ValueError("EMA update interval must be exactly 100 successful steps")
 
     def _autocast(self):
@@ -387,6 +387,8 @@ def _evaluation_rows(
             row[f"mean_{metric}"] = float(np.mean(metric_values[finite])) if finite.any() else float("nan")
             if metric in {"hd95", "asd"}:
                 row[f"{metric}_valid_cases"] = int(finite.sum())
+                row[f"{metric}_infinite_cases"] = int(np.isinf(metric_values).sum())
+                row[f"{metric}_invalid_cases"] = int(np.isnan(metric_values).sum())
         row["mean_predicted_voxels"] = float(
             np.mean([int(values[case_id]["predicted_voxels"]) for case_id in selected])
         )
