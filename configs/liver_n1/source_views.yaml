@@ -1,0 +1,27 @@
+experiment:
+  seed: 42
+  gpu_id: 0
+data:
+  image_dir: /data/hilab/datasets/WCH_MRI145/DWI/images
+  split_json: /data/hilab/datasets/WCH_MRI145/DWI/split.json
+  patch_size: [192, 192, 192]
+model:
+  voxtell_root: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk
+  model_dir: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model
+  text_encoder: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B
+  prompt: liver
+  amp: true
+  lora_rank: 8
+  lora_alpha: 16.0
+  lora_dropout: 0.0
+  lora_linear_targets: [text_projection, final_mask_projection]
+method:
+  num_views: 10
+  probability_threshold: 0.5
+  mixup_alpha: 0.75
+  style_mix_probability: 0.75
+  noise_std: 0.08
+  gamma_range: [0.7, 1.5]
+  routing_prompts: [liver, whole liver, hepatic organ, liver organ]
+train:
+  tile_step_size: 0.5
