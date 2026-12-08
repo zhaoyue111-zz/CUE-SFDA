@@ -1,0 +1,2 @@
+model,num_cases,mean_dice,mean_iou,mean_precision,mean_recall,mean_predicted_volume_mm3,mean_ground_truth_volume_mm3,mean_hd95,hd95_valid_cases,mean_asd,asd_valid_cases,empty_prediction_cases,historical_test_dice_reference,difference_from_historical_reference
+p3a,44,0.3524563949200631,0.27175590911257885,0.3526151896177473,0.48135114916132626,53776.76414096833,67053.34217775323,57.27324179694271,35,33.55820065379065,35,9,0.3525,-4.3605079936892555e-05

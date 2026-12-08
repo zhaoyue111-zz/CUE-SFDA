@@ -1,0 +1,178 @@
+{
+  "amp": true,
+  "case_ids": [
+    "0016141725.nii.gz",
+    "0032500938.nii.gz",
+    "0033185119.nii.gz",
+    "0008836521.nii.gz",
+    "0033330770.nii.gz",
+    "0033818833.nii.gz",
+    "0002365751.nii.gz",
+    "0010724905.nii.gz",
+    "0002452267.nii.gz",
+    "0016161882.nii.gz",
+    "0032558055.nii.gz",
+    "008093816.nii.gz",
+    "0021111082.nii.gz",
+    "0001547059.nii.gz",
+    "0015575075.nii.gz",
+    "0015880526.nii.gz",
+    "0017078538.nii.gz",
+    "0032098440.nii.gz",
+    "0009478318.nii.gz",
+    "0017926194.nii.gz",
+    "0018552274.nii.gz",
+    "0017850633.nii.gz",
+    "0011255567.nii.gz",
+    "0000661245.nii.gz",
+    "0018900524.nii.gz",
+    "0016116007.nii.gz",
+    "0018104483.nii.gz",
+    "0015868885.nii.gz",
+    "0018430796.nii.gz",
+    "0017078287.nii.gz",
+    "0018624757.nii.gz",
+    "0033819949.nii.gz",
+    "0032340293.nii.gz",
+    "0013586010.nii.gz",
+    "0015947592.nii.gz",
+    "0019836454.nii.gz",
+    "0033973814.nii.gz",
+    "0013211509.nii.gz",
+    "0019368194.nii.gz",
+    "0018830835.nii.gz",
+    "0014578613.nii.gz",
+    "0032854647.nii.gz",
+    "0017528614.nii.gz",
+    "0015853256.nii.gz"
+  ],
+  "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt",
+  "checkpoint_sha256": "c0a26f046eaaa2a1c9e86e9190c27e9213a7405295245d50851794a46a397f77",
+  "config": {
+    "_config_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/otsu_p3a_pe.yaml",
+    "data": {
+      "image_dir": "/data/hilab/datasets/WCH_MRI145/DWI/images",
+      "patch_size": [
+        192,
+        192,
+        192
+      ],
+      "split_json": "/data/hilab/datasets/WCH_MRI145/DWI/split.json"
+    },
+    "dynamic_hard": {
+      "mode": "none"
+    },
+    "ema_self_training": {
+      "ema_decay": 0.99,
+      "ema_update_every_successful_steps": 100,
+      "evaluation_every": 60,
+      "variant": "P1"
+    },
+    "evaluation": {
+      "label_value": 1,
+      "threshold": 0.5,
+      "tile_step_size": 0.5
+    },
+    "experiment": {
+      "gpu_id": 0,
+      "output_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/otsu_ema_self_training/P3a",
+      "seed": 42
+    },
+    "gradient_accumulation": {
+      "cases_per_optimizer_step": 1
+    },
+    "high_selection": {
+      "mode": "none"
+    },
+    "method": {
+      "affinity_temperature": 0.15,
+      "calibration_cases": 0,
+      "chebyshev_threshold": 0.8,
+      "confidence_ema": 0.9,
+      "gamma_range": [
+        0.7,
+        1.5
+      ],
+      "high_pseudo_refinement": "none",
+      "high_pseudo_target": "source",
+      "high_quality_sampling_probability": 1.0,
+      "iterations": 1000,
+      "low_quality_views": 3,
+      "min_case_pseudo_foreground_voxels": 64,
+      "min_pseudo_foreground_voxels": 8,
+      "mixup_alpha": 0.75,
+      "noise_std": 0.08,
+      "num_views": 10,
+      "preserve_raw_foreground": true,
+      "probability_threshold": 0.5,
+      "quality_threshold": 0.5,
+      "random_walk_alpha": 0.0,
+      "random_walk_score_pooling": "max",
+      "random_walk_size": [
+        16,
+        32,
+        32
+      ],
+      "random_walk_steps": 4,
+      "routing_high_cases": 59,
+      "routing_mode": "joint_empty_to_low",
+      "source_only_confidence": true,
+      "style_mix_probability": 0.75,
+      "update_confidence_partition": false
+    },
+    "model": {
+      "amp": true,
+      "lora_alpha": 16.0,
+      "lora_dropout": 0.0,
+      "lora_linear_targets": [
+        "text_projection",
+        "final_mask_projection"
+      ],
+      "lora_rank": 8,
+      "model_dir": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model",
+      "prompt": "liver cancer",
+      "text_encoder": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B",
+      "voxtell_root": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk"
+    },
+    "otsu_self_training": {
+      "p0_partition_scores_csv": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_uncertainty/stage1_image_level/fusion_weight_ablation/per_case_scores.csv",
+      "pixel_pe_cache_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_dynamic/fixed_pixel_uncertainty",
+      "source_probability_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_uncertainty/stage1_image_level/probabilities",
+      "variant": "P3a"
+    },
+    "train": {
+      "balance_high_bce": true,
+      "balance_low_consistency": true,
+      "early_stopping_patience": 0,
+      "high_bce_weight": 1.0,
+      "high_dice_weight": 1.0,
+      "high_foreground_weight": 5.0,
+      "learning_rate": 1e-05,
+      "log_every": 10,
+      "low_consistency_weight": 1.0,
+      "low_entropy_weight": 0.0,
+      "low_foreground_weight": 5.0,
+      "max_grad_norm": 1.0,
+      "save_every": 60,
+      "save_validation_predictions": false,
+      "tile_step_size": 0.5,
+      "validate_at_start": true,
+      "validation_every": 60,
+      "weight_decay": 0.0001
+    }
+  },
+  "gpu_id": 0,
+  "iteration": 300,
+  "loaded_weights": "student_lora_state",
+  "model": "p3a",
+  "patch_size": [
+    192,
+    192,
+    192
+  ],
+  "prompt": "liver cancer",
+  "save_probability": false,
+  "split": "test",
+  "threshold": 0.5,
+  "tile_step_size": 0.5
+}

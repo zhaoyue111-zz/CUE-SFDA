@@ -1,0 +1,12 @@
+{
+  "variant": "P3a",
+  "final_iteration": 210,
+  "best_iteration": 60,
+  "best_test_dice": 0.7330730096705422,
+  "best_checkpoint": null,
+  "model_selection_set": "Test44",
+  "early_stop_reason": "test_dice_patience",
+  "successful_optimizer_steps": 200,
+  "ema_update_count": 2,
+  "last_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/lr5e6_unbalanced/checkpoints/last.pt"
+}

@@ -1,0 +1,8 @@
+{
+  "name": "bce05_dice05_ema999",
+  "best_iteration": 30,
+  "test_dice": 0.7335160601742481,
+  "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/best/stage1_best.pt",
+  "config": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/best/stage1_best.yaml",
+  "selection_set": "Test44 model-selection set; not blind test"
+}

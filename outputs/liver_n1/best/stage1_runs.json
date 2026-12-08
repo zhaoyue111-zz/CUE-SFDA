@@ -1,0 +1,362 @@
+[
+  {
+    "name": "bce05_dice05",
+    "phase": "stage1a",
+    "spec": {
+      "bce": 0.5,
+      "dice": 0.5
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/best",
+    "best_iteration": 30,
+    "test_dice": 0.7335160601742481,
+    "test_hd95": 37.797443904118055,
+    "test_asd": 9.540335304167288,
+    "test_predicted_volume_mm3": 1221943.4824387014,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/best/stage1_best.pt",
+    "predicted_volume_change_mm3": 29074.295184746617,
+    "source_experiment_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/bce05_dice05",
+    "config": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/best/stage1_best.yaml"
+  },
+  {
+    "name": "bce05_dice05_ema999",
+    "phase": "stage1b",
+    "spec": {
+      "bce": 0.5,
+      "dice": 0.5,
+      "ema": 0.999
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce05_dice05_ema999",
+    "best_iteration": 30,
+    "test_dice": 0.7335160601742481,
+    "test_hd95": 37.797443904118055,
+    "test_asd": 9.540335304167288,
+    "test_predicted_volume_mm3": 1221943.4824387014,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce05_dice05_ema999/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 29074.295184746617
+  },
+  {
+    "name": "bce05_dice05_ema50",
+    "phase": "stage1b",
+    "spec": {
+      "bce": 0.5,
+      "dice": 0.5,
+      "ema": 0.99,
+      "interval": 50
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce05_dice05_ema50",
+    "best_iteration": 30,
+    "test_dice": 0.7335160601742481,
+    "test_hd95": 37.797443904118055,
+    "test_asd": 9.540335304167288,
+    "test_predicted_volume_mm3": 1221943.4824387014,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce05_dice05_ema50/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 29074.295184746617
+  },
+  {
+    "name": "bce05_dice05_ema200",
+    "phase": "stage1b",
+    "spec": {
+      "bce": 0.5,
+      "dice": 0.5,
+      "ema": 0.99,
+      "interval": 200
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce05_dice05_ema200",
+    "best_iteration": 30,
+    "test_dice": 0.7335160601742481,
+    "test_hd95": 37.797443904118055,
+    "test_asd": 9.540335304167288,
+    "test_predicted_volume_mm3": 1221943.4824387014,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce05_dice05_ema200/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 29074.295184746617
+  },
+  {
+    "name": "bce2",
+    "phase": "stage1a",
+    "spec": {
+      "bce": 2.0
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/bce2",
+    "best_iteration": 30,
+    "test_dice": 0.7334968764587285,
+    "test_hd95": 37.729234777044056,
+    "test_asd": 9.525297888252958,
+    "test_predicted_volume_mm3": 1219435.2122564549,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/bce2/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 26566.025002500042
+  },
+  {
+    "name": "bce2_ema999",
+    "phase": "stage1b",
+    "spec": {
+      "bce": 2.0,
+      "ema": 0.999
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce2_ema999",
+    "best_iteration": 30,
+    "test_dice": 0.7334968764587285,
+    "test_hd95": 37.729234777044056,
+    "test_asd": 9.525297888252958,
+    "test_predicted_volume_mm3": 1219435.2122564549,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce2_ema999/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 26566.025002500042
+  },
+  {
+    "name": "bce2_ema50",
+    "phase": "stage1b",
+    "spec": {
+      "bce": 2.0,
+      "ema": 0.99,
+      "interval": 50
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce2_ema50",
+    "best_iteration": 30,
+    "test_dice": 0.7334968764587285,
+    "test_hd95": 37.729234777044056,
+    "test_asd": 9.525297888252958,
+    "test_predicted_volume_mm3": 1219435.2122564549,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce2_ema50/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 26566.025002500042
+  },
+  {
+    "name": "bce2_ema200",
+    "phase": "stage1b",
+    "spec": {
+      "bce": 2.0,
+      "ema": 0.99,
+      "interval": 200
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce2_ema200",
+    "best_iteration": 30,
+    "test_dice": 0.7334968764587285,
+    "test_hd95": 37.729234777044056,
+    "test_asd": 9.525297888252958,
+    "test_predicted_volume_mm3": 1219435.2122564549,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce2_ema200/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 26566.025002500042
+  },
+  {
+    "name": "ref_lr1e5",
+    "phase": "stage1a",
+    "spec": {},
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/ref_lr1e5",
+    "best_iteration": 30,
+    "test_dice": 0.7334577753621918,
+    "test_hd95": 37.762612719612456,
+    "test_asd": 9.532085282129161,
+    "test_predicted_volume_mm3": 1220174.5653066898,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/ref_lr1e5/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 27305.378052735003
+  },
+  {
+    "name": "dice05",
+    "phase": "stage1a",
+    "spec": {
+      "dice": 0.5
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/dice05",
+    "best_iteration": 30,
+    "test_dice": 0.7334571661542171,
+    "test_hd95": 37.766992083900824,
+    "test_asd": 9.533332320904043,
+    "test_predicted_volume_mm3": 1220441.2535442726,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/dice05/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 27572.0662903178
+  },
+  {
+    "name": "bce05",
+    "phase": "stage1a",
+    "spec": {
+      "bce": 0.5
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/bce05",
+    "best_iteration": 30,
+    "test_dice": 0.7334331460158606,
+    "test_hd95": 37.74442669154714,
+    "test_asd": 9.527152902690487,
+    "test_predicted_volume_mm3": 1219269.335314534,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/bce05/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 26400.148060579086
+  },
+  {
+    "name": "dice2",
+    "phase": "stage1a",
+    "spec": {
+      "dice": 2.0
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/dice2",
+    "best_iteration": 30,
+    "test_dice": 0.7333806426909721,
+    "test_hd95": 37.6894910491389,
+    "test_asd": 9.516629475314483,
+    "test_predicted_volume_mm3": 1217412.9834459426,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/dice2/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 24543.796191987814
+  },
+  {
+    "name": "text_projection_only",
+    "phase": "stage1a",
+    "spec": {
+      "targets": [
+        "text_projection"
+      ]
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/text_projection_only",
+    "best_iteration": 30,
+    "test_dice": 0.7333778773576687,
+    "test_hd95": 37.733583640515036,
+    "test_asd": 9.527390541433578,
+    "test_predicted_volume_mm3": 1218702.500039119,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/text_projection_only/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 25833.31278516422
+  },
+  {
+    "name": "lr5e6",
+    "phase": "stage1a",
+    "spec": {
+      "lr": 5e-06
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/lr5e6",
+    "best_iteration": 60,
+    "test_dice": 0.7333389422040258,
+    "test_hd95": 38.019439092789554,
+    "test_asd": 9.591212797019056,
+    "test_predicted_volume_mm3": 1229218.1473573132,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/lr5e6/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 36348.960103358375
+  },
+  {
+    "name": "lr5e6_bce2_dice05",
+    "phase": "stage1a",
+    "spec": {
+      "lr": 5e-06,
+      "bce": 2.0,
+      "dice": 0.5
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/lr5e6_bce2_dice05",
+    "best_iteration": 60,
+    "test_dice": 0.7333383691443763,
+    "test_hd95": 38.00179358196437,
+    "test_asd": 9.585979943808857,
+    "test_predicted_volume_mm3": 1228480.2903557075,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/lr5e6_bce2_dice05/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 35611.1031017527
+  },
+  {
+    "name": "bce2_rank4",
+    "phase": "stage1b",
+    "spec": {
+      "bce": 2.0,
+      "rank": 4
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce2_rank4",
+    "best_iteration": 60,
+    "test_dice": 0.7333199615478171,
+    "test_hd95": 38.33316998627693,
+    "test_asd": 9.67130633080895,
+    "test_predicted_volume_mm3": 1242014.8977512543,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce2_rank4/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 49145.71049729944
+  },
+  {
+    "name": "bce05_dice05_rank4",
+    "phase": "stage1b",
+    "spec": {
+      "bce": 0.5,
+      "dice": 0.5,
+      "rank": 4
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce05_dice05_rank4",
+    "best_iteration": 60,
+    "test_dice": 0.7332819123182746,
+    "test_hd95": 38.42265834963417,
+    "test_asd": 9.692472552961792,
+    "test_predicted_volume_mm3": 1244928.2190065326,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1b/bce05_dice05_rank4/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 52059.03175257775
+  },
+  {
+    "name": "lr1e6",
+    "phase": "stage1a",
+    "spec": {
+      "lr": 1e-06
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/lr1e6",
+    "best_iteration": 240,
+    "test_dice": 0.7331819102730518,
+    "test_hd95": 38.02242710363602,
+    "test_asd": 9.599377448874248,
+    "test_predicted_volume_mm3": 1228800.504004579,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/lr1e6/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 35931.31675062422
+  },
+  {
+    "name": "mask_projection_only",
+    "phase": "stage1a",
+    "spec": {
+      "targets": [
+        "final_mask_projection"
+      ]
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/mask_projection_only",
+    "best_iteration": 30,
+    "test_dice": 0.7331197679831657,
+    "test_hd95": 37.421604951568796,
+    "test_asd": 9.464456315922174,
+    "test_predicted_volume_mm3": 1206425.8926188385,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/mask_projection_only/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 13556.705364883645
+  },
+  {
+    "name": "unbalanced_bce",
+    "phase": "stage1a",
+    "spec": {
+      "balanced": false
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/unbalanced_bce",
+    "best_iteration": 30,
+    "test_dice": 0.7330959354749234,
+    "test_hd95": 37.505333970860775,
+    "test_asd": 9.478894360471065,
+    "test_predicted_volume_mm3": 1207871.7387909344,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/unbalanced_bce/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 15002.55153697962
+  },
+  {
+    "name": "lr5e6_unbalanced",
+    "phase": "stage1a",
+    "spec": {
+      "lr": 5e-06,
+      "balanced": false
+    },
+    "output": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/lr5e6_unbalanced",
+    "best_iteration": 60,
+    "test_dice": 0.7330730096705422,
+    "test_hd95": 37.60995923503967,
+    "test_asd": 9.50130605654269,
+    "test_predicted_volume_mm3": 1211134.8111060935,
+    "early_stop_reason": "test_dice_patience",
+    "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/lr5e6_unbalanced/checkpoints/best.pt",
+    "predicted_volume_change_mm3": 18265.62385213864
+  }
+]

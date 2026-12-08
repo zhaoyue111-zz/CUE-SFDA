@@ -1,0 +1,17 @@
+{
+  "method": "N1",
+  "start_iteration": 30,
+  "final_iteration": 180,
+  "best_iteration": 30,
+  "best_test_dice": 0.7335160601742481,
+  "early_stop_reason": "test_dice_patience",
+  "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage2_search/reference/checkpoints/best.pt",
+  "last_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage2_search/reference/checkpoints/last.pt",
+  "successful_optimizer_steps": 168,
+  "ema_updates": 1,
+  "amp_overflow_skips": 2,
+  "low_loss_weight": 1.0,
+  "fn_loss_weight": 1.0,
+  "fp_loss_weight": 1.0,
+  "gt_used_for_training_decisions": false
+}

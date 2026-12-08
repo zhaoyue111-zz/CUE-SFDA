@@ -1,0 +1,153 @@
+{
+  "allow_ema_interval_search": true,
+  "data": {
+    "image_dir": "/data/hilab/datasets/WCH_MRI145/DWI/images",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "split_json": "/data/hilab/datasets/WCH_MRI145/DWI/split.json"
+  },
+  "dynamic_hard": {
+    "mode": "none"
+  },
+  "ema_self_training": {
+    "ema_decay": 0.999,
+    "ema_update_every_successful_steps": 100,
+    "evaluation_every": 30,
+    "variant": "P1"
+  },
+  "evaluation": {
+    "label_value": 1,
+    "threshold": 0.5,
+    "tile_step_size": 0.5
+  },
+  "experiment": {
+    "gpu_id": 1,
+    "output_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage2_search/lr5e6_low025",
+    "seed": 42
+  },
+  "gradient_accumulation": {
+    "cases_per_optimizer_step": 1
+  },
+  "high_selection": {
+    "mode": "none"
+  },
+  "liver_n1": {
+    "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver",
+    "prompts": [
+      "liver",
+      "whole liver",
+      "hepatic organ",
+      "liver organ"
+    ],
+    "standard_prompt": "liver"
+  },
+  "liver_n1_search": {
+    "enabled": true,
+    "evaluation_every": 30,
+    "max_new_iterations": 1000,
+    "min_delta": 0.0,
+    "parameters": {
+      "fn": 1.0,
+      "fp": 1.0,
+      "low": 0.25,
+      "lr": 5e-06
+    },
+    "patience_evaluations": 5,
+    "stage": "stage2"
+  },
+  "method": {
+    "affinity_temperature": 0.15,
+    "calibration_cases": 0,
+    "chebyshev_threshold": 0.8,
+    "confidence_ema": 0.9,
+    "gamma_range": [
+      0.7,
+      1.5
+    ],
+    "high_pseudo_refinement": "none",
+    "high_pseudo_target": "source",
+    "high_quality_sampling_probability": 1.0,
+    "iterations": 1000,
+    "low_quality_views": 3,
+    "min_case_pseudo_foreground_voxels": 64,
+    "min_pseudo_foreground_voxels": 8,
+    "mixup_alpha": 0.75,
+    "noise_std": 0.08,
+    "num_views": 10,
+    "preserve_raw_foreground": true,
+    "probability_threshold": 0.5,
+    "quality_threshold": 0.5,
+    "random_walk_alpha": 0.0,
+    "random_walk_score_pooling": "max",
+    "random_walk_size": [
+      16,
+      32,
+      32
+    ],
+    "random_walk_steps": 4,
+    "routing_high_cases": 59,
+    "routing_mode": "joint_empty_to_low",
+    "source_only_confidence": true,
+    "style_mix_probability": 0.75,
+    "update_confidence_partition": false
+  },
+  "model": {
+    "amp": true,
+    "lora_alpha": 16.0,
+    "lora_dropout": 0.0,
+    "lora_linear_targets": [
+      "text_projection",
+      "final_mask_projection"
+    ],
+    "lora_rank": 8,
+    "model_dir": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model",
+    "prompt": "liver",
+    "text_encoder": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B",
+    "voxtell_root": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk"
+  },
+  "otsu_self_training": {
+    "p0_partition_scores_csv": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/liver_n1/source_views/high_low_partition.csv",
+    "pixel_pe_cache_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/liver_n1/pixel_uncertainty",
+    "source_probability_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/liver_n1/source_views/probabilities",
+    "variant": "P3a"
+  },
+  "p3a_stage2": {
+    "base_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/best/stage1_best.pt",
+    "base_iteration": 30,
+    "fixed_partition_csv": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/liver_n1/source_views/high_low_partition.csv",
+    "fn_loss_weight": 1.0,
+    "fp_loss_weight": 1.0,
+    "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver",
+    "low_loss_weight": 0.25,
+    "low_supervision_direction": "both",
+    "method": "N1",
+    "p3a_mask_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/best/fixed_otsu_masks",
+    "refreshed_candidate_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/liver_n1/refreshed_candidates",
+    "refreshed_view_cache_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/liver_n1/refreshed_views",
+    "s2_mask_cache_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/liver_n1/refreshed_candidates",
+    "supervision_cache_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/liver_n1/refreshed_candidates"
+  },
+  "train": {
+    "balance_high_bce": true,
+    "balance_low_consistency": true,
+    "early_stopping_patience": 5,
+    "high_bce_weight": 0.5,
+    "high_dice_weight": 0.5,
+    "high_foreground_weight": 5.0,
+    "learning_rate": 5e-06,
+    "log_every": 10,
+    "low_consistency_weight": 1.0,
+    "low_entropy_weight": 0.0,
+    "low_foreground_weight": 5.0,
+    "max_grad_norm": 1.0,
+    "save_every": 30,
+    "save_validation_predictions": false,
+    "tile_step_size": 0.5,
+    "validate_at_start": true,
+    "validation_every": 30,
+    "weight_decay": 0.0001
+  }
+}

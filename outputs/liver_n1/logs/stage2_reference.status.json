@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/home/ubuntu/anaconda3/envs/voxtell/bin/python",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/liver_n1/stage2_train.py",
+    "--config",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/liver_n1/generated/stage2_reference.yaml",
+    "--gpu-id",
+    "0",
+    "--checkpoint",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/best/stage1_best.pt",
+    "--output-dir",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage2_search/reference"
+  ],
+  "finished_at": 1796698926.7841134,
+  "gpu_id": 0,
+  "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/logs/stage2_reference.log",
+  "returncode": 0,
+  "state": "complete"
+}

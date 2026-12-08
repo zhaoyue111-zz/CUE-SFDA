@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/home/ubuntu/anaconda3/envs/voxtell/bin/python",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/liver_n1/stage1_train.py",
+    "--config",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/liver_n1/generated/stage1a_unbalanced_bce.yaml",
+    "--gpu-id",
+    "1",
+    "--output-dir",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/stage1_search/stage1a/unbalanced_bce",
+    "--gt-path",
+    "/data/hilab/datasets/WCH_MRI145/DWI/liver"
+  ],
+  "finished_at": 1796623501.4693656,
+  "gpu_id": 1,
+  "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1/logs/stage1a_unbalanced_bce.log",
+  "returncode": 0,
+  "state": "complete"
+}
