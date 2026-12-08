@@ -1,13 +1,6 @@
-mkdir -p outputs/p3a_refreshed_views
+#!/usr/bin/env bash
+set -euo pipefail
 
-CUDA_VISIBLE_DEVICES=0,1 \
-python scripts/prepare_p3a_refreshed_views.py \
-  --gpu-id 0 --devices 0 1 \
-  > outputs/p3a_refreshed_views/gpu0.log 2>&1 &
+bash scripts/liver_n1/run_search.sh --mode stage1 --gpus 0 1 --resume
 
-CUDA_VISIBLE_DEVICES=0,1 \
-python scripts/prepare_p3a_refreshed_views.py \
-  --gpu-id 1 --devices 0 1 \
-  > outputs/p3a_refreshed_views/gpu1.log 2>&1 &
-
-wait
+bash scripts/liver_n1/run_search.sh --mode stage2 --gpus 0 1 --resume --stage1-checkpoint outputs/liver_n1/best/stage1_best.pt --stage1-config outputs/liver_n1/best/stage1_best.yaml

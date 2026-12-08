@@ -183,14 +183,29 @@ def main():
   selection=ROOT/'outputs/liver_n1/best/stage1_selection.json'
   if a.mode=='stage2':
    if not a.stage1_checkpoint or not a.stage1_config:raise ValueError('--mode stage2 requires --stage1-checkpoint and --stage1-config')
-   checkpoint=a.stage1_checkpoint.expanduser().resolve();stage1_output=checkpoint.parent if (checkpoint.parent/'fixed_otsu_masks').is_dir() else checkpoint.parent.parent
-   best={'name':'provided','phase':'stage1b','spec':{},'output':str(stage1_output),'checkpoint':str(checkpoint),'config':str(a.stage1_config.expanduser().resolve())}
+   checkpoint=a.stage1_checkpoint.expanduser().resolve();stage1_config=a.stage1_config.expanduser().resolve()
+   if not checkpoint.is_file():raise FileNotFoundError(f'Stage1 checkpoint not found: {checkpoint}; complete Stage1 first or pass --stage1-checkpoint to its best.pt')
+   if not stage1_config.is_file():raise FileNotFoundError(f'Stage1 config not found: {stage1_config}; pass --stage1-config from the same selected Stage1 run')
+   stage1_output=checkpoint.parent if (checkpoint.parent/'fixed_otsu_masks').is_dir() else checkpoint.parent.parent
+   best={'name':'provided','phase':'stage1b','spec':{},'output':str(stage1_output),'checkpoint':str(checkpoint),'config':str(stage1_config)}
   elif a.dry_run:
    print('DRY-RUN Stage2 requires Stage1 selection; planned Stage2 search has 14 deduplicated configs from the selected Stage1 best checkpoint.')
    print('Planned: generate 10+4 P_best views; build N1 candidates in Liver U0; run 14 Stage2 configs with same start checkpoint.')
    return
-  else:best=json.loads(selection.read_text());best['config']=str((ROOT/'outputs/liver_n1/best/stage1_best.yaml').resolve());best['checkpoint']=str((ROOT/'outputs/liver_n1/best/stage1_best.pt').resolve())
-  bc=Path(best['checkpoint']);bcfg=Path(best['config']);payload=__import__('torch').load(bc,map_location='cpu',weights_only=False);K=int(payload['iteration']);views=ROOT/'analysis/liver_n1/refreshed_views';cand=ROOT/'analysis/liver_n1/refreshed_candidates'
+  else:
+   if not selection.is_file():raise FileNotFoundError(f'Stage1 selection is missing: {selection}; run --mode stage1 first')
+   best=json.loads(selection.read_text());best['config']=str((ROOT/'outputs/liver_n1/best/stage1_best.yaml').resolve());best['checkpoint']=str((ROOT/'outputs/liver_n1/best/stage1_best.pt').resolve())
+  bc=Path(best['checkpoint']).expanduser().resolve();bcfg=Path(best['config']).expanduser().resolve()
+  if not bc.is_file():raise FileNotFoundError(f'Selected Stage1 checkpoint is missing: {bc}; finish Stage1 selection before starting Stage2')
+  if not bcfg.is_file():raise FileNotFoundError(f'Selected Stage1 config is missing: {bcfg}; finish Stage1 selection before starting Stage2')
+  payload=__import__('torch').load(bc,map_location='cpu',weights_only=False)
+  if 'iteration' not in payload:raise ValueError(f'Selected Stage1 checkpoint has no iteration field: {bc}')
+  K=int(payload['iteration'])
+  recorded_iteration=best.get('best_iteration')
+  if recorded_iteration is not None and int(recorded_iteration)!=K:
+   raise ValueError(f'Stage1 selection iteration ({recorded_iteration}) does not match checkpoint iteration ({K})')
+  best['best_iteration']=K
+  views=ROOT/'analysis/liver_n1/refreshed_views';cand=ROOT/'analysis/liver_n1/refreshed_candidates'
   if not a.dry_run:
    # shard workers use case-local RNG plus atomic cache writes; all share the same P_best contract.
    procs=[]

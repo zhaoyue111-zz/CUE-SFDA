@@ -40,3 +40,11 @@ The inspected Liver expansion-control configs use `whole liver` or `liver`, LoRA
 - Real P3a/N1 forward/backward, end-to-end checkpoint resume, GPU peak memory and full-volume distance metrics remain unverified because the task prohibited model execution.
 - The target is a 4B text encoder plus a 192³ 3D model on 11 GiB GPUs. The scheduler uses no more than one training process per GPU, but actual peak training memory must be checked when manually starting a trial.
 - Stage2 view generation and the selected-model regional report each perform full Train101 inference when the user runs the pipeline. They are implemented but intentionally not executed here.
+
+## Follow-up startup fixes
+
+- `prepare_partition.py` now inserts the repository `src/` directory into `sys.path` before importing `cue_sfda`, so it works when launched directly by the search orchestrator's selected Python executable.
+- Stage2 now checks the supplied Stage1 checkpoint/configuration paths, or the full-search Stage1 selection and copied best files, before loading a checkpoint. Missing Stage1 outputs produce an actionable error instead of a lower-level `torch.load` failure.
+- Validation after these fixes: `prepare_partition.py --help` imports successfully, Python compilation and `bash -n` pass, the focused pytest suite remains **28 passed**, and a no-model Stage2 invocation with a deliberately missing checkpoint fails early with the expected Stage1 checkpoint message. No training, inference, or cache generation was started.
+- Candidate audit follow-up: `audit_candidates.py` originally indexed the 3D padded `n1_fn`/`n1_fp` cache as if it had a leading channel axis. The audit now validates candidate/P0 ROI metadata and padded dimensions, then crops with the ROI slices. Re-running the offline Train101 GT audit completed successfully and wrote 202 rows (101 cases × FN/FP); no model inference or training ran.
+- Stage2 invocation follow-up: the explicit `--mode stage2` path now copies the iteration loaded from the selected Stage1 checkpoint into the selection record consumed by config generation, and checks any recorded iteration against the checkpoint. Stage2 `--dry-run` with the current best checkpoint successfully planned all 14 configurations at K=30 without starting inference or training.

@@ -6,6 +6,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import nibabel as nib
+from nibabel.orientations import axcodes2ornt, io_orientation, ornt_transform
 from scipy.ndimage import binary_erosion, distance_transform_edt, generate_binary_structure
 from acvl_utils.cropping_and_padding.bounding_boxes import insert_crop_into_image
 from acvl_utils.cropping_and_padding.padding import pad_nd_image
@@ -32,14 +34,18 @@ def evaluate(
     output_dir: str | Path,
     logger,
     save_predictions: bool = True,
+    save_probabilities: bool = False,
 ) -> dict[str, float]:
     gt_root = Path(gt_path).expanduser().resolve()
     if not gt_root.is_dir():
         raise FileNotFoundError(f"GT directory does not exist: {gt_root}")
     output_root = Path(output_dir)
     prediction_dir = output_root / "predictions"
+    probability_dir = output_root / "probabilities"
     if save_predictions:
         prediction_dir.mkdir(parents=True, exist_ok=True)
+    if save_probabilities:
+        probability_dir.mkdir(parents=True, exist_ok=True)
     else:
         output_root.mkdir(parents=True, exist_ok=True)
     reader = NibabelIOWithReorient()
@@ -103,6 +109,9 @@ def evaluate(
                 str(prediction_path),
                 properties,
             )
+        if save_probabilities:
+            probability_path = probability_dir / case.name
+            _write_probability_nifti(probability, probability_path, properties)
         row = {
             "case": case.name,
             **metrics,
@@ -110,6 +119,7 @@ def evaluate(
             "predicted_volume_mm3": float(prediction.sum()) * voxel_volume_mm3,
             "empty_prediction": int(not prediction.any()),
             "ground_truth_voxels": int(ground_truth.sum()),
+            "ground_truth_volume_mm3": float(ground_truth.sum()) * voxel_volume_mm3,
         }
         if source_prediction is not None:
             teacher_volume = source_prediction.soft_volume
@@ -185,6 +195,29 @@ def evaluate(
         summary["num_cases"],
     )
     return summary
+
+
+def _write_probability_nifti(
+    probability: np.ndarray,
+    output_path: str | Path,
+    properties: dict,
+) -> None:
+    """Write a float probability volume with the source image's original geometry."""
+    nibabel_properties = properties["nibabel_stuff"]
+    canonical = nib.Nifti1Image(
+        np.asarray(probability, dtype=np.float32).transpose((2, 1, 0)),
+        nibabel_properties["reoriented_affine"],
+    )
+    original_orientation = io_orientation(nibabel_properties["original_affine"])
+    canonical_orientation = axcodes2ornt("RAS")
+    from_canonical = ornt_transform(canonical_orientation, original_orientation)
+    restored = canonical.as_reoriented(from_canonical)
+    if not np.allclose(
+        nibabel_properties["original_affine"], restored.affine, atol=1e-5
+    ):
+        raise RuntimeError(f"Could not restore original image affine for {output_path}")
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    nib.save(restored, str(output_path))
 
 
 @torch.inference_mode()

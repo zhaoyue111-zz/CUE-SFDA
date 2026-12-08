@@ -4,9 +4,10 @@ import argparse,csv,json
 from pathlib import Path
 import numpy as np
 import sys
-from cue_sfda.data import load_split
 ROOT=Path(__file__).resolve().parents[2]
-sys.path.insert(0,str(ROOT/'src'))
+if str(ROOT/'src') not in sys.path:
+ sys.path.insert(0,str(ROOT/'src'))
+from cue_sfda.data import load_split
 def main():
  p=argparse.ArgumentParser();p.add_argument('--config',type=Path,default=ROOT/'configs/liver_n1/base.yaml');p.add_argument('--probability-dir',type=Path,default=ROOT/'analysis/liver_n1/source_views/probabilities');p.add_argument('--output',type=Path,default=ROOT/'analysis/liver_n1/source_views/high_low_partition.csv');a=p.parse_args()
  import yaml

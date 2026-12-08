@@ -21,7 +21,17 @@ def main():
   old=build_n_candidates(p0,pv0,{'uf':np.zeros_like(r0),'ub':np.zeros_like(r0),'valid':np.ones_like(r0),'reliable':r0},n1_u0=u0,r0=r0)
   with np.load(a.pbest_views/f'{cid}.npz',allow_pickle=False) as z:p=z['p300'].astype(np.float32);pv=z['prompt_views'].astype(np.float32);meta=json.loads(str(z['metadata'].item()))
   if meta['roi_slicer']!=m0['roi_slicer'] or p.shape!=p0.shape:raise ValueError(f'P0/Pbest geometry mismatch for {case.name}')
-  with np.load(a.candidates/f'{cid}.npz',allow_pickle=False) as z:fn=z['n1_fn'].astype(bool)[(0,*roi)];fp=z['n1_fp'].astype(bool)[(0,*roi)]
+  with np.load(a.candidates/f'{cid}.npz',allow_pickle=False) as z:
+   candidate_meta=json.loads(str(z['metadata'].item()))
+   if candidate_meta.get('roi_slicer')!=m0['roi_slicer'] or candidate_meta.get('padded_shape')!=m0.get('padded_shape'):
+    raise ValueError(f'Candidate/P0 geometry metadata mismatch for {case.name}')
+   fn_full=z['n1_fn'].astype(bool);fp_full=z['n1_fp'].astype(bool)
+   if fn_full.ndim==4 and fn_full.shape[0]==1:fn_full=fn_full[0]
+   if fp_full.ndim==4 and fp_full.shape[0]==1:fp_full=fp_full[0]
+   padded_shape=tuple(int(x) for x in m0['padded_shape'])
+   if fn_full.shape!=padded_shape or fp_full.shape!=padded_shape:
+    raise ValueError(f'Candidate padded shape mismatch for {case.name}: {fn_full.shape}, {fp_full.shape}, expected {padded_shape}')
+   fn=fn_full[roi];fp=fp_full[roi]
   image,_=reader.read_images([str(case.image_path)]);gt,_=reader.read_seg(str(Path(c['liver_n1']['gt_path'])/case.name));_,_,box=crop_to_nonzero(image.astype(np.float32,copy=False),None);sl=tuple(slice(int(lo),int(hi)) for lo,hi in box);truth=np.squeeze(gt)[sl]>0
   if truth.shape!=p.shape:raise ValueError(f'GT ROI mismatch for {case.name}: {truth.shape} vs {p.shape}')
   oldfn=old['n1_fn'];oldfp=old['n1_fp'];cur=p>=.5;truthfn=(~cur)&truth;truthfp=cur&~truth
