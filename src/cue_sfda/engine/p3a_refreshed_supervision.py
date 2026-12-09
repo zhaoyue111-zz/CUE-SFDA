@@ -29,9 +29,10 @@ def fingerprint(payload: dict) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def validate_p3a300_checkpoint_payload(payload: dict) -> None:
-    if int(payload.get("iteration", -1)) != 300:
-        raise ValueError(f"Expected P3a checkpoint iteration 300, got {payload.get('iteration')}")
+def validate_p3a300_checkpoint_payload(payload: dict, expected_iteration: int = 300) -> None:
+    """Validate a P3a checkpoint while retaining the historical @300 default."""
+    if int(payload.get("iteration", -1)) != int(expected_iteration):
+        raise ValueError(f"Expected P3a checkpoint iteration {expected_iteration}, got {payload.get('iteration')}")
     if not isinstance(payload.get("student_lora_state"), dict) or not payload["student_lora_state"]:
         raise ValueError("P3a@300 checkpoint must contain a nonempty student_lora_state")
 

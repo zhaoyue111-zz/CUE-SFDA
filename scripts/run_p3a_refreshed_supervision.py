@@ -22,9 +22,6 @@ def main():
  if a.output_dir:cfg["experiment"]["output_dir"]=str(a.output_dir)
  validate_config(cfg);out=Path(cfg["experiment"]["output_dir"]).expanduser();out=out if out.is_absolute() else ROOT/out;out=out.resolve()
  baseline_path=ROOT/"outputs/p3a_stage2_low_confidence/baseline_iteration_000300/baseline_audit.json"
- if not baseline_path.is_file():raise FileNotFoundError(f"Fresh P3a baseline audit required: {baseline_path}")
- baseline=json.loads(baseline_path.read_text());
- if int(baseline.get("checkpoint_iteration",-1))!=300:raise ValueError("Expected baseline checkpoint iteration 300")
  train,test=load_split(cfg["data"]["image_dir"],cfg["data"]["split_json"])
  train_names,test_names=validate_train_test_split(train,test)
  checkpoint=Path(cfg["p3a_stage2"]["base_checkpoint"]).expanduser();checkpoint=checkpoint if checkpoint.is_absolute() else ROOT/checkpoint
@@ -33,8 +30,13 @@ def main():
  candidate_manifest=json.loads((candidate_dir/"manifest.json").read_text())
  views_manifest=json.loads((views_dir/"manifest.json").read_text())
  checkpoint_payload=torch.load(checkpoint,map_location="cpu",weights_only=False)
- validate_p3a300_checkpoint_payload(checkpoint_payload)
+ base_iteration=int(checkpoint_payload.get("iteration",-1))
+ validate_p3a300_checkpoint_payload(checkpoint_payload,expected_iteration=base_iteration)
  del checkpoint_payload
+ if base_iteration==300:
+  if not baseline_path.is_file():raise FileNotFoundError(f"Fresh P3a baseline audit required: {baseline_path}")
+  baseline=json.loads(baseline_path.read_text())
+  if int(baseline.get("checkpoint_iteration",-1))!=300:raise ValueError("Expected baseline checkpoint iteration 300")
  checkpoint_sha=sha256_file(checkpoint)
  validate_refreshed_cache_binding(checkpoint_sha,candidate_manifest,views_manifest,train_names)
  selection_path=candidate_dir/"candidate_selection.csv"
@@ -47,8 +49,11 @@ def main():
  alternate={p:load_prompt_embedding(cfg,p,prompt_cache,torch.device(f"cuda:{a.gpu_id}")) for p in PROMPTS[1:]}
  runtime=build_runtime(cfg,prompt_cache);runtime.stage2_prompt_embeddings=alternate
  cfg["p3a_stage2"]["method"]=a.method
+ max_new=int(cfg["p3a_stage2"].get("max_new_iterations",300))
+ cfg["p3a_stage2"]["full_training_iterations"]=base_iteration
+ cfg["p3a_stage2"]["total_global_iteration"]=base_iteration+max_new
  config_json=json.dumps(cfg,indent=2,sort_keys=True)
- contract={"method":a.method,"base_checkpoint":str(checkpoint.resolve()),"base_checkpoint_sha256":sha256_file(checkpoint),"config_sha256":hashlib.sha256(config_json.encode()).hexdigest(),"global_iteration_start":300,"global_iteration_end":600,"candidate_cache":str(candidate_dir.resolve()),"candidate_cache_fingerprint":candidate_manifest.get("fingerprint"),"views_contract":candidate_manifest.get("views_contract"),"gt_used_for_training_decisions":False,"history_rng_missing":["python","numpy","torch","cuda"]}
+ contract={"method":a.method,"base_checkpoint":str(checkpoint.resolve()),"base_checkpoint_iteration":base_iteration,"base_checkpoint_sha256":sha256_file(checkpoint),"config_sha256":hashlib.sha256(json.dumps(cfg,indent=2,sort_keys=True).encode()).hexdigest(),"global_iteration_start":base_iteration,"global_iteration_end":base_iteration+max_new,"candidate_cache":str(candidate_dir.resolve()),"candidate_cache_fingerprint":candidate_manifest.get("fingerprint"),"views_contract":candidate_manifest.get("views_contract"),"gt_used_for_training_decisions":False,"history_rng_missing":["python","numpy","torch","cuda"]}
  cp=out/"experiment_contract.json"
  out.mkdir(parents=True,exist_ok=True);logger=configure_logging(out)
  if cp.exists() and json.loads(cp.read_text())!=contract:raise ValueError("Existing experiment contract mismatch; refusing to overwrite")

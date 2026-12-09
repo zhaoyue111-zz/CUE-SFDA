@@ -207,6 +207,10 @@ def test_fingerprint_is_stable_and_sensitive():
 
 def test_p3a_checkpoint_and_train_test_cache_binding_validation():
     validate_p3a300_checkpoint_payload({"iteration":300,"student_lora_state":{"lora":torch.ones(1)}})
+    validate_p3a300_checkpoint_payload({"iteration":870,"student_lora_state":{"lora":torch.ones(1)}}, expected_iteration=870)
+    try:validate_p3a300_checkpoint_payload({"iteration":870,"student_lora_state":{"lora":torch.ones(1)}})
+    except ValueError:pass
+    else:raise AssertionError("legacy P3a@300 validation default was not preserved")
     for payload in ({"iteration":299,"student_lora_state":{"x":1}},{"iteration":300}):
         try:validate_p3a300_checkpoint_payload(payload)
         except ValueError:pass

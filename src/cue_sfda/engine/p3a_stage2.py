@@ -975,6 +975,15 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
 
     checkpoint_dir = output / "checkpoints"
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    configured_start = int(config["p3a_stage2"].get("full_training_iterations", 300))
+    total_iterations = int(config["p3a_stage2"].get("total_global_iteration", 600))
+    if total_iterations <= configured_start:
+        raise ValueError("p3a_stage2.total_global_iteration must exceed full_training_iterations")
+    search_settings = config["p3a_stage2"].get("early_stopping", {})
+    patience = int(search_settings.get("patience_evaluations", 0))
+    min_delta = float(search_settings.get("min_delta", 0.0))
+    if search_settings.get("criterion", "training_loss") != "training_loss":
+        raise ValueError("Stage2 early stopping must use the self-training loss, not GT metrics")
     base_path = Path(config["p3a_stage2"]["base_checkpoint"])
     current_eval_complete = None
     base_checkpoint_sha256 = None
@@ -1016,31 +1025,48 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         training_rows = [row for row in training_rows if int(row["iteration"]) <= start_iteration]
         summary_rows = [row for row in summary_rows if int(row["iteration"]) <= start_iteration]
         case_rows = [row for row in case_rows if int(row["iteration"]) <= start_iteration]
-        if start_iteration > 300 and (not training_rows or int(training_rows[-1]["iteration"]) != start_iteration):
+        if start_iteration > configured_start and (not training_rows or int(training_rows[-1]["iteration"]) != start_iteration):
             raise RuntimeError("Stage2 checkpoint/training curve mismatch")
         if method in REFRESHED_METHODS:
             from cue_sfda.engine.p3a_refreshed_supervision import current_evaluation_is_complete
             observed_train = [int(row["iteration"]) for row in training_rows]
-            expected_train = list(range(301, start_iteration + 1))
+            expected_train = list(range(configured_start + 1, start_iteration + 1))
             if observed_train != expected_train:
                 raise RuntimeError("N1-N4 checkpoint and per-iteration training curve are inconsistent")
-            expected_eval = {300, *range(330, start_iteration + 1, 30)}
+            expected_eval = {configured_start, *range(configured_start + 30, start_iteration + 1, 30)}
+            if start_iteration > configured_start and (start_iteration - configured_start) % 30:
+                expected_eval.add(start_iteration)
             current_eval_complete = current_evaluation_is_complete(
                 summary_rows, case_rows, expected_eval, start_iteration, len(train_cases) + len(test_cases)
             )
         logger.info("Resume %s from global iteration %d", method, start_iteration)
     else:
         start_iteration = _restore_checkpoint(experiment, base_path)
-        if start_iteration != 300:
-            raise ValueError(f"Expected base checkpoint iteration 300, got {start_iteration}")
+        if start_iteration != configured_start:
+            raise ValueError(f"Expected base checkpoint iteration {configured_start}, got {start_iteration}")
         training_rows, summary_rows, case_rows = [], [], []
-        experiment.save_stage2_checkpoint(checkpoint_dir / "iteration_000300.pt", 300, {
+        experiment.save_stage2_checkpoint(checkpoint_dir / f"iteration_{start_iteration:06d}.pt", start_iteration, {
             "stage2_method": method, "base_checkpoint": str(base_path),
                 "low_supervision_direction": experiment.low_supervision_direction,
             "base_rng_missing": ["python", "numpy", "torch", "cuda"],
                 **({"candidate_cache_fingerprint": candidate_manifest["fingerprint"]} if method in REFRESHED_METHODS else {}),
                 **({"base_checkpoint_sha256": base_checkpoint_sha256} if method in REFRESHED_METHODS else {}),
         })
+
+    best_score = float("inf")
+    stale_evaluations = 0
+    best_iteration = configured_start
+    if patience:
+        eval_nodes = sorted({int(row["iteration"]) for row in summary_rows if int(row["iteration"]) > configured_start})
+        for iteration_value in eval_nodes:
+            segment = [float(row["loss"]) for row in training_rows if iteration_value - 29 <= int(row["iteration"]) <= iteration_value]
+            if not segment:
+                continue
+            score = float(np.mean(segment))
+            if score < best_score - min_delta:
+                best_score, best_iteration, stale_evaluations = score, iteration_value, 0
+            else:
+                stale_evaluations += 1
 
     all_cases = train_cases + test_cases
     groups = _load_stage2_groups(config, train_cases, test_cases)
@@ -1053,7 +1079,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         new_summary, new_cases = _evaluation_rows(iteration, "student", values, groups)
         summary_rows[:] = [row for row in summary_rows if int(row["iteration"]) != iteration] + new_summary
         case_rows[:] = [row for row in case_rows if int(row["iteration"]) != iteration] + new_cases
-        if iteration == 300:
+        if iteration == 300 and configured_start == 300:
             index = {row["case"]: row for row in csv.DictReader((eval_dir / "metrics_per_case.csv").open())}
             checks = {
                 "train": (np.mean([float(index[c.name]["dice"]) for c in train_cases]), 0.3743435669),
@@ -1068,7 +1094,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         shutil.rmtree(eval_dir / "predictions", ignore_errors=True)
         _write_csv(output / "metrics_summary.csv", summary_rows)
         _write_csv(output / "metrics_per_case.csv", case_rows)
-        if iteration == 600:
+        if iteration == total_iterations:
             prompt_rows = []
             test_ids = {case.name for case in test_cases}
             standard_metrics = {}
@@ -1126,14 +1152,15 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         evaluate_node(start_iteration)
     else:
         # Always assert the initial baseline metric after recovery from the shared checkpoint.
-        base_row = next(row for row in summary_rows if int(row["iteration"]) == 300 and row.get("group") == "all")
-        if abs(float(base_row["mean_dice"]) - 0.3676948701) > 0.002:
-            raise RuntimeError("Recovered iteration-300 evaluation no longer matches the P3a baseline")
+        if configured_start == 300:
+            base_row = next(row for row in summary_rows if int(row["iteration"]) == 300 and row.get("group") == "all")
+            if abs(float(base_row["mean_dice"]) - 0.3676948701) > 0.002:
+                raise RuntimeError("Recovered iteration-300 evaluation no longer matches the P3a baseline")
 
     if method == "S4" and not getattr(experiment, "prompt_embeddings", None):
         raise RuntimeError("S4 alternate prompt embeddings are not loaded")
-    total_iterations = 600
     experiment.model.train()
+    stop_reason = "max_iterations"
     for iteration in range(start_iteration + 1, total_iterations + 1):
         case_index = int(torch.randint(len(train_cases), (1,), generator=experiment.generator).item())
         partner_index = int(torch.randint(len(train_cases), (1,), generator=experiment.generator).item())
@@ -1144,7 +1171,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
                         iteration, method_label, metrics["loss"], metrics["loss_high"], metrics["loss_low"],
                         metrics["effective_patches"], metrics["patches"], metrics["low_patch_voxels"],
                         metrics["successful_optimizer_steps"], metrics["amp_overflow_skips"], metrics["ema_update_count"])
-        if iteration % 30 == 0 or iteration == total_iterations:
+        if (iteration - configured_start) % 30 == 0 or iteration == total_iterations:
             _write_csv(output / "training_curve.csv", training_rows)
             experiment.save_stage2_checkpoint(checkpoint_dir / f"iteration_{iteration:06d}.pt", iteration, {
                 "stage2_method": method, "base_checkpoint": str(base_path),
@@ -1154,16 +1181,71 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
                 **({"base_checkpoint_sha256": base_checkpoint_sha256} if method in REFRESHED_METHODS else {}),
             })
             evaluate_node(iteration)
+            if patience:
+                segment = [float(row["loss"]) for row in training_rows if iteration - 29 <= int(row["iteration"]) <= iteration]
+                if segment:
+                    score = float(np.mean(segment))
+                    if score < best_score - min_delta:
+                        best_score, best_iteration, stale_evaluations = score, iteration, 0
+                        shutil.copy2(checkpoint_dir / f"iteration_{iteration:06d}.pt", checkpoint_dir / "best.pt")
+                    else:
+                        stale_evaluations += 1
+                    if stale_evaluations >= patience:
+                        stop_reason = "training_loss_patience"
+                        logger.info("Stage2 early stopping at iteration=%d after %d evaluations without training-loss improvement", iteration, patience)
+                        break
     _write_csv(output / "training_curve.csv", training_rows)
+    final_iteration = int(training_rows[-1]["iteration"]) if training_rows else start_iteration
+    if patience and final_iteration != total_iterations:
+        final_dir = output / "evaluations" / f"iteration_{final_iteration:06d}" / "student"
+        final_values = _read_evaluation(final_dir / "metrics_per_case.csv")
+        test_ids = {case.name for case in test_cases}
+        prompt_rows = []
+        standard_metrics = {}
+        for name in METRICS:
+            finite = [float(final_values[cid][name]) for cid in test_ids if np.isfinite(float(final_values[cid][name]))]
+            standard_metrics[f"mean_{name}"] = float(np.mean(finite)) if finite else float("nan")
+            if name in {"hd95", "asd"}:
+                standard_metrics[f"{name}_valid_cases"] = len(finite)
+        standard_metrics["num_cases"] = len(test_ids)
+        standard_metrics["mean_predicted_voxels"] = float(np.mean([int(final_values[cid]["predicted_voxels"]) for cid in test_ids]))
+        standard_metrics["mean_predicted_volume_mm3"] = float(np.mean([float(final_values[cid]["predicted_volume_mm3"]) for cid in test_ids]))
+        standard_metrics["empty_prediction_cases"] = sum(int(final_values[cid]["empty_prediction"]) for cid in test_ids)
+        prompt_rows.append({"method": method_label, "iteration": final_iteration, "model": "student", "prompt": PROMPTS[0], "group": "test", **standard_metrics})
+        alternate = getattr(runtime, "stage2_prompt_embeddings", {})
+        for prompt in PROMPTS[1:]:
+            if prompt not in alternate:
+                raise RuntimeError(f"Missing cached final-evaluation prompt embedding: {prompt}")
+            runtime.embedding = alternate[prompt]
+            prompt_dir = output / "prompt_evaluations" / f"iteration_{final_iteration:06d}" / prompt.replace(" ", "_")
+            evaluate(config, runtime, test_cases, config["p3a_stage2"]["gt_path"], prompt_dir, logger, save_predictions=False)
+            with (prompt_dir / "metrics_per_case.csv").open(newline="", encoding="utf-8") as handle:
+                prompt_cases = list(csv.DictReader(handle))
+            metrics = {}
+            for name in METRICS:
+                finite = [float(row[name]) for row in prompt_cases if np.isfinite(float(row[name]))]
+                metrics[f"mean_{name}"] = float(np.mean(finite)) if finite else float("nan")
+                if name in {"hd95", "asd"}:
+                    metrics[f"{name}_valid_cases"] = len(finite)
+            prompt_rows.append({"method": method_label, "iteration": final_iteration, "model": "student", "prompt": prompt, "group": "test",
+                **metrics,"num_cases":len(prompt_cases),"mean_predicted_voxels":float(np.mean([int(row["predicted_voxels"]) for row in prompt_cases])),
+                "mean_predicted_volume_mm3":float(np.mean([float(row["predicted_volume_mm3"]) for row in prompt_cases])),
+                "empty_prediction_cases":sum(int(row["empty_prediction"]) for row in prompt_cases)})
+        _write_csv(output / "prompt_metrics_summary.csv", prompt_rows)
+        runtime.embedding = experiment.embedding
     summary = {
         "method": method_label, "low_supervision_direction": direction,
-        "start_iteration": 300, "final_iteration": total_iterations,
+        "start_iteration": configured_start, "final_iteration": final_iteration,
+        "best_iteration": best_iteration if patience else None,
+        "best_training_loss": best_score if patience else None,
+        "best_checkpoint": str(checkpoint_dir / "best.pt") if patience else None,
+        "early_stop_reason": stop_reason,
         "successful_optimizer_steps": experiment.successful_steps,
         "ema_update_count": experiment.teacher.update_count,
         "amp_overflow_skips": experiment.amp_overflows,
         "base_checkpoint": str(base_path),
         "base_rng_missing": ["python", "numpy", "torch", "cuda"],
-        "final_checkpoint": str(checkpoint_dir / "iteration_000600.pt"),
+        "final_checkpoint": str(checkpoint_dir / f"iteration_{final_iteration:06d}.pt"),
         "gt_used_for_training_decisions": False,
         **({"candidate_cache_fingerprint": candidate_manifest["fingerprint"],
             "candidate_cache_dir": str(Path(config["p3a_stage2"]["refreshed_candidate_dir"]).resolve()),

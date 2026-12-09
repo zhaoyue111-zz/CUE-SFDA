@@ -61,8 +61,7 @@ def main():
     if args.limit_cases is not None: cases = cases[:max(0, args.limit_cases)]
     if not args.checkpoint.is_file(): raise FileNotFoundError(args.checkpoint)
     payload = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
-    if int(payload.get("iteration", -1)) != int(args.expected_iteration):
-        raise ValueError(f"Expected checkpoint iteration {args.expected_iteration}, got {payload.get('iteration')}")
+    validate_p3a300_checkpoint_payload(payload, expected_iteration=args.expected_iteration)
     if not isinstance(payload.get("student_lora_state"), dict) or not payload["student_lora_state"]:
         raise ValueError("Checkpoint must contain a nonempty student_lora_state")
     checkpoint_sha = sha256_file(args.checkpoint)
