@@ -1,0 +1,5 @@
+experiment,direction,candidate_cases,candidate_voxels,candidate_correct,candidate_precision,pbest_residual_error_voxels,pbest_error_coverage,p0_s1_candidate_voxels,candidate_intersection,new_only,p0_only,gt_role
+fnvote2_candidate_offline_gt_audit,FN,101,18624,8504,0.4566151202749141,1202152,0.007073980661347317,34764,1622,17002,33142,offline audit only
+fnvote2_candidate_offline_gt_audit,FP,99,77833,60357,0.7754679891562705,3039143,0.01985987497133238,53027,947,76886,52080,offline audit only
+fnvote3_candidate_offline_gt_audit,FN,97,5519,3136,0.5682188802319261,1202152,0.0026086551451064426,34764,845,4674,33919,offline audit only
+fnvote3_candidate_offline_gt_audit,FP,99,77833,60357,0.7754679891562705,3039143,0.01985987497133238,53027,947,76886,52080,offline audit only

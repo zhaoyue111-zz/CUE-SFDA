@@ -1,0 +1,41 @@
+{
+  "variant": "P3a",
+  "mask_refresh": false,
+  "threshold_gt_usage": false,
+  "training_gt_usage": false,
+  "early_stopping": true,
+  "checkpoint_selection": "validation",
+  "training_sampling": "uniform 81 Train101 fitting cases; validation cases held out",
+  "evaluation_groups_only": {
+    "high": 59,
+    "low": 42,
+    "test": 44,
+    "validation": 20,
+    "all": 145
+  },
+  "model_selection_set": "validation",
+  "validation_case_ids": [
+    "0001491294.nii.gz",
+    "0002265234.nii.gz",
+    "0009011272.nii.gz",
+    "0011024068.nii.gz",
+    "0015026134.nii.gz",
+    "0015953398.nii.gz",
+    "0015978449.nii.gz",
+    "0017224470.nii.gz",
+    "0017354579.nii.gz",
+    "0017686511.nii.gz",
+    "0018122332.nii.gz",
+    "0018199637.nii.gz",
+    "0018289026.nii.gz",
+    "0019218185.nii.gz",
+    "0032174364.nii.gz",
+    "0032812091.nii.gz",
+    "0032961497.nii.gz",
+    "0033315871.nii.gz",
+    "0033498429.nii.gz",
+    "0034131385.nii.gz"
+  ],
+  "validation_partition_sha256": "5b63fb76ae5947beb1d1c937ced1810e024eef1848fb231cb46db144ea00dac1",
+  "protection_enabled": true
+}

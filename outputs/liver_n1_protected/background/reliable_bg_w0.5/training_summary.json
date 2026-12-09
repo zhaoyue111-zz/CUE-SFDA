@@ -1,0 +1,12 @@
+{
+  "variant": "P3a",
+  "final_iteration": 270,
+  "best_iteration": 120,
+  "best_validation_dice": 0.7103147267762802,
+  "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1_protected/background/reliable_bg_w0.5/checkpoints/best.pt",
+  "model_selection_set": "Train101 internal validation",
+  "early_stop_reason": "validation_dice_patience",
+  "successful_optimizer_steps": 264,
+  "ema_update_count": 2,
+  "last_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1_protected/background/reliable_bg_w0.5/checkpoints/last.pt"
+}

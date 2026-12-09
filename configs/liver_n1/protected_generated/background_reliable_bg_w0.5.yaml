@@ -1,0 +1,144 @@
+experiment:
+  seed: 42
+  gpu_id: 1
+  output_dir: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1_protected/background/reliable_bg_w0.5
+liver_n1_search:
+  enabled: true
+  stage: protected_stage1
+  evaluation_every: 30
+  max_iterations: 1000
+  patience_evaluations: 5
+  min_delta: 0.0
+  config_parameters:
+    lora_alpha_over_rank: 2.0
+    lora_alpha_rule: alpha=2*rank
+    spec:
+      bce: 0.5
+      dice: 0.5
+      ema: 0.999
+  phase: stage1b
+data:
+  image_dir: /data/hilab/datasets/WCH_MRI145/DWI/images
+  split_json: /data/hilab/datasets/WCH_MRI145/DWI/split.json
+  patch_size:
+  - 192
+  - 192
+  - 192
+model:
+  voxtell_root: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk
+  model_dir: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model
+  text_encoder: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B
+  prompt: liver
+  amp: true
+  lora_rank: 8
+  lora_alpha: 16.0
+  lora_dropout: 0.0
+  lora_linear_targets:
+  - text_projection
+  - final_mask_projection
+method:
+  iterations: 1000
+  calibration_cases: 0
+  num_views: 10
+  mixup_alpha: 0.75
+  probability_threshold: 0.5
+  chebyshev_threshold: 0.8
+  quality_threshold: 0.5
+  confidence_ema: 0.9
+  source_only_confidence: true
+  update_confidence_partition: false
+  high_quality_sampling_probability: 1.0
+  low_quality_views: 3
+  style_mix_probability: 0.75
+  noise_std: 0.08
+  gamma_range:
+  - 0.7
+  - 1.5
+  random_walk_size:
+  - 16
+  - 32
+  - 32
+  random_walk_steps: 4
+  random_walk_alpha: 0.0
+  affinity_temperature: 0.15
+  random_walk_score_pooling: max
+  preserve_raw_foreground: true
+  min_pseudo_foreground_voxels: 8
+  min_case_pseudo_foreground_voxels: 64
+  routing_mode: joint_empty_to_low
+  routing_high_cases: 59
+  high_pseudo_target: source
+  high_pseudo_refinement: none
+train:
+  learning_rate: 1.0e-05
+  weight_decay: 0.0001
+  tile_step_size: 0.5
+  validation_every: 30
+  early_stopping_patience: 5
+  save_validation_predictions: false
+  validate_at_start: true
+  max_grad_norm: 1.0
+  high_dice_weight: 0.5
+  high_bce_weight: 0.5
+  high_foreground_weight: 2.0
+  balance_high_bce: false
+  low_consistency_weight: 1.0
+  low_foreground_weight: 5.0
+  balance_low_consistency: true
+  low_entropy_weight: 0.0
+  log_every: 10
+  save_every: 30
+evaluation:
+  tile_step_size: 0.5
+  threshold: 0.5
+  label_value: 1
+dynamic_hard:
+  mode: none
+high_selection:
+  mode: none
+gradient_accumulation:
+  cases_per_optimizer_step: 1
+ema_self_training:
+  variant: P1
+  ema_decay: 0.999
+  ema_update_every_successful_steps: 100
+  evaluation_every: 30
+otsu_self_training:
+  variant: P3a
+  source_probability_dir: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/liver_n1/source_views/probabilities
+  pixel_pe_cache_dir: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/liver_n1/pixel_uncertainty
+  p0_partition_scores_csv: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/liver_n1/source_views/high_low_partition.csv
+liver_n1:
+  standard_prompt: liver
+  prompts:
+  - liver
+  - whole liver
+  - hepatic organ
+  - liver organ
+  gt_path: /data/hilab/datasets/WCH_MRI145/DWI/liver
+  source_views_dir: analysis/liver_n1/source_views
+  source_mask_dir: analysis/liver_n1/source_masks
+allow_ema_interval_search: true
+liver_n1_protected:
+  enabled: true
+  phase: background
+  partition_csv: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/liver_n1/source_views/high_low_partition.csv
+  map_dir: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/liver_n1_protected/source_maps_v4
+  validation_high: 12
+  validation_low: 8
+  validation_seed: 42
+  volume:
+    margin: 0.15
+    weight: 0.0
+    minimum_source_voxels: 64
+  reliable_background:
+    weight: 0.5
+    mode: multiply selected reliable-background pixels within existing class-normalized
+      BCE by (1 + weight); no additional loss term
+  spatial:
+    radius_mm: 10.0
+    weight: 0.0
+  volume_approximation: per-sliding-window-patch ratio; overlaps are not claimed to
+    be a whole-volume integral
+  selection_group: internal_train_validation
+  partition_sha256: 5b63fb76ae5947beb1d1c937ced1810e024eef1848fb231cb46db144ea00dac1

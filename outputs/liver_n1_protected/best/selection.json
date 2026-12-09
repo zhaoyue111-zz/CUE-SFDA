@@ -1,0 +1,19 @@
+{
+  "all_dice": 0.7464155376621348,
+  "best_iteration_by_validation": 120,
+  "early_stop_reason": "validation_dice_patience",
+  "experiment": "spatial_r10mm",
+  "experiment_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/liver_n1_protected/spatial/spatial_r10mm",
+  "final_iteration": 270,
+  "phase": "spatial",
+  "predicted_volume_mm3": 1506813.7332633862,
+  "selection_set": "Train101 internal validation",
+  "successful_optimizer_steps": 263,
+  "test_dice_at_validation_iteration": 0.7222750897005065,
+  "train_dice": 0.7569321684572997,
+  "validation_asd": 9.335695887896923,
+  "validation_dice": 0.710551896909846,
+  "validation_hd95": 38.62662370509936,
+  "validation_precision": 0.7408838326331639,
+  "validation_recall": 0.7403782317625046
+}

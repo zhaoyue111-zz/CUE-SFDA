@@ -1,0 +1,16 @@
+{
+  "phase": "volume",
+  "status": "complete",
+  "failures": [],
+  "configs": [
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/liver_n1/protected_generated/volume_vol_m0.05_w0.1.yaml",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/liver_n1/protected_generated/volume_vol_m0.05_w0.5.yaml",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/liver_n1/protected_generated/volume_vol_m0.05_w1.yaml",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/liver_n1/protected_generated/volume_vol_m0.15_w0.1.yaml",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/liver_n1/protected_generated/volume_vol_m0.15_w0.5.yaml",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/liver_n1/protected_generated/volume_vol_m0.15_w1.yaml",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/liver_n1/protected_generated/volume_vol_m0.3_w0.1.yaml",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/liver_n1/protected_generated/volume_vol_m0.3_w0.5.yaml",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/liver_n1/protected_generated/volume_vol_m0.3_w1.yaml"
+  ]
+}
