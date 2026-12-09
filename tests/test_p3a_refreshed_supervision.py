@@ -111,6 +111,18 @@ def test_build_n_candidates_produces_all_four_n3_classes_with_correct_directions
     assert not np.any(target_fg&target_bg)
 
 
+def test_candidate_builder_supports_stricter_fn_only_prompt_agreement():
+    shape=(1,1,16);p=np.full(shape,.2,dtype=np.float32)
+    confidence=np.linspace(.6,.99,16,dtype=np.float32)
+    prompts=np.empty((4,*shape),dtype=np.float32);prompts[0]=p
+    prompts[1,0,0]=confidence;prompts[2,0,0]=confidence-.01;prompts[3,0,0]=.4
+    valid=np.ones(shape,dtype=bool);regions={"valid":valid,"reliable":np.zeros(shape,bool),"uncertain":valid,"uf":np.zeros(shape,bool),"ub":valid}
+    ordinary=build_n_candidates(p,prompts,regions,n1_u0=valid,min_fn_agreement=2)
+    strict=build_n_candidates(p,prompts,regions,n1_u0=valid,min_fn_agreement=3)
+    assert ordinary["n1_fn"].any() and ordinary["n2_fn"].any()
+    assert not strict["n1_fn"].any() and not strict["n2_fn"].any()
+
+
 def test_n4_covers_all_patch_gate_combinations():
     combos=((True,True),(True,False),(False,True),(False,False))
     assert [n4_patch_mode(h,l) for h,l in combos]==["high+low","high","low","skip"]

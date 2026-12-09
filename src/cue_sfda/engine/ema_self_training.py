@@ -362,7 +362,7 @@ def _evaluation_rows(
         if "high" in tags or "low" in tags:
             tags.add("train")
     for group in (
-        "train", "high", "low", "test", "all",
+        "train", "high", "low", "validation", "test", "all",
         "dice_0_0.1", "dice_0.1_0.5", "dice_0.5_plus",
     ):
         selected = sorted(

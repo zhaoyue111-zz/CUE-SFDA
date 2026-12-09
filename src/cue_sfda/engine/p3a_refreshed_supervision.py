@@ -131,9 +131,11 @@ def refreshed_regions(p300: np.ndarray, pe: np.ndarray, valid: np.ndarray):
             "details": details}
 
 
-def build_n_candidates(p300, prompt_views, regions, n1_u0=None, r0=None):
+def build_n_candidates(p300, prompt_views, regions, n1_u0=None, r0=None, min_fn_agreement=2, min_fp_agreement=2):
     """Construct N1--N4 supervision using the historical S1 consensus/Otsu."""
     from cue_sfda.engine.p3a_stage2 import _directional_consensus
+    if int(min_fn_agreement) not in {2, 3} or int(min_fp_agreement) not in {2, 3}:
+        raise ValueError("Prompt agreement must be two or three votes")
     p = np.asarray(p300, dtype=np.float32)
     prompts = np.asarray(prompt_views, dtype=np.float32)
     if prompts.shape[0] != 4 or prompts.shape[1:] != p.shape:
@@ -141,15 +143,15 @@ def build_n_candidates(p300, prompt_views, regions, n1_u0=None, r0=None):
     alts = prompts[1:]
     current_fg = p >= 0.5
     uf, ub = regions["uf"], regions["ub"]
-    n2_fn, _ = _directional_consensus(ub, alts, True, 2)
-    n2_fp, _ = _directional_consensus(uf, alts, False, 2)
-    n3_c, _ = _directional_consensus(uf, alts, True, 2)
-    n3_d, _ = _directional_consensus(ub, alts, False, 2)
+    n2_fn, _ = _directional_consensus(ub, alts, True, min_fn_agreement)
+    n2_fp, _ = _directional_consensus(uf, alts, False, min_fp_agreement)
+    n3_c, _ = _directional_consensus(uf, alts, True, min_fn_agreement)
+    n3_d, _ = _directional_consensus(ub, alts, False, min_fp_agreement)
     n1_fn = n1_fp = np.zeros_like(current_fg)
     if n1_u0 is not None:
         u0 = np.asarray(n1_u0, dtype=bool)
-        n1_fn, _ = _directional_consensus(u0 & ~current_fg, alts, True, 2)
-        n1_fp, _ = _directional_consensus(u0 & current_fg, alts, False, 2)
+        n1_fn, _ = _directional_consensus(u0 & ~current_fg, alts, True, min_fn_agreement)
+        n1_fp, _ = _directional_consensus(u0 & current_fg, alts, False, min_fp_agreement)
         if np.any((n1_fn | n1_fp) & ~u0):
             raise AssertionError("N1 candidate escaped historical U0")
         if r0 is not None and np.any((n1_fn | n1_fp) & np.asarray(r0, dtype=bool)):
@@ -213,6 +215,7 @@ def compute_refreshed_patch_losses(
     method, probability, teacher_target, reliable, low_fg, low_bg,
     high_valid, threshold, high_bce_weight, high_dice_weight,
     low_loss_weight=1.0, fn_loss_weight=1.0, fp_loss_weight=1.0,
+    high_foreground_weight=1.0, high_background_focus=None, high_background_boost=0.0,
 ):
     """Shared N1--N4 patch loss path, exercised by both training and tests."""
     from cue_sfda.engine.p3a_stage2 import _directional_soft_bce
@@ -224,9 +227,18 @@ def compute_refreshed_patch_losses(
     use_low = mode in {"low", "high+low"}
     zero = probability.sum() * 0.0
     if use_high:
-        high_bce = balanced_masked_binary_cross_entropy(
-            probability, teacher_target, reliable.float(), threshold=float(threshold)
-        )
+        if float(high_foreground_weight) == 1.0:
+            high_bce = balanced_masked_binary_cross_entropy(
+                probability, teacher_target, reliable.float(), threshold=float(threshold)
+            )
+        else:
+            from cue_sfda.engine.liver_n1_protected import protected_high_bce_probability
+            high_bce = protected_high_bce_probability(
+                probability, teacher_target, reliable.float(),
+                foreground_weight=float(high_foreground_weight), threshold=float(threshold),
+                background_focus=high_background_focus,
+                background_boost=float(high_background_boost),
+            )
         high_dice = masked_soft_dice_loss(probability, teacher_target, reliable.float())
     else:
         high_bce = high_dice = zero

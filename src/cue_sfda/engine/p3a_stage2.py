@@ -416,7 +416,8 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             raise ValueError(
                 "p3a_stage2.low_supervision_direction must be both, fp_only, or fn_only"
             )
-        if self.stage2_method != "S1" and self.low_supervision_direction != "both":
+        protected = config.get("liver_n1_protected", {})
+        if self.stage2_method != "S1" and not (self.stage2_method == "N1" and protected.get("enabled", False)) and self.low_supervision_direction != "both":
             raise ValueError("Directional ablation is only supported for S1")
         self.refreshed = self.stage2_method in REFRESHED_METHODS
         if self.refreshed:
@@ -440,6 +441,12 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             int(config["experiment"]["seed"]) + 2_000_300
         )
         self.amp_overflows = 0
+        self.protected_settings = protected if bool(protected.get("enabled", False)) else {}
+        if any(float(self.protected_settings.get(key, {}).get("weight", 0.0)) > 0 for key in ("volume", "reliable_background", "spatial")):
+            from cue_sfda.engine.liver_n1_protected import ProtectedSourceCache
+            self.protected_source = ProtectedSourceCache(
+                protected["map_dir"], config["otsu_self_training"]["source_probability_dir"], train_cases
+            )
         if self.stage2_method == "S4":
             alternate_embeddings = getattr(runtime, "stage2_prompt_embeddings", None)
             if not isinstance(alternate_embeddings, dict) or any(
@@ -546,6 +553,8 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
                     fn_key, fp_key = ("n4_fn", "n4_fp") if self.stage2_method == "N4" else ("n2_fn", "n2_fp")
                 low_fg = self.refreshed_cache.patch(fn_key, case, slicer, self.device).bool()
                 low_bg = self.refreshed_cache.patch(fp_key, case, slicer, self.device).bool()
+                if self.stage2_method == "N1" and self.protected_settings:
+                    low_fg, low_bg = self._directional_s1_masks(low_fg, low_bg)
                 low_valid = bool((low_fg | low_bg).any())
                 high_valid = raw_fg >= minimum and reliable_fg >= minimum
                 patch_mode = refreshed_patch_mode(self.stage2_method, high_valid, low_valid)
@@ -567,15 +576,53 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
                 with self._autocast():
                     student_logits = self.model(student_view.image, self.embedding)
                 student_probability = student_view.align(torch.sigmoid(student_logits.float()))
+                background_cfg = self.protected_settings.get("reliable_background", {})
+                background_focus = None
+                if self.protected_settings and float(background_cfg.get("weight", 0.0)) > 0 and high_valid:
+                    background_focus = (
+                        self.protected_source.reliable_background_patch(case, slicer, self.device)
+                        & reliable.bool()
+                        & (target < threshold)
+                    )
                 losses = compute_refreshed_patch_losses(
                     self.stage2_method, student_probability, target, reliable,
                     low_fg, low_bg, high_valid, threshold, bce_weight, dice_weight,
                     low_loss_weight=float(self.config["p3a_stage2"].get("low_loss_weight", 1.0)),
                     fn_loss_weight=float(self.config["p3a_stage2"].get("fn_loss_weight", 1.0)),
                     fp_loss_weight=float(self.config["p3a_stage2"].get("fp_loss_weight", 1.0)),
+                    high_foreground_weight=(float(self.config["train"].get("high_foreground_weight", 1.0)) if self.protected_settings else 1.0),
+                    high_background_focus=background_focus,
+                    high_background_boost=float(background_cfg.get("weight", 0.0)),
                 )
                 high_bce, high_dice = losses["bce_high"], losses["dice_high"]
                 high_loss, low_loss, total_loss = losses["loss_high"], losses["loss_low"], losses["loss_total"]
+                if self.protected_settings:
+                    from cue_sfda.engine.liver_n1_protected import (
+                        outside_source_loss, patch_foreground_volume_loss, reliable_background_loss,
+                    )
+                    aligned_logits = student_view.align(student_logits.float())
+                    volume_cfg = self.protected_settings.get("volume", {})
+                    if float(volume_cfg.get("weight", 0.0)) > 0:
+                        source_patch = self.protected_source.original_patch(case, slicer, self.device)
+                        valid_patch = self.protected_source.valid_patch(case, slicer, self.device)
+                        volume_loss, _, active = patch_foreground_volume_loss(
+                            aligned_logits, source_patch,
+                            margin=float(volume_cfg.get("margin", 0.15)),
+                            minimum_source_voxels=int(volume_cfg.get("minimum_source_voxels", 64)),
+                            valid_region=valid_patch,
+                        )
+                        if active:
+                            total_loss = total_loss + float(volume_cfg["weight"]) * volume_loss
+                    spatial_cfg = self.protected_settings.get("spatial", {})
+                    if float(spatial_cfg.get("weight", 0.0)) > 0:
+                        source_patch = self.protected_source.original_patch(case, slicer, self.device)
+                        if int((source_patch >= 0.5).sum().item()) >= int(spatial_cfg.get("minimum_source_voxels", 64)):
+                            allowed = self.protected_source.dilation_patch(
+                                case, slicer, self.device, float(spatial_cfg["radius_mm"])
+                            )
+                            valid = self.protected_source.valid_patch(case, slicer, self.device)
+                            spatial_loss, _ = outside_source_loss(aligned_logits, allowed, valid)
+                            total_loss = total_loss + float(spatial_cfg["weight"]) * spatial_loss
                 if not torch.isfinite(total_loss):
                     raise FloatingPointError(f"Non-finite {self.stage2_method} loss at {case.name} patch {patch_index}")
                 self.scaler.scale(total_loss).backward()

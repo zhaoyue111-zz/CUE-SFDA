@@ -36,7 +36,22 @@ def main():
  if cm.get('views_contract',{}).get('prompt_order')!=list(c['liver_n1']['prompts']):raise ValueError('Candidate cache prompt order differs from Liver contract')
  route={r['case_id']:r['assigned_branch'] for r in csv.DictReader(Path(c['p3a_stage2']['fixed_partition_csv']).open())}
  if len(route)!=101 or set(route)!={x.name for x in train}:raise ValueError('High/Low evaluation partition does not match Train101')
- config_payload={k:v for k,v in c.items() if not k.startswith('_')};config_payload['experiment']=dict(config_payload['experiment']);config_payload['experiment']['gpu_id']=None;contract={'task':'liver-n1-search','stage':'stage2','method':'N1','base_checkpoint':str(base),'base_checkpoint_sha256':sha256_file(base),'start_iteration':start,'max_new_iterations':a.max_new_iterations,'candidate_fingerprint':cm['fingerprint'],'views_contract':cm['views_contract'],'config':config_payload,'gt_role':'evaluation_and_checkpoint_selection_only'}
+ protected=c.get('liver_n1_protected',{});protected_enabled=bool(protected.get('enabled',False))
+ training_cases=train;validation_names=[];selection_group='test'
+ partition_sha256=''
+ if protected_enabled:
+  from cue_sfda.engine.liver_n1_protected import split_train_validation
+  partition=Path(protected.get('partition_csv',c['p3a_stage2']['fixed_partition_csv']))
+  if not partition.is_absolute():partition=(ROOT/partition).resolve()
+  protected['partition_csv']=str(partition)
+  partition_sha256=hashlib.sha256(partition.read_bytes()).hexdigest();protected['partition_sha256']=partition_sha256
+  if protected.get('map_dir'):
+   mp=Path(protected['map_dir']);protected['map_dir']=str((ROOT/mp).resolve() if not mp.is_absolute() else mp.resolve())
+  training_cases,validation_cases,validation_names=split_train_validation(
+   train,partition,seed=int(c['experiment']['seed']),
+   validation_high=int(protected.get('validation_high',12)),validation_low=int(protected.get('validation_low',8)))
+  selection_group='validation'
+ config_payload={k:v for k,v in c.items() if not k.startswith('_')};config_payload['experiment']=dict(config_payload['experiment']);config_payload['experiment']['gpu_id']=None;contract={'task':'liver-n1-search','stage':'protected_stage2' if protected_enabled else 'stage2','method':'N1','base_checkpoint':str(base),'base_checkpoint_sha256':sha256_file(base),'start_iteration':start,'max_new_iterations':a.max_new_iterations,'candidate_fingerprint':cm['fingerprint'],'views_contract':cm['views_contract'],'validation_partition_sha256':partition_sha256,'validation_case_ids':validation_names,'model_selection_set':selection_group,'config':config_payload,'gt_role':'offline_evaluation_and_internal_validation_checkpoint_selection' if protected_enabled else 'evaluation_and_checkpoint_selection_only'}
  cp=out/'experiment_contract.json'
  if cp.exists() and json.loads(cp.read_text())!=contract:raise ValueError('Existing Stage2 experiment contract differs; refusing resume')
  if not cp.exists() and any((out/'checkpoints').glob('iteration_*.pt')):raise ValueError('Checkpoint exists without experiment contract')
@@ -44,7 +59,7 @@ def main():
  cp.write_text(json.dumps(contract,indent=2,sort_keys=True,default=str)+'\n')
  (out/'resolved_config.json').write_text(json.dumps({k:v for k,v in c.items() if not k.startswith('_')},indent=2,sort_keys=True,default=str)+'\n')
  torch.cuda.set_device(a.gpu_id);seed_everything(int(c['experiment']['seed']));logger=configure_logging(out);runtime=build_runtime(c,out/'prompt_cache')
- experiment=P3aStage2Experiment(c,runtime,train,logger,'N1',out,c['p3a_stage2']['refreshed_candidate_dir'])
+ experiment=P3aStage2Experiment(c,runtime,training_cases,logger,'N1',out,c['p3a_stage2']['refreshed_candidate_dir'])
  def set_search_lr():
   lr=float(c['train']['learning_rate'])
   for group in experiment.optimizer.param_groups:group['lr']=lr
@@ -69,12 +84,16 @@ def main():
   if observed-expected:raise ValueError('Unexpected Stage2 evaluation node in resume CSV')
   for node in sorted(expected-{current}):
    node_cases=[r for r in case_rows if int(r['iteration'])==node];node_groups={r.get('group') for r in summary_rows if int(r['iteration'])==node}
-   if node not in observed or len(node_cases)!=145 or len({r.get('case_id') for r in node_cases})!=145 or not {'train','test','all'}.issubset(node_groups):raise ValueError(f'Earlier Stage2 evaluation node {node} is missing or incomplete')
-  eval_complete=(current in observed and len([r for r in case_rows if int(r['iteration'])==current])==145 and {'train','test','all'}.issubset({r.get('group') for r in summary_rows if int(r['iteration'])==current}))
+   required={'train','test','all'}|({selection_group} if protected_enabled else set())
+   if node not in observed or len(node_cases)!=145 or len({r.get('case_id') for r in node_cases})!=145 or not required.issubset(node_groups):raise ValueError(f'Earlier Stage2 evaluation node {node} is missing or incomplete')
+  required={'train','test','all'}|({selection_group} if protected_enabled else set())
+  eval_complete=(current in observed and len([r for r in case_rows if int(r['iteration'])==current])==145 and required.issubset({r.get('group') for r in summary_rows if int(r['iteration'])==current}))
  else:
   current=_restore_checkpoint(experiment,base);set_search_lr();train_rows=[];summary_rows=[];case_rows=[];eval_complete=False
   experiment.save_stage2_checkpoint(checkpoint_dir/f'iteration_{current:06d}.pt',current,{'stage2_method':'N1','base_checkpoint_sha256':sha256_file(base),'candidate_cache_fingerprint':cm['fingerprint']})
  all_cases=train+test;groups={x.name:{route[x.name],'train','all'} for x in train};groups.update({x.name:{'test','all'} for x in test})
+ for case in train:
+  if case.name in validation_names:groups[case.name].add('validation')
  def eval_node(node):
   nonlocal summary_rows,case_rows
   ed=out/'evaluations'/f'iteration_{node:06d}'/'student';evaluate(c,runtime,all_cases,c['p3a_stage2']['gt_path'],ed,logger,save_predictions=False)
@@ -82,16 +101,16 @@ def main():
   summary_rows=[r for r in summary_rows if int(r['iteration'])!=node]+new_s;case_rows=[r for r in case_rows if int(r['iteration'])!=node]+new_c
   _write_csv(out/'metrics_summary.csv',summary_rows);_write_csv(out/'metrics_per_case.csv',case_rows)
  if not eval_complete:eval_node(current)
- def score(node):return float(next(r['mean_dice'] for r in summary_rows if int(r['iteration'])==node and r.get('group')=='test' and r.get('model')=='student'))
- prior=[(int(r['iteration']),float(r['mean_dice'])) for r in summary_rows if r.get('group')=='test' and r.get('model')=='student']
+ def score(node):return float(next(r['mean_dice'] for r in summary_rows if int(r['iteration'])==node and r.get('group')==selection_group and r.get('model')=='student'))
+ prior=[(int(r['iteration']),float(r['mean_dice'])) for r in summary_rows if r.get('group')==selection_group and r.get('model')=='student']
  best_node,best_dice=max(prior,key=lambda x:x[1]);best_ckpt=checkpoint_dir/'best.pt'
  if best_ckpt.exists():
   best_payload=torch.load(best_ckpt,map_location='cpu',weights_only=False)
-  if int(best_payload.get('iteration',-1))!=best_node:raise ValueError('Stage2 best checkpoint iteration differs from Test44 curve selection')
+  if int(best_payload.get('iteration',-1))!=best_node:raise ValueError('Stage2 best checkpoint iteration differs from selected validation curve')
   best_extra=best_payload.get('extra',{})
   if best_extra.get('base_checkpoint_sha256')!=sha256_file(base) or best_extra.get('candidate_cache_fingerprint')!=cm['fingerprint']:raise ValueError('Stage2 best checkpoint contract mismatch')
  elif best_node==current:
-  experiment.save_stage2_checkpoint(best_ckpt,best_node,{'stage2_method':'N1','best_test_dice':best_dice,'base_checkpoint_sha256':sha256_file(base),'candidate_cache_fingerprint':cm['fingerprint']})
+  experiment.save_stage2_checkpoint(best_ckpt,best_node,{'stage2_method':'N1',f'best_{selection_group}_dice':best_dice,'base_checkpoint_sha256':sha256_file(base),'candidate_cache_fingerprint':cm['fingerprint']})
  else:
   prior_best=checkpoint_dir/f'iteration_{best_node:06d}.pt'
   if not prior_best.is_file():raise FileNotFoundError(f'Missing checkpoint for prior best evaluation node {best_node}')
@@ -102,21 +121,21 @@ def main():
   if node==best_node:stale=0
   elif node>best_node:stale+=1
  stop='max_iterations';experiment.model.train()
- if patience and stale>=patience:stop='test_dice_patience';steps=range(0)
+ if patience and stale>=patience:stop=f'{selection_group}_dice_patience';steps=range(0)
  else:steps=range(current-start+1,a.max_new_iterations+1)
  for step in steps:
-  ix=int(torch.randint(len(train),(1,),generator=experiment.generator).item());jx=int(torch.randint(len(train),(1,),generator=experiment.generator).item())
-  metrics=experiment.train_iteration(train[ix],train[jx]);global_it=start+step;train_rows.append({'iteration':global_it,**metrics})
+  ix=int(torch.randint(len(training_cases),(1,),generator=experiment.generator).item());jx=int(torch.randint(len(training_cases),(1,),generator=experiment.generator).item())
+  metrics=experiment.train_iteration(training_cases[ix],training_cases[jx]);global_it=start+step;train_rows.append({'iteration':global_it,**metrics})
   if step%30==0 or step==a.max_new_iterations:
    _write_csv(out/'training_curve.csv',train_rows);experiment.save_stage2_checkpoint(checkpoint_dir/f'iteration_{global_it:06d}.pt',global_it,{'stage2_method':'N1','base_checkpoint_sha256':sha256_file(base),'candidate_cache_fingerprint':cm['fingerprint']});eval_node(global_it)
    value=score(global_it)
    if value>best_dice:
-    best_dice,best_node,stale=value,global_it,0;experiment.save_stage2_checkpoint(best_ckpt,global_it,{'stage2_method':'N1','best_test_dice':value,'base_checkpoint_sha256':sha256_file(base),'candidate_cache_fingerprint':cm['fingerprint']})
+    best_dice,best_node,stale=value,global_it,0;experiment.save_stage2_checkpoint(best_ckpt,global_it,{'stage2_method':'N1',f'best_{selection_group}_dice':value,'base_checkpoint_sha256':sha256_file(base),'candidate_cache_fingerprint':cm['fingerprint']})
    else:stale+=1
-   if patience and stale>=patience:stop='test_dice_patience';break
+   if patience and stale>=patience:stop=f'{selection_group}_dice_patience';break
   if global_it%int(c['train']['log_every'])==0:logger.info('Stage2 N1 iteration=%d loss=%.6f low=%.6f candidates=%d',global_it,metrics['loss'],metrics['loss_low'],metrics['low_patch_voxels'])
  final_it=int(train_rows[-1]['iteration']) if train_rows else current
  experiment.save_stage2_checkpoint(checkpoint_dir/'last.pt',final_it,{'stage2_method':'N1','base_checkpoint_sha256':sha256_file(base),'candidate_cache_fingerprint':cm['fingerprint']})
- save_json({'method':'N1','start_iteration':start,'final_iteration':final_it,'best_iteration':best_node,'best_test_dice':best_dice,'early_stop_reason':stop,'best_checkpoint':str(best_ckpt),'last_checkpoint':str(checkpoint_dir/'last.pt'),'successful_optimizer_steps':experiment.successful_steps,'ema_updates':experiment.teacher.update_count,'amp_overflow_skips':experiment.amp_overflows,'low_loss_weight':c['p3a_stage2'].get('low_loss_weight',1.0),'fn_loss_weight':c['p3a_stage2'].get('fn_loss_weight',1.0),'fp_loss_weight':c['p3a_stage2'].get('fp_loss_weight',1.0),'gt_used_for_training_decisions':False},out/'training_summary.json')
+ save_json({'method':'N1','start_iteration':start,'final_iteration':final_it,'best_iteration':best_node,f'best_{selection_group}_dice':best_dice,'model_selection_set':'Train101 internal validation' if protected_enabled else 'Test44','validation_case_ids':validation_names,'early_stop_reason':stop,'best_checkpoint':str(best_ckpt),'last_checkpoint':str(checkpoint_dir/'last.pt'),'successful_optimizer_steps':experiment.successful_steps,'ema_updates':experiment.teacher.update_count,'amp_overflow_skips':experiment.amp_overflows,'low_loss_weight':c['p3a_stage2'].get('low_loss_weight',1.0),'fn_loss_weight':c['p3a_stage2'].get('fn_loss_weight',1.0),'fp_loss_weight':c['p3a_stage2'].get('fp_loss_weight',1.0),'gt_used_for_training_decisions':False},out/'training_summary.json')
  logger.info('Liver Stage2 N1 complete; best iteration=%d Dice=%.6f',best_node,best_dice)
 if __name__=='__main__':main()

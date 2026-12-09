@@ -425,6 +425,12 @@ class OtsuEMASelfTrainingExperiment(EMASelfTrainingExperiment):
         student_probability_max = float("-inf")
         student_logit_min = float("inf")
         student_logit_max = float("-inf")
+        protected_volume_sum = 0.0
+        protected_volume_ratio_sum = 0.0
+        protected_volume_patches = 0
+        protected_background_voxels = 0
+        protected_spatial_voxels = 0
+        protected_spatial_loss_sum = 0.0
         removed_background_voxels = 0
         positive_candidate_voxels = 0
         background_only_dice_patches = 0
@@ -550,14 +556,76 @@ class OtsuEMASelfTrainingExperiment(EMASelfTrainingExperiment):
                     logits=aligned_student_logits,
                 )
             else:
-                bce = p3a_high_bce(
-                    aligned_student_logits, target, weight, threshold,
-                    balanced=bool(self.config["train"].get("balance_high_bce", True)),
-                )
+                protected = self.config.get("liver_n1_protected", {})
+                if bool(protected.get("enabled", False)):
+                    from cue_sfda.engine.liver_n1_protected import (
+                        outside_source_loss, patch_foreground_volume_loss,
+                        protected_high_bce, reliable_background_loss,
+                    )
+                    bg_cfg = protected.get("reliable_background", {})
+                    background_focus = None
+                    if float(bg_cfg.get("weight", 0.0)) > 0:
+                        background_focus = (
+                            self.protected_source.reliable_background_patch(case, slicer, self.device)
+                            & (weight > 0)
+                            & (target < threshold)
+                        )
+                        protected_background_voxels += int(background_focus.sum().item())
+                    bce = protected_high_bce(
+                        aligned_student_logits, target, weight,
+                        foreground_weight=float(self.config["train"].get("high_foreground_weight", 1.0)),
+                        threshold=threshold,
+                        balanced=bool(self.config["train"].get("balance_high_bce", True)),
+                        background_focus=background_focus,
+                        background_boost=float(bg_cfg.get("weight", 0.0)),
+                    )
+                else:
+                    bce = p3a_high_bce(
+                        aligned_student_logits, target, weight, threshold,
+                        balanced=bool(self.config["train"].get("balance_high_bce", True)),
+                    )
             dice = masked_soft_dice_loss(student_probability, target, weight)
             # In M5, weight excludes C, so background-only Dice never treats
             # unknown candidate voxels as negatives or conflicts with their hinge.
             loss = bce_weight * bce + dice_weight * dice
+            protected = self.config.get("liver_n1_protected", {})
+            if bool(protected.get("enabled", False)):
+                from cue_sfda.engine.liver_n1_protected import (
+                    outside_source_loss, patch_foreground_volume_loss,
+                    reliable_background_loss,
+                )
+                source_patch = None
+                volume_cfg = protected.get("volume", {})
+                if float(volume_cfg.get("weight", 0.0)) > 0:
+                    source_patch = self.protected_source.original_patch(case, slicer, self.device)
+                    valid_patch = self.protected_source.valid_patch(case, slicer, self.device)
+                    volume_loss, ratio, active = patch_foreground_volume_loss(
+                        aligned_student_logits, source_patch,
+                        margin=float(volume_cfg.get("margin", 0.15)),
+                        minimum_source_voxels=int(volume_cfg.get("minimum_source_voxels", 64)),
+                        valid_region=valid_patch,
+                    )
+                    if active:
+                        loss = loss + float(volume_cfg["weight"]) * volume_loss
+                        protected_volume_sum += float(volume_loss.detach())
+                        protected_volume_ratio_sum += ratio
+                        protected_volume_patches += 1
+                spatial_cfg = protected.get("spatial", {})
+                if float(spatial_cfg.get("weight", 0.0)) > 0:
+                    if source_patch is None:
+                        source_patch = self.protected_source.original_patch(case, slicer, self.device)
+                    if int((source_patch >= 0.5).sum().item()) >= int(spatial_cfg.get("minimum_source_voxels", 64)):
+                        allowed = self.protected_source.dilation_patch(
+                            case, slicer, self.device, float(spatial_cfg["radius_mm"])
+                        )
+                        valid = self.protected_source.valid_patch(case, slicer, self.device)
+                        spatial_loss, spatial_voxels = outside_source_loss(
+                            aligned_student_logits, allowed, valid
+                        )
+                        if spatial_voxels:
+                            loss = loss + float(spatial_cfg["weight"]) * spatial_loss
+                            protected_spatial_loss_sum += float(spatial_loss.detach())
+                            protected_spatial_voxels += spatial_voxels
             if not torch.isfinite(loss):
                 raise FloatingPointError(
                     f"Non-finite {self.variant} loss for {case.name} patch {patch_index}"
@@ -608,6 +676,12 @@ class OtsuEMASelfTrainingExperiment(EMASelfTrainingExperiment):
             "loss": loss_sum / denominator,
             "balanced_bce": bce_sum / denominator,
             "dice_loss": dice_sum / denominator,
+            "protected_volume_loss": protected_volume_sum / max(protected_volume_patches, 1),
+            "protected_volume_ratio": protected_volume_ratio_sum / max(protected_volume_patches, 1),
+            "protected_volume_patches": protected_volume_patches,
+            "protected_reliable_background_voxels": protected_background_voxels,
+            "protected_spatial_loss": protected_spatial_loss_sum / max(effective_patches, 1),
+            "protected_spatial_voxels": protected_spatial_voxels,
             "mean_reliability": reliability_sum / denominator,
             "student_probability_min": student_probability_min if np.isfinite(student_probability_min) else float("nan"),
             "student_probability_max": student_probability_max if np.isfinite(student_probability_max) else float("nan"),
@@ -716,6 +790,8 @@ def run_otsu_ema_self_training(
     if variant not in {"P3a", "P3b", "M0", "M1a", "M1b", "M2", "M3", "M4", "M5"}:
         raise ValueError("Unknown P3/foreground-recovery variant")
     liver_search = bool(config.get("liver_n1_search", {}).get("enabled", False))
+    protected_settings = config.get("liver_n1_protected", {})
+    protected_enabled = bool(protected_settings.get("enabled", False))
     if not liver_search and int(config["method"]["iterations"]) != 1000:
         raise ValueError("P3a/P3b require exactly 1000 iterations")
     if not liver_search and int(config["train"].get("early_stopping_patience", 0)) != 0:
@@ -785,12 +861,38 @@ def run_otsu_ema_self_training(
         train_cases,
         prompt_weight=0.6,
     )
+    training_cases = train_cases
+    validation_names: list[str] = []
+    selection_group = "test" if liver_search else None
+    if protected_enabled:
+        from cue_sfda.engine.liver_n1_protected import ProtectedSourceCache, split_train_validation
+        import hashlib
+
+        partition_path = Path(config["liver_n1_protected"]["partition_csv"]).expanduser().resolve()
+        training_cases, validation_cases, validation_names = split_train_validation(
+            train_cases,
+            partition_path,
+            seed=int(config["experiment"]["seed"]),
+            validation_high=int(protected_settings.get("validation_high", 12)),
+            validation_low=int(protected_settings.get("validation_low", 8)),
+        )
+        protected_settings["partition_sha256"] = hashlib.sha256(partition_path.read_bytes()).hexdigest()
+        selection_group = "validation"
+        if any(float(protected_settings.get(key, {}).get("weight", 0.0)) > 0 for key in ("volume", "reliable_background", "spatial")):
+            experiment_maps = protected_settings["map_dir"]
+        else:
+            experiment_maps = None
+    else:
+        experiment_maps = None
     all_cases = [*train_cases, *test_cases]
     if liver_search:
         groups = {
             **{case.name: {route[case.name], "train"} for case in train_cases},
             **{case.name: {"test"} for case in test_cases},
         }
+        for case in train_cases:
+            if case.name in validation_names:
+                groups[case.name].add("validation")
     else:
         raw_dice_bins = _source_dice_bucket(config, all_cases)
         groups = {
@@ -803,26 +905,47 @@ def run_otsu_ema_self_training(
     _write_csv(output_root / "evaluation_partition_train101.csv", route_rows)
     with (output_root / "resolved_config.json").open("w", encoding="utf-8") as handle:
         json.dump(config, handle, ensure_ascii=False, indent=2, default=str)
-    save_json(
-        {
+    experiment_contract = {
             "variant": variant,
             "mask_refresh": False,
             "threshold_gt_usage": False,
             "training_gt_usage": False,
-            "early_stopping": False,
-            "checkpoint_selection": "fixed schedule only",
-            "training_sampling": "uniform all 101 cases",
-            "evaluation_groups_only": {"high": 59, "low": 42, "test": 44, "all": 145},
-        },
-        output_root / "experiment_contract.json",
-    )
+            "early_stopping": bool(liver_search and int(config["train"].get("early_stopping_patience", 0)) > 0),
+            "checkpoint_selection": selection_group if liver_search else "fixed schedule only",
+            "training_sampling": f"uniform {len(training_cases)} Train101 fitting cases; validation cases held out" if protected_enabled else "uniform all 101 cases",
+            "evaluation_groups_only": {"high": 59, "low": 42, "test": 44, "validation": len(validation_names), "all": 145},
+            "model_selection_set": selection_group,
+            "validation_case_ids": validation_names,
+            "validation_partition_sha256": protected_settings.get("partition_sha256", ""),
+            "protection_enabled": protected_enabled,
+        }
+    experiment_contract_path = output_root / "experiment_contract.json"
+    if protected_enabled and experiment_contract_path.is_file():
+        old_contract = json.loads(experiment_contract_path.read_text())
+        if old_contract != experiment_contract:
+            stable_keys = (
+                "variant", "threshold_gt_usage", "training_gt_usage",
+                "model_selection_set", "validation_case_ids", "protection_enabled",
+            )
+            if any(old_contract.get(key) != experiment_contract.get(key) for key in stable_keys):
+                raise ValueError("Protected P3a resume contract changed (including internal validation split)")
+            old_partition_hash = old_contract.get("validation_partition_sha256", "")
+            if old_partition_hash and old_partition_hash != experiment_contract["validation_partition_sha256"]:
+                raise ValueError("Protected P3a validation partition content changed")
+    save_json(experiment_contract, experiment_contract_path)
 
-    experiment = OtsuEMASelfTrainingExperiment(config, runtime, train_cases, logger)
+    experiment = OtsuEMASelfTrainingExperiment(config, runtime, training_cases, logger)
     experiment.variant = variant
     experiment.pe = (
         FixedRecoverySupervision(mask_dir, train_cases)
         if recovery_mode else FixedOtsuReliability(mask_dir, train_cases)
     )
+    if protected_enabled and experiment_maps is not None:
+        experiment.protected_source = ProtectedSourceCache(
+            experiment_maps,
+            config["otsu_self_training"]["source_probability_dir"],
+            train_cases,
+        )
     if variant == "M4":
         from cue_sfda.modeling.voxtell import load_prompt_embedding
 
@@ -934,7 +1057,7 @@ def run_otsu_ema_self_training(
         }
         node_summary = [row for row in summary_rows if int(row.get("iteration", -1)) == iteration]
         roles_complete = all(
-            {"train", "test", "all"}.issubset(
+            {"train", "test", "all", *([selection_group] if selection_group else [])}.issubset(
                 {row.get("group") for row in node_summary if row.get("model") == role}
             )
             for role in ("student", "teacher")
@@ -965,7 +1088,7 @@ def run_otsu_ema_self_training(
         prior_scores = [
             (int(row["iteration"]), float(row["mean_dice"]))
             for row in summary_rows
-            if row.get("model") == "student" and row.get("group") == "test"
+            if row.get("model") == "student" and row.get("group") == selection_group
         ]
         if prior_scores:
             best_iteration, best_score = max(prior_scores, key=lambda item: item[1])
@@ -977,7 +1100,7 @@ def run_otsu_ema_self_training(
                 else:
                     stale_evaluations += 1
         else:
-            base_rows = [row for row in summary_rows if row.get("model") == "student" and row.get("group") == "test"]
+            base_rows = [row for row in summary_rows if row.get("model") == "student" and row.get("group") == selection_group]
             if base_rows:
                 best_score = float(base_rows[-1]["mean_dice"])
         best_path = checkpoint_dir / "best.pt"
@@ -986,23 +1109,23 @@ def run_otsu_ema_self_training(
             import shutil
             shutil.copy2(best_node_path, best_path)
     if liver_search and start_iteration == 0:
-        initial = [row for row in summary_rows if int(row["iteration"]) == 0 and row.get("model") == "student" and row.get("group") == "test"]
+        initial = [row for row in summary_rows if int(row["iteration"]) == 0 and row.get("model") == "student" and row.get("group") == selection_group]
         if initial:
             best_score = float(initial[0]["mean_dice"])
-            experiment.save_checkpoint(checkpoint_dir / "best.pt", 0, {"best_test_dice": best_score})
+            experiment.save_checkpoint(checkpoint_dir / "best.pt", 0, {f"best_{selection_group}_dice": best_score})
     stop_reason = "max_iterations"
     for iteration in range(start_iteration + 1, total_iterations + 1):
         if liver_search and patience > 0 and stale_evaluations >= patience:
             stop_reason = "test_dice_patience"
             break
         case_index = int(
-            torch.randint(len(train_cases), (1,), generator=experiment.generator).item()
+            torch.randint(len(training_cases), (1,), generator=experiment.generator).item()
         )
         partner_index = int(
-            torch.randint(len(train_cases), (1,), generator=experiment.generator).item()
+            torch.randint(len(training_cases), (1,), generator=experiment.generator).item()
         )
         metrics = experiment.train_iteration(
-            train_cases[case_index], train_cases[partner_index]
+            training_cases[case_index], training_cases[partner_index]
         )
         training_rows.append({"iteration": iteration, **metrics})
         if iteration == 1 or iteration % int(config["train"]["log_every"]) == 0:
@@ -1020,17 +1143,17 @@ def run_otsu_ema_self_training(
             )
             run_evaluation(iteration)
             if liver_search:
-                test_rows = [row for row in summary_rows if int(row["iteration"]) == iteration and row.get("model") == "student" and row.get("group") == "test"]
-                if test_rows:
-                    score = float(test_rows[-1]["mean_dice"])
+                selection_rows = [row for row in summary_rows if int(row["iteration"]) == iteration and row.get("model") == "student" and row.get("group") == selection_group]
+                if selection_rows:
+                    score = float(selection_rows[-1]["mean_dice"])
                     if score > best_score:
                         best_score, best_iteration, stale_evaluations = score, iteration, 0
-                        experiment.save_checkpoint(checkpoint_dir / "best.pt", iteration, {"best_test_dice": score})
+                        experiment.save_checkpoint(checkpoint_dir / "best.pt", iteration, {f"best_{selection_group}_dice": score})
                     else:
                         stale_evaluations += 1
                     if patience > 0 and stale_evaluations >= patience:
-                        stop_reason = "test_dice_patience"
-                        logger.info("Early stopping at iteration=%d after %d evaluations without improvement", iteration, patience)
+                        stop_reason = f"{selection_group}_dice_patience"
+                        logger.info("Early stopping at iteration=%d after %d %s evaluations without improvement", iteration, patience, selection_group)
                         break
 
     _write_csv(output_root / "training_curve.csv", training_rows)
@@ -1043,14 +1166,13 @@ def run_otsu_ema_self_training(
         "variant": variant,
         "final_iteration": final_iteration,
         "best_iteration": best_iteration if liver_search else None,
-        "best_test_dice": best_score if liver_search else None,
+        f"best_{selection_group}_dice": best_score if liver_search else None,
         "best_checkpoint": str(checkpoint_dir / "best.pt") if liver_search else None,
-        "model_selection_set": "Test44" if liver_search else None,
+        "model_selection_set": "Train101 internal validation" if protected_enabled else ("Test44" if liver_search else None),
         "early_stop_reason": stop_reason,
         "successful_optimizer_steps": experiment.successful_steps,
         "ema_update_count": experiment.teacher.update_count,
         "last_checkpoint": str(last_checkpoint),
-        "best_checkpoint": None,
     }
     save_json(report, output_root / "training_summary.json")
     return report

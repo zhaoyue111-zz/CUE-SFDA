@@ -11,7 +11,7 @@ from cue_sfda.engine.p3a_refreshed_supervision import build_n_candidates, n3_sup
 from cue_sfda.engine.ema_self_training import _write_csv
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument("--config",type=Path,default=ROOT/"configs/p3a_stage2_s1.yaml"); ap.add_argument("--views",type=Path,default=ROOT/"analysis/p3a_refreshed_views"); ap.add_argument("--legacy",type=Path); ap.add_argument("--source-mask-dir",type=Path); ap.add_argument("--output",type=Path,default=ROOT/"analysis/p3a_refreshed_candidates"); args=ap.parse_args()
+    ap=argparse.ArgumentParser(); ap.add_argument("--config",type=Path,default=ROOT/"configs/p3a_stage2_s1.yaml"); ap.add_argument("--views",type=Path,default=ROOT/"analysis/p3a_refreshed_views"); ap.add_argument("--legacy",type=Path); ap.add_argument("--source-mask-dir",type=Path); ap.add_argument("--output",type=Path,default=ROOT/"analysis/p3a_refreshed_candidates"); ap.add_argument("--min-fn-agreement",type=int,choices=(2,3),default=2); args=ap.parse_args()
     import yaml
     cfg=yaml.safe_load(args.config.read_text()); train,_=load_split(cfg["data"]["image_dir"],cfg["data"]["split_json"]); train=sorted(train,key=lambda x:x.name)
     if len(train)!=101: raise ValueError(f"Expected fixed Train101 split, found {len(train)} cases")
@@ -46,7 +46,7 @@ def main():
         u0 &= valid
         if np.any(r0 & u0) or not np.all((r0 | u0) == valid):
             raise ValueError(f"Liver source R0/U0 do not partition valid ROI: {cid}")
-        cands=build_n_candidates(p,prompts,regions,n1_u0=u0,r0=r0)
+        cands=build_n_candidates(p,prompts,regions,n1_u0=u0,r0=r0,min_fn_agreement=args.min_fn_agreement)
         arrays={k:np.zeros(shape,dtype=bool) for k in cands}
         for key,val in cands.items(): arrays[key][roi]=val
         # Explicit fixed high masks avoid train-time reconstruction or GT access.
@@ -58,7 +58,7 @@ def main():
         digest=hashlib.sha256()
         for key in sorted(arrays):digest.update(key.encode());digest.update(arrays[key].tobytes())
         per_key_hash={key:hashlib.sha256(value.tobytes()).hexdigest() for key,value in arrays.items()}
-        metadata={"case_id":case.name,"roi_slicer":meta["roi_slicer"],"padded_shape":list(shape),"roi_shape":meta["roi_shape"],"spacing":meta.get("spacing"),"views_contract":manifest["contract"],"candidate_schema":"p3a-refreshed-candidates-v1","candidate_algorithm":"historical-s1-consensus-otsu-v1","mask_sha256":digest.hexdigest(),"mask_sha256_by_key":per_key_hash,"gt_used":False,"candidates":{k:int(v.sum()) for k,v in cands.items()}}
+        metadata={"case_id":case.name,"roi_slicer":meta["roi_slicer"],"padded_shape":list(shape),"roi_shape":meta["roi_shape"],"spacing":meta.get("spacing"),"views_contract":manifest["contract"],"candidate_schema":"p3a-refreshed-candidates-v1","candidate_algorithm":"historical-s1-consensus-otsu-v1","min_fn_prompt_agreement":args.min_fn_agreement,"min_fp_prompt_agreement":2,"mask_sha256":digest.hexdigest(),"mask_sha256_by_key":per_key_hash,"gt_used":False,"candidates":{k:int(v.sum()) for k,v in cands.items()}}
         path=out/f"{cid}.npz"
         if path.exists():
             with np.load(path,allow_pickle=False) as z:
@@ -79,7 +79,7 @@ def main():
     case_fingerprints=[]
     for case in train:
         with np.load(out/f"{_case_id(case.name)}.npz",allow_pickle=False) as z: case_fingerprints.append(json.loads(str(z["metadata"].item()))["mask_sha256"])
-    payload={"schema":"p3a-refreshed-candidates-v1","expected_train_cases":len(train),"case_count":len(rows),"views_contract":manifest["contract"],"totals":totals,"fingerprint":fingerprint({"cases":case_fingerprints,"contract":manifest["contract"]}),"gt_used":False,"status":"complete"}
+    payload={"schema":"p3a-refreshed-candidates-v1","expected_train_cases":len(train),"case_count":len(rows),"views_contract":manifest["contract"],"min_fn_prompt_agreement":args.min_fn_agreement,"min_fp_prompt_agreement":2,"totals":totals,"fingerprint":fingerprint({"cases":case_fingerprints,"contract":manifest["contract"],"min_fn_prompt_agreement":args.min_fn_agreement}),"gt_used":False,"status":"complete"}
     manifest_path=out/"manifest.json"
     if manifest_path.exists() and json.loads(manifest_path.read_text())!=payload:raise ValueError("Existing candidate manifest differs; refusing silent cache replacement")
     selection_path=out/"candidate_selection.csv"

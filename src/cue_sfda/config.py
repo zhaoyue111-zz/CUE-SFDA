@@ -136,10 +136,20 @@ def validate_config(config: dict[str, Any]) -> None:
         raise ValueError("high_selection.robust_mad_multiplier cannot be negative")
     if int(config["train"].get("early_stopping_patience", 0)) < 0:
         raise ValueError("train.early_stopping_patience cannot be negative")
-    if float(config["train"].get("high_foreground_weight", 1.0)) < 1.0:
+    protected_liver = config.get("liver_n1_protected", {})
+    protected_enabled = bool(protected_liver.get("enabled", False))
+    if float(config["train"].get("high_foreground_weight", 1.0)) < 1.0 and not protected_enabled:
         raise ValueError("train.high_foreground_weight must be at least 1")
     if float(config["train"].get("low_foreground_weight", 1.0)) < 1.0:
         raise ValueError("train.low_foreground_weight must be at least 1")
+    if protected_enabled:
+        protection = protected_liver.get("volume", {})
+        if float(protection.get("margin", 0.15)) < 0 or float(protection.get("weight", 0.0)) < 0:
+            raise ValueError("liver_n1_protected.volume margin/weight must be non-negative")
+        if float(protected_liver.get("reliable_background", {}).get("weight", 0.0)) < 0:
+            raise ValueError("liver_n1_protected.reliable_background.weight must be non-negative")
+        if float(protected_liver.get("spatial", {}).get("weight", 0.0)) < 0:
+            raise ValueError("liver_n1_protected.spatial.weight must be non-negative")
     liver = config.get("liver_adaptation", {})
     liver_experiment = str(liver.get("experiment", "baseline"))
     if liver_experiment not in EXPERIMENTS:
