@@ -1,0 +1,40 @@
+{
+  "descriptive_best_image_AURC": {
+    "metric": "H_hard",
+    "variant": "Prompt-only",
+    "gating": "empty_aware",
+    "cases": 101,
+    "nonempty_cases": 81,
+    "spearman_all": 0.8629228658328244,
+    "pearson_all": 0.6424127986103272,
+    "spearman_nonempty": 0.8362721163341195,
+    "pearson_nonempty": 0.7458851243359553,
+    "AURC": 0.3853560254139865,
+    "failure_AUROC": 0.9427001569858712,
+    "failure_AUPRC": 0.9459977995219977,
+    "high59_mean_dice": 0.5615185103311214,
+    "low42_mean_dice": 0.024387310099679003,
+    "high59_empty": 0,
+    "high59_nonempty_dice_zero": 9,
+    "top10_mean_dice": 0.8515072335028047,
+    "top20_mean_dice": 0.7862039174606944,
+    "top40_mean_dice": 0.701826357485418,
+    "top59_mean_dice": 0.5615185103311214,
+    "lt_0.1_high_rate": 0.22448979591836735,
+    "0.1_0.5_high_rate": 0.6666666666666666,
+    "gt_0.5_high_rate": 1.0
+  },
+  "descriptive_best_union_AUROC": {
+    "metric": "H_classaware",
+    "variant": "Prompt-only",
+    "region": "Multi_view_union",
+    "target": "Error",
+    "cases": 101,
+    "AUROC_valid_cases": 86,
+    "AUPRC_valid_cases": 87,
+    "case_macro_AUROC": 0.7725399708002141,
+    "case_macro_AUPRC": 0.6428422590279759,
+    "mean_uncertainty": 0.06291865881370744,
+    "mean_positive_voxels": 1271.950495049505
+  }
+}

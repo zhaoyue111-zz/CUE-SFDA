@@ -1,0 +1,2 @@
+reference,candidate,resamples,delta_spearman,delta_spearman_ci_low,delta_spearman_ci_high,delta_AURC,delta_AURC_ci_low,delta_AURC_ci_high
+H_fg/Equal/empty_aware,H_hard/Prompt-only/empty_aware,500,0.007762215305305742,-0.03327482726617057,0.045167617491657215,-0.010463090068212333,-0.022077153994910805,0.0020018814683758867

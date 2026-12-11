@@ -1,0 +1,10 @@
+{
+  "case_id": "0018290394",
+  "kernel_size": 5,
+  "seconds": 8.675724424887449,
+  "roi_voxels": 1167264,
+  "roi_shape": "[24, 193, 252]",
+  "spacing": "[9.0, 1.5625, 1.5625]",
+  "peak_gpu_bytes": 513454080,
+  "max_rss_kib": 1516668
+}

@@ -1,0 +1,59 @@
+source_probability_dir: analysis/hierarchical_uncertainty/stage1_image_level/probabilities
+base_stage1_config: configs/otsu_p3a_pe.yaml
+base_stage2_config: configs/p3a_stage2_n1.yaml
+training_contract:
+  stage1_max_iterations: 1000
+  stage1_early_stopping: true
+  stage2_from_stage1_best_checkpoint: true
+  regenerate_stage2_candidates: true
+  stage2_max_additional_iterations: 1000
+  stage2_early_stopping: true
+  all_non_uncertainty_settings_identical: true
+experiments:
+  T0:
+    metric: pe
+    cache_dir: analysis/hierarchical_cross_modal_dice/training_cache/T0_pe
+    kernel_size: 1
+    epsilon: 1.0e-6
+    lambda_image: 0.5
+    lambda_prompt: 0.5
+    lambda_cross: 0.0
+    confidence_beta: 0.0
+  T1:
+    metric: pointwise_classaware_dice
+    cache_dir: analysis/hierarchical_cross_modal_dice/training_cache/T1_pointwise_classaware
+    kernel_size: 1
+    epsilon: 1.0e-6
+    lambda_image: 0.2
+    lambda_prompt: 0.6
+    lambda_cross: 0.2
+    confidence_beta: 0.0
+  T2:
+    metric: local_symmetric_dice
+    cache_dir: analysis/hierarchical_cross_modal_dice/training_cache/T2_local3_symmetric
+    kernel_size: 3
+    epsilon: 1.0e-6
+    lambda_image: 0.0
+    lambda_prompt: 1.0
+    lambda_cross: 0.0
+    confidence_beta: 0.0
+  T3:
+    metric: pointwise_classaware_dice
+    cache_dir: analysis/hierarchical_cross_modal_dice/training_cache/T3_cross_classaware
+    kernel_size: 1
+    epsilon: 1.0e-6
+    lambda_image: 0.2
+    lambda_prompt: 0.4
+    lambda_cross: 0.4
+    confidence_beta: 0.0
+  T4:
+    metric: pointwise_classaware_dice
+    cache_dir: analysis/hierarchical_cross_modal_dice/training_cache/T4_hierarchical_optional
+    kernel_size: 1
+    epsilon: 1.0e-6
+    lambda_image: 0.2
+    lambda_prompt: 0.6
+    lambda_cross: 0.2
+    confidence_beta: 0.0
+    image_level_routing_enabled: false
+    note: Optional future ablation only; current P3a explicitly forbids image-level routing.
