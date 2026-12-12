@@ -268,6 +268,11 @@ if __name__ == "__main__":
     lock = (OUT / "suite.lock").open("w")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     write(OUT / "runner.pid", str(os.getpid()))
+    for path, title in [(LOG, "# Failures"), (SUMMARY / "BUGFIX_LOG.md", "# Repairs")]:
+        if not path.exists():
+            write(path, title + "\n")
+    if not STATE.exists():
+        write(STATE, dict(phase="preparing", pid=os.getpid()))
     try:
         prepare()
         schedule()

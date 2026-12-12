@@ -15,6 +15,7 @@ from cue_sfda.engine.ema_self_training import SharedBackboneEMATeacher
 from cue_sfda.engine.hierarchical_sampling import sample_primary_case
 from cue_sfda.method.augmentations import StrongViewGenerator
 from cue_sfda.modeling.voxtell import build_runtime
+from cue_sfda.modeling.lora import lora_disabled
 
 
 def runtime(cfg):
@@ -86,6 +87,7 @@ class Trainer:
         self.steps = self.shared_steps = self.correction_steps = 0
         self.scale = 256.0
         self.rows = []
+        self.initial_counts = {}
         self.params = dict(
             shared=sum(p.numel() for p in rt.shared),
             correction=sum(p.numel() for p in rt.correction),
@@ -118,6 +120,7 @@ class Trainer:
             fn_only=0,
             raw_fg=0,
             reliable_fg=0,
+            ema_reliable_fg=0,
             fn_seen=0,
             fp_seen=0,
             fn_used=0,
@@ -136,8 +139,29 @@ class Trainer:
             target = M.finite(raw[0, 0][patch].float()).sigmoid()
             fg = target >= 0.5
             nf, nfp = int(m["fn"].sum()), int(m["fp"].sum())
-            nr = int((fg & m["r"]).sum())
-            info["raw_fg"] += int(fg.sum())
+            info["ema_reliable_fg"] += int((fg & m["r"]).sum())
+            # Once EMA starts moving, recover the same initial gate for an
+            # unseen patch (also on resume) without loading any adapted state.
+            if (j, n) not in self.initial_counts:
+                gate_fg = fg
+                if self.teacher.update_count:
+                    rt.model.eval()
+                    with (
+                        lora_disabled(rt.model),
+                        torch.no_grad(),
+                        torch.autocast("cuda"),
+                    ):
+                        initial = rt.model(x, rt.embedding)
+                    rt.model.train()
+                    gate_fg = M.finite(initial[0, 0][patch].float()).sigmoid() >= 0.5
+                    del initial
+                self.initial_counts[j, n] = (
+                    int(gate_fg.sum()),
+                    int((gate_fg & m["r"]).sum()),
+                )
+            raw_count, nr = self.initial_counts[j, n]
+            assert raw_count >= nr
+            info["raw_fg"] += raw_count
             info["reliable_fg"] += nr
             info["fn_seen"] += nf
             info["fp_seen"] += nfp
@@ -246,6 +270,7 @@ class Trainer:
         torch.save(
             dict(
                 iteration=i,
+                initial_counts=self.initial_counts,
                 contract=sha(self.d / "experiment_contract.json"),
                 rows=self.rows,
                 student=[p.detach().cpu() for p in self.rt.trainable_parameters],
@@ -285,6 +310,7 @@ class Trainer:
                     p.copy_(x)
             self.opt.load_state_dict(state["optimizer"])
             self.scale = state["scale"]
+            self.initial_counts = state["initial_counts"]
             self.rows = state["rows"]
             if self.rows:
                 for k in ["steps", "shared_steps", "correction_steps"]:
