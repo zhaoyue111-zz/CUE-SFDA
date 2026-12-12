@@ -792,13 +792,23 @@ def run_otsu_ema_self_training(
     if variant not in {"P3a", "P3b", "M0", "M1a", "M1b", "M2", "M3", "M4", "M5"}:
         raise ValueError("Unknown P3/foreground-recovery variant")
     liver_search = bool(config.get("liver_n1_search", {}).get("enabled", False))
+    fixed_step_protocol = config.get("liver_fixed_step_protocol", {})
+    fixed_step_enabled = bool(fixed_step_protocol.get("enabled", False))
     protected_settings = config.get("liver_n1_protected", {})
     protected_enabled = bool(protected_settings.get("enabled", False))
     defer_test = bool(config.get("liver_dice_protocol", {}).get("defer_test_until_locked", False))
-    if not liver_search and int(config["method"]["iterations"]) != 1000:
+    if not liver_search and not fixed_step_enabled and int(config["method"]["iterations"]) != 1000:
         raise ValueError("P3a/P3b require exactly 1000 iterations")
     if not liver_search and int(config["train"].get("early_stopping_patience", 0)) != 0:
         raise ValueError("P3a/P3b forbid early stopping")
+    if fixed_step_enabled:
+        fixed_iteration = int(fixed_step_protocol.get("fixed_global_iteration", 0))
+        if liver_search or protected_enabled or not defer_test:
+            raise ValueError("Fixed-step full-Train101 mode requires search/protection off and Test44 deferred")
+        if fixed_iteration <= 0 or fixed_iteration != int(config["method"]["iterations"]):
+            raise ValueError("Fixed-step mode must train exactly to fixed_global_iteration")
+        if int(config["train"].get("early_stopping_patience", 0)) != 0:
+            raise ValueError("Fixed-step mode forbids early stopping")
     if len(train_cases) != 101 or (len(test_cases) != 44 and not defer_test):
         raise ValueError("P3a/P3b require the fixed Train=101/Test=44 split")
     if str(config.get("dynamic_hard", {}).get("mode", "none")) != "none":
@@ -1125,7 +1135,10 @@ def run_otsu_ema_self_training(
         run_evaluation(start_iteration)
     experiment.model.train()
     total_iterations = int(config["method"]["iterations"])
-    evaluation_every = 30 if liver_search else 60
+    evaluation_every = (
+        int(fixed_step_protocol.get("evaluation_every", 30))
+        if fixed_step_enabled else (30 if liver_search else 60)
+    )
     search_settings = config.get("liver_n1_search", {})
     patience = int(config["train"].get("early_stopping_patience", 0)) if liver_search else 0
     best_score = float("-inf")

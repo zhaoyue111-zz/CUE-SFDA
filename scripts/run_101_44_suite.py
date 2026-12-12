@@ -7,6 +7,7 @@ import csv
 import json
 import os
 import signal
+import statistics
 import subprocess
 import sys
 import time
@@ -108,6 +109,43 @@ def summarize(state: dict) -> None:
     with target.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader(); writer.writerows(rows)
+    # Paired Test44 differences are always computed at the common fixed node.
+    per_case = {}
+    for key, (folder, _) in TASKS.items():
+        path = SUITE / folder / "metrics_per_case.csv"
+        selected = {}
+        for item in csv_rows(path):
+            if item.get("model") != "student" or int(float(item.get("iteration", -1))) != 450:
+                continue
+            group = str(item.get("group", ""))
+            if group == "test" or group.endswith(";test"):
+                selected[item.get("case_id", "")] = item
+        per_case[key] = selected
+    comparisons = (("C1-C0", "C1", "C0"), ("C2-C1", "C2", "C1"), ("C2-C0", "C2", "C0"))
+    paired_rows = []
+    paired_stats = []
+    for label, adapted, baseline in comparisons:
+        left, right = per_case[adapted], per_case[baseline]
+        shared = sorted(set(left) & set(right))
+        deltas = [float(left[cid]["dice"]) - float(right[cid]["dice"]) for cid in shared]
+        for cid, delta in zip(shared, deltas):
+            paired_rows.append({"comparison": label, "case_id": cid,
+                                "baseline_dice": float(right[cid]["dice"]),
+                                "adapted_dice": float(left[cid]["dice"]), "delta_dice": delta})
+        paired_stats.append({"comparison": label, "baseline": baseline, "adapted": adapted,
+                             "case_count": len(shared),
+                             "mean_delta": statistics.mean(deltas) if deltas else "",
+                             "median_delta": statistics.median(deltas) if deltas else "",
+                             "std_delta": statistics.stdev(deltas) if len(deltas) > 1 else (0.0 if deltas else ""),
+                             "improved_case_count": sum(v > 1e-6 for v in deltas),
+                             "degraded_case_count": sum(v < -1e-6 for v in deltas),
+                             "unchanged_case_count": sum(abs(v) <= 1e-6 for v in deltas)})
+    with (summary / "paired_test44_case_deltas.csv").open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=["comparison", "case_id", "baseline_dice", "adapted_dice", "delta_dice"])
+        writer.writeheader(); writer.writerows(paired_rows)
+    with (summary / "paired_test44_statistics.csv").open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(paired_stats[0]))
+        writer.writeheader(); writer.writerows(paired_stats)
     c0 = index["C0"]["test_dice"]
     c1 = index["C1"]["test_dice"]
     c1a = index["C1a"]["test_dice"]
@@ -120,6 +158,8 @@ def summarize(state: dict) -> None:
               f"4. C2 > C1: {('pending' if c2 == '' or c1 == '' else str(float(c2)>float(c1)))}.",
               f"5. C2 > C1 > C0: {('pending' if c2 == '' or c1 == '' or c0 == '' else str(float(c2)>float(c1)>float(c0)))}.", "", "## Runs", "",
               "See `all_results.csv` for fixed-step metrics, deltas, status, and separately labeled legacy Test44 maxima.", ""]
+    report.extend(["## Paired Test44 changes at fixed iteration 450", "",
+                   "See `paired_test44_statistics.csv` for mean/median/sample-standard-deviation deltas and improved/degraded counts; `paired_test44_case_deltas.csv` contains each case's baseline, adapted Dice, and delta.", ""])
     (summary / "REPORT.md").write_text("\n".join(report), encoding="utf-8")
 
 
