@@ -201,6 +201,12 @@ def summarize_all(state: dict, specs: dict[str, dict]) -> None:
             checkpoint = exp / "checkpoints/iteration_000450.pt"
         fixed = {r.get("group"): r for r in rows if int(float(r.get("iteration", -1))) == step and r.get("model") == "student"}
         train_row, test_row = fixed.get("train", {}), fixed.get("test", {})
+        if test_row and checkpoint.is_file():
+            (exp / "best_checkpoint.txt").write_text(
+                f"selection_rule=fixed global iteration {step}; Test44 evaluated after checkpoint lock\n"
+                f"fixed_checkpoint={checkpoint}\nlegacy_test_selected=false\n",
+                encoding="utf-8",
+            )
         pixel, image, ratio, high, low = e_meta[prefix]
         status = state["tasks"].get(name, {}).get("status", "not_started")
         migrated_rows.append({
@@ -214,6 +220,21 @@ def summarize_all(state: dict, specs: dict[str, dict]) -> None:
             "status": status,
         })
     idx = {row["experiment"]: row for row in [*core_rows, *migrated_rows]}
+    core_dirs = {"C0": "C0_N1_PE_REPRO", "C1": "C1_NEW_PIXEL_N1",
+                 "C1a": "C1a_NEW_PIXEL_HIGH_ONLY", "C2": "C2_NEW_PIXEL_IMAGE_N1"}
+    for row in core_rows:
+        exp_name = row.get("experiment")
+        if exp_name in core_dirs:
+            exp = SUITE / core_dirs[exp_name]
+            fixed_checkpoint = exp / "checkpoints/iteration_000450.pt"
+            legacy = row.get("legacy_best_test_iteration", "")
+            if fixed_checkpoint.is_file():
+                row["checkpoint"] = str(fixed_checkpoint)
+                legacy_checkpoint = exp / "checkpoints" / f"iteration_{int(float(legacy)):06d}.pt" if legacy not in ("", None) else ""
+                (exp / "best_checkpoint.txt").write_text(
+                    f"fixed_global_iteration=450\nfixed_checkpoint={fixed_checkpoint}\n"
+                    f"legacy_test_selected=true\nlegacy_best_test_iteration={legacy}\n"
+                    f"legacy_best_test_checkpoint={legacy_checkpoint}\n", encoding="utf-8")
     c0 = idx.get("C0", {}).get("test_dice", "")
     c1 = idx.get("C1", {}).get("test_dice", "")
     for row in migrated_rows:
@@ -312,6 +333,9 @@ def main() -> None:
     suite_state_path = SUITE / "suite_state.json"
     if args.wait_for_core:
         while True:
+            if STOP:
+                state["status"] = "interrupted"; save_state(state); log("stopped while waiting for the core runner")
+                return
             suite_state = read_json(suite_state_path, {})
             if suite_state.get("formal_conclusions_blocked"):
                 state["status"] = "blocked_by_c0_gate"; state["reason"] = suite_state.get("blocked_reason")

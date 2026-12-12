@@ -72,6 +72,16 @@ def summarize(state: dict) -> None:
         max_test = [r for r in metrics if r.get("model") == "student" and r.get("group") == "test"]
         best_test = max(max_test, key=lambda r: float(r.get("mean_dice", "nan")), default={})
         fixed = {r.get("group"): r for r in at450}
+        fixed_checkpoint = exp / "checkpoints/iteration_000450.pt"
+        legacy_iteration = int(float(best_test["iteration"])) if best_test.get("iteration") not in (None, "") else ""
+        if fixed and fixed_checkpoint.is_file():
+            legacy_checkpoint = exp / "checkpoints" / f"iteration_{legacy_iteration:06d}.pt" if legacy_iteration != "" else ""
+            (exp / "best_checkpoint.txt").write_text(
+                f"fixed_global_iteration=450\nfixed_checkpoint={fixed_checkpoint}\n"
+                f"legacy_test_selected=true\nlegacy_best_test_iteration={legacy_iteration}\n"
+                f"legacy_best_test_checkpoint={legacy_checkpoint}\n",
+                encoding="utf-8",
+            )
         if "train" in fixed and "test" in fixed:
             metrics_by_task[key] = {"train": fixed["train"], "test": fixed["test"], "iteration": 450}
         rows.append({
@@ -88,7 +98,7 @@ def summarize(state: dict) -> None:
             "asd": fixed.get("test", {}).get("asd", ""),
             "delta_vs_C0": "",
             "delta_vs_C1": "",
-            "checkpoint": status.get("final_checkpoint", ""),
+            "checkpoint": str(fixed_checkpoint) if fixed_checkpoint.is_file() else "",
             "iteration": 450 if fixed else "",
             "seed": 42,
             "selection_rule": "fixed global iteration 450; legacy Test44 maximum separately reported as test-selected",
