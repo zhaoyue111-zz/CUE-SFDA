@@ -1,0 +1,1 @@
+nohup setsid python scripts/run_101_44_suite.py --gpus 0 1 >> outputs/101_44_fair_rerun/logs/run_101_44_suite.log 2>&1 < /dev/null &
