@@ -53,7 +53,7 @@
 
 Iteration-0 evaluations were retained. Stage2 bests are allowed to remain at the starting Stage1 checkpoint. Stage2 update counts above are relative to each Stage2 run, counted from its `optimizer_step_executed` rows; `training_summary.json` also stores the inherited cumulative checkpoint counter. Several runs deteriorated after their best point; curves and best-checkpoint selection are preserved rather than reporting only the endpoint.
 
-按 `1.md` 允许的可选分支，另补做了 E2-best→N1、High75/Low25 的 S5（`S5_E2_N1_H75`）。它在 global iteration 150 起点评估为 `.459694`，在 180–300 的后续评估未超过起点，最终按 patience 5 在 iteration 300 early-stop；best 仍为 iteration 150，较 E2 Stage1 validation Dice `.459894` 低 `.000200`。本阶段有 270 次成功 optimizer updates（High 112/112，Low 25/38 次访问），运行 1,110 秒，无 AMP overflow skip。S5 的 Train101 内部曲线、区域统计和指标已并入 `stage2_comparison.csv`、Fig.4–6；其参数与模型未加入已锁定 Test44，因此不报告 S5 的 Test 指标，也没有复测 Test44。
+按 `1.md` 允许的可选分支，另补做了 E2-best→N1、High75/Low25 的 S5（`S5_E2_N1_H75`）。它在 global iteration 150 起点评估为 `.459694`，在 180–300 的后续评估未超过起点，最终按 patience 5 在 iteration 300 early-stop；best 仍为 iteration 150，较 E2 Stage1 validation Dice `.459894` 低 `.000200`。本 Stage2 运行有 137 次成功 optimizer updates（High 112/112，Low 25/38 次访问）和 370 个有效 patches；checkpoint 中累计 optimizer 计数为 270。运行 1,110 秒，无 AMP overflow skip。S5 的 Train101 内部曲线、区域统计和指标已并入 `stage2_comparison.csv`、Fig.4–6；其参数与模型未加入已锁定 Test44，因此不报告 S5 的 Test 指标，也没有复测 Test44。
 
 ## 对 1.md 中 14 个问题的回答
 
@@ -74,7 +74,7 @@ Iteration-0 evaluations were retained. Stage2 bests are allowed to remain at the
 
 ## 训练量、资源与产物
 
-- 正式 Stage1/Stage2 的训练进程累计运行时间约 `26,410 秒 / 7.34 GPU-hours`（各任务 runtime 之和；队列两卡并行，因此不是墙钟时间）。两张 NVIDIA GeForce RTX 2080 Ti、每卡约 11 GiB；Stage2 记录的峰值显存约 6.98 GB。Test44 使用 GPU0 单进程完成 30 个组合、1,320 个病例/提示预测。最终输出占用约 4.1 GB，分析结果约 179 MB。
+- 正式 Stage1/Stage2 的训练进程累计运行时间约 `27,520 秒 / 7.64 GPU-hours`（包含可选 S5，各任务 runtime 之和；队列并行，因此不是墙钟时间）。两张 NVIDIA GeForce RTX 2080 Ti、每卡约 11 GiB；核心 Stage2 记录的峰值显存约 6.98 GB。Test44 使用 GPU0 单进程完成 30 个组合、1,320 个病例/提示预测。最终输出约 5.0 GB，分析结果约 171 MB。
 - 每个正式 run 目录均包含 `resolved_config.yaml`、`metrics_summary.csv` 中的两类 `mean_miou_two_class`、病例级 `miou_two_class`、区域统计、采样/候选/运行时间摘要以及 best/latest checkpoint。Stage1 候选摘要明确标为 fit81 离线 P0 候选审计，避免误解为 Stage1 实际执行了 N1 候选训练；S0 的候选项标记为未生成。
 - 最终按 validation 选择的模型：`outputs/hierarchical_dice_self_training/S1_E3_N1_H75/checkpoints/best.pt`，validation Dice `0.467937`。最高 Test44 观察值对应 S2 checkpoint：`outputs/hierarchical_dice_self_training/S2_E3_N1_H50/checkpoints/best.pt`，但 Test 不用于选模，不能因此替代 S1 的预先选择。
 - 队列所有任务状态均为 `completed` 或 `early_stopped`；`final_test44` 已完成。关键输出：`stage1_comparison.csv`、`stage2_comparison.csv`、`final_comparison.csv`、`factorial_ablation.csv`、`test_factorial_ablation.csv`、`interaction_effect.csv`、`per_case_improvement.csv`、`neighborhood_ablation.csv`、`region_quality_summary.csv`、`candidate_quality_summary.csv`、`sampling_comparison.csv`、`stage2_prompt_comparison.csv`。
