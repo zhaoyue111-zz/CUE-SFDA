@@ -1,0 +1,4 @@
+case_id,metric,patches,raw_prediction_gate_pass,reliable_foreground_gate_pass,raw_gate_pass_fraction,reliable_gate_pass_fraction,gate
+0015988711,H_classaware_2_8,1,1,1,1.0,1.0,source P0 approximation; teacher predictions may change during training
+0015988711,PE_Equal,1,1,1,1.0,1.0,source P0 approximation; teacher predictions may change during training
+0015988711,PE_2_8,1,1,1,1.0,1.0,source P0 approximation; teacher predictions may change during training

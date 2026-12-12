@@ -1,0 +1,4 @@
+metric,cases,patches,raw_prediction_gate_pass,reliable_foreground_gate_pass,raw_gate_pass_fraction,reliable_gate_pass_fraction
+H_classaware_2_8,101,448,284,272,0.6908690869086908,0.6639163916391639
+PE_2_8,101,448,284,278,0.6908690869086908,0.676017601760176
+PE_Equal,101,448,284,274,0.6908690869086908,0.6661166116611661

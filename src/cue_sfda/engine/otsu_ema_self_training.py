@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import json
 import random
+import time
 from pathlib import Path
 
 import numpy as np
@@ -784,6 +785,7 @@ def run_otsu_ema_self_training(
     logger,
 ) -> dict:
     output_root = Path(output_dir).expanduser().resolve()
+    wall_start = time.perf_counter()
     output_root.mkdir(parents=True, exist_ok=True)
     variant = str(config["otsu_self_training"]["variant"])
     recovery_mode = variant in {"M0", "M1a", "M1b", "M2", "M3", "M4", "M5"}
@@ -792,11 +794,12 @@ def run_otsu_ema_self_training(
     liver_search = bool(config.get("liver_n1_search", {}).get("enabled", False))
     protected_settings = config.get("liver_n1_protected", {})
     protected_enabled = bool(protected_settings.get("enabled", False))
+    defer_test = bool(config.get("liver_dice_protocol", {}).get("defer_test_until_locked", False))
     if not liver_search and int(config["method"]["iterations"]) != 1000:
         raise ValueError("P3a/P3b require exactly 1000 iterations")
     if not liver_search and int(config["train"].get("early_stopping_patience", 0)) != 0:
         raise ValueError("P3a/P3b forbid early stopping")
-    if len(train_cases) != 101 or len(test_cases) != 44:
+    if len(train_cases) != 101 or (len(test_cases) != 44 and not defer_test):
         raise ValueError("P3a/P3b require the fixed Train=101/Test=44 split")
     if str(config.get("dynamic_hard", {}).get("mode", "none")) != "none":
         raise ValueError("P3a/P3b forbid Dynamic-hard")
@@ -852,15 +855,38 @@ def run_otsu_ema_self_training(
         )
     else:
         build_fixed_otsu_masks(config, train_cases, mask_dir)
+        audit_cases = train_cases
+        if protected_enabled:
+            from cue_sfda.engine.liver_n1_protected import split_train_validation
+            audit_cases, _, _ = split_train_validation(
+                train_cases,
+                protected_settings["partition_csv"],
+                seed=int(config["experiment"]["seed"]),
+                validation_high=int(protected_settings.get("validation_high", 12)),
+                validation_low=int(protected_settings.get("validation_low", 8)),
+            )
         audit_masks_with_gt(
-            config, train_cases, gt_path, mask_dir,
+            config, audit_cases, gt_path, mask_dir,
             output_root / "otsu_offline_gt_audit.csv",
         )
-    route, route_rows = load_pairwise_hard_partition(
-        config["otsu_self_training"]["p0_partition_scores_csv"],
-        train_cases,
-        prompt_weight=0.6,
-    )
+    quality_sampling = config.get("liver_quality_sampling", {})
+    if quality_sampling.get("enabled", False):
+        import csv
+        route_path = Path(quality_sampling["quality_route_csv"]).expanduser().resolve()
+        with route_path.open(newline="", encoding="utf-8") as handle:
+            route_rows = list(csv.DictReader(handle))
+        route = {row["case_id"]: row["assigned_branch"] for row in route_rows}
+        if set(route) != {case.name for case in train_cases}:
+            raise ValueError("Quality route must match Train101 exactly")
+        counts = {branch: sum(value == branch for value in route.values()) for branch in ("high", "low")}
+        if counts != {"high": 59, "low": 42}:
+            raise ValueError(f"Expected Train101 High59/Low42 quality route, got {counts}")
+    else:
+        route, route_rows = load_pairwise_hard_partition(
+            config["otsu_self_training"]["p0_partition_scores_csv"],
+            train_cases,
+            prompt_weight=0.6,
+        )
     training_cases = train_cases
     validation_names: list[str] = []
     selection_group = "test" if liver_search else None
@@ -884,15 +910,17 @@ def run_otsu_ema_self_training(
             experiment_maps = None
     else:
         experiment_maps = None
-    all_cases = [*train_cases, *test_cases]
+    evaluation_cases = list(train_cases) if defer_test else [*train_cases, *test_cases]
+    all_cases = evaluation_cases
     if liver_search:
-        groups = {
-            **{case.name: {route[case.name], "train"} for case in train_cases},
-            **{case.name: {"test"} for case in test_cases},
-        }
+        groups = {}
         for case in train_cases:
             if case.name in validation_names:
-                groups[case.name].add("validation")
+                groups[case.name] = {"validation"}
+            else:
+                groups[case.name] = {route[case.name], "train"}
+        if not defer_test:
+            groups.update({case.name: {"test"} for case in test_cases})
     else:
         raw_dice_bins = _source_dice_bucket(config, all_cases)
         groups = {
@@ -912,13 +940,26 @@ def run_otsu_ema_self_training(
             "training_gt_usage": False,
             "early_stopping": bool(liver_search and int(config["train"].get("early_stopping_patience", 0)) > 0),
             "checkpoint_selection": selection_group if liver_search else "fixed schedule only",
-            "training_sampling": f"uniform {len(training_cases)} Train101 fitting cases; validation cases held out" if protected_enabled else "uniform all 101 cases",
-            "evaluation_groups_only": {"high": 59, "low": 42, "test": 44, "validation": len(validation_names), "all": 145},
+            "training_sampling": (f"{quality_sampling.get('mode', 'uniform')} sampler over {len(training_cases)} fitting cases; validation cases held out" if protected_enabled and quality_sampling.get("enabled", False) else (f"uniform {len(training_cases)} Train101 fitting cases; validation cases held out" if protected_enabled else "uniform all 101 cases")),
+            "evaluation_groups_only": {"high": 59, "low": 42, "test": 0 if defer_test else 44, "validation": len(validation_names), "all": len(all_cases)},
+            "test_evaluation_deferred_until_locked": defer_test,
             "model_selection_set": selection_group,
             "validation_case_ids": validation_names,
             "validation_partition_sha256": protected_settings.get("partition_sha256", ""),
             "protection_enabled": protected_enabled,
         }
+    if quality_sampling.get("enabled", False):
+        import hashlib
+        pixel_cache_contract = Path(config["otsu_self_training"]["pixel_pe_cache_dir"]).expanduser().resolve() / "contract.json"
+        if not pixel_cache_contract.is_file():
+            raise FileNotFoundError(f"Hierarchical pixel cache contract missing: {pixel_cache_contract}")
+        experiment_contract.update({
+            "quality_route_sha256": hashlib.sha256(Path(quality_sampling["quality_route_csv"]).expanduser().resolve().read_bytes()).hexdigest(),
+            "pixel_cache_contract_path": str(pixel_cache_contract),
+            "pixel_cache_contract_sha256": hashlib.sha256(pixel_cache_contract.read_bytes()).hexdigest(),
+            "pixel_cache_contract": json.loads(pixel_cache_contract.read_text()),
+            "case_sampler": quality_sampling,
+        })
     experiment_contract_path = output_root / "experiment_contract.json"
     if protected_enabled and experiment_contract_path.is_file():
         old_contract = json.loads(experiment_contract_path.read_text())
@@ -926,6 +967,7 @@ def run_otsu_ema_self_training(
             stable_keys = (
                 "variant", "threshold_gt_usage", "training_gt_usage",
                 "model_selection_set", "validation_case_ids", "protection_enabled",
+                "quality_route_sha256", "pixel_cache_contract_sha256", "case_sampler",
             )
             if any(old_contract.get(key) != experiment_contract.get(key) for key in stable_keys):
                 raise ValueError("Protected P3a resume contract changed (including internal validation split)")
@@ -1056,8 +1098,11 @@ def run_otsu_ema_self_training(
             for row in node_cases
         }
         node_summary = [row for row in summary_rows if int(row.get("iteration", -1)) == iteration]
+        required_groups = {"train", "all", *([selection_group] if selection_group else [])}
+        if not defer_test:
+            required_groups.add("test")
         roles_complete = all(
-            {"train", "test", "all", *([selection_group] if selection_group else [])}.issubset(
+            required_groups.issubset(
                 {row.get("group") for row in node_summary if row.get("model") == role}
             )
             for role in ("student", "teacher")
@@ -1072,6 +1117,8 @@ def run_otsu_ema_self_training(
 
     if start_iteration == 0:
         experiment.save_checkpoint(checkpoint_dir / "iteration_000000.pt", 0)
+        import shutil
+        shutil.copy2(checkpoint_dir / "iteration_000000.pt", checkpoint_dir / "latest.pt")
         run_evaluation(0)
     elif not evaluation_complete(start_iteration):
         logger.info("rebuilding incomplete evaluation rows for iteration %d", start_iteration)
@@ -1114,20 +1161,30 @@ def run_otsu_ema_self_training(
             best_score = float(initial[0]["mean_dice"])
             experiment.save_checkpoint(checkpoint_dir / "best.pt", 0, {f"best_{selection_group}_dice": best_score})
     stop_reason = "max_iterations"
+    sampler_settings = config.get("liver_quality_sampling", {})
+    from cue_sfda.engine.hierarchical_sampling import sample_primary_case
+    sampling_counts = {"high": 0, "low": 0}
+    for row in training_rows:
+        group = str(row.get("sampled_quality_group", ""))
+        if group in sampling_counts:
+            sampling_counts[group] += 1
     for iteration in range(start_iteration + 1, total_iterations + 1):
         if liver_search and patience > 0 and stale_evaluations >= patience:
-            stop_reason = "test_dice_patience"
+            stop_reason = f"{selection_group}_dice_patience"
             break
-        case_index = int(
-            torch.randint(len(training_cases), (1,), generator=experiment.generator).item()
+        sampling_mode = sampler_settings.get("mode", "uniform") if sampler_settings.get("enabled", False) else "uniform"
+        primary_case, sampled_group = sample_primary_case(
+            training_cases, route, experiment.generator, mode=sampling_mode,
+            high_probability=float(sampler_settings.get("high_probability", 0.75)),
         )
+        if sampled_group in sampling_counts:
+            sampling_counts[sampled_group] += 1
         partner_index = int(
             torch.randint(len(training_cases), (1,), generator=experiment.generator).item()
         )
-        metrics = experiment.train_iteration(
-            training_cases[case_index], training_cases[partner_index]
-        )
-        training_rows.append({"iteration": iteration, **metrics})
+        partner_case = training_cases[partner_index]
+        metrics = experiment.train_iteration(primary_case, partner_case)
+        training_rows.append({"iteration": iteration, "primary_case_id": primary_case.name, "partner_case_id": partner_case.name, "sampled_quality_group": sampled_group, **metrics})
         if iteration == 1 or iteration % int(config["train"]["log_every"]) == 0:
             logger.info(
                 "iteration=%d/%d variant=%s loss=%.6f effective=%d/%d "
@@ -1141,6 +1198,8 @@ def run_otsu_ema_self_training(
             experiment.save_checkpoint(
                 checkpoint_dir / f"iteration_{iteration:06d}.pt", iteration
             )
+            import shutil
+            shutil.copy2(checkpoint_dir / f"iteration_{iteration:06d}.pt", checkpoint_dir / "latest.pt")
             run_evaluation(iteration)
             if liver_search:
                 selection_rows = [row for row in summary_rows if int(row["iteration"]) == iteration and row.get("model") == "student" and row.get("group") == selection_group]
@@ -1171,8 +1230,10 @@ def run_otsu_ema_self_training(
         "model_selection_set": "Train101 internal validation" if protected_enabled else ("Test44" if liver_search else None),
         "early_stop_reason": stop_reason,
         "successful_optimizer_steps": experiment.successful_steps,
+        "quality_group_sample_counts": sampling_counts,
         "ema_update_count": experiment.teacher.update_count,
         "last_checkpoint": str(last_checkpoint),
+        "runtime_seconds": time.perf_counter() - wall_start,
     }
     save_json(report, output_root / "training_summary.json")
     return report

@@ -1,0 +1,39 @@
+{
+  "method": "N1",
+  "low_supervision_direction": "both",
+  "start_iteration": 180,
+  "final_iteration": 420,
+  "best_iteration": 270,
+  "best_training_loss": null,
+  "best_validation_dice": 0.4547512027403039,
+  "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/hierarchical_dice_self_training/S_ref_Eref_N1_uniform/checkpoints/best.pt",
+  "early_stop_reason": "validation_dice_patience",
+  "successful_optimizer_steps": 349,
+  "ema_update_count": 3,
+  "quality_group_sample_counts": {
+    "high": 0,
+    "low": 0,
+    "uniform": 240
+  },
+  "amp_overflow_skips": 0,
+  "runtime_seconds": 1704.267465663841,
+  "base_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/hierarchical_dice_self_training/E_ref/checkpoints/best.pt",
+  "base_rng_missing": [],
+  "final_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/hierarchical_dice_self_training/S_ref_Eref_N1_uniform/checkpoints/iteration_000420.pt",
+  "gt_used_for_training_decisions": false,
+  "candidate_cache_fingerprint": "52292513230c449e8c4dedf3532a5448188663197b53aeec5ddce087fb0a4d01",
+  "candidate_cache_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/hierarchical_dice_self_training/E_ref/refreshed_candidates",
+  "candidate_cache_totals": {
+    "n1_fn": 518,
+    "n1_fp": 18257,
+    "n2_fn": 4584,
+    "n2_fp": 54188,
+    "n3_a": 4584,
+    "n3_b": 54188,
+    "n3_c": 83492,
+    "n3_d": 732642,
+    "n4_fn": 4584,
+    "n4_fp": 54188
+  },
+  "base_checkpoint_sha256": "20e7601389c5cfcf35982f9a8675f325377a53df143d20fdaff4312b50bbabf6"
+}

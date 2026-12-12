@@ -1,0 +1,2 @@
+experiment,runtime_seconds,final_iteration,best_iteration,best_validation_dice,optimizer_updates_this_stage,successful_steps_cumulative_checkpoint_counter,ema_update_count,early_stop_reason
+S0,1210.7283472612035,300,150,0.4608362291179069,137,270,2,validation_dice_patience

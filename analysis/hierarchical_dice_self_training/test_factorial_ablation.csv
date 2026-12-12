@@ -1,0 +1,6 @@
+contrast,delta_test_dice
+E1 - E0 (pixel metric),0.00023952461144111092
+E2 - E0 (image routing),0.006972137429318237
+E3 - E1 (routing with Local),0.004402583312885788
+E3 - E2 (Local under routing),-0.0023300295049913378
+E3 - E1 - E2 + E0 (interaction),-0.0025695541164324487

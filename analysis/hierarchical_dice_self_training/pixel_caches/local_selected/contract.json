@@ -1,0 +1,19 @@
+{
+  "cases_requested": 101,
+  "parameters": {
+    "metric": "local_classaware_dice",
+    "cache": "analysis/hierarchical_uncertainty/stage1_image_level/probabilities",
+    "out": "analysis/hierarchical_dice_self_training/pixel_caches/local_selected",
+    "kernel_size": "1,5",
+    "epsilon": 1e-06,
+    "lambda_image": 0.2,
+    "lambda_prompt": 0.8,
+    "lambda_cross": 0.0,
+    "pe_image_weight": 0.5,
+    "pe_prompt_weight": 0.5,
+    "confidence_beta": 0.0,
+    "gpu_id": 0,
+    "limit_cases": null,
+    "resume": true
+  }
+}

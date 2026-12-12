@@ -37,6 +37,7 @@ def main():
     ap.add_argument("--gpu-id", type=int, required=True)
     ap.add_argument("--devices", type=int, nargs="+")
     ap.add_argument("--limit-cases", type=int)
+    ap.add_argument("--case-list", type=Path, help="Protocol split CSV; only rows with split=fit are generated")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     if args.force:
@@ -58,6 +59,13 @@ def main():
     if len(train) != 101:
         raise ValueError(f"Expected the fixed Train101 split, found {len(train)} cases")
     cases = sorted(train, key=lambda c: c.name)
+    if args.case_list:
+        import csv
+        with args.case_list.open(newline="", encoding="utf-8") as f:
+            selected={row["case_id"] for row in csv.DictReader(f) if row.get("split")=="fit"}
+        if len(selected)!=81 or not selected.issubset({c.name for c in train}):
+            raise ValueError("Internal Stage2 view preparation requires exactly the frozen fitting81 cases")
+        cases=[c for c in cases if c.name in selected]
     if args.limit_cases is not None: cases = cases[:max(0, args.limit_cases)]
     if not args.checkpoint.is_file(): raise FileNotFoundError(args.checkpoint)
     payload = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
@@ -80,7 +88,7 @@ def main():
             raise ValueError(f"P3a stage-two {key} differs from historical Image views config")
     method_cfg["uncertainty_view_mode"] = "combined"
     views_signature = {"mode": "combined", "method": method_cfg, "prompts": prompts, "patch_size": cfg["data"]["patch_size"], "tile_step_size": cfg["train"]["tile_step_size"], "amp": bool(cfg["model"].get("amp", True)), "probability_dtype": "float32"}
-    cache_contract = {"schema": SCHEMA, "checkpoint_sha256": checkpoint_sha, "checkpoint_iteration": int(args.expected_iteration), "historical_config_sha256": sha256_file(source_cfg_path), "view_signature": fingerprint(views_signature), "prompt_order": prompts, "pe_algorithm_version": "historical-p3a-log2-eps1e-6-v1", "otsu_algorithm_version": "cue-otsu-256-v1", "lora_enabled": True}
+    cache_contract = {"schema": SCHEMA, "checkpoint_sha256": checkpoint_sha, "checkpoint_iteration": int(args.expected_iteration), "historical_config_sha256": sha256_file(source_cfg_path), "view_signature": fingerprint(views_signature), "prompt_order": prompts, "pe_algorithm_version": "historical-p3a-log2-eps1e-6-v1", "otsu_algorithm_version": "cue-otsu-256-v1", "lora_enabled": True, "case_split": "fit81" if args.case_list else "Train101", "case_names": sorted(case.name for case in cases)}
     manifest = output / "manifest.json"
     with (output / ".generation.lock").open("a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -88,7 +96,7 @@ def main():
             old = json.loads(manifest.read_text())
             if old.get("contract") != cache_contract: raise ValueError("Existing cache fingerprint differs; use a new cache directory")
         else:
-            tmp = manifest.with_suffix(".tmp"); tmp.write_text(json.dumps({"contract": cache_contract, "expected_train_cases": len(train), "status": "incomplete"}, indent=2)); tmp.replace(manifest)
+            tmp = manifest.with_suffix(".tmp"); tmp.write_text(json.dumps({"contract": cache_contract, "expected_train_cases": len(cases), "case_split": "fit81" if args.case_list else "Train101", "status": "incomplete"}, indent=2)); tmp.replace(manifest)
         fcntl.flock(lock, fcntl.LOCK_UN)
     prompt_cache = args.prompt_cache.expanduser().resolve()
     prompt_cache.mkdir(parents=True, exist_ok=True)
@@ -124,11 +132,11 @@ def main():
     with (output / ".generation.lock").open("a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         done = []
-        for case in sorted(train, key=lambda c: c.name):
+        for case in sorted(cases, key=lambda c: c.name):
             p = probdir / f"{_case_id(case.name)}.npz"
             if p.exists(): done.append(case.name)
-        if len(done) == len(train):
-            temp = manifest.with_suffix(".tmp"); temp.write_text(json.dumps({"contract": cache_contract, "expected_train_cases": len(train), "completed_cases": done, "status": "complete"}, indent=2)); temp.replace(manifest)
+        if len(done) == len(cases):
+            temp = manifest.with_suffix(".tmp"); temp.write_text(json.dumps({"contract": cache_contract, "expected_train_cases": len(cases), "case_split": "fit81" if args.case_list else "Train101", "completed_cases": done, "status": "complete"}, indent=2)); temp.replace(manifest)
         fcntl.flock(lock, fcntl.LOCK_UN)
     print(f"rank={rank}/{world} wrote cache cases; global completion is recorded in {manifest}")
 

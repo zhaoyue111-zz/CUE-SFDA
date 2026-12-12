@@ -7,6 +7,7 @@ import os
 import random
 import resource
 import shutil
+import time
 from pathlib import Path
 
 import numpy as np
@@ -843,6 +844,23 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
 
 
 def _load_stage2_groups(config, train_cases, test_cases):
+    if config.get("liver_dice_protocol", {}).get("defer_test_until_locked", False):
+        route_path = Path(config["liver_quality_sampling"]["quality_route_csv"])
+        split_path = Path(config["liver_quality_sampling"]["fit_validation_split_csv"])
+        with route_path.open(newline="", encoding="utf-8") as f:
+            route = {row["case_id"]: row["assigned_branch"] for row in csv.DictReader(f)}
+        with split_path.open(newline="", encoding="utf-8") as f:
+            roles = {row["case_id"]: row["split"] for row in csv.DictReader(f)}
+        seen = {case.name for case in train_cases + test_cases}
+        if len(train_cases) != 81 or len(test_cases) != 20 or len(seen) != 101:
+            raise ValueError("Internal Stage2 requires disjoint fit81 and validation20 cases")
+        if set(route) != seen or set(roles) != seen:
+            raise ValueError("Stage2 route/split does not match the fitting and validation cases")
+        if any(roles[case.name] != "fit" for case in train_cases) or any(roles[case.name] != "validation" for case in test_cases):
+            raise ValueError("Stage2 fitting/validation roles differ from the frozen internal split")
+        groups = {case.name: {route[case.name], "train"} for case in train_cases}
+        groups.update({case.name: {"validation"} for case in test_cases})
+        return groups
     split_path = Path(config["p3a_stage2"]["fixed_partition_csv"])
     with split_path.open(newline="", encoding="utf-8") as f:
         partition_rows = list(csv.DictReader(f))
@@ -928,6 +946,7 @@ def _regional_summary(rows, path: Path):
 
 
 def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir, logger):
+    wall_start = time.perf_counter()
     method = str(method)
     if method not in STAGE_METHODS | REFRESHED_METHODS:
         raise ValueError(f"Unknown method {method}")
@@ -982,8 +1001,10 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
     search_settings = config["p3a_stage2"].get("early_stopping", {})
     patience = int(search_settings.get("patience_evaluations", 0))
     min_delta = float(search_settings.get("min_delta", 0.0))
-    if search_settings.get("criterion", "training_loss") != "training_loss":
-        raise ValueError("Stage2 early stopping must use the self-training loss, not GT metrics")
+    defer_test = bool(config.get("liver_dice_protocol", {}).get("defer_test_until_locked", False))
+    expected_criterion = "validation_dice" if defer_test else "training_loss"
+    if search_settings.get("criterion", "training_loss") != expected_criterion:
+        raise ValueError(f"Stage2 early stopping must use {expected_criterion} under this protocol")
     base_path = Path(config["p3a_stage2"]["base_checkpoint"])
     current_eval_complete = None
     base_checkpoint_sha256 = None
@@ -1036,9 +1057,18 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
             expected_eval = {configured_start, *range(configured_start + 30, start_iteration + 1, 30)}
             if start_iteration > configured_start and (start_iteration - configured_start) % 30:
                 expected_eval.add(start_iteration)
-            current_eval_complete = current_evaluation_is_complete(
-                summary_rows, case_rows, expected_eval, start_iteration, len(train_cases) + len(test_cases)
-            )
+            if defer_test:
+                for node in expected_eval:
+                    node_summary=[r for r in summary_rows if int(r["iteration"])==node]
+                    node_cases=[r for r in case_rows if int(r["iteration"])==node]
+                    if not {"train","validation","all"}.issubset({r.get("group") for r in node_summary}) or len(node_cases)!=101:
+                        if node==start_iteration:continue
+                        raise RuntimeError(f"Incomplete protected Stage2 evaluation node {node}")
+                current_eval_complete=any(int(r["iteration"])==start_iteration and r.get("group")=="validation" for r in summary_rows)
+            else:
+                current_eval_complete = current_evaluation_is_complete(
+                    summary_rows, case_rows, expected_eval, start_iteration, len(train_cases) + len(test_cases)
+                )
         logger.info("Resume %s from global iteration %d", method, start_iteration)
     else:
         start_iteration = _restore_checkpoint(experiment, base_path)
@@ -1048,25 +1078,27 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         experiment.save_stage2_checkpoint(checkpoint_dir / f"iteration_{start_iteration:06d}.pt", start_iteration, {
             "stage2_method": method, "base_checkpoint": str(base_path),
                 "low_supervision_direction": experiment.low_supervision_direction,
-            "base_rng_missing": ["python", "numpy", "torch", "cuda"],
+            "base_rng_missing": [] if defer_test else ["python", "numpy", "torch", "cuda"],
                 **({"candidate_cache_fingerprint": candidate_manifest["fingerprint"]} if method in REFRESHED_METHODS else {}),
                 **({"base_checkpoint_sha256": base_checkpoint_sha256} if method in REFRESHED_METHODS else {}),
         })
 
-    best_score = float("inf")
+    best_score = float("-inf") if defer_test else float("inf")
     stale_evaluations = 0
     best_iteration = configured_start
     if patience:
-        eval_nodes = sorted({int(row["iteration"]) for row in summary_rows if int(row["iteration"]) > configured_start})
+        eval_nodes = sorted({int(row["iteration"]) for row in summary_rows if int(row["iteration"]) >= configured_start})
         for iteration_value in eval_nodes:
-            segment = [float(row["loss"]) for row in training_rows if iteration_value - 29 <= int(row["iteration"]) <= iteration_value]
-            if not segment:
-                continue
-            score = float(np.mean(segment))
-            if score < best_score - min_delta:
-                best_score, best_iteration, stale_evaluations = score, iteration_value, 0
+            if defer_test:
+                rows=[r for r in summary_rows if int(r["iteration"])==iteration_value and r.get("model")=="student" and r.get("group")=="validation"]
+                if not rows:continue
+                score=float(rows[-1]["mean_dice"]);improved=score>best_score+min_delta
             else:
-                stale_evaluations += 1
+                segment = [float(row["loss"]) for row in training_rows if iteration_value - 29 <= int(row["iteration"]) <= iteration_value]
+                if not segment:continue
+                score = float(np.mean(segment));improved=score < best_score - min_delta
+            if improved:best_score,best_iteration,stale_evaluations=score,iteration_value,0
+            else:stale_evaluations+=1
 
     all_cases = train_cases + test_cases
     groups = _load_stage2_groups(config, train_cases, test_cases)
@@ -1079,7 +1111,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         new_summary, new_cases = _evaluation_rows(iteration, "student", values, groups)
         summary_rows[:] = [row for row in summary_rows if int(row["iteration"]) != iteration] + new_summary
         case_rows[:] = [row for row in case_rows if int(row["iteration"]) != iteration] + new_cases
-        if iteration == 300 and configured_start == 300:
+        if iteration == 300 and configured_start == 300 and not defer_test:
             index = {row["case"]: row for row in csv.DictReader((eval_dir / "metrics_per_case.csv").open())}
             checks = {
                 "train": (np.mean([float(index[c.name]["dice"]) for c in train_cases]), 0.3743435669),
@@ -1094,7 +1126,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         shutil.rmtree(eval_dir / "predictions", ignore_errors=True)
         _write_csv(output / "metrics_summary.csv", summary_rows)
         _write_csv(output / "metrics_per_case.csv", case_rows)
-        if iteration == total_iterations:
+        if iteration == total_iterations and not defer_test:
             prompt_rows = []
             test_ids = {case.name for case in test_cases}
             standard_metrics = {}
@@ -1152,23 +1184,43 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         evaluate_node(start_iteration)
     else:
         # Always assert the initial baseline metric after recovery from the shared checkpoint.
-        if configured_start == 300:
+        if configured_start == 300 and not defer_test:
             base_row = next(row for row in summary_rows if int(row["iteration"]) == 300 and row.get("group") == "all")
             if abs(float(base_row["mean_dice"]) - 0.3676948701) > 0.002:
                 raise RuntimeError("Recovered iteration-300 evaluation no longer matches the P3a baseline")
+
+    if patience and defer_test and not (checkpoint_dir / "best.pt").is_file():
+        base_validation=[r for r in summary_rows if int(r["iteration"])==start_iteration and r.get("model")=="student" and r.get("group")=="validation"]
+        if not base_validation:raise RuntimeError("Stage2 starting checkpoint lacks internal validation metrics")
+        initial_score=float(base_validation[-1]["mean_dice"])
+        if initial_score>=best_score:
+            best_score,best_iteration,stale_evaluations=initial_score,start_iteration,0
+            shutil.copy2(checkpoint_dir/f"iteration_{start_iteration:06d}.pt",checkpoint_dir/"best.pt")
+        else:
+            best_node=checkpoint_dir/f"iteration_{best_iteration:06d}.pt"
+            if best_node.is_file():shutil.copy2(best_node,checkpoint_dir/"best.pt")
+            else:raise RuntimeError(f"Best Stage2 validation checkpoint is missing: {best_node}")
 
     if method == "S4" and not getattr(experiment, "prompt_embeddings", None):
         raise RuntimeError("S4 alternate prompt embeddings are not loaded")
     experiment.model.train()
     stop_reason = "max_iterations"
     for iteration in range(start_iteration + 1, total_iterations + 1):
-        case_index = int(torch.randint(len(train_cases), (1,), generator=experiment.generator).item())
+        from cue_sfda.engine.hierarchical_sampling import sample_primary_case
+        sampler=config.get("liver_quality_sampling",{})
+        if sampler.get("enabled",False):
+            with Path(sampler["quality_route_csv"]).open(newline="",encoding="utf-8") as f:
+                route={r["case_id"]:r["assigned_branch"] for r in csv.DictReader(f)}
+            primary_case,sampled_group=sample_primary_case(train_cases,route,experiment.generator,mode=sampler.get("mode","uniform"),high_probability=float(sampler.get("high_probability",.75)))
+        else:
+            case_index=int(torch.randint(len(train_cases),(1,),generator=experiment.generator).item());primary_case=train_cases[case_index];sampled_group="uniform"
         partner_index = int(torch.randint(len(train_cases), (1,), generator=experiment.generator).item())
-        metrics = experiment.train_iteration(train_cases[case_index], train_cases[partner_index])
-        training_rows.append({"iteration": iteration, **metrics})
+        partner_case=train_cases[partner_index]
+        metrics = experiment.train_iteration(primary_case, partner_case)
+        training_rows.append({"iteration": iteration,"primary_case_id":primary_case.name,"partner_case_id":partner_case.name,"sampled_quality_group":sampled_group, **metrics})
         if iteration == start_iteration + 1 or iteration % int(config["train"]["log_every"]) == 0:
-            logger.info("iteration=%d/600 method=%s loss=%.6f high=%.6f low=%.6f patches=%d/%d lowvox=%d steps=%d amp_skip=%d ema=%d",
-                        iteration, method_label, metrics["loss"], metrics["loss_high"], metrics["loss_low"],
+            logger.info("iteration=%d/%d method=%s loss=%.6f high=%.6f low=%.6f patches=%d/%d lowvox=%d steps=%d amp_skip=%d ema=%d",
+                        iteration, total_iterations, method_label, metrics["loss"], metrics["loss_high"], metrics["loss_low"],
                         metrics["effective_patches"], metrics["patches"], metrics["low_patch_voxels"],
                         metrics["successful_optimizer_steps"], metrics["amp_overflow_skips"], metrics["ema_update_count"])
         if (iteration - configured_start) % 30 == 0 or iteration == total_iterations:
@@ -1176,27 +1228,32 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
             experiment.save_stage2_checkpoint(checkpoint_dir / f"iteration_{iteration:06d}.pt", iteration, {
                 "stage2_method": method, "base_checkpoint": str(base_path),
                 "low_supervision_direction": experiment.low_supervision_direction,
-                "base_rng_missing": ["python", "numpy", "torch", "cuda"],
+                "base_rng_missing": [] if defer_test else ["python", "numpy", "torch", "cuda"],
                 **({"candidate_cache_fingerprint": candidate_manifest["fingerprint"]} if method in REFRESHED_METHODS else {}),
                 **({"base_checkpoint_sha256": base_checkpoint_sha256} if method in REFRESHED_METHODS else {}),
             })
+            shutil.copy2(checkpoint_dir / f"iteration_{iteration:06d}.pt", checkpoint_dir / "latest.pt")
             evaluate_node(iteration)
             if patience:
-                segment = [float(row["loss"]) for row in training_rows if iteration - 29 <= int(row["iteration"]) <= iteration]
-                if segment:
-                    score = float(np.mean(segment))
-                    if score < best_score - min_delta:
-                        best_score, best_iteration, stale_evaluations = score, iteration, 0
-                        shutil.copy2(checkpoint_dir / f"iteration_{iteration:06d}.pt", checkpoint_dir / "best.pt")
-                    else:
-                        stale_evaluations += 1
-                    if stale_evaluations >= patience:
-                        stop_reason = "training_loss_patience"
-                        logger.info("Stage2 early stopping at iteration=%d after %d evaluations without training-loss improvement", iteration, patience)
-                        break
+                if defer_test:
+                    val_rows=[r for r in summary_rows if int(r["iteration"])==iteration and r.get("model")=="student" and r.get("group")=="validation"]
+                    score=float(val_rows[-1]["mean_dice"]) if val_rows else float("nan")
+                    improved=bool(val_rows) and score>best_score+min_delta
+                else:
+                    segment=[float(row["loss"]) for row in training_rows if iteration-29<=int(row["iteration"])<=iteration]
+                    score=float(np.mean(segment)) if segment else float("inf")
+                    improved=score<best_score-min_delta
+                if improved:
+                    best_score,best_iteration,stale_evaluations=score,iteration,0
+                    shutil.copy2(checkpoint_dir/f"iteration_{iteration:06d}.pt",checkpoint_dir/"best.pt")
+                else:stale_evaluations+=1
+                if stale_evaluations>=patience:
+                    stop_reason="validation_dice_patience" if defer_test else "training_loss_patience"
+                    logger.info("Stage2 early stopping at iteration=%d after %d evaluations without improvement",iteration,patience)
+                    break
     _write_csv(output / "training_curve.csv", training_rows)
     final_iteration = int(training_rows[-1]["iteration"]) if training_rows else start_iteration
-    if patience and final_iteration != total_iterations:
+    if patience and final_iteration != total_iterations and not defer_test:
         final_dir = output / "evaluations" / f"iteration_{final_iteration:06d}" / "student"
         final_values = _read_evaluation(final_dir / "metrics_per_case.csv")
         test_ids = {case.name for case in test_cases}
@@ -1237,14 +1294,17 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         "method": method_label, "low_supervision_direction": direction,
         "start_iteration": configured_start, "final_iteration": final_iteration,
         "best_iteration": best_iteration if patience else None,
-        "best_training_loss": best_score if patience else None,
+        "best_training_loss": best_score if patience and not defer_test else None,
+        "best_validation_dice": best_score if patience and defer_test else None,
         "best_checkpoint": str(checkpoint_dir / "best.pt") if patience else None,
         "early_stop_reason": stop_reason,
         "successful_optimizer_steps": experiment.successful_steps,
         "ema_update_count": experiment.teacher.update_count,
+        "quality_group_sample_counts": {group: sum(1 for row in training_rows if row.get("sampled_quality_group") == group) for group in ("high", "low", "uniform")},
         "amp_overflow_skips": experiment.amp_overflows,
+        "runtime_seconds": time.perf_counter() - wall_start,
         "base_checkpoint": str(base_path),
-        "base_rng_missing": ["python", "numpy", "torch", "cuda"],
+        "base_rng_missing": [] if defer_test else ["python", "numpy", "torch", "cuda"],
         "final_checkpoint": str(checkpoint_dir / f"iteration_{final_iteration:06d}.pt"),
         "gt_used_for_training_decisions": False,
         **({"candidate_cache_fingerprint": candidate_manifest["fingerprint"],

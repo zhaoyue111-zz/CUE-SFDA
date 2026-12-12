@@ -1,0 +1,4 @@
+experiment,group,sampled_case_iterations,successful_optimizer_updates_this_stage,rows_with_effective_patches,effective_patches_sum,runtime_seconds,successful_steps_cumulative_checkpoint_counter
+S3,high,0,0,0,0,1091.1632961118594,282
+S3,low,0,0,0,0,1091.1632961118594,282
+S3,uniform,150,131,131,328,1091.1632961118594,282

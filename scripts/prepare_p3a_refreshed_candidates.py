@@ -11,10 +11,14 @@ from cue_sfda.engine.p3a_refreshed_supervision import build_n_candidates, n3_sup
 from cue_sfda.engine.ema_self_training import _write_csv
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument("--config",type=Path,default=ROOT/"configs/p3a_stage2_s1.yaml"); ap.add_argument("--views",type=Path,default=ROOT/"analysis/p3a_refreshed_views"); ap.add_argument("--legacy",type=Path); ap.add_argument("--source-mask-dir",type=Path); ap.add_argument("--output",type=Path,default=ROOT/"analysis/p3a_refreshed_candidates"); ap.add_argument("--min-fn-agreement",type=int,choices=(2,3),default=2); args=ap.parse_args()
+    ap=argparse.ArgumentParser(); ap.add_argument("--config",type=Path,default=ROOT/"configs/p3a_stage2_s1.yaml"); ap.add_argument("--views",type=Path,default=ROOT/"analysis/p3a_refreshed_views"); ap.add_argument("--legacy",type=Path); ap.add_argument("--source-mask-dir",type=Path); ap.add_argument("--output",type=Path,default=ROOT/"analysis/p3a_refreshed_candidates"); ap.add_argument("--min-fn-agreement",type=int,choices=(2,3),default=2);ap.add_argument("--case-list",type=Path,help="Protocol split CSV; only rows with split=fit are processed"); args=ap.parse_args()
     import yaml
     cfg=yaml.safe_load(args.config.read_text()); train,_=load_split(cfg["data"]["image_dir"],cfg["data"]["split_json"]); train=sorted(train,key=lambda x:x.name)
     if len(train)!=101: raise ValueError(f"Expected fixed Train101 split, found {len(train)} cases")
+    if args.case_list:
+        with args.case_list.open(newline="",encoding="utf-8") as f:selected={r["case_id"] for r in csv.DictReader(f) if r.get("split")=="fit"}
+        if len(selected)!=81 or not selected.issubset({c.name for c in train}):raise ValueError("Internal Stage2 candidate preparation requires the frozen fitting81 cases")
+        train=[c for c in train if c.name in selected]
     source_masks = args.source_mask_dir or args.legacy
     if source_masks is None:
         raise ValueError("--source-mask-dir is required; cancer-task reliability masks are never implicit")

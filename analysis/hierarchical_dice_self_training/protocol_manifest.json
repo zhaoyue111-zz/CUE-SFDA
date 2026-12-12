@@ -1,0 +1,14 @@
+{
+  "train_cases": 101,
+  "test_cases": 44,
+  "fit_cases": 81,
+  "validation_cases": 20,
+  "validation_high": 12,
+  "validation_low": 8,
+  "source_metric": "H_fg I0.2_T0.8_C0",
+  "empty_cases_forced_low": 20,
+  "seed": 42,
+  "route_sha256": "59fe93a6f42ec44bf09748dfd835a76dd99cb84b61127530ac181768dd3a38a2",
+  "split_sha256": "b24afcc9d7aaa0dfdbfd6e38e08078a8465d01c331812e61f1c0301b90abcb51",
+  "gt_used_for_route_or_split": false
+}

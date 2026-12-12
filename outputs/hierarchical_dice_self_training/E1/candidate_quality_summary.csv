@@ -1,0 +1,3 @@
+experiment,scope,metric,variant,candidate_type,candidate_voxels_micro,true_candidate_voxels_micro,micro_precision,macro_precision_nonempty_cases,cases_with_candidates,cases_without_candidates,case_macro_coverage,valid_coverage_cases
+E1,fit81 offline P0 audit; no Stage1 N1 candidate training,H_classaware,I0.2_T0.8_C0,FN,0,0,,,0,0,,0
+E1,fit81 offline P0 audit; no Stage1 N1 candidate training,H_classaware,I0.2_T0.8_C0,FP,0,0,,,0,0,,0

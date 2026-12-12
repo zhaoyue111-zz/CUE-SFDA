@@ -158,7 +158,10 @@ class EMASelfTrainingExperiment:
         )
         self.amp_enabled = bool(config["model"].get("amp", True))
         self.amp_enabled = self.amp_enabled and self.device.type == "cuda"
-        self.scaler = torch.amp.GradScaler("cuda", enabled=self.amp_enabled)
+        amp_init_scale = float(config.get("model", {}).get("amp_init_scale", 65536.0))
+        self.scaler = torch.amp.GradScaler(
+            "cuda", enabled=self.amp_enabled, init_scale=amp_init_scale
+        )
         self.teacher = SharedBackboneEMATeacher(
             runtime, float(self.settings["ema_decay"])
         )

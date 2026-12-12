@@ -1,0 +1,3 @@
+case_id,variant,foreground_threshold,background_threshold,foreground_threshold_status,background_threshold_status,foreground_voxels,background_voxels,selected_foreground_voxels,selected_background_voxels,foreground_retention_ratio,background_retention_ratio,selected_voxels,roi_voxels
+0006317240.nii.gz,P3a,0.37599460780620575,0.04024542518891394,otsu,otsu,7574,2791651,3086,2785132,0.4074465275944019,0.99766482271602,2788218,2799225
+0017811498.nii.gz,P3a,0.06307543942239136,0.008745897561311722,otsu,otsu,37846,2785704,5026,2770544,0.13280135285102784,0.9945579286241467,2775570,2823550

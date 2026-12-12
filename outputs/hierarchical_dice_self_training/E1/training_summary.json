@@ -1,0 +1,17 @@
+{
+  "variant": "P3a",
+  "final_iteration": 330,
+  "best_iteration": 180,
+  "best_validation_dice": 0.4406785938973063,
+  "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/hierarchical_dice_self_training/E1/checkpoints/best.pt",
+  "model_selection_set": "Train101 internal validation",
+  "early_stop_reason": "validation_dice_patience",
+  "successful_optimizer_steps": 282,
+  "quality_group_sample_counts": {
+    "high": 0,
+    "low": 0
+  },
+  "ema_update_count": 2,
+  "last_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/hierarchical_dice_self_training/E1/checkpoints/last.pt",
+  "runtime_seconds": 3643.9102205459494
+}
