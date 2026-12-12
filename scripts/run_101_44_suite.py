@@ -213,6 +213,11 @@ def stop_handler(signum, frame):
     for proc in PIDS.values():
         if proc.poll() is None:
             proc.send_signal(signal.SIGINT)
+    for pid in EXTERNAL_PIDS.values():
+        try:
+            os.kill(pid, signal.SIGINT)
+        except ProcessLookupError:
+            pass
 
 
 def run_pair(state: dict, keys: list[str], gpus: list[int]) -> None:
@@ -263,7 +268,7 @@ def run_pair(state: dict, keys: list[str], gpus: list[int]) -> None:
             log(f"reattached {key} exited; inferred status={entry['status']} from persisted outputs")
             del EXTERNAL_PIDS[key]
             save_state(state); summarize(state)
-        if STOP:
+        if STOP and not PIDS and not EXTERNAL_PIDS:
             break
         time.sleep(10)
     # Waited children must be reaped and statuses updated even after completion.
