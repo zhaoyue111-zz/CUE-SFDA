@@ -1,0 +1,51 @@
+{
+  "variant": "P3a",
+  "mask_refresh": false,
+  "threshold_gt_usage": false,
+  "training_gt_usage": false,
+  "early_stopping": false,
+  "checkpoint_selection": "fixed schedule only",
+  "training_sampling": "uniform all 101 cases",
+  "evaluation_groups_only": {
+    "high": 59,
+    "low": 42,
+    "test": 0,
+    "validation": 0,
+    "all": 101
+  },
+  "test_evaluation_deferred_until_locked": true,
+  "model_selection_set": null,
+  "validation_case_ids": [],
+  "validation_partition_sha256": "",
+  "protection_enabled": false,
+  "quality_route_sha256": "bf08fe5d2497d86fb0fe5e55a0c69519242863a8299d1232b6464947014496d5",
+  "pixel_cache_contract_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_dice_self_training/pixel_caches/pe_82/contract.json",
+  "pixel_cache_contract_sha256": "4000885cc0c3086ca7b9b8ba95187ab2b23c4e208f43102f4146f615c17e5023",
+  "pixel_cache_contract": {
+    "cases_requested": 101,
+    "parameters": {
+      "metric": "pe",
+      "cache": "analysis/hierarchical_uncertainty/stage1_image_level/probabilities",
+      "out": "analysis/hierarchical_dice_self_training/pixel_caches/pe_82",
+      "kernel_size": "3",
+      "epsilon": 1e-06,
+      "lambda_image": 0.2,
+      "lambda_prompt": 0.8,
+      "lambda_cross": 0.0,
+      "pe_image_weight": 0.2,
+      "pe_prompt_weight": 0.8,
+      "confidence_beta": 0.0,
+      "gpu_id": 0,
+      "limit_cases": null,
+      "resume": true
+    }
+  },
+  "case_sampler": {
+    "enabled": true,
+    "mode": "quality_guided",
+    "high_probability": 0.75,
+    "quality_route_csv": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_dice_self_training/quality_route_case_names.csv",
+    "fit_validation_split_csv": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_dice_self_training/internal_split.csv",
+    "seed": 42
+  }
+}

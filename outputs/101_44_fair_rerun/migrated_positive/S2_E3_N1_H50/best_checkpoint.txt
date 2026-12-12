@@ -1,0 +1,3 @@
+selection_rule=fixed global iteration 450; Test44 evaluated after checkpoint lock
+fixed_checkpoint=/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/S2_E3_N1_H50/checkpoints/iteration_000450.pt
+legacy_test_selected=false

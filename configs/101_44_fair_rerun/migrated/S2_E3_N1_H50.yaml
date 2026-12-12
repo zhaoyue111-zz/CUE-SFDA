@@ -1,0 +1,140 @@
+experiment:
+  seed: 42
+  gpu_id: 1
+  output_dir: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/S2_E3_N1_H50
+data:
+  image_dir: /data/hilab/datasets/WCH_MRI145/DWI/images
+  split_json: /data/hilab/datasets/WCH_MRI145/DWI/split.json
+  patch_size:
+  - 192
+  - 192
+  - 192
+model:
+  voxtell_root: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk
+  model_dir: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model
+  text_encoder: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B
+  prompt: liver cancer
+  amp: true
+  lora_rank: 8
+  lora_alpha: 16.0
+  lora_dropout: 0.0
+  lora_linear_targets:
+  - text_projection
+  - final_mask_projection
+method:
+  iterations: 600
+  calibration_cases: 0
+  num_views: 10
+  mixup_alpha: 0.75
+  probability_threshold: 0.5
+  chebyshev_threshold: 0.8
+  quality_threshold: 0.5
+  confidence_ema: 0.9
+  source_only_confidence: true
+  update_confidence_partition: false
+  high_quality_sampling_probability: 1.0
+  low_quality_views: 3
+  style_mix_probability: 0.75
+  noise_std: 0.08
+  gamma_range:
+  - 0.7
+  - 1.5
+  random_walk_size:
+  - 16
+  - 32
+  - 32
+  random_walk_steps: 4
+  random_walk_alpha: 0.0
+  affinity_temperature: 0.15
+  random_walk_score_pooling: max
+  preserve_raw_foreground: true
+  min_pseudo_foreground_voxels: 8
+  min_case_pseudo_foreground_voxels: 64
+  routing_mode: joint_empty_to_low
+  routing_high_cases: 59
+  high_pseudo_target: source
+  high_pseudo_refinement: none
+train:
+  learning_rate: 1.0e-05
+  weight_decay: 0.0001
+  tile_step_size: 0.5
+  validation_every: 30
+  early_stopping_patience: 0
+  save_validation_predictions: false
+  validate_at_start: true
+  max_grad_norm: 1.0
+  high_dice_weight: 1.0
+  high_bce_weight: 1.0
+  high_foreground_weight: 5.0
+  balance_high_bce: true
+  low_consistency_weight: 1.0
+  low_foreground_weight: 5.0
+  balance_low_consistency: true
+  low_entropy_weight: 0.0
+  log_every: 10
+  save_every: 30
+evaluation:
+  tile_step_size: 0.5
+  threshold: 0.5
+  label_value: 1
+dynamic_hard:
+  mode: none
+high_selection:
+  mode: none
+gradient_accumulation:
+  cases_per_optimizer_step: 1
+ema_self_training:
+  variant: P1
+  ema_decay: 0.99
+  ema_update_every_successful_steps: 100
+  evaluation_every: 60
+otsu_self_training:
+  variant: P3a
+  source_probability_dir: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_uncertainty/stage1_image_level/probabilities
+  pixel_pe_cache_dir: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_dice_self_training/pixel_caches/local_selected
+  p0_partition_scores_csv: analysis/hierarchical_uncertainty/stage1_image_level/fusion_weight_ablation/per_case_scores.csv
+p3a_stage2:
+  base_checkpoint: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E3_101_44/checkpoints/iteration_000180.pt
+  p3a_mask_dir: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E3_101_44/fixed_otsu_masks
+  supervision_cache_dir: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E3_101_44/stage2_shared/supervision_cache
+  s2_feature_cache_dir: outputs/p3a_stage2_low_confidence/s2_d5_sparse
+  s2_mask_cache_dir: outputs/p3a_stage2_low_confidence/s2_visual_masks
+  fixed_partition_csv: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_dice_self_training/quality_route_case_names.csv
+  zero_shot_train_metrics_csv: outputs/fixed_pairwise_hard_high_only/evaluations/iteration_000000/metrics_per_case.csv
+  zero_shot_test_metrics_csv: analysis/hierarchical_dynamic/validation_per_case.csv
+  gt_path: /data/hilab/datasets/WCH_MRI145/DWI/labels
+  prompts:
+  - liver cancer
+  - liver tumor
+  - HCC
+  - hepatocellular carcinoma
+  full_training_iterations: 180
+  total_global_iteration: 450
+  low_loss_weight: 1.0
+  reference_neighbor_radius_voxels: 5
+  feature_reference_cap: 4096
+  base_checkpoint_rng_missing:
+  - python
+  - numpy
+  - torch
+  - cuda
+  method: N1
+  refreshed_view_cache_dir: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E3_101_44/stage2_shared/refreshed_views
+  refreshed_candidate_dir: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E3_101_44/stage2_shared/refreshed_candidates
+  max_new_iterations: 270
+  early_stopping:
+    patience_evaluations: 0
+    min_delta: 0.0
+    criterion: training_loss
+liver_quality_sampling:
+  enabled: true
+  mode: quality_guided
+  high_probability: 0.5
+  quality_route_csv: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_dice_self_training/quality_route_case_names.csv
+  seed: 42
+study_metadata:
+  experiment: S2_E3_N1_H50
+  pixel_metric: inherited from fixed-step parent E3
+  image_level: quality_guided
+  fixed_iteration: 450
+  legacy_test_selected: false

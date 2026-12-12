@@ -1,0 +1,42 @@
+{
+  "schema": "101-44-migrated-positive-plan-v1",
+  "status": "screened_and_stage1_configs_ready",
+  "reference": "E_ref",
+  "reference_legacy_test44_dice": 0.3406405513269793,
+  "stage1_fixed_global_iteration": 180,
+  "stage2_fixed_global_iteration": 450,
+  "test44_used_for_candidate_screening_only": true,
+  "candidate_tasks": [
+    "E0",
+    "E1",
+    "E2",
+    "E3",
+    "S1_E3_H75",
+    "S2_E3_H50",
+    "S3_E1_uniform"
+  ],
+  "stage1_tasks": [
+    "E0",
+    "E1",
+    "E2",
+    "E3"
+  ],
+  "stage2_tasks": [
+    "S1_E3_H75",
+    "S2_E3_H50",
+    "S3_E1_uniform"
+  ],
+  "excluded": {
+    "S0_E3": "duplicate selected E3 checkpoint/prediction",
+    "S4_E0_uniform": "not above E_ref",
+    "S_ref_Eref_uniform": "not above E_ref",
+    "S5_E2_N1_H75": "no comparable legacy Test44 result"
+  },
+  "screening_csv": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/summary/legacy_candidate_screening.csv",
+  "stage1_configs": [
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/101_44_fair_rerun/migrated/E0_101_44.yaml",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/101_44_fair_rerun/migrated/E1_101_44.yaml",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/101_44_fair_rerun/migrated/E2_101_44.yaml",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/101_44_fair_rerun/migrated/E3_101_44.yaml"
+  ]
+}

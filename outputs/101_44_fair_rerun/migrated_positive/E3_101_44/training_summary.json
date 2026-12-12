@@ -1,0 +1,17 @@
+{
+  "variant": "P3a",
+  "final_iteration": 180,
+  "best_iteration": null,
+  "best_None_dice": null,
+  "best_checkpoint": null,
+  "model_selection_set": null,
+  "early_stop_reason": "max_iterations",
+  "successful_optimizer_steps": 162,
+  "quality_group_sample_counts": {
+    "high": 142,
+    "low": 38
+  },
+  "ema_update_count": 1,
+  "last_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E3_101_44/checkpoints/last.pt",
+  "runtime_seconds": 2149.3492528540082
+}

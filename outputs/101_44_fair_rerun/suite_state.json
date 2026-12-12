@@ -1,0 +1,102 @@
+{
+  "schema": "101-44-suite-state-v1",
+  "created_at": "2026-12-12T06:09:09.608915+00:00",
+  "experiments": {
+    "C0": {
+      "status": "success",
+      "pid": 63071,
+      "gpu_id": 0,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C0_N1_PE_REPRO/stdout.log",
+      "command": [
+        "/home/ubuntu/anaconda3/bin/python",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/run_p3a_refreshed_supervision.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/101_44_fair_rerun/C0_N1_PE_REPRO.yaml",
+        "--method",
+        "N1",
+        "--gpu-id",
+        "0",
+        "--output-dir",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C0_N1_PE_REPRO"
+      ],
+      "started_at": "2026-12-12T06:09:09.611156+00:00",
+      "return_code": 0,
+      "finished_at": "2026-12-12T06:56:21.413258+00:00",
+      "final_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C0_N1_PE_REPRO/checkpoints/iteration_000600.pt"
+    },
+    "C1": {
+      "status": "success",
+      "pid": 63073,
+      "gpu_id": 1,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1_NEW_PIXEL_N1/stdout.log",
+      "command": [
+        "/home/ubuntu/anaconda3/bin/python",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/run_p3a_refreshed_supervision.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/101_44_fair_rerun/C1_NEW_PIXEL_N1.yaml",
+        "--method",
+        "N1",
+        "--gpu-id",
+        "1",
+        "--output-dir",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1_NEW_PIXEL_N1"
+      ],
+      "started_at": "2026-12-12T06:09:09.613431+00:00",
+      "return_code": 0,
+      "finished_at": "2026-12-12T06:57:41.432960+00:00",
+      "final_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1_NEW_PIXEL_N1/checkpoints/iteration_000600.pt"
+    },
+    "C1a": {
+      "status": "success",
+      "pid": 144626,
+      "gpu_id": 0,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1a_NEW_PIXEL_HIGH_ONLY/stdout.log",
+      "command": [
+        "/home/ubuntu/anaconda3/bin/python",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/run_p3a_refreshed_supervision.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/101_44_fair_rerun/C1a_NEW_PIXEL_HIGH_ONLY.yaml",
+        "--method",
+        "N1",
+        "--gpu-id",
+        "0",
+        "--output-dir",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1a_NEW_PIXEL_HIGH_ONLY"
+      ],
+      "started_at": "2026-12-12T06:57:51.477554+00:00",
+      "return_code": 0,
+      "finished_at": "2026-12-12T07:45:01.506786+00:00",
+      "final_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1a_NEW_PIXEL_HIGH_ONLY/checkpoints/iteration_000600.pt"
+    },
+    "C2": {
+      "status": "success",
+      "pid": 144628,
+      "gpu_id": 1,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C2_NEW_PIXEL_IMAGE_N1/stdout.log",
+      "command": [
+        "/home/ubuntu/anaconda3/bin/python",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/run_p3a_refreshed_supervision.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/101_44_fair_rerun/C2_NEW_PIXEL_IMAGE_N1.yaml",
+        "--method",
+        "N1",
+        "--gpu-id",
+        "1",
+        "--output-dir",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C2_NEW_PIXEL_IMAGE_N1"
+      ],
+      "started_at": "2026-12-12T06:57:51.479597+00:00",
+      "return_code": 0,
+      "finished_at": "2026-12-12T07:46:41.537730+00:00",
+      "final_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C2_NEW_PIXEL_IMAGE_N1/checkpoints/iteration_000600.pt"
+    }
+  },
+  "runner_pid": 105009,
+  "runner_command": "scripts/run_101_44_suite.py --gpus 0 1",
+  "gpu_ids": [
+    0,
+    1
+  ],
+  "updated_at": "2026-12-12T07:46:51.620473+00:00",
+  "suite_status": "complete"
+}

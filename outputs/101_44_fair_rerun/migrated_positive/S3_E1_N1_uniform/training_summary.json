@@ -1,0 +1,44 @@
+{
+  "method": "N1",
+  "low_supervision_direction": "both",
+  "start_iteration": 180,
+  "final_iteration": 450,
+  "best_iteration": null,
+  "best_training_loss": null,
+  "best_validation_dice": null,
+  "best_checkpoint": null,
+  "early_stop_reason": "max_iterations",
+  "successful_optimizer_steps": 368,
+  "ema_update_count": 3,
+  "quality_group_sample_counts": {
+    "high": 0,
+    "low": 0,
+    "uniform": 270
+  },
+  "amp_overflow_skips": 0,
+  "runtime_seconds": 2565.9700372079387,
+  "base_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E1_101_44/checkpoints/iteration_000180.pt",
+  "base_rng_missing": [
+    "python",
+    "numpy",
+    "torch",
+    "cuda"
+  ],
+  "final_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/S3_E1_N1_uniform/checkpoints/iteration_000450.pt",
+  "gt_used_for_training_decisions": false,
+  "candidate_cache_fingerprint": "353746afd260ac287e54cc27cc9c043a1b5e302d592daf6686d3a948193f83cd",
+  "candidate_cache_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E1_101_44/stage2_shared/refreshed_candidates",
+  "candidate_cache_totals": {
+    "n1_fn": 730,
+    "n1_fp": 18514,
+    "n2_fn": 2517,
+    "n2_fp": 47032,
+    "n3_a": 2517,
+    "n3_b": 47032,
+    "n3_c": 92990,
+    "n3_d": 731474,
+    "n4_fn": 2517,
+    "n4_fp": 47032
+  },
+  "base_checkpoint_sha256": "c5f938f9d4c85451a23ee160b00b2db414cb4208857190adf94724b42b8c8e3c"
+}

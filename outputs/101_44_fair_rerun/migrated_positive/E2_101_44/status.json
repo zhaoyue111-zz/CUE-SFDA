@@ -1,0 +1,22 @@
+{
+  "status": "success",
+  "pid": 293534,
+  "gpu_id": 0,
+  "command": [
+    "/home/ubuntu/anaconda3/bin/python",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/run_otsu_ema_self_training.py",
+    "--config",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/101_44_fair_rerun/migrated/E2_101_44.yaml",
+    "--gt-path",
+    "/data/hilab/datasets/WCH_MRI145/DWI/labels",
+    "--gpu-id",
+    "0",
+    "--output-dir",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E2_101_44"
+  ],
+  "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/logs/E2_101_44.log",
+  "started_at": "2026-12-12T08:29:09.995914+00:00",
+  "return_code": 0,
+  "success_file": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E2_101_44/training_summary.json",
+  "finished_at": "2026-12-12T09:04:20.024109+00:00"
+}

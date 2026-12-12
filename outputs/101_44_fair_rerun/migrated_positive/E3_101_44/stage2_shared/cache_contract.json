@@ -1,0 +1,12 @@
+{
+  "schema": "101-44-migrated-n1-v1",
+  "parent_experiment": "E3",
+  "parent_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E3_101_44/checkpoints/iteration_000180.pt",
+  "parent_checkpoint_sha256": "d731aeeba7ae10dcd4bf33d75a82e20409ccccd20a0eb4760c2384ce82c25f87",
+  "iteration": 180,
+  "pixel_cache": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_dice_self_training/pixel_caches/local_selected",
+  "candidate_fingerprint": "7d1774083a85efe786f741e43aba50b4850d7394e161f2bfc8d67c4e3238a838",
+  "train_cases": 101,
+  "test_cases": 44,
+  "gt_used_for_training_decisions": false
+}

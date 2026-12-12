@@ -242,7 +242,11 @@ def summarize_all(state: dict, specs: dict[str, dict]) -> None:
             row["delta_vs_C0"] = float(row["test_dice"]) - float(c0)
         if row["test_dice"] not in ("", None) and c1 not in ("", None):
             row["delta_vs_C1"] = float(row["test_dice"]) - float(c1)
-    all_rows = [*core_rows, *migrated_rows]
+    migrated_names = {row["experiment"] for row in migrated_rows}
+    # A resumed queue can leave an earlier blocked row in all_results.csv.
+    # Replace those rows with the current task state instead of appending a duplicate.
+    all_rows = [row for row in core_rows if row.get("experiment") not in migrated_names]
+    all_rows.extend(migrated_rows)
     if all_rows:
         with core_path.open("w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=base_fields, extrasaction="ignore")
@@ -289,7 +293,7 @@ def summarize_all(state: dict, specs: dict[str, dict]) -> None:
     c0dice, c1dice, c1adice, c2dice = [idx.get(k, {}).get("test_dice", "") for k in ("C0", "C1", "C1a", "C2")]
     questions = [
         "# 101/44 fair rerun report", "",
-        "Fixed comparisons use global iteration 450 for C0/C1/C1a/C2 and migrated N1 Stage2; migrated Stage1 candidates use fixed global iteration 180. The legacy Test44 maximum is reported separately and is test-selected, never described as held-out performance.", "",
+        "Fixed comparisons use global iteration 450 for C0/C1/C1a/C2 and migrated N1 Stage2; migrated Stage1 candidates use fixed global iteration 180. The legacy Test44 maximum is reported separately and is test-selected, never described as held-out performance. Migrated Stage2 used no early stopping or checkpoint selection; it logged periodic 145-case diagnostics during training and reports the fixed iteration-450 result.", "",
         "## Core questions", "",
         f"1. C0 reproduces historical N1 within ±0.01 at fixed iteration 450: {('pending' if c0dice == '' else 'yes' if abs(float(c0dice)-0.377420) <= 0.01 else 'no')} (C0 Test44 Dice={c0dice or 'pending'}; historical=0.377420).",
         f"2. C1 > C0: {('pending' if c1dice == '' or c0dice == '' else str(float(c1dice)>float(c0dice)))}.",

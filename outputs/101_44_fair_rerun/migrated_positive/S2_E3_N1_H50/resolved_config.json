@@ -1,0 +1,164 @@
+{
+  "_config_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/101_44_fair_rerun/migrated/S2_E3_N1_H50.yaml",
+  "data": {
+    "image_dir": "/data/hilab/datasets/WCH_MRI145/DWI/images",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "split_json": "/data/hilab/datasets/WCH_MRI145/DWI/split.json"
+  },
+  "dynamic_hard": {
+    "mode": "none"
+  },
+  "ema_self_training": {
+    "ema_decay": 0.99,
+    "ema_update_every_successful_steps": 100,
+    "evaluation_every": 60,
+    "variant": "P1"
+  },
+  "evaluation": {
+    "label_value": 1,
+    "threshold": 0.5,
+    "tile_step_size": 0.5
+  },
+  "experiment": {
+    "gpu_id": 1,
+    "output_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/S2_E3_N1_H50",
+    "seed": 42
+  },
+  "gradient_accumulation": {
+    "cases_per_optimizer_step": 1
+  },
+  "high_selection": {
+    "mode": "none"
+  },
+  "liver_quality_sampling": {
+    "enabled": true,
+    "high_probability": 0.5,
+    "mode": "quality_guided",
+    "quality_route_csv": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_dice_self_training/quality_route_case_names.csv",
+    "seed": 42
+  },
+  "method": {
+    "affinity_temperature": 0.15,
+    "calibration_cases": 0,
+    "chebyshev_threshold": 0.8,
+    "confidence_ema": 0.9,
+    "gamma_range": [
+      0.7,
+      1.5
+    ],
+    "high_pseudo_refinement": "none",
+    "high_pseudo_target": "source",
+    "high_quality_sampling_probability": 1.0,
+    "iterations": 600,
+    "low_quality_views": 3,
+    "min_case_pseudo_foreground_voxels": 64,
+    "min_pseudo_foreground_voxels": 8,
+    "mixup_alpha": 0.75,
+    "noise_std": 0.08,
+    "num_views": 10,
+    "preserve_raw_foreground": true,
+    "probability_threshold": 0.5,
+    "quality_threshold": 0.5,
+    "random_walk_alpha": 0.0,
+    "random_walk_score_pooling": "max",
+    "random_walk_size": [
+      16,
+      32,
+      32
+    ],
+    "random_walk_steps": 4,
+    "routing_high_cases": 59,
+    "routing_mode": "joint_empty_to_low",
+    "source_only_confidence": true,
+    "style_mix_probability": 0.75,
+    "update_confidence_partition": false
+  },
+  "model": {
+    "amp": true,
+    "lora_alpha": 16.0,
+    "lora_dropout": 0.0,
+    "lora_linear_targets": [
+      "text_projection",
+      "final_mask_projection"
+    ],
+    "lora_rank": 8,
+    "model_dir": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model",
+    "prompt": "liver cancer",
+    "text_encoder": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B",
+    "voxtell_root": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk"
+  },
+  "otsu_self_training": {
+    "p0_partition_scores_csv": "analysis/hierarchical_uncertainty/stage1_image_level/fusion_weight_ablation/per_case_scores.csv",
+    "pixel_pe_cache_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_dice_self_training/pixel_caches/local_selected",
+    "source_probability_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_uncertainty/stage1_image_level/probabilities",
+    "variant": "P3a"
+  },
+  "p3a_stage2": {
+    "base_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E3_101_44/checkpoints/iteration_000180.pt",
+    "base_checkpoint_rng_missing": [
+      "python",
+      "numpy",
+      "torch",
+      "cuda"
+    ],
+    "early_stopping": {
+      "criterion": "training_loss",
+      "min_delta": 0.0,
+      "patience_evaluations": 0
+    },
+    "feature_reference_cap": 4096,
+    "fixed_partition_csv": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/hierarchical_dice_self_training/quality_route_case_names.csv",
+    "full_training_iterations": 180,
+    "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/labels",
+    "low_loss_weight": 1.0,
+    "max_new_iterations": 270,
+    "method": "N1",
+    "p3a_mask_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E3_101_44/fixed_otsu_masks",
+    "prompts": [
+      "liver cancer",
+      "liver tumor",
+      "HCC",
+      "hepatocellular carcinoma"
+    ],
+    "reference_neighbor_radius_voxels": 5,
+    "refreshed_candidate_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E3_101_44/stage2_shared/refreshed_candidates",
+    "refreshed_view_cache_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E3_101_44/stage2_shared/refreshed_views",
+    "s2_feature_cache_dir": "outputs/p3a_stage2_low_confidence/s2_d5_sparse",
+    "s2_mask_cache_dir": "outputs/p3a_stage2_low_confidence/s2_visual_masks",
+    "supervision_cache_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E3_101_44/stage2_shared/supervision_cache",
+    "total_global_iteration": 450,
+    "zero_shot_test_metrics_csv": "analysis/hierarchical_dynamic/validation_per_case.csv",
+    "zero_shot_train_metrics_csv": "outputs/fixed_pairwise_hard_high_only/evaluations/iteration_000000/metrics_per_case.csv"
+  },
+  "study_metadata": {
+    "experiment": "S2_E3_N1_H50",
+    "fixed_iteration": 450,
+    "image_level": "quality_guided",
+    "legacy_test_selected": false,
+    "pixel_metric": "inherited from fixed-step parent E3"
+  },
+  "train": {
+    "balance_high_bce": true,
+    "balance_low_consistency": true,
+    "early_stopping_patience": 0,
+    "high_bce_weight": 1.0,
+    "high_dice_weight": 1.0,
+    "high_foreground_weight": 5.0,
+    "learning_rate": 1e-05,
+    "log_every": 10,
+    "low_consistency_weight": 1.0,
+    "low_entropy_weight": 0.0,
+    "low_foreground_weight": 5.0,
+    "max_grad_norm": 1.0,
+    "save_every": 30,
+    "save_validation_predictions": false,
+    "tile_step_size": 0.5,
+    "validate_at_start": true,
+    "validation_every": 30,
+    "weight_decay": 0.0001
+  }
+}

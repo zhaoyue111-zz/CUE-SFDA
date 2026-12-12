@@ -1,0 +1,1 @@
+nohup setsid python scripts/run_101_44_migrated.py --gpus 0 1 --wait-for-core >> outputs/101_44_fair_rerun/migrated_positive/logs/runner.log 2>&1 < /dev/null &

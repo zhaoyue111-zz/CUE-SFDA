@@ -1,0 +1,22 @@
+{
+  "status": "success",
+  "pid": 423641,
+  "gpu_id": 1,
+  "command": [
+    "/home/ubuntu/anaconda3/bin/python",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/run_p3a_refreshed_supervision.py",
+    "--config",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/101_44_fair_rerun/migrated/S2_E3_N1_H50.yaml",
+    "--method",
+    "N1",
+    "--gpu-id",
+    "1",
+    "--output-dir",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/S2_E3_N1_H50"
+  ],
+  "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/logs/S2_E3_N1_H50.log",
+  "started_at": "2026-12-12T09:49:40.111214+00:00",
+  "return_code": 0,
+  "success_file": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/S2_E3_N1_H50/training_summary.json",
+  "finished_at": "2026-12-12T10:33:00.142279+00:00"
+}

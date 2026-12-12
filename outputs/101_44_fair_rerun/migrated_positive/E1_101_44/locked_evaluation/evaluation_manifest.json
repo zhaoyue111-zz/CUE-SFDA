@@ -1,0 +1,23 @@
+{
+  "status": "complete",
+  "train_cases": 101,
+  "test_cases": 44,
+  "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E1_101_44/checkpoints/iteration_000180.pt",
+  "checkpoint_sha256": "c5f938f9d4c85451a23ee160b00b2db414cb4208857190adf94724b42b8c8e3c",
+  "iteration": 180,
+  "test44_selection": false,
+  "selection_rule": "fixed iteration 180; checkpoint locked before Test44 evaluation",
+  "metrics_summary": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E1_101_44/locked_evaluation/metrics_summary.csv",
+  "per_case_test44": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E1_101_44/locked_evaluation/per_case_test44.csv",
+  "aggregate_metrics": {
+    "mean_dice": 0.35470955298223794,
+    "mean_iou": 0.27488584186297993,
+    "mean_precision": 0.35098990652082795,
+    "mean_recall": 0.48355758387073444,
+    "mean_predicted_volume_mm3": 62843.67349695882,
+    "empty_prediction_cases": 11,
+    "mean_hd95": Infinity,
+    "mean_asd": Infinity,
+    "num_cases": 145
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "status": "success",
+  "pid": 144626,
+  "gpu_id": 0,
+  "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1a_NEW_PIXEL_HIGH_ONLY/stdout.log",
+  "command": [
+    "/home/ubuntu/anaconda3/bin/python",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/run_p3a_refreshed_supervision.py",
+    "--config",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/101_44_fair_rerun/C1a_NEW_PIXEL_HIGH_ONLY.yaml",
+    "--method",
+    "N1",
+    "--gpu-id",
+    "0",
+    "--output-dir",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1a_NEW_PIXEL_HIGH_ONLY"
+  ],
+  "started_at": "2026-12-12T06:57:51.477554+00:00",
+  "return_code": 0,
+  "finished_at": "2026-12-12T07:45:01.506786+00:00",
+  "final_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1a_NEW_PIXEL_HIGH_ONLY/checkpoints/iteration_000600.pt"
+}

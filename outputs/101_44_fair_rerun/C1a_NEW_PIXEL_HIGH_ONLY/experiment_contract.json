@@ -1,0 +1,33 @@
+{
+  "method": "N1",
+  "base_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt",
+  "base_checkpoint_iteration": 300,
+  "base_checkpoint_sha256": "c0a26f046eaaa2a1c9e86e9190c27e9213a7405295245d50851794a46a397f77",
+  "config_sha256": "42548b3493926e4b7a34e5b0143557bfbe241ebe1e47bacb590d411938159583",
+  "global_iteration_start": 300,
+  "global_iteration_end": 600,
+  "candidate_cache": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1_NEW_PIXEL_N1/refreshed_candidates",
+  "candidate_cache_fingerprint": "2ddb02bbb24108e38cf4cd4b5f5e353485514c28d7d11b3a4503d85c34e869d8",
+  "views_contract": {
+    "schema": "p3a-refreshed-views-v1",
+    "checkpoint_sha256": "c0a26f046eaaa2a1c9e86e9190c27e9213a7405295245d50851794a46a397f77",
+    "historical_config_sha256": "5a6ae0a5b4dab6e1abed67ab6bf79e366e556d449e3c3f2d78e8a5dd2f863b8e",
+    "view_signature": "a0e29f90f0189bbb0aee9e842e32628aff8598997a995f878a46e96eb2e48e29",
+    "prompt_order": [
+      "liver cancer",
+      "liver tumor",
+      "HCC",
+      "hepatocellular carcinoma"
+    ],
+    "pe_algorithm_version": "historical-p3a-log2-eps1e-6-v1",
+    "otsu_algorithm_version": "cue-otsu-256-v1",
+    "lora_enabled": true
+  },
+  "gt_used_for_training_decisions": false,
+  "history_rng_missing": [
+    "python",
+    "numpy",
+    "torch",
+    "cuda"
+  ]
+}

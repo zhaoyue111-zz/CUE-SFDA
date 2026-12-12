@@ -1,0 +1,44 @@
+{
+  "method": "N1",
+  "low_supervision_direction": "both",
+  "start_iteration": 300,
+  "final_iteration": 600,
+  "best_iteration": null,
+  "best_training_loss": null,
+  "best_validation_dice": null,
+  "best_checkpoint": null,
+  "early_stop_reason": "max_iterations",
+  "successful_optimizer_steps": 472,
+  "ema_update_count": 4,
+  "quality_group_sample_counts": {
+    "high": 0,
+    "low": 0,
+    "uniform": 300
+  },
+  "amp_overflow_skips": 1,
+  "runtime_seconds": 2821.433688074816,
+  "base_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt",
+  "base_rng_missing": [
+    "python",
+    "numpy",
+    "torch",
+    "cuda"
+  ],
+  "final_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C0_N1_PE_REPRO/checkpoints/iteration_000600.pt",
+  "gt_used_for_training_decisions": false,
+  "candidate_cache_fingerprint": "1b6ad2c4dfeda2d4a7416546c4b72a636a96bd6748e47220645fb2896ab1d0b0",
+  "candidate_cache_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/p3a_refreshed_candidates",
+  "candidate_cache_totals": {
+    "n1_fn": 2397,
+    "n1_fp": 16338,
+    "n2_fn": 5337,
+    "n2_fp": 31046,
+    "n3_a": 5337,
+    "n3_b": 31046,
+    "n3_c": 91793,
+    "n3_d": 591491,
+    "n4_fn": 5337,
+    "n4_fp": 31046
+  },
+  "base_checkpoint_sha256": "c0a26f046eaaa2a1c9e86e9190c27e9213a7405295245d50851794a46a397f77"
+}
