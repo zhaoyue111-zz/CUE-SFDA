@@ -1,0 +1,17 @@
+{
+  "status": "success",
+  "pid": 362548,
+  "gpu_id": 1,
+  "command": [
+    "/home/ubuntu/anaconda3/bin/python",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/prepare_101_44_migrated.py",
+    "prepare-e3",
+    "--gpu-id",
+    "1"
+  ],
+  "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/logs/PREP_E3_N1.log",
+  "started_at": "2026-12-12T09:12:20.072165+00:00",
+  "return_code": 0,
+  "success_file": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E3_101_44/stage2_shared/cache_contract.json",
+  "finished_at": "2026-12-12T09:49:30.094973+00:00"
+}

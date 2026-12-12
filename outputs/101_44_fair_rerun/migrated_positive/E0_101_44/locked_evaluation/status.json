@@ -1,0 +1,24 @@
+{
+  "status": "success",
+  "pid": 351109,
+  "gpu_id": 0,
+  "command": [
+    "/home/ubuntu/anaconda3/bin/python",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/eval_101_44_checkpoint.py",
+    "--config",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/101_44_fair_rerun/migrated/E0_101_44.yaml",
+    "--checkpoint",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E0_101_44/checkpoints/iteration_000180.pt",
+    "--iteration",
+    "180",
+    "--output-dir",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E0_101_44/locked_evaluation",
+    "--gpu-id",
+    "0"
+  ],
+  "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/logs/E0_LOCKED_EVAL.log",
+  "started_at": "2026-12-12T09:05:20.034697+00:00",
+  "return_code": 0,
+  "success_file": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/migrated_positive/E0_101_44/locked_evaluation/evaluation_manifest.json",
+  "finished_at": "2026-12-12T09:08:30.047174+00:00"
+}

@@ -1,0 +1,50 @@
+{
+  "status": "passed",
+  "test44_accessed": false,
+  "results": [
+    {
+      "experiment": "C0",
+      "gpu_id": 0,
+      "case_id": "0000155006.nii.gz",
+      "partner_case_id": "0000321625.nii.gz",
+      "source_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt",
+      "source_checkpoint_sha256": "c0a26f046eaaa2a1c9e86e9190c27e9213a7405295245d50851794a46a397f77",
+      "optimizer_step_executed": 1,
+      "loss": 6.259624022245407,
+      "low_candidate_voxels": 1311,
+      "train_case_metrics": {
+        "mean_dice": 0.5756845564167429,
+        "mean_iou": 0.40418332822503283,
+        "mean_precision": 0.41954022988505746,
+        "mean_recall": 0.9169574319667162,
+        "mean_predicted_volume_mm3": 23923.300405617792,
+        "empty_prediction_cases": 0,
+        "mean_hd95": 94.31712639011957,
+        "mean_asd": 28.94360679759817,
+        "num_cases": 1
+      }
+    },
+    {
+      "experiment": "C1",
+      "gpu_id": 1,
+      "case_id": "0000155006.nii.gz",
+      "partner_case_id": "0000321625.nii.gz",
+      "source_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt",
+      "source_checkpoint_sha256": "c0a26f046eaaa2a1c9e86e9190c27e9213a7405295245d50851794a46a397f77",
+      "optimizer_step_executed": 1,
+      "loss": 6.721336403489113,
+      "low_candidate_voxels": 1076,
+      "train_case_metrics": {
+        "mean_dice": 0.5760631302153427,
+        "mean_iou": 0.40455665026463805,
+        "mean_precision": 0.4199424736337488,
+        "mean_recall": 0.9169574319667162,
+        "mean_predicted_volume_mm3": 23900.385366915092,
+        "empty_prediction_cases": 0,
+        "mean_hd95": 94.20110564047046,
+        "mean_asd": 28.8322093830455,
+        "num_cases": 1
+      }
+    }
+  ]
+}
