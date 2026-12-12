@@ -176,7 +176,8 @@ def summarize_all(state: dict, specs: dict[str, dict]) -> None:
     migrated_rows = []
     base_fields = ["experiment", "pixel_metric", "image_level", "image_prompt_ratio", "high_branch", "low_branch",
                    "train_dice", "test_dice", "miou", "hd95", "asd", "delta_vs_C0", "delta_vs_C1",
-                   "checkpoint", "iteration", "seed", "selection_rule", "status"]
+                   "checkpoint", "iteration", "seed", "selection_rule", "legacy_test_selected",
+                   "legacy_best_test_iteration", "legacy_best_test_dice", "legacy_best_test_checkpoint", "status"]
     e_meta = {
         "E0": ("PE, Image:Prompt=2:8", "off; uniform sampling", "n/a", "N1 P3a Otsu self-training", "N1 low branch"),
         "E1": ("Class-aware Local Dice 1x5, Image:Prompt=2:8", "off; uniform sampling", "n/a", "N1 P3a Otsu self-training", "N1 low branch"),
@@ -217,6 +218,12 @@ def summarize_all(state: dict, specs: dict[str, dict]) -> None:
             "delta_vs_C0": "", "delta_vs_C1": "", "checkpoint": str(checkpoint) if checkpoint.is_file() else "",
             "iteration": step if test_row else "", "seed": 42,
             "selection_rule": f"fixed global iteration {step}; Test44 evaluated after checkpoint lock",
+            # Migrated Stage2 logged periodic Test44 diagnostics but did not use
+            # them for stopping or checkpoint selection.
+            "legacy_test_selected": "false",
+            "legacy_best_test_iteration": "",
+            "legacy_best_test_dice": "",
+            "legacy_best_test_checkpoint": "",
             "status": status,
         })
     idx = {row["experiment"]: row for row in [*core_rows, *migrated_rows]}
@@ -227,13 +234,21 @@ def summarize_all(state: dict, specs: dict[str, dict]) -> None:
         if exp_name in core_dirs:
             exp = SUITE / core_dirs[exp_name]
             fixed_checkpoint = exp / "checkpoints/iteration_000450.pt"
-            legacy = row.get("legacy_best_test_iteration", "")
+            metrics = read_csv(exp / "metrics_summary.csv")
+            legacy_row = max((r for r in metrics if r.get("model") == "student" and r.get("group") == "test"),
+                             key=lambda r: float(r.get("mean_dice", "nan")), default={})
+            legacy = legacy_row.get("iteration", "")
+            legacy_checkpoint = exp / "checkpoints" / f"iteration_{int(float(legacy)):06d}.pt" if legacy not in ("", None) else ""
+            row["legacy_test_selected"] = "true"
+            row["legacy_best_test_iteration"] = legacy
+            row["legacy_best_test_dice"] = legacy_row.get("mean_dice", "")
+            row["legacy_best_test_checkpoint"] = str(legacy_checkpoint) if legacy_checkpoint and legacy_checkpoint.is_file() else ""
             if fixed_checkpoint.is_file():
                 row["checkpoint"] = str(fixed_checkpoint)
-                legacy_checkpoint = exp / "checkpoints" / f"iteration_{int(float(legacy)):06d}.pt" if legacy not in ("", None) else ""
                 (exp / "best_checkpoint.txt").write_text(
                     f"fixed_global_iteration=450\nfixed_checkpoint={fixed_checkpoint}\n"
                     f"legacy_test_selected=true\nlegacy_best_test_iteration={legacy}\n"
+                    f"legacy_best_test_dice={legacy_row.get('mean_dice', '')}\n"
                     f"legacy_best_test_checkpoint={legacy_checkpoint}\n", encoding="utf-8")
     c0 = idx.get("C0", {}).get("test_dice", "")
     c1 = idx.get("C1", {}).get("test_dice", "")
@@ -247,6 +262,21 @@ def summarize_all(state: dict, specs: dict[str, dict]) -> None:
     # Replace those rows with the current task state instead of appending a duplicate.
     all_rows = [row for row in core_rows if row.get("experiment") not in migrated_names]
     all_rows.extend(migrated_rows)
+    legacy_core_rows = []
+    for name, folder in core_dirs.items():
+        exp = SUITE / folder
+        metrics = read_csv(exp / "metrics_summary.csv")
+        test_rows = [r for r in metrics if r.get("model") == "student" and r.get("group") == "test"]
+        best = max(test_rows, key=lambda r: float(r.get("mean_dice", "nan")), default={})
+        it = best.get("iteration", "")
+        ckpt = exp / "checkpoints" / f"iteration_{int(float(it)):06d}.pt" if it not in ("", None) else ""
+        legacy_core_rows.append({"experiment": name, "legacy_test_selected": "true", "iteration": it,
+                                 "test_dice": best.get("mean_dice", ""), "mean_iou": best.get("mean_iou", ""),
+                                 "mean_hd95": best.get("mean_hd95", ""), "mean_asd": best.get("mean_asd", ""),
+                                 "checkpoint": str(ckpt) if ckpt and ckpt.is_file() else ""})
+    legacy_fields = ["experiment", "legacy_test_selected", "iteration", "test_dice", "mean_iou", "mean_hd95", "mean_asd", "checkpoint"]
+    with (SUITE / "summary/legacy_best_core.csv").open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=legacy_fields); writer.writeheader(); writer.writerows(legacy_core_rows)
     if all_rows:
         with core_path.open("w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=base_fields, extrasaction="ignore")
@@ -300,6 +330,10 @@ def summarize_all(state: dict, specs: dict[str, dict]) -> None:
         f"3. C1 > C1a: {('pending' if c1dice == '' or c1adice == '' else str(float(c1dice)>float(c1adice)))}.",
         f"4. C2 > C1: {('pending' if c2dice == '' or c1dice == '' else str(float(c2dice)>float(c1dice)))}.",
         f"5. C2 > C1 > C0: {('pending' if c2dice == '' or c1dice == '' or c0dice == '' else str(float(c2dice)>float(c1dice)>float(c0dice)))}.", "",
+        "## Core legacy Test44 maxima", "", "These maxima search the saved student Test44 evaluations at iterations 300–600 in 30-iteration steps. Selection uses Test44, so these are test-selected exploratory metrics, not held-out performance. Iteration 300 is the shared initialization checkpoint.", "",
+        "| Experiment | Best Test44 Dice | Iteration | Checkpoint |", "|---|---:|---:|---|",
+        *[f"| {r['experiment']} | {float(r['test_dice']):.6f} | {r['iteration']} | `{r['checkpoint']}` |" for r in legacy_core_rows],
+        "", "Full legacy metrics are in `summary/legacy_best_core.csv`; `summary/all_results.csv` includes both fixed-step and legacy-selection fields.", "",
         "## Migrated positive candidates", "", "See `migrated_positive/comparison_101_44.csv` and `summary/legacy_candidate_screening.csv` for fixed-step metrics and the legacy screening basis.", "",
         "## Paired core case analysis", "", "See `summary/paired_test44_statistics.csv` and `summary/paired_test44_case_deltas.csv` for per-case baseline/adapted Dice, mean/median/std delta and improved/degraded counts.", "",
         "## Run table", "", "See `summary/all_results.csv` for config dimensions, checkpoint, iteration, seed, status and deltas.", "",

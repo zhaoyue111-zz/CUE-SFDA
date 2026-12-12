@@ -1,5 +1,6 @@
 fixed_global_iteration=450
 fixed_checkpoint=/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C0_N1_PE_REPRO/checkpoints/iteration_000450.pt
 legacy_test_selected=true
-legacy_best_test_iteration=
-legacy_best_test_checkpoint=
+legacy_best_test_iteration=450
+legacy_best_test_dice=0.37748304178597925
+legacy_best_test_checkpoint=/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C0_N1_PE_REPRO/checkpoints/iteration_000450.pt

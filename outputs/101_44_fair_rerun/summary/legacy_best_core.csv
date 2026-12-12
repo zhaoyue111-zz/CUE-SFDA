@@ -1,0 +1,5 @@
+experiment,legacy_test_selected,iteration,test_dice,mean_iou,mean_hd95,mean_asd,checkpoint
+C0,true,450,0.37748304178597925,0.292765352108603,84.034732089848,49.4677942144335,/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C0_N1_PE_REPRO/checkpoints/iteration_000450.pt
+C1,true,450,0.37433141899443334,0.289181572908601,88.54100300297347,48.593772675167465,/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1_NEW_PIXEL_N1/checkpoints/iteration_000450.pt
+C1a,true,300,0.35246464458442417,0.271766412655522,57.27159344621782,33.55603169720538,/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1a_NEW_PIXEL_HIGH_ONLY/checkpoints/iteration_000300.pt
+C2,true,480,0.3830578437977374,0.29491434656362425,96.07407556108288,50.518173182957874,/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C2_NEW_PIXEL_IMAGE_N1/checkpoints/iteration_000480.pt
