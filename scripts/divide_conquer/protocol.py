@@ -94,6 +94,7 @@ def main():
             selection="max Train101 macro Dice vs fixed soft view consensus >=0.5 over 30..600, earliest tie; GT peaks over 0..600",
             weak="0.1 BCE to 0.2 image mean + 0.8 prompt mean within U",
             protection="exclude R_BG within 5 * min spacing mm of FN",
+            bce="N1 clamped forward, stable logit gradient for all BCE terms",
             stages="fixed initial masks, single stage, student only",
             patch_gate="initial teacher raw >=8 and reliable foreground >=8 per patch; EMA soft targets; FN-only exception on low gate arm",
             amp="autocast FP16; explicit FP32 unscale from 256 with bounded overflow retries",

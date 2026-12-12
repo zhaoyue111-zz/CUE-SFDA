@@ -159,3 +159,34 @@ def test_pretrain_views_and_split():
     assert not np.any(x["r"] & (x["fn"] | x["fp"]))
     assert np.all(np.sum(pv[1:] >= 0.5, axis=0)[x["fn"]] >= 2)
     assert np.all(np.sum(pv[1:] < 0.5, axis=0)[x["fp"]] >= 2)
+
+
+@pytest.mark.parametrize("arm", list(NAMES))
+def test_stable_logit_parity(arm):
+    s = settings(arm)
+    w = M.weights(s, 1.0)
+    y = torch.tensor([0.8, 0.01, 0.02, 0.9, 0.01, 0.2])
+    m = dict(r=torch.tensor([1, 1, 1, 0, 0, 0], dtype=torch.bool), soft=y)
+    m["u"] = ~m["r"]
+    for k, j in [("fn", 4), ("fp", 3), ("protect", 1)]:
+        m[k] = torch.arange(6) == j
+    for low in [True, False]:
+        for scale in [1.0, 100.0]:
+            z = (
+                torch.tensor([-1.0, 1.0, 0.0, 1.0, -1.0, 1.0], requires_grad=True)
+                * scale
+            )
+            p = z.sigmoid()
+            ref = M.losses(s, w, low, "normal", p, y, m)
+            actual = M.losses(s, w, low, "normal", p, y, m, logits=z)
+            assert ref.keys() == actual.keys()
+            for k in ref:
+                torch.testing.assert_close(actual[k], ref[k])
+            g = torch.autograd.grad(sum(actual.values()), z, retain_graph=True)[0]
+            if scale == 1:
+                torch.testing.assert_close(
+                    g, torch.autograd.grad(sum(ref.values()), z)[0]
+                )
+            assert g[0] < 0
+            if low:
+                assert g[4] < 0 and g[3] > 0

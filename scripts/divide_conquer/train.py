@@ -182,8 +182,9 @@ class Trainer:
             ).make_views(x, y, 2)[1]
             with torch.autocast("cuda"):
                 logits = rt.model(view.image, rt.embedding)
-            p = M.finite(view.align(logits)[0, 0][patch].float()).sigmoid()
-            terms = M.losses(self.s, w, low, mode, p, target, m)
+            aligned = M.finite(view.align(logits)[0, 0][patch].float())
+            p = aligned.sigmoid()
+            terms = M.losses(self.s, w, low, mode, p, target, m, logits=aligned)
             info["loss"] += float(sum(terms.values()).detach())
             info["active"] += 1
             for k, v in terms.items():
@@ -196,7 +197,7 @@ class Trainer:
                     sums[k].add_(g)
                 else:
                     sums[k] = g
-            del p, logits, terms, grads
+            del p, logits, aligned, terms, grads
         for k, v in sums.items():
             v.div_(info["active"])
             info["grad_" + k] = float(v.norm())
@@ -230,6 +231,7 @@ class Trainer:
             vector = h + post + high.get("B", zero)
         else:
             vector = sum(parts[0][1].values(), zero)
+        before_clip = float(vector.norm())
         success = M.step(self.opt, params, vector, self.t["max_grad_norm"])
         if success:
             self.steps += 1
@@ -248,7 +250,8 @@ class Trainer:
             correction_steps=self.correction_steps,
             scale=self.scale,
             overflow_retries=attempt,
-            gradient_norm=float(vector.norm()),
+            gradient_norm=before_clip,
+            clipped_norm=float(vector.norm()),
             **{"w_" + k: v for k, v in w.items()},
             **stats,
         )

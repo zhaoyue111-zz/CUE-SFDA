@@ -86,7 +86,7 @@ def gate(s, low, reliable_fg, fn_count):
     return "fn_only" if s["fn_gate"] and low and fn_count > 0 else "skip"
 
 
-def losses(s, w, low, mode, p, target, masks):
+def losses(s, w, low, mode, p, target, masks, logits=None):
     r, fn, fp = masks["r"], masks["fn"], masks["fp"]
     if mode == "skip":
         return {}
@@ -97,6 +97,29 @@ def losses(s, w, low, mode, p, target, masks):
     only = mode == "fn_only"
     if only:
         fp = torch.zeros_like(fp)
+    if logits is not None:
+        # Same N1 means and forward clamp. The existing stable primitive
+        # differentiates BCE wrt the logit even at saturated probabilities.
+        from cue_sfda.method.losses import (
+            balanced_masked_binary_cross_entropy_from_logits as balanced,
+            masked_soft_dice_loss,
+            _BCEValueWithStableLogitGradient,
+        )
+
+        terms = {}
+        if not only:
+            k = "C" if low else "A"
+            terms[k] = w[k] * (
+                balanced(logits, target, r) + masked_soft_dice_loss(p, target, r)
+            )
+        if w["D"] and bool((fn | fp).any()):
+            terms["D" if low else "B"] = w["D"] * balanced(logits, fn.float(), fn | fp)
+        if not low and s["high_weak"]:
+            weak = _BCEValueWithStableLogitGradient.apply(logits, masks["soft"])
+            u = masks["u"]
+            terms["B"] = w["B"] * (weak * u).sum() / u.sum().clamp_min(1)
+        return terms
+    # Historical probability implementation retained for parity tests.
     parts = compute_refreshed_patch_losses(
         "N4" if only else "N1", p, target, r, fn, fp, not only, 0.5, 1.0, 1.0
     )
