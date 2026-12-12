@@ -138,17 +138,16 @@ def _load_source_probability(
 def _source_dice_bucket(config: dict, cases: list[CaseRecord]) -> dict[str, str]:
     """Load the historical zero-shot per-case strata; never read multiview test caches."""
     settings = config.get("foreground_recovery", {})
-    paths = (
-        Path(settings["zero_shot_train_metrics_csv"]).expanduser().resolve(),
-        Path(settings["zero_shot_test_metrics_csv"]).expanduser().resolve(),
-    )
+    train_path = Path(settings["zero_shot_train_metrics_csv"]).expanduser().resolve()
     dice_by_case: dict[str, float] = {}
-    for source_index, path in enumerate(paths):
+    expected = {case.name for case in cases}
+
+    def load(path: Path, *, test_only: bool = False) -> None:
         if not path.is_file():
             raise FileNotFoundError(f"Historical zero-shot metrics missing: {path}")
         with path.open("r", newline="", encoding="utf-8") as handle:
             rows = list(csv.DictReader(handle))
-        if source_index == 1 and rows and "experiment" in rows[0]:
+        if test_only and rows and "experiment" in rows[0]:
             rows = [row for row in rows if row.get("experiment") == "Zero-shot"]
         for row in rows:
             case_id = str(row.get("case", row.get("case_id", "")))
@@ -161,7 +160,16 @@ def _source_dice_bucket(config: dict, cases: list[CaseRecord]) -> dict[str, str]
             if case_id in dice_by_case and not np.isclose(dice_by_case[case_id], dice):
                 raise ValueError(f"Conflicting historical zero-shot Dice for {case_id}")
             dice_by_case[case_id] = dice
-    expected = {case.name for case in cases}
+
+    load(train_path)
+    # Deferred Train101 runs need no Test44 metrics to form training strata.
+    # Read the held-out baseline file only when the requested cases include IDs
+    # absent from Train101 (for example, a post-lock Train101+Test44 evaluation).
+    if expected - set(dice_by_case):
+        test_csv = settings.get("zero_shot_test_metrics_csv")
+        if not test_csv:
+            raise KeyError("foreground_recovery.zero_shot_test_metrics_csv is required for cases outside the train metrics")
+        load(Path(test_csv).expanduser().resolve(), test_only=True)
     missing = sorted(expected - set(dice_by_case))
     if missing:
         raise ValueError(f"Historical zero-shot Dice missing {len(missing)} cases: {missing[:5]}")
@@ -938,8 +946,9 @@ def run_otsu_ema_self_training(
                 case.name: {route[case.name], "train", raw_dice_bins[case.name]}
                 for case in train_cases
             },
-            **{case.name: {"test", raw_dice_bins[case.name]} for case in test_cases},
         }
+        if not defer_test:
+            groups.update({case.name: {"test", raw_dice_bins[case.name]} for case in test_cases})
     _write_csv(output_root / "evaluation_partition_train101.csv", route_rows)
     with (output_root / "resolved_config.json").open("w", encoding="utf-8") as handle:
         json.dump(config, handle, ensure_ascii=False, indent=2, default=str)

@@ -31,9 +31,19 @@ BASE_CHECKPOINT = ROOT / "outputs/ema_self_training/P3a/checkpoints/iteration_00
 def write_yaml(path: Path, value: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = yaml.safe_dump(value, sort_keys=False, allow_unicode=True)
-    if path.exists() and path.read_text(encoding="utf-8") != payload:
-        raise RuntimeError(f"Refusing to overwrite different migrated config: {path}")
-    if not path.exists():
+    if path.exists():
+        existing_text = path.read_text(encoding="utf-8")
+        if existing_text == payload:
+            return
+        existing = yaml.safe_load(existing_text)
+        # Permit only this known, additive repair to configs generated before
+        # source Dice paths were included; reject every other config drift.
+        repaired = dict(existing)
+        repaired["foreground_recovery"] = value.get("foreground_recovery")
+        if not value.get("foreground_recovery") or repaired != value:
+            raise RuntimeError(f"Refusing to overwrite different migrated config: {path}")
+        path.write_text(payload, encoding="utf-8")
+    else:
         path.write_text(payload, encoding="utf-8")
 
 
@@ -114,6 +124,10 @@ def generate() -> None:
                                        "selection_rule": "fixed global iteration 180; Test44 first evaluated after checkpoint lock"}
         cfg["liver_fixed_step_protocol"] = {"enabled": True, "fixed_global_iteration": 180,
                                              "evaluation_every": 30, "test44_deferred": True}
+        cfg["foreground_recovery"] = {
+            "zero_shot_train_metrics_csv": "outputs/fixed_pairwise_hard_high_only/evaluations/iteration_000000/metrics_per_case.csv",
+            "zero_shot_test_metrics_csv": "analysis/hierarchical_dynamic/validation_per_case.csv",
+        }
         cfg["study_metadata"] = {"experiment": f"{name}_101_44", "source_experiment": name,
                                  "fixed_global_iteration": 180, "test44_selection": False,
                                  "legacy_candidate_reason": descriptions[name]}
