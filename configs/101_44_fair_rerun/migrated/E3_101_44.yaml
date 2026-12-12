@@ -113,6 +113,9 @@ liver_fixed_step_protocol:
   fixed_global_iteration: 180
   evaluation_every: 30
   test44_deferred: true
+foreground_recovery:
+  zero_shot_train_metrics_csv: outputs/fixed_pairwise_hard_high_only/evaluations/iteration_000000/metrics_per_case.csv
+  zero_shot_test_metrics_csv: analysis/hierarchical_dynamic/validation_per_case.csv
 study_metadata:
   experiment: E3_101_44
   source_experiment: E3
