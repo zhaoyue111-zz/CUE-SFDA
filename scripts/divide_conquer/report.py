@@ -116,7 +116,7 @@ def run():
         return [
             m,
             int(r.peak),
-            f"{r.drop:.5f}",
+            f"{r['drop']:.5f}",
             int(r.longest_nodes),
             f"{r.late_mean:.5f}",
             int(r.late_fp_delta),
@@ -203,11 +203,13 @@ D4 的共享和纠错分支各 708864 个参数，等容量对照共 1417728 个
 
 {table(["方法", "集合", "原空", "转非空", "恢复 TP 病例", "原空新增 FP", "所有新增 FP", "小病灶例", "小病灶 Δ"], [gate_line(m, sp) for m in ["D2", "gate"] for sp in ["train", "test"]])}
 
+本次 gate 的 74 个独立 FN patch 分布在 27 次混合更新中，没有单独恢复整次被跳过的优化。Test44 原空预测中两组均有 8 例出现真实 TP，但 gate 多出 45882 个 FP 体素。现有证据不支持采用这一门控。
+
 ## 历史比较
 
 {table(["方法", "迭代", "Test Dice", "Precision", "Recall", "空预测"], [[r.method, int(r.iteration), f"{r.mean_dice:.6f}", f"{r.mean_precision:.5f}", f"{r.mean_recall:.5f}", int(r.empty_prediction_cases)] for r in histrows.itertuples()])}
 
-按未经四舍五入的历史数值，探索峰值超过 N1 的有 {wins(h.loc["N1", "mean_dice"], "test_peak")}。达到或超过 C2 的有 {wins(h.loc["C2", "mean_dice"] - 1e-14, "test_peak")}。以固定 600 对照历史峰值，超过 N1 的有 {wins(h.loc["N1", "mean_dice"], "final")}，达到或超过 C2 的有 {wins(h.loc["C2", "mean_dice"] - 1e-14, "final")}。历史 N1 与 C2 从 P3a@300 接续，初始化和监督链路不同。逐例历史峰值及相同末次节点比较见 PAIRED_ABLATIONS.csv。
+按未舍入的历史数值比较，探索峰值超过 N1 的方法为 {wins(h.loc["N1", "mean_dice"], "test_peak")}。达到或超过 C2 的方法为 {wins(h.loc["C2", "mean_dice"] - 1e-14, "test_peak")}。以固定 600 对照历史峰值，超过 N1 的方法为 {wins(h.loc["N1", "mean_dice"], "final")}，达到或超过 C2 的方法为 {wins(h.loc["C2", "mean_dice"] - 1e-14, "final")}。历史 N1 与 C2 从 P3a@300 接续，初始化和监督链路不同。逐例历史峰值及相同末次节点比较见 PAIRED_ABLATIONS.csv。
 
 ## 协议、局限与复核
 
@@ -217,6 +219,10 @@ D4 的共享和纠错分支各 708864 个参数，等容量对照共 1417728 个
 - 推理复放各节点学生，192³ 窗、步长比例 0.5、高斯融合、阈值 0.5，无额外后处理。整图指标按病例宏平均，mIoU 为前背景 IoU 均值。HD95、ASD 为双向毫米表面距离，单侧空为无穷，两侧空为 0，有限均值附有效、无穷、无效数。区域审计限制在有效裁剪域。候选准确率与原始错误覆盖率分别以候选、原始错误为分母，分母为零留空。used 表示截至该节点已进入成功更新的去重监督体素，测试集没有训练覆盖。
 - 详表见 ALL_RESULTS.csv、BEST_OBSERVED_RESULTS.csv、FIXED_BUDGET_RESULTS.csv、UNLABELED_RESULTS.csv、HIGH_LOW_CASE_RESULTS.csv、PIXEL_REGION_RESULTS.csv 和每个实验的逐例文件。原始 Dice 以 0.1、0.5、0.8 分层，病灶体积以 10、50 mL 分层，仅用于离线分析。病例图取固定预算平均 Dice 最高方法的最大增益、中位附近和最大退化病例，展示 GT 面积最大切片，存在事后选择。复现见 scripts/divide_conquer/README.md。
 
+## 结果解读
+
+D1 在训练后期比 D0 更稳定，但未提高探索峰值。D5 相比 D2 的峰值和末次 Dice 仅有微小改善，峰值同在 180，最长稳定段同为三个节点。峰值到末次的 FP 增量由 441388 减到 428125，仍有明显扩张。D3 减少可靠区新增 FP 的同时损失更多 TP。D4 的双路没有胜过相同总参数量的单路，现有数据不支持把优势归于参数隔离。零点与规范引用的历史值 0.283426 有约 0.000011 的差异，本轮病例变化均相对本轮实测零点计算。
+
 ## 方法选择
 
 以固定预算表现为优先，{names[0]} 可进入独立队列复验。{peaks[0]} 的峰值仅作探索线索。以下模块相对指定对照未提高固定预算 Dice，不能据创新性宣称有效。{"、".join(title for a, b, title in methods if score(a) <= score(b) + 1e-5) or "本轮未见"}。建议预先固定无标签选点规则，用独立数据和多种子验证，再决定论文主方案。禁止把本轮 Test44 当作独立验证集。
@@ -224,6 +230,11 @@ D4 的共享和纠错分支各 708864 个参数，等容量对照共 1417728 个
 ## 图表
 
 """
+    text = (
+        text.replace("方法为 无", "方法为零")
+        .replace("超过 N1 的方法为零", "超过 N1 的方法有 0 个")
+        .replace("达到或超过 C2 的方法为零", "达到或超过 C2 的方法有 0 个")
+    )
     for f in sorted(FIG.glob("*.png")):
         text += f"![{f.stem}](figures/{f.name})\n\n"
     write(SUMMARY / "FINAL_REPORT.md", text)
