@@ -1,0 +1,14 @@
+arm,experiment_name,sampling,high_directions,high_weak,low_protect,fn_gate,projection,curriculum,dual,rank,needs
+D0,D0_UNIFIED_N1,75/25,True,False,False,False,False,False,False,8,
+uniform,D0_uniform,uniform,True,False,False,False,False,False,False,8,
+D1,D1_BASIC_DIVIDE_CONQUER,75/25,False,False,False,False,False,False,False,8,
+D2a,D2a,75/25,False,True,False,False,False,False,False,8,
+D2b,D2b,75/25,False,False,True,False,False,False,False,8,
+D2,D2_QUALITY_CONDITIONED_SUPERVISION,75/25,False,True,True,False,False,False,False,8,
+gate,D2_INDEPENDENT_FN_GATE,75/25,False,True,True,True,False,False,False,8,
+D3,D3_RELIABLE_GRADIENT_GUIDANCE,paired,False,True,True,False,True,False,False,8,
+pair,D3_CONTROL_PAIRED_NO_PROJECTION,paired,False,True,True,False,False,False,False,8,
+D4,D4_DUAL_LORA,75/25,False,True,True,False,False,False,True,8,
+capacity,D4_capacity_control,75/25,False,True,True,False,False,False,False,16,
+D5,D5_HIERARCHICAL_CURRICULUM,75/25,False,True,True,False,False,True,False,8,
+D6,D6_COLLABORATIVE_DIVIDE_CONQUER,paired,False,True,True,False,True,True,False,8,D2 D3 D5

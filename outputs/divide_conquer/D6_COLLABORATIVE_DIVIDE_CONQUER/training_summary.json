@@ -1,0 +1,14 @@
+{
+  "iterations": 600,
+  "steps": 600,
+  "parameters": {
+    "shared": 708864,
+    "correction": 0
+  },
+  "shared_steps": 600,
+  "correction_steps": 0,
+  "ema": 6,
+  "peak_mb": 7830.024704,
+  "seconds": 2538.736018586904,
+  "amp_retries": 1
+}

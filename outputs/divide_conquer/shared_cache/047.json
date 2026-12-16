@@ -1,0 +1,67 @@
+{
+  "image_consistency": 0.43756309628249807,
+  "prompt_consistency": 0.9331454676817942,
+  "quality_score": 0.5366795705623573,
+  "empty": false,
+  "volume_mm3": 59922.82254429778,
+  "all_views_empty": false,
+  "radius_mm": 4.947916567325592,
+  "uncertainty_mean": 0.0009793684585019946,
+  "otsu": {
+    "foreground": {
+      "threshold": 0.3169075007317588,
+      "status": "otsu",
+      "region_voxels": 7845,
+      "reliable_voxels": 6931
+    },
+    "background": {
+      "threshold": 0.029927594121545553,
+      "status": "otsu",
+      "region_voxels": 2800805,
+      "reliable_voxels": 2782301
+    }
+  },
+  "fg": 7845,
+  "r": 2789232,
+  "fn": 245,
+  "fp": 269,
+  "protect": 324,
+  "r_fg": 6931,
+  "r_bg": 2782301,
+  "u_fg": 914,
+  "u_bg": 18504,
+  "key": "03457e70fdf3f3a3569b4a056f9d6b919e13c3cb375c6c99b4fe616e990defe3",
+  "sha256": "cb78f092cedf43c2ce941eff8ca18b2c1a6f54a612a5e6ce7685205419e5018a",
+  "image_sha": "0f0127ef7fb3b5afe6065795a549395cfd0f55021c327fc2a1c1385aad8cc647",
+  "case_id": "0021127910.nii.gz",
+  "index": 47,
+  "split": "train",
+  "seed": 253225980,
+  "spacing": [
+    7.799999713897705,
+    0.9895833134651184,
+    0.9895833134651184
+  ],
+  "roi": [
+    [
+      83,
+      108
+    ],
+    [
+      0,
+      298
+    ],
+    [
+      0,
+      377
+    ]
+  ],
+  "padded": [
+    192,
+    298,
+    377
+  ],
+  "patches": 9,
+  "seconds": 35.41300392150879,
+  "peak_mb": 6153.2288
+}

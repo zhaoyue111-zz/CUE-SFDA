@@ -1,0 +1,3 @@
+CUDA_VISIBLE_DEVICES=1 scripts/run_divide_conquer_suite.sh train gate
+CUDA_VISIBLE_DEVICES=1 scripts/run_divide_conquer_suite.sh infer gate
+CUDA_VISIBLE_DEVICES= scripts/run_divide_conquer_suite.sh score gate

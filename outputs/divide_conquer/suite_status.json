@@ -1,0 +1,41 @@
+{
+  "time": "Sun Dec 13 09:20:47 2026",
+  "pid": 1237186,
+  "phase": "verified",
+  "completed": [
+    "D2",
+    "D3",
+    "pair",
+    "D5",
+    "D0",
+    "D1",
+    "D2a",
+    "D2b",
+    "uniform",
+    "gate",
+    "D4",
+    "capacity",
+    "D6"
+  ],
+  "running": [],
+  "remaining": [],
+  "failures": [],
+  "repairs": "# \u4fee\u590d\u8bb0\u5f55\n\n- 2026-12-12 \u5728\u4e34\u65f6\u76ee\u5f55\u9694\u79bb pytest\uff0c\u4f7f\u7528 voxtell \u89e3\u91ca\u5668\u8fd0\u884c\u300252 \u9879\u6d4b\u8bd5\u901a\u8fc7\uff0c\u53e6\u7528\u672c\u5730 base pytest \u4ea4\u53c9\u9a8c\u8bc1\u3002\u672a\u53d8\u66f4\u6a21\u578b\u73af\u5883\u3002\n- \u9996\u8f6e GPU smoke \u7684\u4f4e\u7ec4\u7b2c301\u6b65\u901a\u8fc7 gate\uff0cC+D \u4e3a14.815346 \u4f46\u68af\u5ea6\u4e3a0\uff0c\u65e7\u6982\u7387 clamp \u5728\u6781\u7aef\u503c\u65ad\u68af\u5ea6\uff0c\u590d\u73b0\u89c1 audit/diagnose.log\u3002\u6b63\u5f0f\u8bad\u7ec3\u524d\u6539\u4e3a\u9879\u76ee\u5df2\u6709\u7684 _BCEValueWithStableLogitGradient\uff0cBCE \u524d\u5411\u548c\u5206\u65b9\u5411\u5747\u503c\u4e0d\u53d8\uff0c\u6240\u6709\u5206\u652f\u4e00\u81f4\uff0c\u53e6\u5206\u5f00\u8bb0\u5f55\u88c1\u526a\u524d\u540e\u8303\u6570\u3002\u539f\u59cb\u914d\u7f6e\u5c01\u5b58\u5728 audit/before_stable_bce\uff0c\u672a\u8bfb\u53d6\u672c\u8f6e GT\uff0c\u672a\u53d1\u751f\u6b63\u5f0f\u66f4\u65b0\u300213 \u7ec4\u524d\u5411\u4e00\u81f4\u6027\u3001\u975e\u9971\u548c\u533a\u68af\u5ea6\u4e00\u81f4\u6027\u548c\u9971\u548c\u533a\u68af\u5ea6\u65b9\u5411\u52a0\u5165\u56de\u5f52\uff0c\u517170\u9879\u901a\u8fc7\u3002\u539f\u6837\u672c\u4e0e\u539f\u8fed\u4ee3\u91cd\u6d4b\u89c1 audit/smoke.log\u3002\n- 2026-12-13 \u62a5\u544a\u751f\u6210\u65f6 Series.drop \u65b9\u6cd5\u4e0e drop \u5217\u91cd\u540d\uff0c\u6539\u4e3a\u663e\u5f0f\u5217\u7d22\u5f15\u3002\u8bad\u7ec3\u3001\u8bc4\u4f30\u5747\u5df2\u7ed3\u675f\uff0c\u4ec5\u91cd\u5efa\u62a5\u544a\u4e0e\u6838\u9a8c\u3002\n",
+  "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/divide_conquer/summary/FAILURE_LOG.md",
+  "order": [
+    "D2",
+    "D3",
+    "pair",
+    "D5",
+    "D0",
+    "D1",
+    "D2a",
+    "D2b",
+    "uniform",
+    "gate",
+    "D4",
+    "capacity",
+    "D6"
+  ],
+  "cache_cases": 145
+}
