@@ -1,6 +1,6 @@
 # P3a directional ablation and spatial residual methods
 
-This branch adds code and launch commands for the five methods in `1.md`. It does not launch them. The shared starting point is P3a `iteration_000300.pt`; S1 iteration 450 is never used as a base.
+This branch adds code and launch commands for the five methods in `task.md`. It does not launch them. The shared starting point is P3a `iteration_000300.pt`; S1 iteration 450 is never used as a base.
 
 ## Methods
 

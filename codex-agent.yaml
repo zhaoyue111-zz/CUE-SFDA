@@ -1,0 +1,13 @@
+model: gpt-5.6-sol
+fallback_model: gpt-6-sol
+fallback_after_repairs: 1
+reasoning_effort: medium
+session_rollover_rounds: 3
+conda_env: voxtell
+gpus: [0, 1]
+max_rounds: 30
+max_searches: 60
+max_repairs: 5
+model_seconds: 3600
+snapshot_exclude: ['*.npz', '*.gz', '*.csv', '*.png', '*.svg']
+min_free_gib: 2

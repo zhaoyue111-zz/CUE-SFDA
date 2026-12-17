@@ -116,7 +116,7 @@ M2 iteration 350 验证 Dice 降至0.286789、IoU=0.211989，低于 Zero-shot �
 
 ## M2 实现缺陷修复与重跑
 
-对 iteration 350 的退化作实现审计后发现：`original_empty` 已从 PE 缓存读取，但 Low 分支 Dynamic-hard BCE 原先只检查共识是否含前景，没有检查病例原始预测是否为空。因此原始空预测病例可能被非空共识目标额外监督，违反 `1.md` 的明确门控要求。M2_pre_empty_gate 作为正式但实现无效的运行完整保留到 iteration 350：best iteration 250 Dice=0.309401；iteration 350 Dice=0.286789，平均预测体积9536 voxels，空预测0例。该结果不作为有效 M2 结论。
+对 iteration 350 的退化作实现审计后发现：`original_empty` 已从 PE 缓存读取，但 Low 分支 Dynamic-hard BCE 原先只检查共识是否含前景，没有检查病例原始预测是否为空。因此原始空预测病例可能被非空共识目标额外监督，违反 `../../task.md` 的明确门控要求。M2_pre_empty_gate 作为正式但实现无效的运行完整保留到 iteration 350：best iteration 250 Dice=0.309401；iteration 350 Dice=0.286789，平均预测体积9536 voxels，空预测0例。该结果不作为有效 M2 结论。
 
 已在 Low 分支加入 `original_empty` 门控：空预测病例的 Dynamic-hard BCE 置为零，仅保留多视图 KL consistency；非空病例仍使用固定 PE 权重。训练逻辑编译检查通过。旧目录及其 Dynamic-hard 101例缓存被保留并复用，不重新推理；修正后的 M2 从相同 VoxTell source 权重独立重跑，输出写入干净目录 `outputs/hierarchical_dynamic/M2`，位于物理 GPU0。M0 在 GPU1 继续运行。新配置 SHA256=17805371ee1e85ba9ead163a2b47b3bc1da5a337e4285ab711b29f912a32ff69。
 

@@ -79,7 +79,7 @@ def generate() -> None:
         elif key in selected and delta > 0:
             disposition, reason = "rerun_101_44", "Test44 Dice exceeds E_ref; fixed-step migration candidate."
         elif key == "S5_E2_N1_H75":
-            disposition, reason = "skip_no_test_result", "No comparable legacy Test44 score; 1.md says not to run unfinished S5 unless needed for the core claim."
+            disposition, reason = "skip_no_test_result", "No comparable legacy Test44 score; task.md says not to run unfinished S5 unless needed for the core claim."
         elif delta <= 0:
             disposition, reason = "skip_below_reference", "Legacy Test44 Dice is not greater than E_ref."
         else:
@@ -102,7 +102,7 @@ def generate() -> None:
                          "delta_vs_E_ref": "", "configuration_difference": "E2 to N1 Stage2, High75/Low25; no Test44 result was produced.",
                          "legacy_best_checkpoint": s5.get("best_checkpoint", ""), "legacy_best_iteration": s5.get("best_iteration", ""),
                          "rerun_101_44": "skip_no_test_result",
-                         "reason": "No comparable legacy Test44 score; 1.md says not to run unfinished S5 unless needed for the core claim."})
+                         "reason": "No comparable legacy Test44 score; task.md says not to run unfinished S5 unless needed for the core claim."})
     matrix = SUITE / "summary/legacy_candidate_screening.csv"
     matrix.parent.mkdir(parents=True, exist_ok=True)
     with matrix.open("w", newline="", encoding="utf-8") as f:

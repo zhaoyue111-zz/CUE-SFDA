@@ -64,16 +64,20 @@ def plan(cases, groups, s):
 
 
 class Trainer:
-    def __init__(self, d):
+    def __init__(self, d, *, cohort=None):
         self.d = d
         cfg = self.cfg = read(d / "experiment_contract.json")
-        assert cfg["manifest"] == sha(CACHE / "manifest.json")
-        self.meta = read(CACHE / "manifest.json")["rows"][:101]
-        self.cases = split()[0]
+        self.mask_dir = CACHE
+        if cohort is None:
+            assert cfg["manifest"] == sha(CACHE / "manifest.json")
+            self.meta = read(CACHE / "manifest.json")["rows"][:101]
+            self.cases = split()[0]
+        else:
+            self.cases, self.meta = cohort
         self.s = cfg["intervention"]
         self.t = cfg["train"]
         self.paired = self.s["sampling"] == "paired"
-        self.batches = plan(
+        self.batches = [] if cohort is not None else plan(
             self.cases, {m["case_id"]: m["group"] for m in self.meta}, self.s
         )
         rt = self.rt = runtime(cfg)
@@ -105,7 +109,8 @@ class Trainer:
             list(geo["padded_shape"]) == meta["padded"]
             and self.cases[j].name == meta["case_id"]
         )
-        with np.load(CACHE / f"{j:03}.npz") as z:
+        mask_index = meta.get("index", j)
+        with np.load(self.mask_dir / f"{mask_index:03}.npz") as z:
             masks = {
                 k: torch.from_numpy(z[k]).to(rt.device)
                 for k in ("r", "fn", "fp", "protect", "soft")
@@ -231,6 +236,8 @@ class Trainer:
             vector = h + post + high.get("B", zero)
         else:
             vector = sum(parts[0][1].values(), zero)
+            if len(parts) == 2:
+                vector = vector + self.t['extra_weight'] * sum(parts[1][1].values(), zero)
         before_clip = float(vector.norm())
         success = M.step(self.opt, params, vector, self.t["max_grad_norm"])
         if success:
@@ -255,8 +262,12 @@ class Trainer:
             **{"w_" + k: v for k, v in w.items()},
             **stats,
         )
+        seen_groups = set()
         for info, _, _ in parts:
-            row.update({info["group"] + "_" + k: v for k, v in info.items()})
+            group = info["group"]
+            prefix = group if group not in seen_groups else group + "_extra"
+            seen_groups.add(group)
+            row.update({prefix + "_" + k: v for k, v in info.items()})
         torch.cuda.synchronize()
         row.update(
             peak_mb=torch.cuda.max_memory_allocated() / 1e6,

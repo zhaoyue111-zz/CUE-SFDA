@@ -1,3 +1,0 @@
-CUDA_VISIBLE_DEVICES=0 scripts/run_divide_conquer_suite.sh train D4
-CUDA_VISIBLE_DEVICES=0 scripts/run_divide_conquer_suite.sh infer D4
-CUDA_VISIBLE_DEVICES= scripts/run_divide_conquer_suite.sh score D4

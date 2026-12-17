@@ -16,7 +16,7 @@
 | 真实病例图与 NIfTI | 完成，7 个代表病例 | `figures/`、`visualizations/nifti/` |
 | T0–T3 训练配置与 N1 续训适配 | 完成代码/配置适配 | `configs/hierarchical_cross_modal_dice/generated/`、`scripts/hierarchical_cross_modal_dice/run_training.sh` |
 | 训练 cache smoke | 完成，T0–T3 各 1 例 | `training_cache_smoke/` |
-| 正式 Stage1/Stage2 训练 | 未启动（按 `1.md`） | 无训练 checkpoint 或后台训练任务 |
+| 正式 Stage1/Stage2 训练 | 未启动（按 `../../task.md`） | 无训练 checkpoint 或后台训练任务 |
 
 ## 当前结论
 
@@ -32,4 +32,4 @@ PYTHONPATH=src pytest -q tests/test_hcdc.py tests/test_benchmark_metrics.py test
 scripts/hierarchical_cross_modal_dice/run_offline.sh all --dry-run --cases 2 --devices 0
 ```
 
-生成配置共 8 份（T0–T3 Stage1/Stage2），均通过 `validate_config`。离线测试结果记录于本轮执行报告。工作区中 `1.md` 保持用户原先的修改状态，实验脚本没有改写历史 `analysis/hierarchical_uncertainty/` 结果。
+生成配置共 8 份（T0–T3 Stage1/Stage2），均通过 `validate_config`。离线测试结果记录于本轮执行报告。工作区中 `../../task.md` 保持用户原先的修改状态，实验脚本没有改写历史 `analysis/hierarchical_uncertainty/` 结果。
