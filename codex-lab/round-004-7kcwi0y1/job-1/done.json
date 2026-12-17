@@ -1,0 +1,13 @@
+{
+  "dir": "/home/ubuntu/.local/state/codex-lab/projects/4d93255713993ffeaa159efe3dd1f4ee959003ea4e0c6f06f418b336f04fad71/20261216-181259-8d53ae724c/round-004-7kcwi0y1/job-1",
+  "job": {
+    "params": {
+      "arm": "K5_R2"
+    },
+    "gpu": "1"
+  },
+  "codes": {
+    "train": 1
+  },
+  "error": "program"
+}

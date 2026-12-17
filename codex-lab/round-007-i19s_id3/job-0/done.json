@@ -1,0 +1,19 @@
+{
+  "dir": "/home/ubuntu/.local/state/codex-lab/projects/4d93255713993ffeaa159efe3dd1f4ee959003ea4e0c6f06f418b336f04fad71/20261216-181259-8d53ae724c/round-007-i19s_id3/job-0",
+  "job": {
+    "params": {
+      "arm": "K3_R4"
+    },
+    "gpu": "0"
+  },
+  "codes": {
+    "train": 0,
+    "evaluate": 0
+  },
+  "validation": {
+    "Dice": 0.47615109335095945,
+    "mIoU": 0.6831693278354612,
+    "HD95": 46.402379450348676,
+    "ASD": 25.025408639968123
+  }
+}

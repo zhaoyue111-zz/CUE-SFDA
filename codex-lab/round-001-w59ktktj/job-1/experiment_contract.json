@@ -1,0 +1,72 @@
+{
+  "data": {
+    "image_dir": "/data/hilab/datasets/WCH_MRI145/DWI/images",
+    "split_json": "/data/hilab/datasets/WCH_MRI145/DWI/split.json",
+    "patch_size": [
+      192,
+      192,
+      192
+    ]
+  },
+  "model": {
+    "voxtell_root": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk",
+    "model_dir": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model",
+    "text_encoder": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B",
+    "prompt": "liver cancer",
+    "amp": true,
+    "lora_rank": 8,
+    "lora_alpha": 16.0,
+    "lora_dropout": 0.0,
+    "lora_linear_targets": [
+      "text_projection",
+      "final_mask_projection"
+    ]
+  },
+  "evaluation": {
+    "tile_step_size": 0.5,
+    "threshold": 0.5,
+    "label_value": 1
+  },
+  "experiment": {
+    "seed": 42,
+    "gpu_id": 0
+  },
+  "method": {
+    "num_views": 10,
+    "mixup_alpha": 0.75,
+    "style_mix_probability": 0.75,
+    "noise_std": 0.08,
+    "gamma_range": [
+      0.7,
+      1.5
+    ],
+    "min_pseudo_foreground_voxels": 8,
+    "uncertainty_view_mode": "combined",
+    "routing_prompts": [
+      "liver cancer",
+      "liver tumor",
+      "HCC",
+      "hepatocellular carcinoma"
+    ]
+  },
+  "train": {
+    "learning_rate": 1e-05,
+    "weight_decay": 0.0001,
+    "max_grad_norm": 1.0,
+    "tile_step_size": 0.5,
+    "iterations": 480,
+    "interval": 30,
+    "ema_decay": 0.99,
+    "ema_every": 100,
+    "warmup": 180
+  },
+  "intervention": {
+    "dual": false,
+    "sampling": "high",
+    "curriculum": false,
+    "high_directions": false,
+    "high_weak": false,
+    "fn_gate": false
+  },
+  "arm": "K1"
+}

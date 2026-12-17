@@ -1,0 +1,80 @@
+{
+  "project": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1",
+  "codex": "codex",
+  "conda": "/home/ubuntu/anaconda3/bin/conda",
+  "conda_env": "voxtell",
+  "gpus": [
+    "0",
+    "1"
+  ],
+  "metric": "Dice",
+  "mode": "max",
+  "target": 0.9,
+  "patience": 8,
+  "max_rounds": 30,
+  "max_searches": 60,
+  "max_repairs": 5,
+  "max_retries": 3,
+  "model_seconds": 3600,
+  "quota_seconds": 21600,
+  "exclude": [
+    "data",
+    "datasets",
+    "checkpoints",
+    "outputs",
+    "wandb",
+    ".env",
+    "*.pt",
+    "*.ckpt"
+  ],
+  "proxy": {
+    "enabled": true,
+    "url": "http://127.0.0.1:7890",
+    "start": [
+      "/usr/bin/python3",
+      "-I",
+      "/home/ubuntu/codex-lab/flclash_control.py",
+      "start"
+    ],
+    "stop": [
+      "/usr/bin/python3",
+      "-I",
+      "/home/ubuntu/codex-lab/flclash_control.py",
+      "quit"
+    ],
+    "status": [
+      "/usr/bin/python3",
+      "-I",
+      "/home/ubuntu/codex-lab/flclash_control.py",
+      "status"
+    ],
+    "exclusive_shutdown": true,
+    "startup_timeout": 35,
+    "probe_url": "https://chatgpt.com/",
+    "probe_timeout": 8,
+    "attempts": 3,
+    "backoff": 2,
+    "retry_seconds": 60,
+    "retry_cap": 3600
+  },
+  "offline": {
+    "weights": [],
+    "datasets": [],
+    "modules": []
+  },
+  "project_cwd": true,
+  "model": "gpt-6-sol",
+  "reasoning_effort": "high",
+  "snapshot_exclude": [
+    "*.npz",
+    "*.gz",
+    "*.csv",
+    "*.png",
+    "*.svg"
+  ],
+  "min_free_gib": 2,
+  "project_options_sha256": "a113f174a4a6fcc118fd10f7171309bbbf784ecde2b89c3a375be3aed8a2a749",
+  "auto_reload": true,
+  "fallback_model": "gpt-6.3-astra",
+  "fallback_after_repairs": 1
+}

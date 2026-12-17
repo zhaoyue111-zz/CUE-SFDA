@@ -1,0 +1,75 @@
+{
+  "teacher": "aae9aaf20853dbc3961998c430fad76bbc40e3eed546bc82105aa962a302ec9c",
+  "strategy": "R1",
+  "retrieval": [
+    {
+      "window": 0,
+      "rank": 0,
+      "case": 66,
+      "patch": 1,
+      "quality": 0.9022194453180571,
+      "score": 0.0
+    },
+    {
+      "window": 0,
+      "rank": 1,
+      "case": 18,
+      "patch": 7,
+      "quality": 0.48552745178024814,
+      "score": 0.0
+    },
+    {
+      "window": 0,
+      "rank": 2,
+      "case": 64,
+      "patch": 0,
+      "quality": 0.22428739138530995,
+      "score": 0.0
+    },
+    {
+      "window": 0,
+      "rank": 3,
+      "case": 43,
+      "patch": 0,
+      "quality": 0.6023134773703196,
+      "score": 0.0
+    },
+    {
+      "window": 0,
+      "rank": 4,
+      "case": 16,
+      "patch": 0,
+      "quality": 0.2399300274283812,
+      "score": 0.0
+    },
+    {
+      "window": 0,
+      "rank": 5,
+      "case": 28,
+      "patch": 1,
+      "quality": 0.7167770203339072,
+      "score": 0.0
+    },
+    {
+      "window": 0,
+      "rank": 6,
+      "case": 10,
+      "patch": 1,
+      "quality": 0.4087666035176837,
+      "score": 0.0
+    },
+    {
+      "window": 0,
+      "rank": 7,
+      "case": 78,
+      "patch": 1,
+      "quality": 0.9275984071391311,
+      "score": 0.0
+    }
+  ],
+  "self_fg": 713,
+  "ref_fg": 434,
+  "consensus_fg": 230,
+  "consensus_bg": 495193,
+  "variance": 0.003267549676820636
+}
