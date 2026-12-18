@@ -6,6 +6,7 @@ from torch import nn
 
 from cue_sfda.engine.p3a_stage2 import (
     P3aStage2Experiment,
+    _directional_soft_bce,
     _anchor_squared_soft_dice,
     _four_prompt_probability_and_logs,
     _mixture_probability_bce,
@@ -16,6 +17,7 @@ from cue_sfda.engine.ema_self_training import METRICS, _evaluation_rows
 from cue_sfda.engine.otsu_ema_self_training import _restore_checkpoint
 from cue_sfda.engine.ema_self_training import EMASelfTrainingExperiment
 from cue_sfda.modeling.lora import inject_decoder_qkv_lora
+from cue_sfda.engine.p3a_refreshed_supervision import compute_refreshed_patch_losses
 
 
 def test_probability_mixture_bce_matches_definition_and_keeps_saturated_gradient():
@@ -163,3 +165,41 @@ def test_stage2_checkpoint_restores_optimizer_ema_and_sampling_rng(tmp_path):
     assert saved["extra"]["base_checkpoint_sha256"] == "fixed-base"
     assert saved["extra"]["best_iteration"] == 390
     assert saved["optimizer_state"]["state"]
+
+
+def test_refreshed_loss_uses_directional_target_for_stable_low_bce():
+    def evaluate(student_probability, teacher_probability, fn):
+        logit = torch.logit(torch.tensor(student_probability))
+        logits = logit.expand(4, 1, 1, 1, 1, 1).clone().requires_grad_()
+        log_p = torch.logsumexp(F.logsigmoid(logits), dim=0) - np.log(4.0)
+        log_1mp = torch.logsumexp(F.logsigmoid(-logits), dim=0) - np.log(4.0)
+        probability = torch.sigmoid(logits).mean(dim=0)
+        teacher = torch.full_like(probability, teacher_probability)
+        reliable = torch.ones_like(probability, dtype=torch.bool)
+        low_fn = torch.full_like(reliable, fn)
+        low_fp = ~low_fn
+        losses = compute_refreshed_patch_losses(
+            "N1", probability, teacher, reliable, low_fn, low_fp,
+            True, 0.5, 1.0, 1.0, mixture_log_p=log_p, mixture_log_1mp=log_1mp,
+        )
+        losses["loss_low"].backward()
+        return probability, losses["loss_low"], logits.grad
+
+    _, _, fn_gradient = evaluate(0.2, 0.1, True)
+    assert torch.all(fn_gradient < 0)
+    _, _, fp_gradient = evaluate(0.8, 0.9, False)
+    assert torch.all(fp_gradient > 0)
+
+    # Even at the teacher probability, the FN/FP hard target still corrects student logits.
+    _, fn_equal_loss, fn_equal_gradient = evaluate(0.2, 0.2, True)
+    _, fp_equal_loss, fp_equal_gradient = evaluate(0.8, 0.8, False)
+    assert fn_equal_loss.item() > 0 and torch.all(fn_equal_gradient < 0)
+    assert fp_equal_loss.item() > 0 and torch.all(fp_equal_gradient > 0)
+
+    probability, actual, _ = evaluate(0.2, 0.1, True)
+    fn_mask = torch.ones_like(probability, dtype=torch.bool)
+    fp_mask = torch.zeros_like(fn_mask)
+    expected = _directional_soft_bce(
+        probability.detach(), torch.ones_like(probability), fn_mask, fp_mask
+    )
+    assert torch.allclose(actual.detach(), expected, atol=1e-6)

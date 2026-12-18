@@ -8,7 +8,7 @@ import csv
 import json
 from pathlib import Path
 
-IMPLEMENTATION = "four_prompt_mixture_bce_anchor_squared_dice_v1"
+IMPLEMENTATION = "four_prompt_mixture_bce_anchor_squared_dice_v2"
 
 
 def check_implementation(path: Path) -> None:

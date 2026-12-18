@@ -979,7 +979,7 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             "amp_overflow_skips": int(self.amp_overflows),
         })
         if self.checkpoint_binding:
-            details["reconstructed_c2_implementation"] = "four_prompt_mixture_bce_anchor_squared_dice_v1"
+            details["reconstructed_c2_implementation"] = "four_prompt_mixture_bce_anchor_squared_dice_v2"
         return self.save_checkpoint(path, iteration, details)
 
 
@@ -1183,7 +1183,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
             saved_method = experiment_name.removeprefix("P3a-") if experiment_name.startswith("P3a-") else None
         if saved_method != method:
             raise ValueError(f"Resume checkpoint belongs to {saved_method}, not {method}")
-        if reconstructed and saved.get("extra", {}).get("reconstructed_c2_implementation") != "four_prompt_mixture_bce_anchor_squared_dice_v1":
+        if reconstructed and saved.get("extra", {}).get("reconstructed_c2_implementation") != "four_prompt_mixture_bce_anchor_squared_dice_v2":
             raise ValueError("Resume checkpoint uses a different reconstructed C2 loss implementation")
         if method in REFRESHED_METHODS:
             expected_fp = candidate_manifest["fingerprint"]
@@ -1523,7 +1523,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         "final_checkpoint": str(checkpoint_dir / ("latest.pt" if reconstructed else f"iteration_{final_iteration:06d}.pt")),
         "gt_used_for_training_decisions": bool(reconstructed),
         "gt_role": "44-case validation checkpoint selection only" if reconstructed else "historical protocol",
-        **({"reconstructed_c2_implementation": "four_prompt_mixture_bce_anchor_squared_dice_v1"} if reconstructed else {}),
+        **({"reconstructed_c2_implementation": "four_prompt_mixture_bce_anchor_squared_dice_v2"} if reconstructed else {}),
         **({"candidate_cache_fingerprint": candidate_manifest["fingerprint"],
             "candidate_cache_dir": str(Path(config["p3a_stage2"]["refreshed_candidate_dir"]).resolve()),
             "candidate_cache_totals": candidate_manifest.get("totals", {}),

@@ -73,7 +73,7 @@ def main() -> None:
                 "quality_route_sha256": sha256(Path(cfg["liver_quality_sampling"]["quality_route_csv"])),
                 "validation_quality_sha256": sha256(Path(stage["validation_quality_csv"])),
                 "seed": 42, "prompts": PROMPTS, "selection_set": "44-case validation",
-                "reconstructed_c2_implementation": "four_prompt_mixture_bce_anchor_squared_dice_v1"}
+                "reconstructed_c2_implementation": "four_prompt_mixture_bce_anchor_squared_dice_v2"}
     if metadata_path.exists() and json.loads(metadata_path.read_text()) != metadata:
         raise ValueError("Existing experiment metadata differs")
     metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")

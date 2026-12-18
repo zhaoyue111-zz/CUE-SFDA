@@ -230,14 +230,18 @@ def compute_refreshed_patch_losses(
     use_high = mode in {"high", "high+low"}
     use_low = mode in {"low", "high+low"}
     zero = probability.sum() * 0.0
-    mixture_bce = (
+    high_mixture_bce = (
         _mixture_probability_bce(mixture_log_p, mixture_log_1mp, teacher_target)
         if mixture_log_p is not None and mixture_log_1mp is not None else None
     )
+    low_mixture_bce = (
+        _mixture_probability_bce(mixture_log_p, mixture_log_1mp, low_fg.float())
+        if mixture_log_p is not None and mixture_log_1mp is not None else None
+    )
     if use_high:
-        if mixture_bce is not None and float(high_foreground_weight) == 1.0:
+        if high_mixture_bce is not None and float(high_foreground_weight) == 1.0:
             high_bce = _balanced_elementwise_bce(
-                mixture_bce, teacher_target, reliable.float(), threshold=float(threshold)
+                high_mixture_bce, teacher_target, reliable.float(), threshold=float(threshold)
             )
         elif float(high_foreground_weight) == 1.0:
             high_bce = balanced_masked_binary_cross_entropy(
@@ -259,7 +263,7 @@ def compute_refreshed_patch_losses(
         float(low_loss_weight) * _directional_soft_bce(
             probability, low_fg.float(), low_fg, low_bg,
             fg_weight=float(fn_loss_weight), bg_weight=float(fp_loss_weight),
-            elementwise_bce=mixture_bce,
+            elementwise_bce=low_mixture_bce,
         ) if use_low else zero
     )
     loss_total = (loss_high if use_high else zero) + (loss_low if use_low else zero)

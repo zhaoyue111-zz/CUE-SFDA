@@ -26,7 +26,7 @@ from cue_sfda.modeling.lora import lora_state_dict
 from cue_sfda.utils import seed_everything
 
 
-IMPLEMENTATION = "four_prompt_mixture_bce_anchor_squared_dice_v1"
+IMPLEMENTATION = "four_prompt_mixture_bce_anchor_squared_dice_v2"
 
 
 def sha256(path: Path) -> str:
