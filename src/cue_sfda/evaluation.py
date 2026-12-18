@@ -152,6 +152,8 @@ def evaluate(
     summary = {
         "mean_dice": float(np.mean([row["dice"] for row in rows])),
         "mean_iou": float(np.mean([row["iou"] for row in rows])),
+        "mean_foreground_iou": float(np.mean([row["iou"] for row in rows])),
+        "mean_miou": float(np.mean([row["miou"] for row in rows])),
         "mean_precision": float(np.mean([row["precision"] for row in rows])),
         "mean_recall": float(np.mean([row["recall"] for row in rows])),
         "mean_predicted_volume_mm3": float(
@@ -189,9 +191,10 @@ def evaluate(
         writer.writeheader()
         writer.writerow(summary)
     logger.info(
-        "Evaluation complete: mean_dice=%.6f mean_iou=%.6f n=%d",
+        "Evaluation complete: mean_dice=%.6f foreground_iou=%.6f miou=%.6f n=%d",
         summary["mean_dice"],
         summary["mean_iou"],
+        summary["mean_miou"],
         summary["num_cases"],
     )
     return summary
@@ -319,6 +322,14 @@ def binary_metrics_full(
         raise ValueError(f"Segmentation metrics require spatial arrays, got {prediction.shape}")
     prediction_sum = int(prediction.sum())
     ground_truth_sum = int(ground_truth.sum())
+    intersection = int(np.logical_and(prediction, ground_truth).sum())
+    total_voxels = int(prediction.size)
+    background_union = total_voxels - intersection
+    background_intersection = total_voxels - prediction_sum - ground_truth_sum + intersection
+    background_iou = (
+        (background_intersection + epsilon) / (background_union + epsilon)
+        if background_union else 1.0
+    )
     if prediction_sum == 0 and ground_truth_sum == 0:
         hd95 = 0.0
         asd = 0.0
@@ -341,9 +352,10 @@ def binary_metrics_full(
         score = 1.0 if prediction_sum == 0 else 0.0
         return {
             "dice": score, "iou": score, "precision": score, "recall": 1.0,
+            "background_iou": float(background_iou),
+            "miou": float((score + background_iou) / 2),
             "hd95": hd95, "asd": asd,
         }
-    intersection = int(np.logical_and(prediction, ground_truth).sum())
     union = int(np.logical_or(prediction, ground_truth).sum())
     dice = (2.0 * intersection + epsilon) / (
         prediction_sum + ground_truth_sum + epsilon
@@ -354,6 +366,8 @@ def binary_metrics_full(
     return {
         "dice": float(dice),
         "iou": float(iou),
+        "background_iou": float(background_iou),
+        "miou": float((iou + background_iou) / 2),
         "precision": float(precision),
         "recall": float(recall),
         "hd95": hd95,

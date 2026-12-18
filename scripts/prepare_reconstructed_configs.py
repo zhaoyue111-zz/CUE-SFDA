@@ -37,7 +37,7 @@ def main() -> None:
                 "git_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                 "split_sha256": hashlib.sha256(split.read_bytes()).hexdigest(),
                 "voxtell_checkpoint": str(source_weight.resolve()), "voxtell_sha256": source_hash,
-                "seed": 42, "prompts": PROMPTS, "validation": "Test44"}
+                "seed": 42, "prompts": PROMPTS, "validation": "44-case validation (Test44 split)"}
     manifest = run / "run_metadata.yaml"
     metadata_yaml = yaml.safe_dump(metadata, sort_keys=False)
     if manifest.exists() and manifest.read_text(encoding="utf-8") != metadata_yaml:

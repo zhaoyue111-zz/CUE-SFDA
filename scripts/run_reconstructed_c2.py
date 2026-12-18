@@ -72,7 +72,8 @@ def main() -> None:
                 "p3a_checkpoint_sha256": source_sha, "candidate_fingerprint": candidate_manifest["fingerprint"],
                 "quality_route_sha256": sha256(Path(cfg["liver_quality_sampling"]["quality_route_csv"])),
                 "validation_quality_sha256": sha256(Path(stage["validation_quality_csv"])),
-                "seed": 42, "prompts": PROMPTS, "selection_set": "Test44 validation"}
+                "seed": 42, "prompts": PROMPTS, "selection_set": "44-case validation",
+                "reconstructed_c2_implementation": "four_prompt_mixture_bce_anchor_squared_dice_v1"}
     if metadata_path.exists() and json.loads(metadata_path.read_text()) != metadata:
         raise ValueError("Existing experiment metadata differs")
     metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")

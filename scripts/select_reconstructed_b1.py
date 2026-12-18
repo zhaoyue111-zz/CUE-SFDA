@@ -8,6 +8,14 @@ import csv
 import json
 from pathlib import Path
 
+IMPLEMENTATION = "four_prompt_mixture_bce_anchor_squared_dice_v1"
+
+
+def check_implementation(path: Path) -> None:
+    summary = json.loads((path / "training_summary.json").read_text())
+    if summary.get("reconstructed_c2_implementation") != IMPLEMENTATION:
+        raise SystemExit(f"{path.name} uses the legacy reconstructed C2 gradient implementation; do not mix it with repaired arms")
+
 
 def best_test(path: Path, maximum: int) -> dict:
     with (path / "metrics_summary.csv").open(newline="", encoding="utf-8") as stream:
@@ -27,6 +35,7 @@ def main() -> None:
     args = parser.parse_args()
     run = args.run_dir
     if args.preflight:
+        check_implementation(run / "b0")
         summary = json.loads((run / "b0/training_summary.json").read_text())
         if int(summary["final_iteration"]) != 600:
             raise SystemExit("B0 full 600-step run is not complete")
@@ -36,6 +45,8 @@ def main() -> None:
         print("B0 passed the reconstructed C2 gate")
         return
     if args.check_removal:
+        check_implementation(run / "b0")
+        check_implementation(run / args.check_removal)
         if int(json.loads((run / args.check_removal / "training_summary.json").read_text())["final_iteration"]) != 600:
             raise SystemExit("Selected B1 full run is incomplete")
         b0 = best_test(run / "b0", 600)
@@ -45,8 +56,10 @@ def main() -> None:
             return
         raise SystemExit(1)
     baseline = best_test(run / "b0", 480)
+    check_implementation(run / "b0")
     candidates = []
     for name in ("b1_005", "b1_010"):
+        check_implementation(run / name)
         summary = json.loads((run / name / "training_summary.json").read_text())
         if int(summary["final_iteration"]) != 480:
             raise RuntimeError(f"{name} short run is incomplete")

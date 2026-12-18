@@ -336,6 +336,10 @@ class EMASelfTrainingExperiment:
                         "scaler_state", "rng_state", "config", "iteration")
             if checked["iteration"] != int(iteration) or any(key not in checked for key in required):
                 raise ValueError("Incomplete EMA checkpoint write")
+            if checked.get("extra", {}).get("reconstructed_c2_implementation"):
+                extra = checked["extra"]
+                if not extra.get("candidate_cache_fingerprint") or not extra.get("base_checkpoint_sha256"):
+                    raise ValueError("Incomplete reconstructed C2 checkpoint binding")
             temporary.replace(path)
         finally:
             if temporary.is_file() and not temporary.is_symlink():
@@ -357,6 +361,8 @@ def _read_evaluation(path: Path) -> dict[str, dict[str, float | int]]:
     return {
         str(row["case"]): {
             **{metric: float(row[metric]) for metric in METRICS},
+            "background_iou": float(row.get("background_iou", "nan")),
+            "miou": float(row.get("miou", "nan")),
             "predicted_voxels": int(row["predicted_voxels"]),
             "predicted_volume_mm3": float(row["predicted_volume_mm3"]),
             "empty_prediction": int(row["empty_prediction"]),
@@ -410,6 +416,10 @@ def _evaluation_rows(
                 row[f"{metric}_valid_cases"] = int(finite.sum())
                 row[f"{metric}_infinite_cases"] = int(np.isinf(metric_values).sum())
                 row[f"{metric}_invalid_cases"] = int(np.isnan(metric_values).sum())
+        for name in ("background_iou", "miou"):
+            metric_values = np.asarray([float(values[case_id].get(name, float("nan"))) for case_id in selected])
+            finite = np.isfinite(metric_values)
+            row[f"mean_{name}"] = float(np.mean(metric_values[finite])) if finite.any() else float("nan")
         row["mean_predicted_voxels"] = float(
             np.mean([int(values[case_id]["predicted_voxels"]) for case_id in selected])
         )

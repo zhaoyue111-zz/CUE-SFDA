@@ -44,6 +44,8 @@ LAB_DIR="$RUN/n1_supervision" python scripts/prepare_reconstructed_supervision.p
 LAB_DIR="$RUN/n1_candidates" python scripts/prepare_p3a_refreshed_candidates.py \
   --config "$RUN/b0.yaml" --views "$RUN/p3a_views" \
   --source-mask-dir "$RUN/p3a_300/fixed_otsu_masks" --output "$RUN/n1_candidates"
+python scripts/smoke_reconstructed_c2.py --config "$RUN/b0.yaml" --gpu-id 0 \
+  --prompt-cache "$RUN/raw_views/prompt_cache_fp16" --report "$RUN/smoke_results.json"
 LAB_DIR="$RUN/b0" python scripts/run_reconstructed_c2.py --config "$RUN/b0.yaml" --gpu-id 0 --end-iteration 420
 python scripts/audit_reconstructed_c2_120.py --run-dir "$RUN"
 LAB_DIR="$RUN/b0" python scripts/run_reconstructed_c2.py --config "$RUN/b0.yaml" --gpu-id 0

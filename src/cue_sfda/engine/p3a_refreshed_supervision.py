@@ -217,9 +217,12 @@ def compute_refreshed_patch_losses(
     high_valid, threshold, high_bce_weight, high_dice_weight,
     low_loss_weight=1.0, fn_loss_weight=1.0, fp_loss_weight=1.0,
     high_foreground_weight=1.0, high_background_focus=None, high_background_boost=0.0,
+    mixture_log_p=None, mixture_log_1mp=None,
 ):
     """Shared N1--N4 patch loss path, exercised by both training and tests."""
-    from cue_sfda.engine.p3a_stage2 import _directional_soft_bce
+    from cue_sfda.engine.p3a_stage2 import (
+        _balanced_elementwise_bce, _directional_soft_bce, _mixture_probability_bce,
+    )
     from cue_sfda.method.losses import balanced_masked_binary_cross_entropy, masked_soft_dice_loss
 
     low_valid = bool((low_fg | low_bg).any())
@@ -227,8 +230,16 @@ def compute_refreshed_patch_losses(
     use_high = mode in {"high", "high+low"}
     use_low = mode in {"low", "high+low"}
     zero = probability.sum() * 0.0
+    mixture_bce = (
+        _mixture_probability_bce(mixture_log_p, mixture_log_1mp, teacher_target)
+        if mixture_log_p is not None and mixture_log_1mp is not None else None
+    )
     if use_high:
-        if float(high_foreground_weight) == 1.0:
+        if mixture_bce is not None and float(high_foreground_weight) == 1.0:
+            high_bce = _balanced_elementwise_bce(
+                mixture_bce, teacher_target, reliable.float(), threshold=float(threshold)
+            )
+        elif float(high_foreground_weight) == 1.0:
             high_bce = balanced_masked_binary_cross_entropy(
                 probability, teacher_target, reliable.float(), threshold=float(threshold)
             )
@@ -248,6 +259,7 @@ def compute_refreshed_patch_losses(
         float(low_loss_weight) * _directional_soft_bce(
             probability, low_fg.float(), low_fg, low_bg,
             fg_weight=float(fn_loss_weight), bg_weight=float(fp_loss_weight),
+            elementwise_bce=mixture_bce,
         ) if use_low else zero
     )
     loss_total = (loss_high if use_high else zero) + (loss_low if use_low else zero)

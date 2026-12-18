@@ -382,8 +382,50 @@ def _masked_soft_interval_loss(prob, lower, upper, region_masks):
     return torch.stack(terms).mean() if terms else prob.sum() * 0.0
 
 
-def _directional_soft_bce(prob, target, fg_mask, bg_mask, fg_weight=1.0, bg_weight=1.0):
-    element = F.binary_cross_entropy(
+def _four_prompt_probability_and_logs(model, image, embeddings, align=lambda value: value):
+    """Compute the four-prompt probability mixture without retaining four 3D graphs."""
+    log_p = log_1mp = probability = None
+    log_four = float(np.log(4.0))
+    for embedding in embeddings:
+        from torch.utils.checkpoint import checkpoint
+        logits = align(checkpoint(model, image, embedding, use_reentrant=False).float())
+        probability_part = torch.sigmoid(logits)
+        log_p_part = F.logsigmoid(logits) - log_four
+        log_1mp_part = F.logsigmoid(-logits) - log_four
+        probability = probability_part / 4 if probability is None else probability + probability_part / 4
+        log_p = log_p_part if log_p is None else torch.logaddexp(log_p, log_p_part)
+        log_1mp = log_1mp_part if log_1mp is None else torch.logaddexp(log_1mp, log_1mp_part)
+    return probability, log_p, log_1mp
+
+
+def _mixture_probability_bce(log_p, log_1mp, target):
+    target = target.float()
+    return -target * log_p.float() - (1.0 - target) * log_1mp.float()
+
+
+def _balanced_elementwise_bce(element, target, weight, threshold=0.5):
+    weight = weight.float()
+    foreground = (target >= float(threshold)).float() * weight
+    background = (target < float(threshold)).float() * weight
+    terms = []
+    if bool(foreground.sum() > 0):
+        terms.append((element * foreground).sum() / foreground.sum())
+    if bool(background.sum() > 0):
+        terms.append((element * background).sum() / background.sum())
+    return torch.stack(terms).mean() if terms else element.sum() * 0.0
+
+
+def _should_apply_anchor(case_name, low_case_names, effective_base_updates, anchor_available):
+    return bool(effective_base_updates and anchor_available and case_name in low_case_names)
+
+
+def _anchor_squared_soft_dice(probability, target, valid, eps=1e-5):
+    p, q = probability[valid].float(), target.detach()[valid].float()
+    return 1.0 - (2.0 * (p * q).sum() + eps) / (p.square().sum() + q.square().sum() + eps)
+
+
+def _directional_soft_bce(prob, target, fg_mask, bg_mask, fg_weight=1.0, bg_weight=1.0, elementwise_bce=None):
+    element = elementwise_bce if elementwise_bce is not None else F.binary_cross_entropy(
         prob.float().clamp(1e-6, 1.0 - 1e-6), target.float(), reduction="none"
     )
     weighted_terms = [
@@ -421,6 +463,7 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
         if self.stage2_method != "S1" and not (self.stage2_method == "N1" and protected.get("enabled", False)) and self.low_supervision_direction != "both":
             raise ValueError("Directional ablation is only supported for S1")
         self.refreshed = self.stage2_method in REFRESHED_METHODS
+        self.checkpoint_binding = {}
         if self.refreshed:
             method_keys = {
                 "N1": ("n1_reliable", "n1_fn", "n1_fp"),
@@ -450,6 +493,7 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
         if self.anchor_weight < 0:
             raise ValueError("Anchor weight must be nonnegative")
         self.anchor_rows = []
+        self.low_case_names = set()
         if self.anchor_weight:
             anchor_dir = Path(config["p3a_stage2"]["anchor_cache_dir"])
             manifest = json.loads((anchor_dir / "manifest.json").read_text())
@@ -543,7 +587,7 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
         unique_low = np.zeros(shape, dtype=bool)
         probability_min, probability_max = 1.0, 0.0
         grad_norm = torch.tensor(0.0)
-        anchor_loss_value = anchor_volume_change = cd_gradient_norm = 0.0
+        anchor_loss_value = anchor_volume_change = cd_gradient_norm = base_gradient_norm = 0.0
         teacher_prompt_forwards = student_prompt_forwards = 0
 
         for patch_index, slicer in enumerate(case_slicers):
@@ -609,13 +653,9 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
                 self.model.train()
                 with self._autocast():
                     if self.multi_prompt_n1:
-                        from torch.utils.checkpoint import checkpoint
-                        student_probability = sum(
-                            student_view.align(torch.sigmoid(checkpoint(
-                                self.model, student_view.image, embedding, use_reentrant=False
-                            ).float()))
-                            for embedding in self.prompt_embeddings
-                        ).div(4)
+                        student_probability, mixture_log_p, mixture_log_1mp = _four_prompt_probability_and_logs(
+                            self.model, student_view.image, self.prompt_embeddings, student_view.align
+                        )
                         student_prompt_forwards += 4
                     else:
                         student_logits = self.model(student_view.image, self.embedding)
@@ -637,6 +677,8 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
                     high_foreground_weight=(float(self.config["train"].get("high_foreground_weight", 1.0)) if self.protected_settings else 1.0),
                     high_background_focus=background_focus,
                     high_background_boost=float(background_cfg.get("weight", 0.0)),
+                    mixture_log_p=mixture_log_p if self.multi_prompt_n1 else None,
+                    mixture_log_1mp=mixture_log_1mp if self.multi_prompt_n1 else None,
                 )
                 high_bce, high_dice = losses["bce_high"], losses["dice_high"]
                 high_loss, low_loss, total_loss = losses["loss_high"], losses["loss_low"], losses["loss_total"]
@@ -818,11 +860,19 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             sums["dice"] += float(high_dice.detach())
             patches += 1
 
-        if patches and low_patch_voxels and self.anchor_rows and case.name in self.low_case_names:
-            cd_gradient_norm = float(torch.linalg.vector_norm(torch.stack([
+        if patches and self.anchor_rows and case.name in self.low_case_names:
+            base_gradient = torch.linalg.vector_norm(torch.stack([
                 parameter.grad.detach().float().norm() for parameter in self.runtime.trainable_parameters
                 if parameter.grad is not None
-            ])).item() / self.scaler.get_scale() / patches)
+            ])) / self.scaler.get_scale() / patches
+            base_gradient_norm = float(base_gradient.item())
+        anchor_applied = _should_apply_anchor(
+            case.name, self.low_case_names,
+            bool(np.isfinite(base_gradient_norm) and base_gradient_norm > 0),
+            bool(self.anchor_rows),
+        )
+        if anchor_applied:
+            cd_gradient_norm = base_gradient_norm if low_patch_voxels else 0.0
             anchor_index = int(torch.randint(len(self.anchor_rows), (1,), generator=self.prompt_generator).item())
             anchor = self.anchor_rows[anchor_index]
             anchor_case = self.anchor_cases[anchor["case_id"]]
@@ -835,22 +885,16 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
                     raise ValueError("Anchor target/checkpoint hash mismatch")
             if not bool(anchor_valid.any()) or anchor_target.shape != anchor_valid.shape:
                 raise ValueError("Anchor patch has no valid voxels")
-            from torch.utils.checkpoint import checkpoint
             with self._autocast():
-                anchor_probability = sum(
-                    torch.sigmoid(checkpoint(self.model, anchor_image, embedding,
-                                             use_reentrant=False).float())
-                    for embedding in self.prompt_embeddings
-                ).div(4)
+                anchor_probability, anchor_log_p, anchor_log_1mp = _four_prompt_probability_and_logs(
+                    self.model, anchor_image, self.prompt_embeddings
+                )
             if anchor_probability.shape != anchor_target.shape:
                 raise ValueError("Anchor probability/target shape mismatch")
-            bce = F.binary_cross_entropy(anchor_probability, anchor_target, reduction="none")
+            bce = _mixture_probability_bce(anchor_log_p, anchor_log_1mp, anchor_target)
             bce = bce[anchor_valid].mean()
-            anchor_predicted = anchor_probability[anchor_valid]
-            anchor_truth = anchor_target[anchor_valid]
-            anchor_loss = bce + (
-                1 - (2 * (anchor_predicted * anchor_truth).sum() + 1) /
-                (anchor_predicted.sum() + anchor_truth.sum() + 1)
+            anchor_loss = bce + _anchor_squared_soft_dice(
+                anchor_probability, anchor_target, anchor_valid
             )
             if not torch.isfinite(anchor_loss):
                 raise FloatingPointError("Nonfinite anchor replay loss")
@@ -883,12 +927,15 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             if self.successful_steps % self.ema_interval == 0:
                 self.teacher.update(); ema_updated = True
         divisor = max(patches, 1)
+        base_loss = sums["total"] / divisor
+        total_loss_value = base_loss + (self.anchor_weight * anchor_loss_value if anchor_applied else 0.0)
         return {
             "case_id": case.name, "partner_case_id": partner.name,
             "patches": len(case_slicers), "effective_patches": patches,
             "skipped_patches": skipped, "raw_foreground_voxels": raw_fg_total,
             "reliable_foreground_voxels": reliable_fg_total,
-            "loss": sums["total"] / divisor, "loss_high": sums["high"] / divisor,
+            "loss": total_loss_value, "base_loss": base_loss, "total_loss": total_loss_value,
+            "loss_high": sums["high"] / divisor,
             "loss_low": sums["low"] / divisor, "balanced_bce_high": sums["bce"] / divisor,
             "dice_high": sums["dice"] / divisor,
             "low_patch_voxels": low_patch_voxels,
@@ -902,8 +949,10 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             "successful_optimizer_steps": self.successful_steps,
             "ema_updated": int(ema_updated), "ema_update_count": self.teacher.update_count,
             "gradient_norm_before_clipping": float(grad_norm),
+            "base_gradient_norm": base_gradient_norm,
             "cd_gradient_norm": cd_gradient_norm,
             "anchor_loss": anchor_loss_value,
+            "anchor_applied": int(anchor_applied),
             "anchor_foreground_volume_change": anchor_volume_change,
             "teacher_prompt_forwards": teacher_prompt_forwards,
             "student_prompt_forwards": student_prompt_forwards,
@@ -923,11 +972,14 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
 
     def save_stage2_checkpoint(self, path, iteration, extra=None):
         details = dict(extra or {})
+        details.update(self.checkpoint_binding)
         details.update({
             "stage2_method": self.stage2_method,
             "low_supervision_direction": self.low_supervision_direction,
             "amp_overflow_skips": int(self.amp_overflows),
         })
+        if self.checkpoint_binding:
+            details["reconstructed_c2_implementation"] = "four_prompt_mixture_bce_anchor_squared_dice_v1"
         return self.save_checkpoint(path, iteration, details)
 
 
@@ -1116,6 +1168,11 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
             for block in iter(lambda: handle.read(1024 * 1024), b""):
                 digest.update(block)
         base_checkpoint_sha256 = digest.hexdigest()
+    if reconstructed:
+        experiment.checkpoint_binding = {
+            "candidate_cache_fingerprint": candidate_manifest["fingerprint"],
+            "base_checkpoint_sha256": base_checkpoint_sha256,
+        }
     checkpoints = ([checkpoint_dir / "latest.pt"] if (checkpoint_dir / "latest.pt").is_file() else []) if reconstructed else sorted(checkpoint_dir.glob("iteration_*.pt"))
     if checkpoints:
         last = checkpoints[-1]
@@ -1126,6 +1183,8 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
             saved_method = experiment_name.removeprefix("P3a-") if experiment_name.startswith("P3a-") else None
         if saved_method != method:
             raise ValueError(f"Resume checkpoint belongs to {saved_method}, not {method}")
+        if reconstructed and saved.get("extra", {}).get("reconstructed_c2_implementation") != "four_prompt_mixture_bce_anchor_squared_dice_v1":
+            raise ValueError("Resume checkpoint uses a different reconstructed C2 loss implementation")
         if method in REFRESHED_METHODS:
             expected_fp = candidate_manifest["fingerprint"]
             if saved.get("extra", {}).get("candidate_cache_fingerprint") != expected_fp:
@@ -1326,7 +1385,12 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         initial_score=float(base_validation[-1]["mean_dice"])
         if initial_score>=best_score:
             best_score,best_iteration,stale_evaluations=initial_score,start_iteration,0
-            experiment.save_stage2_checkpoint(checkpoint_dir / "best.pt", start_iteration) if reconstructed else shutil.copy2(checkpoint_dir/f"iteration_{start_iteration:06d}.pt",checkpoint_dir/"best.pt")
+            if reconstructed:
+                experiment.save_stage2_checkpoint(checkpoint_dir / "best.pt", start_iteration,
+                    {"best_iteration": best_iteration, "best_test_dice": best_score,
+                     "stale_evaluations": stale_evaluations})
+            else:
+                shutil.copy2(checkpoint_dir/f"iteration_{start_iteration:06d}.pt",checkpoint_dir/"best.pt")
         else:
             best_node=checkpoint_dir / ("best.pt" if reconstructed else f"iteration_{best_iteration:06d}.pt")
             if best_node.is_file():shutil.copy2(best_node,checkpoint_dir/"best.pt")
@@ -1377,7 +1441,12 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
                     improved=score<best_score-min_delta
                 if improved:
                     best_score,best_iteration,stale_evaluations=score,iteration,0
-                    experiment.save_stage2_checkpoint(checkpoint_dir / "best.pt", iteration) if reconstructed else shutil.copy2(checkpoint_dir/f"iteration_{iteration:06d}.pt",checkpoint_dir/"best.pt")
+                    if reconstructed:
+                        experiment.save_stage2_checkpoint(checkpoint_dir / "best.pt", iteration,
+                            {"best_iteration": best_iteration, "best_test_dice": best_score,
+                             "stale_evaluations": stale_evaluations})
+                    else:
+                        shutil.copy2(checkpoint_dir/f"iteration_{iteration:06d}.pt",checkpoint_dir/"best.pt")
                 else:stale_evaluations+=1
                 if stale_evaluations>=patience:
                     stop_reason="test_dice_patience" if reconstructed else ("validation_dice_patience" if defer_test else "training_loss_patience")
@@ -1435,6 +1504,16 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         "best_checkpoint": str(checkpoint_dir / "best.pt") if patience else None,
         "early_stop_reason": stop_reason,
         "successful_optimizer_steps": experiment.successful_steps,
+        "effective_updates": sum(int(row.get("optimizer_step_executed", 0)) for row in training_rows),
+        "anchor_applied_updates": sum(int(row.get("anchor_applied", 0)) for row in training_rows),
+        "anchor_effective_updates": sum(
+            int(row.get("anchor_applied", 0)) * int(row.get("optimizer_step_executed", 0))
+            for row in training_rows
+        ),
+        "anchor_trigger_rate": (
+            sum(int(row.get("anchor_applied", 0)) for row in training_rows)
+            / max(sum(row.get("sampled_quality_group") == "low" for row in training_rows), 1)
+        ),
         "ema_update_count": experiment.teacher.update_count,
         "quality_group_sample_counts": {group: sum(1 for row in training_rows if row.get("sampled_quality_group") == group) for group in ("high", "low", "uniform")},
         "amp_overflow_skips": experiment.amp_overflows,
@@ -1443,7 +1522,8 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         "base_rng_missing": [] if defer_test or reconstructed else ["python", "numpy", "torch", "cuda"],
         "final_checkpoint": str(checkpoint_dir / ("latest.pt" if reconstructed else f"iteration_{final_iteration:06d}.pt")),
         "gt_used_for_training_decisions": bool(reconstructed),
-        "gt_role": "Test44 checkpoint selection only" if reconstructed else "historical protocol",
+        "gt_role": "44-case validation checkpoint selection only" if reconstructed else "historical protocol",
+        **({"reconstructed_c2_implementation": "four_prompt_mixture_bce_anchor_squared_dice_v1"} if reconstructed else {}),
         **({"candidate_cache_fingerprint": candidate_manifest["fingerprint"],
             "candidate_cache_dir": str(Path(config["p3a_stage2"]["refreshed_candidate_dir"]).resolve()),
             "candidate_cache_totals": candidate_manifest.get("totals", {}),
