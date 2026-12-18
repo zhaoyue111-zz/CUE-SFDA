@@ -6,6 +6,10 @@ from lab_protocol import config, setup, validate
 
 
 def main():
+    from lab_dwi_baseline import is_dwi_job, run_baseline
+    if is_dwi_job():
+        run_baseline('evaluate')
+        return
     directory, arm = setup()
     from lab_checkpoint import cleanup_owned
     cleanup_owned(directory)

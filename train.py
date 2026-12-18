@@ -279,6 +279,10 @@ def shared_main(directory, arm, cfg):
 
 
 def main():
+    from lab_dwi_baseline import is_dwi_job, run_baseline
+    if is_dwi_job():
+        run_baseline('train')
+        return
     directory, arm = setup()
     from lab_checkpoint import cleanup_owned
     atexit.register(cleanup_owned, directory)

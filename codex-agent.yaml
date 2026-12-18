@@ -1,7 +1,7 @@
-model: gpt-5.6-sol
+model: gpt-6-sol
 fallback_model: gpt-6-sol
 fallback_after_repairs: 1
-reasoning_effort: medium
+reasoning_effort: high
 session_rollover_rounds: 3
 conda_env: voxtell
 gpus: [0, 1]

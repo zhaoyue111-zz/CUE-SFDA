@@ -1,6 +1,6 @@
 # Hierarchical uncertainty stability improvement
 
-Source plan: `../../task.md` (updated 2026-11-27). New arms independently initialize from the frozen VoxTell source checkpoint and use the 101/44 split, seed42, 192³ patches, LoRA rank8, M3-discount objective, cases-per-optimizer-step=2, fixed version-0 consensus, fixed PE, initial image confidence, no dynamic refresh and a 2,000-iteration budget. GT is used only by the existing validation pipeline.
+Source plan: `../../task_old.md` (updated 2026-11-27). New arms independently initialize from the frozen VoxTell source checkpoint and use the 101/44 split, seed42, 192³ patches, LoRA rank8, M3-discount objective, cases-per-optimizer-step=2, fixed version-0 consensus, fixed PE, initial image confidence, no dynamic refresh and a 2,000-iteration budget. GT is used only by the existing validation pipeline.
 
 ## Phase A1: learning-rate stability
 

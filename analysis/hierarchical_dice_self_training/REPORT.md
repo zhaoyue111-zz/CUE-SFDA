@@ -53,7 +53,7 @@
 
 Iteration-0 evaluations were retained. Stage2 bests are allowed to remain at the starting Stage1 checkpoint. Stage2 update counts above are relative to each Stage2 run, counted from its `optimizer_step_executed` rows; `training_summary.json` also stores the inherited cumulative checkpoint counter. Several runs deteriorated after their best point; curves and best-checkpoint selection are preserved rather than reporting only the endpoint.
 
-按 `../../task.md` 允许的可选分支，另补做了 E2-best→N1、High75/Low25 的 S5（`S5_E2_N1_H75`）。它在 global iteration 150 起点评估为 `.459694`，在 180–300 的后续评估未超过起点，最终按 patience 5 在 iteration 300 early-stop；best 仍为 iteration 150，较 E2 Stage1 validation Dice `.459894` 低 `.000200`。本 Stage2 运行有 137 次成功 optimizer updates（High 112/112，Low 25/38 次访问）和 370 个有效 patches；checkpoint 中累计 optimizer 计数为 270。运行 1,110 秒，无 AMP overflow skip。S5 的 Train101 内部曲线、区域统计和指标已并入 `stage2_comparison.csv`、Fig.4–6；其参数与模型未加入已锁定 Test44，因此不报告 S5 的 Test 指标，也没有复测 Test44。
+按 `../../task_old.md` 允许的可选分支，另补做了 E2-best→N1、High75/Low25 的 S5（`S5_E2_N1_H75`）。它在 global iteration 150 起点评估为 `.459694`，在 180–300 的后续评估未超过起点，最终按 patience 5 在 iteration 300 early-stop；best 仍为 iteration 150，较 E2 Stage1 validation Dice `.459894` 低 `.000200`。本 Stage2 运行有 137 次成功 optimizer updates（High 112/112，Low 25/38 次访问）和 370 个有效 patches；checkpoint 中累计 optimizer 计数为 270。运行 1,110 秒，无 AMP overflow skip。S5 的 Train101 内部曲线、区域统计和指标已并入 `stage2_comparison.csv`、Fig.4–6；其参数与模型未加入已锁定 Test44，因此不报告 S5 的 Test 指标，也没有复测 Test44。
 
 ## 对 1.md 中 14 个问题的回答
 
