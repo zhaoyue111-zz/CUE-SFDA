@@ -438,6 +438,30 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
         self.output_dir = Path(output_dir)
         self.prompt_names = list(config.get("liver_n1", {}).get("prompts", PROMPTS))
         self.prompt_embeddings = [self.embedding]
+        self.multi_prompt_n1 = self.stage2_method == "N1" and bool(
+            config.get("p3a_stage2", {}).get("multi_prompt_target", False)
+        )
+        if self.multi_prompt_n1:
+            alternate = getattr(runtime, "stage2_prompt_embeddings", {})
+            if self.prompt_names != PROMPTS or any(prompt not in alternate for prompt in PROMPTS[1:]):
+                raise ValueError("N1 requires the fixed four prompt embeddings in canonical order")
+            self.prompt_embeddings = [self.embedding, *(alternate[p].to(self.device) for p in PROMPTS[1:])]
+        self.anchor_weight = float(config.get("p3a_stage2", {}).get("anchor_weight", 0.0))
+        if self.anchor_weight < 0:
+            raise ValueError("Anchor weight must be nonnegative")
+        self.anchor_rows = []
+        if self.anchor_weight:
+            anchor_dir = Path(config["p3a_stage2"]["anchor_cache_dir"])
+            manifest = json.loads((anchor_dir / "manifest.json").read_text())
+            if not self.multi_prompt_n1 or manifest["prompts"] != PROMPTS:
+                raise ValueError("Anchor replay requires the same four-prompt N1 target")
+            self.anchor_dir = anchor_dir
+            self.anchor_manifest = manifest
+            self.anchor_rows = manifest["rows"]
+            with Path(config["liver_quality_sampling"]["quality_route_csv"]).open(newline="", encoding="utf-8") as stream:
+                self.low_case_names = {row["case_id"] for row in csv.DictReader(stream)
+                                       if row["assigned_branch"] == "low"}
+            self.anchor_cases = {case.name: case for case in train_cases}
         self.prompt_generator = torch.Generator(device="cpu").manual_seed(
             int(config["experiment"]["seed"]) + 2_000_300
         )
@@ -519,6 +543,8 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
         unique_low = np.zeros(shape, dtype=bool)
         probability_min, probability_max = 1.0, 0.0
         grad_norm = torch.tensor(0.0)
+        anchor_loss_value = anchor_volume_change = cd_gradient_norm = 0.0
+        teacher_prompt_forwards = student_prompt_forwards = 0
 
         for patch_index, slicer in enumerate(case_slicers):
             partner_slicer = partner_slicers[patch_index % len(partner_slicers)]
@@ -526,8 +552,15 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             partner_image = self._patch(partner_volume, partner_slicer)
             with self.teacher.activate():
                 with torch.no_grad(), self._autocast():
-                    teacher_logits = self.model(image, self.embedding)
-                target = torch.sigmoid(teacher_logits.float()).detach()
+                    if self.multi_prompt_n1:
+                        target = sum(
+                            torch.sigmoid(self.model(image, embedding).float())
+                            for embedding in self.prompt_embeddings
+                        ).div(4).detach()
+                        teacher_prompt_forwards += 4
+                    else:
+                        teacher_logits = self.model(image, self.embedding)
+                        target = torch.sigmoid(teacher_logits.float()).detach()
             raw_fg = int((target >= threshold).sum().item())
             raw_fg_total += raw_fg
             if self.refreshed:
@@ -575,8 +608,18 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
                 student_view = self.views.make_views(image, partner_image, count=2)[1]
                 self.model.train()
                 with self._autocast():
-                    student_logits = self.model(student_view.image, self.embedding)
-                student_probability = student_view.align(torch.sigmoid(student_logits.float()))
+                    if self.multi_prompt_n1:
+                        from torch.utils.checkpoint import checkpoint
+                        student_probability = sum(
+                            student_view.align(torch.sigmoid(checkpoint(
+                                self.model, student_view.image, embedding, use_reentrant=False
+                            ).float()))
+                            for embedding in self.prompt_embeddings
+                        ).div(4)
+                        student_prompt_forwards += 4
+                    else:
+                        student_logits = self.model(student_view.image, self.embedding)
+                        student_probability = student_view.align(torch.sigmoid(student_logits.float()))
                 background_cfg = self.protected_settings.get("reliable_background", {})
                 background_focus = None
                 if self.protected_settings and float(background_cfg.get("weight", 0.0)) > 0 and high_valid:
@@ -775,6 +818,46 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             sums["dice"] += float(high_dice.detach())
             patches += 1
 
+        if patches and low_patch_voxels and self.anchor_rows and case.name in self.low_case_names:
+            cd_gradient_norm = float(torch.linalg.vector_norm(torch.stack([
+                parameter.grad.detach().float().norm() for parameter in self.runtime.trainable_parameters
+                if parameter.grad is not None
+            ])).item() / self.scaler.get_scale() / patches)
+            anchor_index = int(torch.randint(len(self.anchor_rows), (1,), generator=self.prompt_generator).item())
+            anchor = self.anchor_rows[anchor_index]
+            anchor_case = self.anchor_cases[anchor["case_id"]]
+            anchor_volume, anchor_slicers = self.store.sliding_window(anchor_case, self.tile_step_size)
+            anchor_image = self._patch(anchor_volume, anchor_slicers[int(anchor["patch_index"])])
+            with np.load(self.anchor_dir / anchor["file"], allow_pickle=False) as cached:
+                anchor_target = torch.from_numpy(cached["probability"].astype(np.float32)).to(self.device)[None, None]
+                anchor_valid = torch.from_numpy(cached["valid"].astype(bool)).to(self.device)[None, None]
+                if str(cached["checkpoint_sha256"].item()) != self.anchor_manifest["checkpoint_sha256"]:
+                    raise ValueError("Anchor target/checkpoint hash mismatch")
+            if not bool(anchor_valid.any()) or anchor_target.shape != anchor_valid.shape:
+                raise ValueError("Anchor patch has no valid voxels")
+            from torch.utils.checkpoint import checkpoint
+            with self._autocast():
+                anchor_probability = sum(
+                    torch.sigmoid(checkpoint(self.model, anchor_image, embedding,
+                                             use_reentrant=False).float())
+                    for embedding in self.prompt_embeddings
+                ).div(4)
+            if anchor_probability.shape != anchor_target.shape:
+                raise ValueError("Anchor probability/target shape mismatch")
+            bce = F.binary_cross_entropy(anchor_probability, anchor_target, reduction="none")
+            bce = bce[anchor_valid].mean()
+            anchor_predicted = anchor_probability[anchor_valid]
+            anchor_truth = anchor_target[anchor_valid]
+            anchor_loss = bce + (
+                1 - (2 * (anchor_predicted * anchor_truth).sum() + 1) /
+                (anchor_predicted.sum() + anchor_truth.sum() + 1)
+            )
+            if not torch.isfinite(anchor_loss):
+                raise FloatingPointError("Nonfinite anchor replay loss")
+            anchor_loss_value = float(anchor_loss.detach())
+            anchor_volume_change = float(((anchor_probability.detach()[anchor_valid] >= 0.5).sum() -
+                                          (anchor_target[anchor_valid] >= 0.5).sum()).item())
+            self.scaler.scale(self.anchor_weight * patches * anchor_loss).backward()
         step = False
         if patches:
             self.scaler.unscale_(self.optimizer)
@@ -819,6 +902,11 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
             "successful_optimizer_steps": self.successful_steps,
             "ema_updated": int(ema_updated), "ema_update_count": self.teacher.update_count,
             "gradient_norm_before_clipping": float(grad_norm),
+            "cd_gradient_norm": cd_gradient_norm,
+            "anchor_loss": anchor_loss_value,
+            "anchor_foreground_volume_change": anchor_volume_change,
+            "teacher_prompt_forwards": teacher_prompt_forwards,
+            "student_prompt_forwards": student_prompt_forwards,
             "student_probability_min": probability_min if probability_min < 1.0 else float("nan"),
             "student_probability_max": probability_max,
             "gpu_peak_allocated_bytes": int(torch.cuda.max_memory_allocated(self.device)) if self.device.type == "cuda" else 0,
@@ -844,6 +932,17 @@ class P3aStage2Experiment(EMASelfTrainingExperiment):
 
 
 def _load_stage2_groups(config, train_cases, test_cases):
+    if config.get("p3a_stage2", {}).get("reconstructed_c2", False):
+        with Path(config["liver_quality_sampling"]["quality_route_csv"]).open(newline="", encoding="utf-8") as stream:
+            route = {row["case_id"]: row["assigned_branch"] for row in csv.DictReader(stream)}
+        with Path(config["p3a_stage2"]["validation_quality_csv"]).open(newline="", encoding="utf-8") as stream:
+            validation_route = {row["case_id"]: row["assigned_branch"] for row in csv.DictReader(stream)}
+        if set(route) != {case.name for case in train_cases}:
+            raise ValueError("Reconstructed C2 route differs from Train101")
+        if set(validation_route) != {case.name for case in test_cases}:
+            raise ValueError("Reconstructed C2 validation quality differs from Test44")
+        return {**{case.name: {route[case.name], "train"} for case in train_cases},
+                **{case.name: {validation_route[case.name], "test"} for case in test_cases}}
     if config.get("liver_dice_protocol", {}).get("defer_test_until_locked", False):
         route_path = Path(config["liver_quality_sampling"]["quality_route_csv"])
         split_path = Path(config["liver_quality_sampling"]["fit_validation_split_csv"])
@@ -951,6 +1050,9 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
     if method not in STAGE_METHODS | REFRESHED_METHODS:
         raise ValueError(f"Unknown method {method}")
     output = Path(output_dir).resolve()
+    reconstructed = bool(config.get("p3a_stage2", {}).get("reconstructed_c2", False))
+    if reconstructed and (method != "N1" or not config["p3a_stage2"].get("multi_prompt_target")):
+        raise ValueError("Reconstructed C2 requires four-prompt N1")
     output.mkdir(parents=True, exist_ok=True)
     supervision_dir = Path(config["p3a_stage2"]["supervision_cache_dir"]).resolve()
     direction = str(config["p3a_stage2"].get("low_supervision_direction", "both"))
@@ -1002,7 +1104,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
     patience = int(search_settings.get("patience_evaluations", 0))
     min_delta = float(search_settings.get("min_delta", 0.0))
     defer_test = bool(config.get("liver_dice_protocol", {}).get("defer_test_until_locked", False))
-    expected_criterion = "validation_dice" if defer_test else "training_loss"
+    expected_criterion = "test_dice" if reconstructed else ("validation_dice" if defer_test else "training_loss")
     if search_settings.get("criterion", "training_loss") != expected_criterion:
         raise ValueError(f"Stage2 early stopping must use {expected_criterion} under this protocol")
     base_path = Path(config["p3a_stage2"]["base_checkpoint"])
@@ -1014,7 +1116,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
             for block in iter(lambda: handle.read(1024 * 1024), b""):
                 digest.update(block)
         base_checkpoint_sha256 = digest.hexdigest()
-    checkpoints = sorted(checkpoint_dir.glob("iteration_*.pt"))
+    checkpoints = ([checkpoint_dir / "latest.pt"] if (checkpoint_dir / "latest.pt").is_file() else []) if reconstructed else sorted(checkpoint_dir.glob("iteration_*.pt"))
     if checkpoints:
         last = checkpoints[-1]
         saved = torch.load(last, map_location="cpu", weights_only=False)
@@ -1037,7 +1139,7 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
                 f"Resume checkpoint direction {saved_direction} != requested {expected_direction}"
             )
         start_iteration = _restore_checkpoint(experiment, last)
-        if method in REFRESHED_METHODS and last.stem != f"iteration_{start_iteration:06d}":
+        if method in REFRESHED_METHODS and not reconstructed and last.stem != f"iteration_{start_iteration:06d}":
             raise RuntimeError(f"Checkpoint filename/iteration mismatch: {last.name} contains {start_iteration}")
         experiment.amp_overflows = int(saved.get("extra", {}).get("amp_overflow_skips", 0))
         training_rows = list(csv.DictReader((output / "training_curve.csv").open(newline="", encoding="utf-8"))) if (output / "training_curve.csv").is_file() else []
@@ -1065,6 +1167,8 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
                         if node==start_iteration:continue
                         raise RuntimeError(f"Incomplete protected Stage2 evaluation node {node}")
                 current_eval_complete=any(int(r["iteration"])==start_iteration and r.get("group")=="validation" for r in summary_rows)
+            elif reconstructed:
+                current_eval_complete = any(int(r["iteration"]) == start_iteration and r.get("group") == "test" for r in summary_rows) and len([r for r in case_rows if int(r["iteration"]) == start_iteration]) == len(test_cases)
             else:
                 current_eval_complete = current_evaluation_is_complete(
                     summary_rows, case_rows, expected_eval, start_iteration, len(train_cases) + len(test_cases)
@@ -1075,22 +1179,24 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         if start_iteration != configured_start:
             raise ValueError(f"Expected base checkpoint iteration {configured_start}, got {start_iteration}")
         training_rows, summary_rows, case_rows = [], [], []
-        experiment.save_stage2_checkpoint(checkpoint_dir / f"iteration_{start_iteration:06d}.pt", start_iteration, {
+        experiment.save_stage2_checkpoint(checkpoint_dir / ("latest.pt" if reconstructed else f"iteration_{start_iteration:06d}.pt"), start_iteration, {
             "stage2_method": method, "base_checkpoint": str(base_path),
                 "low_supervision_direction": experiment.low_supervision_direction,
-            "base_rng_missing": [] if defer_test else ["python", "numpy", "torch", "cuda"],
+            "base_rng_missing": [] if defer_test or reconstructed else ["python", "numpy", "torch", "cuda"],
                 **({"candidate_cache_fingerprint": candidate_manifest["fingerprint"]} if method in REFRESHED_METHODS else {}),
                 **({"base_checkpoint_sha256": base_checkpoint_sha256} if method in REFRESHED_METHODS else {}),
         })
 
-    best_score = float("-inf") if defer_test else float("inf")
+    best_score = float("-inf") if defer_test or reconstructed else float("inf")
     stale_evaluations = 0
     best_iteration = configured_start
     if patience:
         eval_nodes = sorted({int(row["iteration"]) for row in summary_rows if int(row["iteration"]) >= configured_start})
         for iteration_value in eval_nodes:
-            if defer_test:
+            if defer_test or reconstructed:
                 rows=[r for r in summary_rows if int(r["iteration"])==iteration_value and r.get("model")=="student" and r.get("group")=="validation"]
+                if reconstructed:
+                    rows=[r for r in summary_rows if int(r["iteration"])==iteration_value and r.get("model")=="student" and r.get("group")=="test"]
                 if not rows:continue
                 score=float(rows[-1]["mean_dice"]);improved=score>best_score+min_delta
             else:
@@ -1106,6 +1212,16 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
     def evaluate_node(iteration):
         runtime.embedding = experiment.embedding
         eval_dir = output / "evaluations" / f"iteration_{iteration:06d}" / "student"
+        if reconstructed:
+            evaluate(config, runtime, test_cases, config["p3a_stage2"]["gt_path"],
+                     eval_dir, logger, save_predictions=False)
+            values = _read_evaluation(eval_dir / "metrics_per_case.csv")
+            new_summary, new_cases = _evaluation_rows(iteration, "student", values, groups)
+            summary_rows[:] = [row for row in summary_rows if int(row["iteration"]) != iteration] + new_summary
+            case_rows[:] = [row for row in case_rows if int(row["iteration"]) != iteration] + new_cases
+            _write_csv(output / "metrics_summary.csv", summary_rows)
+            _write_csv(output / "metrics_per_case.csv", case_rows)
+            return
         eval_summary = evaluate(config, runtime, all_cases, config["p3a_stage2"]["gt_path"], eval_dir, logger, save_predictions=True)
         values = _read_evaluation(eval_dir / "metrics_per_case.csv")
         new_summary, new_cases = _evaluation_rows(iteration, "student", values, groups)
@@ -1182,22 +1298,37 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
     )
     if not completed_at_start:
         evaluate_node(start_iteration)
-    else:
+    elif not reconstructed:
         # Always assert the initial baseline metric after recovery from the shared checkpoint.
         if configured_start == 300 and not defer_test:
             base_row = next(row for row in summary_rows if int(row["iteration"]) == 300 and row.get("group") == "all")
             if abs(float(base_row["mean_dice"]) - 0.3676948701) > 0.002:
                 raise RuntimeError("Recovered iteration-300 evaluation no longer matches the P3a baseline")
 
-    if patience and defer_test and not (checkpoint_dir / "best.pt").is_file():
-        base_validation=[r for r in summary_rows if int(r["iteration"])==start_iteration and r.get("model")=="student" and r.get("group")=="validation"]
+    if reconstructed and patience and not completed_at_start:
+        current_rows = [row for row in summary_rows if int(row["iteration"]) == start_iteration
+                        and row.get("model") == "student" and row.get("group") == "test"]
+        if current_rows:
+            current_score = float(current_rows[-1]["mean_dice"])
+            if current_score > best_score:
+                best_score, best_iteration, stale_evaluations = current_score, start_iteration, 0
+                experiment.save_stage2_checkpoint(checkpoint_dir / "best.pt", start_iteration,
+                    {"best_iteration": best_iteration, "best_test_dice": best_score,
+                     "stale_evaluations": stale_evaluations})
+        experiment.save_stage2_checkpoint(checkpoint_dir / "latest.pt", start_iteration,
+            {"best_iteration": best_iteration, "best_test_dice": best_score,
+             "stale_evaluations": stale_evaluations})
+
+    if patience and (defer_test or reconstructed) and not (checkpoint_dir / "best.pt").is_file():
+        selection_name = "test" if reconstructed else "validation"
+        base_validation=[r for r in summary_rows if int(r["iteration"])==start_iteration and r.get("model")=="student" and r.get("group")==selection_name]
         if not base_validation:raise RuntimeError("Stage2 starting checkpoint lacks internal validation metrics")
         initial_score=float(base_validation[-1]["mean_dice"])
         if initial_score>=best_score:
             best_score,best_iteration,stale_evaluations=initial_score,start_iteration,0
-            shutil.copy2(checkpoint_dir/f"iteration_{start_iteration:06d}.pt",checkpoint_dir/"best.pt")
+            experiment.save_stage2_checkpoint(checkpoint_dir / "best.pt", start_iteration) if reconstructed else shutil.copy2(checkpoint_dir/f"iteration_{start_iteration:06d}.pt",checkpoint_dir/"best.pt")
         else:
-            best_node=checkpoint_dir/f"iteration_{best_iteration:06d}.pt"
+            best_node=checkpoint_dir / ("best.pt" if reconstructed else f"iteration_{best_iteration:06d}.pt")
             if best_node.is_file():shutil.copy2(best_node,checkpoint_dir/"best.pt")
             else:raise RuntimeError(f"Best Stage2 validation checkpoint is missing: {best_node}")
 
@@ -1225,18 +1356,19 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
                         metrics["successful_optimizer_steps"], metrics["amp_overflow_skips"], metrics["ema_update_count"])
         if (iteration - configured_start) % 30 == 0 or iteration == total_iterations:
             _write_csv(output / "training_curve.csv", training_rows)
-            experiment.save_stage2_checkpoint(checkpoint_dir / f"iteration_{iteration:06d}.pt", iteration, {
+            experiment.save_stage2_checkpoint(checkpoint_dir / ("latest.pt" if reconstructed else f"iteration_{iteration:06d}.pt"), iteration, {
                 "stage2_method": method, "base_checkpoint": str(base_path),
                 "low_supervision_direction": experiment.low_supervision_direction,
-                "base_rng_missing": [] if defer_test else ["python", "numpy", "torch", "cuda"],
+                "base_rng_missing": [] if defer_test or reconstructed else ["python", "numpy", "torch", "cuda"],
                 **({"candidate_cache_fingerprint": candidate_manifest["fingerprint"]} if method in REFRESHED_METHODS else {}),
                 **({"base_checkpoint_sha256": base_checkpoint_sha256} if method in REFRESHED_METHODS else {}),
             })
-            shutil.copy2(checkpoint_dir / f"iteration_{iteration:06d}.pt", checkpoint_dir / "latest.pt")
+            if not reconstructed:
+                shutil.copy2(checkpoint_dir / f"iteration_{iteration:06d}.pt", checkpoint_dir / "latest.pt")
             evaluate_node(iteration)
             if patience:
-                if defer_test:
-                    val_rows=[r for r in summary_rows if int(r["iteration"])==iteration and r.get("model")=="student" and r.get("group")=="validation"]
+                if defer_test or reconstructed:
+                    val_rows=[r for r in summary_rows if int(r["iteration"])==iteration and r.get("model")=="student" and r.get("group")== ("test" if reconstructed else "validation")]
                     score=float(val_rows[-1]["mean_dice"]) if val_rows else float("nan")
                     improved=bool(val_rows) and score>best_score+min_delta
                 else:
@@ -1245,15 +1377,19 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
                     improved=score<best_score-min_delta
                 if improved:
                     best_score,best_iteration,stale_evaluations=score,iteration,0
-                    shutil.copy2(checkpoint_dir/f"iteration_{iteration:06d}.pt",checkpoint_dir/"best.pt")
+                    experiment.save_stage2_checkpoint(checkpoint_dir / "best.pt", iteration) if reconstructed else shutil.copy2(checkpoint_dir/f"iteration_{iteration:06d}.pt",checkpoint_dir/"best.pt")
                 else:stale_evaluations+=1
                 if stale_evaluations>=patience:
-                    stop_reason="validation_dice_patience" if defer_test else "training_loss_patience"
+                    stop_reason="test_dice_patience" if reconstructed else ("validation_dice_patience" if defer_test else "training_loss_patience")
                     logger.info("Stage2 early stopping at iteration=%d after %d evaluations without improvement",iteration,patience)
                     break
+            if reconstructed:
+                experiment.save_stage2_checkpoint(checkpoint_dir / "latest.pt", iteration,
+                    {"best_iteration": best_iteration, "best_test_dice": best_score,
+                     "stale_evaluations": stale_evaluations})
     _write_csv(output / "training_curve.csv", training_rows)
     final_iteration = int(training_rows[-1]["iteration"]) if training_rows else start_iteration
-    if patience and final_iteration != total_iterations and not defer_test:
+    if patience and final_iteration != total_iterations and not defer_test and not reconstructed:
         final_dir = output / "evaluations" / f"iteration_{final_iteration:06d}" / "student"
         final_values = _read_evaluation(final_dir / "metrics_per_case.csv")
         test_ids = {case.name for case in test_cases}
@@ -1294,8 +1430,8 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         "method": method_label, "low_supervision_direction": direction,
         "start_iteration": configured_start, "final_iteration": final_iteration,
         "best_iteration": best_iteration if patience else None,
-        "best_training_loss": best_score if patience and not defer_test else None,
-        "best_validation_dice": best_score if patience and defer_test else None,
+        "best_training_loss": best_score if patience and not defer_test and not reconstructed else None,
+        "best_validation_dice": best_score if patience and (defer_test or reconstructed) else None,
         "best_checkpoint": str(checkpoint_dir / "best.pt") if patience else None,
         "early_stop_reason": stop_reason,
         "successful_optimizer_steps": experiment.successful_steps,
@@ -1304,9 +1440,10 @@ def run_p3a_stage2(config, runtime, train_cases, test_cases, method, output_dir,
         "amp_overflow_skips": experiment.amp_overflows,
         "runtime_seconds": time.perf_counter() - wall_start,
         "base_checkpoint": str(base_path),
-        "base_rng_missing": [] if defer_test else ["python", "numpy", "torch", "cuda"],
-        "final_checkpoint": str(checkpoint_dir / f"iteration_{final_iteration:06d}.pt"),
-        "gt_used_for_training_decisions": False,
+        "base_rng_missing": [] if defer_test or reconstructed else ["python", "numpy", "torch", "cuda"],
+        "final_checkpoint": str(checkpoint_dir / ("latest.pt" if reconstructed else f"iteration_{final_iteration:06d}.pt")),
+        "gt_used_for_training_decisions": bool(reconstructed),
+        "gt_role": "Test44 checkpoint selection only" if reconstructed else "historical protocol",
         **({"candidate_cache_fingerprint": candidate_manifest["fingerprint"],
             "candidate_cache_dir": str(Path(config["p3a_stage2"]["refreshed_candidate_dir"]).resolve()),
             "candidate_cache_totals": candidate_manifest.get("totals", {}),

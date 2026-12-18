@@ -50,6 +50,10 @@ def load_split(
 
     train_cases = build(train_entries, "train")
     test_cases = build(test_entries, "test")
+    if len({case.name for case in train_cases}) != len(train_cases):
+        raise ValueError("Duplicate case in train split")
+    if len({case.name for case in test_cases}) != len(test_cases):
+        raise ValueError("Duplicate case in test split")
     overlap = {case.name for case in train_cases}.intersection(
         case.name for case in test_cases
     )

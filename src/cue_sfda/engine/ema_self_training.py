@@ -307,6 +307,7 @@ class EMASelfTrainingExperiment:
             "student_lora_state": lora_state_dict(self.model),
             "teacher_lora_parameters": self.teacher.state_dict(),
             "optimizer_state": self.optimizer.state_dict(),
+            "scheduler_state": None,
             "scaler_state": self.scaler.state_dict(),
             "successful_optimizer_steps": self.successful_steps,
             "ema_update_count": self.teacher.update_count,
@@ -328,8 +329,25 @@ class EMASelfTrainingExperiment:
             "extra": dict(extra or {}),
         }
         temporary = path.with_suffix(path.suffix + ".tmp")
-        torch.save(payload, temporary)
-        temporary.replace(path)
+        try:
+            torch.save(payload, temporary)
+            checked = torch.load(temporary, map_location="cpu", weights_only=False)
+            required = ("student_lora_state", "teacher_lora_parameters", "optimizer_state", "scheduler_state",
+                        "scaler_state", "rng_state", "config", "iteration")
+            if checked["iteration"] != int(iteration) or any(key not in checked for key in required):
+                raise ValueError("Incomplete EMA checkpoint write")
+            temporary.replace(path)
+        finally:
+            if temporary.is_file() and not temporary.is_symlink():
+                released = temporary.stat().st_size
+                temporary.unlink()
+                try:
+                    with (path.parent / "cleanup.jsonl").open("a", encoding="utf-8") as stream:
+                        print(json.dumps({"file": temporary.name, "reason": "incomplete checkpoint",
+                                          "released_bytes": released,
+                                          "retained": ["best.pt", "latest.pt"]}), file=stream)
+                except OSError:
+                    pass
         return path
 
 
@@ -362,7 +380,7 @@ def _evaluation_rows(
         for case_id, value in groups.items()
     }
     for tags in memberships.values():
-        if "high" in tags or "low" in tags:
+        if ("high" in tags or "low" in tags) and "test" not in tags and "validation" not in tags:
             tags.add("train")
     for group in (
         "train", "high", "low", "validation", "test", "all",

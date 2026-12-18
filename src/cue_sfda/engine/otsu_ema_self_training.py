@@ -802,6 +802,7 @@ def run_otsu_ema_self_training(
     liver_search = bool(config.get("liver_n1_search", {}).get("enabled", False))
     fixed_step_protocol = config.get("liver_fixed_step_protocol", {})
     fixed_step_enabled = bool(fixed_step_protocol.get("enabled", False))
+    rolling_reconstruction = bool(config.get("p3a_reproduction", {}).get("rolling_checkpoints", False))
     protected_settings = config.get("liver_n1_protected", {})
     protected_enabled = bool(protected_settings.get("enabled", False))
     defer_test = bool(config.get("liver_dice_protocol", {}).get("defer_test_until_locked", False))
@@ -883,10 +884,11 @@ def run_otsu_ema_self_training(
                 validation_high=int(protected_settings.get("validation_high", 12)),
                 validation_low=int(protected_settings.get("validation_low", 8)),
             )
-        audit_masks_with_gt(
-            config, audit_cases, gt_path, mask_dir,
-            output_root / "otsu_offline_gt_audit.csv",
-        )
+        if not rolling_reconstruction:
+            audit_masks_with_gt(
+                config, audit_cases, gt_path, mask_dir,
+                output_root / "otsu_offline_gt_audit.csv",
+            )
     quality_sampling = config.get("liver_quality_sampling", {})
     if quality_sampling.get("enabled", False):
         import csv
@@ -928,7 +930,7 @@ def run_otsu_ema_self_training(
             experiment_maps = None
     else:
         experiment_maps = None
-    evaluation_cases = list(train_cases) if defer_test else [*train_cases, *test_cases]
+    evaluation_cases = list(test_cases) if rolling_reconstruction else (list(train_cases) if defer_test else [*train_cases, *test_cases])
     all_cases = evaluation_cases
     if liver_search:
         groups = {}
@@ -1028,7 +1030,7 @@ def run_otsu_ema_self_training(
     training_rows: list[dict] = []
     summary_rows: list[dict] = []
     per_case_rows: list[dict] = []
-    checkpoints = sorted(checkpoint_dir.glob("iteration_*.pt"))
+    checkpoints = ([checkpoint_dir / "latest.pt"] if (checkpoint_dir / "latest.pt").is_file() else []) if rolling_reconstruction else sorted(checkpoint_dir.glob("iteration_*.pt"))
     if checkpoints:
         start_iteration = _restore_checkpoint(experiment, checkpoints[-1])
         if (output_root / "training_curve.csv").is_file():
@@ -1117,7 +1119,7 @@ def run_otsu_ema_self_training(
             for row in node_cases
         }
         node_summary = [row for row in summary_rows if int(row.get("iteration", -1)) == iteration]
-        required_groups = {"train", "all", *([selection_group] if selection_group else [])}
+        required_groups = ({"test", "all"} if rolling_reconstruction else {"train", "all", *([selection_group] if selection_group else [])})
         if not defer_test:
             required_groups.add("test")
         roles_complete = all(
@@ -1135,9 +1137,10 @@ def run_otsu_ema_self_training(
                 raise RuntimeError(f"Earlier Liver P3a evaluation node {node} is missing or incomplete")
 
     if start_iteration == 0:
-        experiment.save_checkpoint(checkpoint_dir / "iteration_000000.pt", 0)
-        import shutil
-        shutil.copy2(checkpoint_dir / "iteration_000000.pt", checkpoint_dir / "latest.pt")
+        experiment.save_checkpoint(checkpoint_dir / ("latest.pt" if rolling_reconstruction else "iteration_000000.pt"), 0)
+        if not rolling_reconstruction:
+            import shutil
+            shutil.copy2(checkpoint_dir / "iteration_000000.pt", checkpoint_dir / "latest.pt")
         run_evaluation(0)
     elif not evaluation_complete(start_iteration):
         logger.info("rebuilding incomplete evaluation rows for iteration %d", start_iteration)
@@ -1173,7 +1176,7 @@ def run_otsu_ema_self_training(
             if base_rows:
                 best_score = float(base_rows[-1]["mean_dice"])
         best_path = checkpoint_dir / "best.pt"
-        best_node_path = checkpoint_dir / f"iteration_{best_iteration:06d}.pt"
+        best_node_path = checkpoint_dir / ("latest.pt" if rolling_reconstruction and best_iteration == start_iteration else f"iteration_{best_iteration:06d}.pt")
         if not best_path.is_file() and best_node_path.is_file():
             import shutil
             shutil.copy2(best_node_path, best_path)
@@ -1182,6 +1185,10 @@ def run_otsu_ema_self_training(
         if initial:
             best_score = float(initial[0]["mean_dice"])
             experiment.save_checkpoint(checkpoint_dir / "best.pt", 0, {f"best_{selection_group}_dice": best_score})
+        if rolling_reconstruction:
+            experiment.save_checkpoint(checkpoint_dir / "latest.pt", 0,
+                {"best_iteration": best_iteration, "best_test_dice": best_score,
+                 "stale_evaluations": stale_evaluations})
     stop_reason = "max_iterations"
     sampler_settings = config.get("liver_quality_sampling", {})
     from cue_sfda.engine.hierarchical_sampling import sample_primary_case
@@ -1218,10 +1225,13 @@ def run_otsu_ema_self_training(
         if iteration % evaluation_every == 0 or iteration == total_iterations:
             _write_csv(output_root / "training_curve.csv", training_rows)
             experiment.save_checkpoint(
-                checkpoint_dir / f"iteration_{iteration:06d}.pt", iteration
+                checkpoint_dir / ("latest.pt" if rolling_reconstruction else f"iteration_{iteration:06d}.pt"), iteration,
+                {"best_iteration": best_iteration, "best_test_dice": best_score,
+                 "stale_evaluations": stale_evaluations},
             )
-            import shutil
-            shutil.copy2(checkpoint_dir / f"iteration_{iteration:06d}.pt", checkpoint_dir / "latest.pt")
+            if not rolling_reconstruction:
+                import shutil
+                shutil.copy2(checkpoint_dir / f"iteration_{iteration:06d}.pt", checkpoint_dir / "latest.pt")
             run_evaluation(iteration)
             if liver_search:
                 selection_rows = [row for row in summary_rows if int(row["iteration"]) == iteration and row.get("model") == "student" and row.get("group") == selection_group]
@@ -1236,12 +1246,20 @@ def run_otsu_ema_self_training(
                         stop_reason = f"{selection_group}_dice_patience"
                         logger.info("Early stopping at iteration=%d after %d %s evaluations without improvement", iteration, patience, selection_group)
                         break
+            if rolling_reconstruction:
+                experiment.save_checkpoint(checkpoint_dir / "latest.pt", iteration,
+                    {"best_iteration": best_iteration, "best_test_dice": best_score,
+                     "stale_evaluations": stale_evaluations})
 
+    if rolling_reconstruction and start_iteration == total_iterations and (output_root / "training_summary.json").is_file():
+        return json.loads((output_root / "training_summary.json").read_text(encoding="utf-8"))
     _write_csv(output_root / "training_curve.csv", training_rows)
     final_iteration = int(training_rows[-1]["iteration"]) if training_rows else start_iteration
     last_checkpoint = experiment.save_checkpoint(
-        checkpoint_dir / "last.pt", final_iteration,
-        {"checkpoint_selection": "none", "gt_used_for_training_decisions": False},
+        checkpoint_dir / ("latest.pt" if rolling_reconstruction else "last.pt"), final_iteration,
+        {"checkpoint_selection": "best.pt", "best_iteration": best_iteration,
+         "best_test_dice": best_score, "stale_evaluations": stale_evaluations,
+         "gt_used_for_training_decisions": False},
     )
     report = {
         "variant": variant,

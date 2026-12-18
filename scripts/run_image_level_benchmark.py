@@ -109,7 +109,7 @@ def case_worker(args, cfg, output: Path, rank: int, world: int):
     standard = str(cfg["model"]["prompt"])
     standard_source = ROOT / "outputs/response_routing/E_joint_empty_to_low/prompt_cache/liver_cancer_aef3cc625786e0ac.pt"
     standard_target = _prompt_cache_path(prompt_cache, standard, Path(cfg["model"]["text_encoder"]).expanduser().resolve())
-    if not standard_target.exists() and standard_source.is_file():
+    if not args.fresh_prompts and not standard_target.exists() and standard_source.is_file():
         shutil.copy2(standard_source, standard_target)
     runtime = build_runtime(cfg, prompt_cache)
     for parameter in runtime.model.parameters():
@@ -127,7 +127,12 @@ def case_worker(args, cfg, output: Path, rank: int, world: int):
         if target.is_file() and not args.force:
             try:
                 with np.load(target, allow_pickle=False) as z:
-                    if str(z["case_id"].item()) == case_id:
+                    cached_meta = json.loads(str(z["metadata"].item()))
+                    if (str(z["case_id"].item()) == case_id and
+                            cached_meta.get("model_checkpoint") == source_checkpoint_signature(cfg["model"]) and
+                            cached_meta.get("prompts") == prompt_names and
+                            int(cached_meta.get("image_view_count", -1)) == int(cfg["method"]["num_views"]) and
+                            int(cached_meta.get("prompt_view_count", -1)) == len(prompt_names)):
                         continue
             except Exception:
                 pass
@@ -354,6 +359,7 @@ def main():
                         help="Infer only Image views and copy Original/Prompt views from --reuse-cache-dir")
     parser.add_argument("--inference-only",action="store_true",
                         help="Stop after complete cache generation without benchmark scoring")
+    parser.add_argument("--fresh-prompts", action="store_true")
     parser.add_argument("--limit-cases",type=int)
     parser.add_argument("--worker-rank",type=int)
     args=parser.parse_args()
@@ -392,6 +398,7 @@ def main():
             if args.recompute_image_views:command.append("--recompute-image-views")
             if args.reuse_cache_dir is not None:command.extend(["--reuse-cache-dir",str(args.reuse_cache_dir)])
             if args.inference_only:command.append("--inference-only")
+            if args.fresh_prompts:command.append("--fresh-prompts")
             if args.force:command.append("--force")
             if args.limit_cases is not None:command.extend(["--limit-cases",str(args.limit_cases)])
             procs.append(subprocess.Popen(command,cwd=ROOT))

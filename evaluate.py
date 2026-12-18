@@ -1,11 +1,17 @@
 import sys
 import atexit
+from pathlib import Path
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
 from lab_protocol import config, setup, validate
 
 
 def main():
+    from lab_dwi_train import is_training_job, run_training
+    if is_training_job():
+        run_training('evaluate')
+        return
     from lab_dwi_baseline import is_dwi_job, run_baseline
     if is_dwi_job():
         run_baseline('evaluate')

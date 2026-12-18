@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -74,6 +75,12 @@ def main() -> None:
         manifest.append(metadata)
         print(f"cached {key} empty={original_empty} shape={padded.shape}", flush=True)
     (args.output_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (args.output_dir / "contract.json").write_text(json.dumps({
+        "source_probability_dir": str(args.probability_dir.resolve()),
+        "split_sha256": hashlib.sha256(Path(config["data"]["split_json"]).read_bytes()).hexdigest(),
+        "source_model_checkpoint": manifest[0]["source_model_checkpoint"],
+        "cases": len(manifest), "fusion": manifest[0]["fusion"],
+    }, indent=2), encoding="utf-8")
     print(f"completed cases={len(manifest)} output={args.output_dir}", flush=True)
 
 

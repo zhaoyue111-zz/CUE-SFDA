@@ -32,12 +32,14 @@ def main():
     ap.add_argument("--checkpoint", type=Path, default=ROOT / "outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt")
     ap.add_argument("--output", type=Path, default=ROOT / "analysis/p3a_refreshed_views")
     ap.add_argument("--prompt-cache", type=Path, default=ROOT / "analysis/p3a_single_augmentation_20261201/benchmark/prompt_cache_fp16")
+    ap.add_argument("--source-config", type=Path, default=ROOT / "analysis/hierarchical_uncertainty/stage1_image_level/resolved_config.json")
     ap.add_argument("--prompts", nargs=4, default=None, help="standard prompt followed by three alternates")
     ap.add_argument("--expected-iteration", type=int, default=300)
     ap.add_argument("--gpu-id", type=int, required=True)
     ap.add_argument("--devices", type=int, nargs="+")
     ap.add_argument("--limit-cases", type=int)
     ap.add_argument("--case-list", type=Path, help="Protocol split CSV; only rows with split=fit are generated")
+    ap.add_argument("--validation-only", action="store_true", help="Generate label-free views for Test44 subgroup reporting")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     if args.force:
@@ -55,10 +57,12 @@ def main():
     torch.manual_seed(int(cfg["experiment"]["seed"]))
     np.random.seed(int(cfg["experiment"]["seed"]))
     output = args.output.resolve(); probdir = output / "probabilities"; probdir.mkdir(parents=True, exist_ok=True)
-    train, _ = load_split(cfg["data"]["image_dir"], cfg["data"]["split_json"])
+    train, validation = load_split(cfg["data"]["image_dir"], cfg["data"]["split_json"])
     if len(train) != 101:
         raise ValueError(f"Expected the fixed Train101 split, found {len(train)} cases")
-    cases = sorted(train, key=lambda c: c.name)
+    cases = sorted(validation if args.validation_only else train, key=lambda c: c.name)
+    if args.case_list and args.validation_only:
+        raise ValueError("--case-list and --validation-only are exclusive")
     if args.case_list:
         import csv
         with args.case_list.open(newline="", encoding="utf-8") as f:
@@ -73,7 +77,7 @@ def main():
     if not isinstance(payload.get("student_lora_state"), dict) or not payload["student_lora_state"]:
         raise ValueError("Checkpoint must contain a nonempty student_lora_state")
     checkpoint_sha = sha256_file(args.checkpoint)
-    source_cfg_path = ROOT / "analysis/hierarchical_uncertainty/stage1_image_level/resolved_config.json"
+    source_cfg_path = args.source_config.resolve()
     source_cfg = json.loads(source_cfg_path.read_text())
     # Historical cache used the combined 10-view augmentation; retain those exact settings.
     if source_cfg["method"].get("uncertainty_view_mode", "combined") != "combined":
@@ -88,7 +92,7 @@ def main():
             raise ValueError(f"P3a stage-two {key} differs from historical Image views config")
     method_cfg["uncertainty_view_mode"] = "combined"
     views_signature = {"mode": "combined", "method": method_cfg, "prompts": prompts, "patch_size": cfg["data"]["patch_size"], "tile_step_size": cfg["train"]["tile_step_size"], "amp": bool(cfg["model"].get("amp", True)), "probability_dtype": "float32"}
-    cache_contract = {"schema": SCHEMA, "checkpoint_sha256": checkpoint_sha, "checkpoint_iteration": int(args.expected_iteration), "historical_config_sha256": sha256_file(source_cfg_path), "view_signature": fingerprint(views_signature), "prompt_order": prompts, "pe_algorithm_version": "historical-p3a-log2-eps1e-6-v1", "otsu_algorithm_version": "cue-otsu-256-v1", "lora_enabled": True, "case_split": "fit81" if args.case_list else "Train101", "case_names": sorted(case.name for case in cases)}
+    cache_contract = {"schema": SCHEMA, "checkpoint_sha256": checkpoint_sha, "checkpoint_iteration": int(args.expected_iteration), "historical_config_sha256": sha256_file(source_cfg_path), "view_signature": fingerprint(views_signature), "prompt_order": prompts, "pe_algorithm_version": "historical-p3a-log2-eps1e-6-v1", "otsu_algorithm_version": "cue-otsu-256-v1", "lora_enabled": True, "case_split": "Test44" if args.validation_only else ("fit81" if args.case_list else "Train101"), "case_names": sorted(case.name for case in cases)}
     manifest = output / "manifest.json"
     with (output / ".generation.lock").open("a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -96,7 +100,7 @@ def main():
             old = json.loads(manifest.read_text())
             if old.get("contract") != cache_contract: raise ValueError("Existing cache fingerprint differs; use a new cache directory")
         else:
-            tmp = manifest.with_suffix(".tmp"); tmp.write_text(json.dumps({"contract": cache_contract, "expected_train_cases": len(cases), "case_split": "fit81" if args.case_list else "Train101", "status": "incomplete"}, indent=2)); tmp.replace(manifest)
+            tmp = manifest.with_suffix(".tmp"); tmp.write_text(json.dumps({"contract": cache_contract, "expected_train_cases": len(cases), "case_split": "Test44" if args.validation_only else ("fit81" if args.case_list else "Train101"), "status": "incomplete"}, indent=2)); tmp.replace(manifest)
         fcntl.flock(lock, fcntl.LOCK_UN)
     prompt_cache = args.prompt_cache.expanduser().resolve()
     prompt_cache.mkdir(parents=True, exist_ok=True)
@@ -136,7 +140,7 @@ def main():
             p = probdir / f"{_case_id(case.name)}.npz"
             if p.exists(): done.append(case.name)
         if len(done) == len(cases):
-            temp = manifest.with_suffix(".tmp"); temp.write_text(json.dumps({"contract": cache_contract, "expected_train_cases": len(cases), "case_split": "fit81" if args.case_list else "Train101", "completed_cases": done, "status": "complete"}, indent=2)); temp.replace(manifest)
+            temp = manifest.with_suffix(".tmp"); temp.write_text(json.dumps({"contract": cache_contract, "expected_train_cases": len(cases), "case_split": "Test44" if args.validation_only else ("fit81" if args.case_list else "Train101"), "completed_cases": done, "status": "complete"}, indent=2)); temp.replace(manifest)
         fcntl.flock(lock, fcntl.LOCK_UN)
     print(f"rank={rank}/{world} wrote cache cases; global completion is recorded in {manifest}")
 

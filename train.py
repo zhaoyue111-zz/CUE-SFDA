@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
 from lab_protocol import SHARED, config, partitions, setup, validate
 
 
@@ -279,6 +280,10 @@ def shared_main(directory, arm, cfg):
 
 
 def main():
+    from lab_dwi_train import is_training_job, run_training
+    if is_training_job():
+        run_training('train')
+        return
     from lab_dwi_baseline import is_dwi_job, run_baseline
     if is_dwi_job():
         run_baseline('train')

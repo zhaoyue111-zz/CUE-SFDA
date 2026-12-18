@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import random
+import os
+import json
 from pathlib import Path
 
 import numpy as np
@@ -55,8 +57,23 @@ def save_checkpoint(
     if trainer_state is not None:
         payload["trainer_state"] = dict(trainer_state)
     temporary_path = output_path.with_suffix(output_path.suffix + ".tmp")
-    torch.save(payload, temporary_path)
-    temporary_path.replace(output_path)
+    try:
+        torch.save(payload, temporary_path)
+        checked = torch.load(temporary_path, map_location="cpu", weights_only=False)
+        if checked["iteration"] != int(iteration) or not checked["lora_state"] or "optimizer_state" not in checked:
+            raise ValueError("Incomplete checkpoint write")
+        os.replace(temporary_path, output_path)
+    finally:
+        if temporary_path.is_file() and not temporary_path.is_symlink():
+            released = temporary_path.stat().st_size
+            temporary_path.unlink()
+            try:
+                with (output_path.parent / "cleanup.jsonl").open("a", encoding="utf-8") as stream:
+                    print(json.dumps({"file": temporary_path.name, "reason": "incomplete checkpoint",
+                                      "released_bytes": released,
+                                      "retained": ["best.pt", "latest.pt"]}), file=stream)
+            except OSError:
+                pass
     return output_path
 
 

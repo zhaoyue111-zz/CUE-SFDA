@@ -99,3 +99,18 @@ def test_stage2_mask_preparation_partitions_valid_roi_and_excludes_padding(tmp_p
         assert not np.any(s4 & ~valid[None, None])
         assert not valid[0].any() and not valid[:, -1].any() and not valid[:, :, 0].any()
         assert np.all(z["lower"] <= z["upper"] + 1e-6)
+
+
+def test_validation_quality_group_does_not_become_training_group():
+    from cue_sfda.engine.ema_self_training import METRICS, _evaluation_rows
+
+    values = {"validation_case.nii.gz": {
+        **{metric: 0.5 for metric in METRICS},
+        "predicted_voxels": 10, "predicted_volume_mm3": 10.0,
+        "empty_prediction": 0,
+    }}
+    summary, cases = _evaluation_rows(
+        30, "student", values, {"validation_case.nii.gz": {"test", "high"}}
+    )
+    assert {row["group"] for row in summary} == {"high", "test", "all"}
+    assert cases[0]["group"] == "high;test"

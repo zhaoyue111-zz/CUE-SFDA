@@ -30,6 +30,7 @@ def main() -> None:
     parser.add_argument("--gt-path", type=Path, required=True)
     parser.add_argument("--gpu-id", type=int)
     parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--prompt-cache", type=Path)
     args = parser.parse_args()
     config = load_config(args.config)
     if args.gpu_id is not None:
@@ -64,7 +65,7 @@ def main() -> None:
     train_cases, test_cases = load_split(
         config["data"]["image_dir"], config["data"]["split_json"]
     )
-    runtime = build_runtime(config, output_dir / "prompt_cache")
+    runtime = build_runtime(config, args.prompt_cache or output_dir / "prompt_cache")
     run_otsu_ema_self_training(
         config, runtime, train_cases, test_cases, args.gt_path, output_dir, logger
     )
