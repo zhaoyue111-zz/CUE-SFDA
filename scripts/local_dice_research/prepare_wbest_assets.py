@@ -26,7 +26,7 @@ def main():
     run(ROOT/"scripts/local_dice_research/build_views.py","--config",a.config.resolve(),"--stage-checkpoint",checkpoint,
         "--subset","all","--output",views,"--gpu-id",a.gpu_id)
     run(ROOT/"scripts/hierarchical_cross_modal_dice/prepare_training_cache.py","--metric","local_classaware_dice",
-        "--kernel-size","1,5","--cache",views/"probabilities","--out",pixel,"--gpu-id",a.gpu_id)
+        "--kernel-size","1,5","--cache",views/"probabilities","--out",pixel,"--gpu-id",a.gpu_id,"--resume")
     run(ROOT/"scripts/local_dice_research/build_shared_supervision.py","--config",a.config.resolve(),"--probabilities",
         views/"probabilities","--reliability",pixel,"--out",shared,"--checkpoint-sha256",checkpoint_sha)
     run(ROOT/"scripts/local_dice_research/build_evidence_bank.py","--config",a.config.resolve(),"--shared-cache",shared,
