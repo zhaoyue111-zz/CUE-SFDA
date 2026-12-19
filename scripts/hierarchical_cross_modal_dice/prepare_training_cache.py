@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build P3a-compatible padded reliability caches from frozen HCDC views."""
 from __future__ import annotations
-import argparse,json,os,sys
+import argparse,hashlib,json,os,sys
 from pathlib import Path
 import numpy as np
 import torch
@@ -15,6 +15,12 @@ def atomic_npz(path,**arrays):
     path.parent.mkdir(parents=True,exist_ok=True);tmp=path.with_suffix(path.suffix+f".{os.getpid()}.tmp")
     with tmp.open("wb") as f:np.savez_compressed(f,**arrays)
     tmp.replace(path)
+
+def sha256_file(path):
+    h=hashlib.sha256()
+    with Path(path).open("rb") as f:
+        for block in iter(lambda:f.read(1024*1024),b""):h.update(block)
+    return h.hexdigest()
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument("--metric",choices=CHOICES,required=True);ap.add_argument("--cache",type=Path,default=ROOT/"analysis/hierarchical_uncertainty/stage1_image_level/probabilities")
@@ -58,5 +64,25 @@ def main():
     args.out.mkdir(parents=True,exist_ok=True)
     if rows:
         import pandas as pd;pd.DataFrame(rows).to_csv(args.out/"manifest.csv",index=False)
-    (args.out/"contract.json").write_text(json.dumps({"cases_requested":len(files),"parameters":vars(args)|{"cache":str(args.cache),"out":str(args.out)}},indent=2,default=str)+"\n")
+    source_manifest=args.cache.parent/"experiment_manifest.json"
+    source_meta={}
+    if files:
+        with np.load(files[0],allow_pickle=False) as z:
+            source_meta=json.loads(str(z["metadata"].item()))
+    source_model=Path(source_meta.get("model_checkpoint",{}).get("path", ""))
+    algorithm=("class_aware_local_sum" if args.metric=="local_classaware_dice" else args.metric)
+    consistency=("(2*sum_N(p*q)+epsilon)/(sum_N(p^2+q^2)+epsilon), foreground branch on p0>=0.5; background branch on 1-p0"
+                 if args.metric=="local_classaware_dice" else "HCDC consistency specified by metric; see metric and neighborhood fields")
+    manifest={"algorithm":algorithm,"algorithm_version":"1.0",
+        "consistency":consistency,
+        "neighborhood_zyx":{"foreground":kernel_value[0] if isinstance(kernel_value,list) else kernel_value,
+                            "background":kernel_value[1] if isinstance(kernel_value,list) else kernel_value},
+        "epsilon":args.epsilon,"padding":"outside cropped ROI excluded; padded reliability is zero",
+        "aggregation":{"image":args.lambda_image,"prompt":args.lambda_prompt,"cross":args.lambda_cross},
+        "source_checkpoint":str(source_model.resolve()) if source_model.is_file() else str(source_model),
+        "source_checkpoint_sha256":sha256_file(source_model) if source_model.is_file() else None,
+        "source_view_manifest_sha256":sha256_file(source_manifest) if source_manifest.is_file() else None,
+        "source_cache":str(args.cache.resolve()),"case_count":len(files),"gt_used":False}
+    (args.out/"manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\n")
+    (args.out/"contract.json").write_text(json.dumps({"cases_requested":len(files),"algorithm_manifest":"manifest.json","parameters":vars(args)|{"cache":str(args.cache.resolve()),"out":str(args.out.resolve())}},indent=2,default=str)+"\n")
 if __name__=="__main__":main()
