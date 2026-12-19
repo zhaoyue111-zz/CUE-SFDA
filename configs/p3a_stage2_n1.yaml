@@ -22,7 +22,7 @@ model:
   - text_projection
   - final_mask_projection
 method:
-  iterations: 600
+  iterations: 1000
   calibration_cases: 0
   num_views: 10
   mixup_alpha: 0.75
@@ -109,7 +109,7 @@ p3a_stage2:
   - HCC
   - hepatocellular carcinoma
   full_training_iterations: 300
-  total_global_iteration: 600
+  total_global_iteration: 1000
   low_loss_weight: 1.0
   reference_neighbor_radius_voxels: 5
   feature_reference_cap: 4096

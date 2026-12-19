@@ -1,0 +1,17 @@
+{
+  "variant": "P3a",
+  "final_iteration": 300,
+  "best_iteration": 240,
+  "best_test_dice": 0.3433485204164993,
+  "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/cue-sfda-dwi-liver-cancer/c2_v2_20261218/p3a_300/checkpoints/best.pt",
+  "model_selection_set": "Test44",
+  "early_stop_reason": "max_iterations",
+  "successful_optimizer_steps": 232,
+  "quality_group_sample_counts": {
+    "high": 0,
+    "low": 0
+  },
+  "ema_update_count": 2,
+  "last_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/cue-sfda-dwi-liver-cancer/c2_v2_20261218/p3a_300/checkpoints/latest.pt",
+  "runtime_seconds": 1716.2835319320002
+}

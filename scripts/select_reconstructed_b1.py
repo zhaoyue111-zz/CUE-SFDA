@@ -37,9 +37,9 @@ def main() -> None:
     if args.preflight:
         check_implementation(run / "b0")
         summary = json.loads((run / "b0/training_summary.json").read_text())
-        if int(summary["final_iteration"]) != 600:
-            raise SystemExit("B0 full 600-step run is not complete")
-        b0 = best_test(run / "b0", 600)
+        if int(summary["final_iteration"]) != 1000:
+            raise SystemExit("B0 full 1000-step run is not complete")
+        b0 = best_test(run / "b0", 1000)
         if float(b0["mean_dice"]) < 0.37:
             raise SystemExit("B0 has not approached 0.3774; stop before B1")
         print("B0 passed the reconstructed C2 gate")
@@ -47,10 +47,10 @@ def main() -> None:
     if args.check_removal:
         check_implementation(run / "b0")
         check_implementation(run / args.check_removal)
-        if int(json.loads((run / args.check_removal / "training_summary.json").read_text())["final_iteration"]) != 600:
+        if int(json.loads((run / args.check_removal / "training_summary.json").read_text())["final_iteration"]) != 1000:
             raise SystemExit("Selected B1 full run is incomplete")
-        b0 = best_test(run / "b0", 600)
-        b1 = best_test(run / args.check_removal, 600)
+        b0 = best_test(run / "b0", 1000)
+        b1 = best_test(run / args.check_removal, 1000)
         if float(b1["mean_dice"]) > max(float(b0["mean_dice"]), 0.38306):
             print("B1 exceeded B0 and 0.38306; running removal control")
             return

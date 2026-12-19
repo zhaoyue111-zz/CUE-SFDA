@@ -33,7 +33,7 @@ def main() -> None:
     selected = json.loads(selection_path.read_text()).get("selected") if selection_path.exists() else None
     if selected and (run / selected / "training_summary.json").is_file() and int(
         json.loads((run / selected / "training_summary.json").read_text())["final_iteration"]
-    ) == 600:
+    ) == 1000:
         names = ["b0", selected]
     else:
         names = ["b0"] + [name for name in ("b1_005", "b1_010")
@@ -86,7 +86,7 @@ def main() -> None:
                          for key, _ in columns
                      ) + " |")
     full_names = [name for name in names if int(json.loads(
-        (run / name / "training_summary.json").read_text())["final_iteration"]) == 600]
+        (run / name / "training_summary.json").read_text())["final_iteration"]) == 1000]
     lines.append("")
     if len(set(implementations.values())) == 1:
         best_name = max(full_names, key=lambda name: float(scores[name]["mean_dice"]))

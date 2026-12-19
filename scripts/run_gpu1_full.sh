@@ -9,8 +9,14 @@ RUN="$ROOT/outputs/cue-sfda-dwi-liver-cancer/$RUN_ID"
 export PYTHONPATH="$ROOT/src:$ROOT/scripts"
 export PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=1
 umask 077
-test -f "$RUN/b0/training_summary.json"
-test -f "$RUN/b0/checkpoints/best.pt"
+if [[ ! -f "$RUN/b0/training_summary.json" ]]; then
+  echo "B0 is not complete: missing $RUN/b0/training_summary.json. Run scripts/run_gpu0_full.sh $RUN_ID and wait for B0 to finish first." >&2
+  exit 1
+fi
+if [[ ! -f "$RUN/b0/checkpoints/best.pt" ]]; then
+  echo "B0 best checkpoint is missing: $RUN/b0/checkpoints/best.pt" >&2
+  exit 1
+fi
 python scripts/select_reconstructed_b1.py --run-dir "$RUN" --preflight
 LAB_DIR="$RUN/anchors" python scripts/prepare_c2_anchors.py \
   --config "$RUN/b0.yaml" --checkpoint "$RUN/b0/checkpoints/best.pt" \
@@ -22,7 +28,7 @@ if ! SELECTED=$(python scripts/select_reconstructed_b1.py --run-dir "$RUN"); the
   exit 0
 fi
 LAB_DIR="$RUN/$SELECTED" python scripts/run_reconstructed_c2.py \
-  --config "$RUN/$SELECTED.yaml" --gpu-id 1 --end-iteration 600
+  --config "$RUN/$SELECTED.yaml" --gpu-id 1 --end-iteration 1000
 if python scripts/select_reconstructed_b1.py --run-dir "$RUN" --check-removal "$SELECTED"; then
   LAB_DIR="$RUN/removed" python scripts/run_reconstructed_c2.py --config "$RUN/removed.yaml" --gpu-id 1
 fi

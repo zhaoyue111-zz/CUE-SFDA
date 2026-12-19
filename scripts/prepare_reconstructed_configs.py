@@ -55,7 +55,7 @@ def main() -> None:
     first["p3a_reproduction"] = {"rolling_checkpoints": True}
     with (ROOT / "configs/p3a_stage2_n1.yaml").open(encoding="utf-8") as stream:
         second = yaml.safe_load(stream)
-    second["method"]["iterations"] = 600
+    second["method"]["iterations"] = 1000
     second["train"].update(validation_every=30, save_every=30)
     second["otsu_self_training"].update(
         source_probability_dir=str(raw / "probabilities"), pixel_pe_cache_dir=str(pixel))
@@ -68,14 +68,14 @@ def main() -> None:
         fixed_partition_csv=str(route),
         validation_quality_csv=str(run / "validation_quality_8_2.csv"),
         prompts=PROMPTS, full_training_iterations=300,
-        total_global_iteration=600, method="N1", reconstructed_c2=True,
+        total_global_iteration=1000, method="N1", reconstructed_c2=True,
         multi_prompt_target=True,
         early_stopping={"criterion": "test_dice", "patience_evaluations": 100, "min_delta": 0.0})
     second["liver_quality_sampling"] = {"enabled": True, "mode": "quality_guided",
                                         "high_probability": 0.75, "quality_route_csv": str(route)}
     configs = {"p3a.yaml": first}
-    for name, weight, end in (("b0.yaml", 0.0, 600), ("b1_005.yaml", 0.05, 480),
-                              ("b1_010.yaml", 0.10, 480), ("removed.yaml", 0.0, 600)):
+    for name, weight, end in (("b0.yaml", 0.0, 1000), ("b1_005.yaml", 0.05, 480),
+                              ("b1_010.yaml", 0.10, 480), ("removed.yaml", 0.0, 1000)):
         cfg = yaml.safe_load(yaml.safe_dump(second))
         cfg["experiment"].update(output_dir=str(run / name.removesuffix(".yaml")), seed=42)
         cfg["p3a_stage2"].update(anchor_weight=weight,

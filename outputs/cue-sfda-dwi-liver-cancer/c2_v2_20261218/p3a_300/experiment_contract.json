@@ -1,0 +1,42 @@
+{
+  "variant": "P3a",
+  "mask_refresh": false,
+  "threshold_gt_usage": false,
+  "training_gt_usage": false,
+  "early_stopping": false,
+  "checkpoint_selection": "test",
+  "training_sampling": "uniform all 101 cases",
+  "evaluation_groups_only": {
+    "high": 59,
+    "low": 42,
+    "test": 44,
+    "validation": 0,
+    "all": 44
+  },
+  "test_evaluation_deferred_until_locked": false,
+  "model_selection_set": "test",
+  "validation_case_ids": [],
+  "validation_partition_sha256": "",
+  "protection_enabled": false,
+  "quality_route_sha256": "a9808c88c13d0850b13fc9756b02acefcd47e254e43dbd84694a63952ad07aee",
+  "pixel_cache_contract_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/cue-sfda-dwi-liver-cancer/c2_v2_20261218/raw_pixel_pe/contract.json",
+  "pixel_cache_contract_sha256": "b366ff6767a125f1fdabd5e231eff8858f4740db69dbb72a13eb9563ff47583c",
+  "pixel_cache_contract": {
+    "source_probability_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/cue-sfda-dwi-liver-cancer/c2_v2_20261218/raw_views/probabilities",
+    "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+    "source_model_checkpoint": {
+      "exists": true,
+      "mtime_ns": 1778555868000000000,
+      "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+      "size": 1774589029
+    },
+    "cases": 101,
+    "fusion": "0.5*H(mean(image_views))+0.5*H(mean(prompt_views))"
+  },
+  "case_sampler": {
+    "enabled": true,
+    "mode": "uniform",
+    "high_probability": 0.75,
+    "quality_route_csv": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/cue-sfda-dwi-liver-cancer/c2_v2_20261218/raw_quality_8_2.csv"
+  }
+}
