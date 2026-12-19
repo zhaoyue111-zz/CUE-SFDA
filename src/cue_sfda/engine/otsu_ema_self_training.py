@@ -68,6 +68,8 @@ def _restore_checkpoint(experiment, path: Path) -> int:
         experiment.views.python_generator.setstate(rng["view_python"])
     if "prompt" in rng and rng["prompt"] is not None and hasattr(experiment, "prompt_generator"):
         experiment.prompt_generator.set_state(rng["prompt"])
+    if "reference" in rng and rng["reference"] is not None and hasattr(experiment, "reference_generator"):
+        experiment.reference_generator.set_state(rng["reference"])
     if "python" in rng:
         random.setstate(rng["python"])
     if "numpy" in rng:

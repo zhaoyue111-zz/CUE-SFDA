@@ -54,7 +54,8 @@ def process_meta(task):
     ckpt=out/'checkpoints'
     if ckpt.is_dir():
         latest=sorted(ckpt.glob('iteration_*.pt'))
-        if latest:task['latest_checkpoint']=str(latest[-1].relative_to(ROOT))
+        if (ckpt/'latest.pt').is_file():task['latest_checkpoint']=str((ckpt/'latest.pt').relative_to(ROOT))
+        elif latest:task['latest_checkpoint']=str(latest[-1].relative_to(ROOT))
         if (ckpt/'best.pt').is_file():task['best_checkpoint']=str((ckpt/'best.pt').relative_to(ROOT))
     summary=out/'metrics_summary.csv'
     if summary.is_file():

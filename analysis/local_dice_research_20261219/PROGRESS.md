@@ -1,12 +1,15 @@
-# Local Dice 本轮进度
+# Local Dice 研究阶段进度
 
-- 当前协议：根目录 `task.md`（2026-12-19 更新）。
-- 旧版任务已归档至 `task_history.md`。
-- 分支 `cross-modal-consensus-reconstruction`，基线提交 `2265db465df2ea2e4d677b087fbd1c81e8cbdb62`。
-- 设备检查：2×RTX 2080 Ti；检查时 GPU0 204 MiB/0%，GPU1 261 MiB/30%（均无对应训练进程）；RAM 可用约55 GiB，磁盘可用266 GiB。
-- 现有原始 VoxTell 多视图概率缓存有101例；manifest绑定原始 `checkpoint_final.pth` 路径和四提示顺序；有限值及ROI对齐逐例校验已通过。
-- 历史报告已阅读：Local Dice离线筛选略有优势但训练收益不稳定；E1独立增益不明确；多视图 union 候选噪声高；旧动态刷新退化。
-- 输入与缓存核验：101/101例具有10个图像view、4个固定顺序prompt view；finite且ROI对齐；manifest确认推理源为原始 `checkpoint_final.pth`，SHA256=`a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470`。
-- Local Dice缓存：101/101例；算法 `class_aware_local_sum` v1.0；前景1³/背景5³；epsilon=1e-6；Image/Prompt=0.2/0.8、Cross=0；ROI外padding reliability为0；未读取GT。逐例几何及padding断言通过。
-- 有针对性的测试：`PYTHONPATH=src pytest -q tests/test_p3a_refreshed_supervision.py`，16 passed；`py_compile` 通过。
-- 尚未启动训练。现有Stage1训练器以单提示P3a teacher作为可靠区目标，不能满足当前四提示平均概率监督；现有双GPU scheduler绑定旧队列结构，当前也没有Stage W / B0 / E1 / B1-control / B1入口。必须先实现并检查这些监督和阶段绑定，再由调度器启动，不能把旧入口/旧队列冒充本轮实验。
+- 协议以根目录 `task.md` 为准；分支 `cross-modal-consensus-reconstruction`，代码基线 `b0f46a7`。
+- 环境：2×RTX 2080 Ti。未启动完整实验；GPU0、GPU1 的单步 smoke 均曾尝试，最终使用 GPU0 成功。分段重算减少显存峰值，学生前向使用 FP16 autocast。
+- 原始 VoxTell 概率缓存：Train101，四提示固定顺序，SHA256 `a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470`。原始缓存的 class-aware Local Dice R/U 与 Stage W 初始共享监督缓存已在新入口使用。
+- 本轮像素可靠缓存实际使用 `class_aware_local_sum` v1.0：前景1³、背景5³，epsilon=1e-6，Image/Prompt=0.2/0.8、Cross=0。有效ROI内按病例宏平均的保留率：前景57.5644%，背景99.7690%；计算排除了padding。R/U、FN、FP及prompt视图的padding断言通过。
+- Stage W 单病例真模型 smoke：病例 `0008446207.nii.gz`，完成四提示 teacher/student 前向、一次反向与optimizer step；4个提示都参与，LoRA参数变化，写入 best/latest。
+- Stage W smoke 保存恢复：student LoRA、EMA、optimizer、scaler、sampler/view/prompt/reference RNG、Python/NumPy/Torch/CUDA RNG及迭代均逐项相同。
+- B1 原生表征检查：直接使用 VoxTell `return_features` 的 D5 pre-head 与同一次前向的 `project_to_decoder_channels[0](mask_embedding)` 构造 channelwise contribution descriptor；各通道求和对应原生最终 mask-head einsum logit。W-best reference detach，真实 query 反向传到LoRA，梯度范数 `6.7371e-05`。不使用重复FP BCE代替语义损失。
+- FN/FP 稳定混合 BCE 集成测试：`PYTHONPATH=src pytest -q tests/test_p3a_refreshed_supervision.py`，16 passed。
+- 输入来源绑定：临时单病例缓存生成后修改输入概率，再 `--resume`，明确报错 `Input probability fingerprint changed ... use a new cache directory`。真实缓存未被改动。
+- 共享采样验证：以同一seed对Train101生成100个基础样本序列，穿插消费独立reference RNG后序列完全一致。
+- 熵掩码验证：仅保留方向一致且≥3/4参考prompt同意的可靠前景/FN或FP；student方向错误位置梯度为零。共享缓存中的FN/FP和可靠前景padding均为空。
+- 续训脚本支持固定700步阶段预算下先停在180再从latest续跑，不改变实验配置绑定；双GPU队列使用现有durable scheduler，实际训练入口为 `scripts/local_dice_research/train.py`。
+- 当前尚未训练正式Stage W，也未运行B0/E1/B1-control/B1实验；完整调度命令见本轮交付说明。B2不在本轮实现或启动范围内。

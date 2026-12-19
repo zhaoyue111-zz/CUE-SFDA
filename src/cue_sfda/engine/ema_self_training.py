@@ -321,6 +321,10 @@ class EMASelfTrainingExperiment:
                     self.prompt_generator.get_state()
                     if hasattr(self, "prompt_generator") else None
                 ),
+                "reference": (
+                    self.reference_generator.get_state()
+                    if hasattr(self, "reference_generator") else None
+                ),
                 "python": random.getstate(),
                 "numpy": np.random.get_state(),
                 "torch": torch.get_rng_state(),
