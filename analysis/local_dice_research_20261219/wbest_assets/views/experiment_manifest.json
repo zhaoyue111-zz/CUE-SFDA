@@ -1,0 +1,18 @@
+{
+  "case_count": 145,
+  "checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_research_20261219/stage_w/checkpoints/best.pt",
+  "checkpoint_sha256": "d7f916a1a8b0f5556deb09a4e79c87eac3bc29f206ac0fff56785cdff6261493",
+  "expected_case_count": 145,
+  "gt_used": false,
+  "prompts": [
+    "liver cancer",
+    "liver tumor",
+    "HCC",
+    "hepatocellular carcinoma"
+  ],
+  "schema": "local-dice-multiview-v1",
+  "source_kind": "stage_checkpoint",
+  "status": "complete",
+  "subset": "all",
+  "tile_step_size": 0.5
+}

@@ -12,4 +12,7 @@
 - 共享采样验证：以同一seed对Train101生成100个基础样本序列，穿插消费独立reference RNG后序列完全一致。
 - 熵掩码验证：仅保留方向一致且≥3/4参考prompt同意的可靠前景/FN或FP；student方向错误位置梯度为零。共享缓存中的FN/FP和可靠前景padding均为空。
 - 续训脚本支持固定700步阶段预算下先停在180再从latest续跑，不改变实验配置绑定；双GPU队列使用现有durable scheduler，实际训练入口为 `scripts/local_dice_research/train.py`。
-- 当前尚未训练正式Stage W，也未运行B0/E1/B1-control/B1实验；完整调度命令见本轮交付说明。B2不在本轮实现或启动范围内。
+- 正式筛选队列已完成，8个任务全部退出码0：Stage W到540步因patience=5早停，best=390；B0到210步因patience=5早停，best=60；E1与四个B1-control/B1设置各完成180步。有效更新数、44例验证集指标和停止决定见 `SCREENING_RESULTS.md`。
+- B0相对W-best的Validation44 mean Dice提升0.033695。E1相对B0在step60仅提升0.000021，逐例16升/28降，标准误0.000035；不续跑E1，也不运行B1+entropy。
+- 两个B1设置均未超过B0或匹配control：lambda=0.05时B1比control低0.001659，lambda=0.10时低0.000988；按停止条件结束静态语义库路线，不运行B2。
+- 结果均为Validation44，不是独立测试结果；未启动独立测试、额外种子或更多lambda。当前best Dice未超过历史参照0.38306，未尝试强行达到。

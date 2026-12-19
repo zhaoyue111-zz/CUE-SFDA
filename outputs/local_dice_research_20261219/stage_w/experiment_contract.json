@@ -1,0 +1,16 @@
+{
+  "base_checkpoint_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+  "gt_used_for_training_decisions": false,
+  "lambda": 0.0,
+  "pixel_cache_manifest_sha256": "7e4f5a3125430b123ce68c796f8916aa42486382b27aa4a21303f09c238d5554",
+  "prompts": [
+    "liver cancer",
+    "liver tumor",
+    "HCC",
+    "hepatocellular carcinoma"
+  ],
+  "resolved_config_sha256": "354d801baa0ce29e456f62f572de61adb8f40f84c50c82d28c06d4ae24b96c63",
+  "seed": 42,
+  "shared_cache_manifest_sha256": "a3b1fb9e3b44fb3a5e083e204fad9aadcfee65e0184ad623e4fc7ebecc4e78ba",
+  "stage": "W"
+}

@@ -1,0 +1,94 @@
+experiment:
+  seed: 42
+  gpu_id: 0
+  output_dir: outputs/local_dice_research_20261219
+data:
+  image_dir: /data/hilab/datasets/WCH_MRI145/DWI/images
+  split_json: /data/hilab/datasets/WCH_MRI145/DWI/split.json
+  patch_size:
+  - 192
+  - 192
+  - 192
+model:
+  voxtell_root: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk
+  model_dir: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model
+  text_encoder: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B
+  prompt: liver cancer
+  amp: true
+  amp_init_scale: 128.0
+  lora_rank: 8
+  lora_alpha: 16.0
+  lora_dropout: 0.0
+  lora_linear_targets:
+  - text_projection
+  - final_mask_projection
+method:
+  iterations: 1000
+  num_views: 10
+  mixup_alpha: 0.75
+  probability_threshold: 0.5
+  style_mix_probability: 0.75
+  noise_std: 0.08
+  gamma_range:
+  - 0.7
+  - 1.5
+  min_pseudo_foreground_voxels: 8
+  uncertainty_view_mode: combined
+  brightness_range:
+  - 0.8
+  - 1.2
+  blur_probability: 0.5
+train:
+  learning_rate: 1.0e-05
+  weight_decay: 0.0001
+  tile_step_size: 0.5
+  max_grad_norm: 1.0
+  high_dice_weight: 1.0
+  high_bce_weight: 1.0
+  log_every: 10
+  save_every: 30
+  validation_every: 30
+  early_stopping_patience: 5
+evaluation:
+  tile_step_size: 0.5
+  threshold: 0.5
+  label_value: 1
+  gt_path: /data/hilab/datasets/WCH_MRI145/DWI/liver
+ema_self_training:
+  variant: P1
+  ema_decay: 0.99
+  ema_update_every_successful_steps: 100
+  evaluation_every: 30
+  pixel_pe_cache_dir: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219/raw_pixel_cache
+otsu_self_training:
+  variant: P3a
+  pixel_pe_cache_dir: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219/raw_pixel_cache
+local_dice:
+  algorithm: class_aware_local_sum_v1.0
+  prompts:
+  - liver cancer
+  - liver tumor
+  - HCC
+  - hepatocellular carcinoma
+  max_iterations: 1000
+  post_w_max_iterations: 700
+  evaluation_every: 30
+  patience: 5
+  lambda: 0.0
+  entropy_lambda: 0.01
+  lambda_candidates:
+  - 0.05
+  - 0.1
+  reference_tokens_per_case_class: 8
+  semantic_positive_margin: 0.5
+  semantic_negative_margin: 0.2
+  stage: W
+  base_checkpoint_sha256: a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470
+  pixel_cache_manifest_sha256: 7e4f5a3125430b123ce68c796f8916aa42486382b27aa4a21303f09c238d5554
+  shared_cache_manifest_sha256: a3b1fb9e3b44fb3a5e083e204fad9aadcfee65e0184ad623e4fc7ebecc4e78ba
+dynamic_hard:
+  mode: none
+high_selection:
+  mode: none
+gradient_accumulation:
+  cases_per_optimizer_step: 1
