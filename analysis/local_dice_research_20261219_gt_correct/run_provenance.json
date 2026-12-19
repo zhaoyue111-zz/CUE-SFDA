@@ -1,0 +1,175 @@
+{
+  "code_files_sha256": {
+    "scripts/hierarchical_cross_modal_dice/prepare_training_cache.py": "9e2b045db24050aa52fc0907b131386695d77820f21459f6cb0ec9e0759dc2e5",
+    "scripts/local_dice_research/build_shared_supervision.py": "9f3cb7cba4fca369a6aad0f7b02862501121e8598ab171c768180d66da05e200",
+    "scripts/local_dice_research/prepare_raw_assets.py": "cc36c8fe48c8a9566db3a07cda95950f2090d39f45e6818fd4d742ca7827351d",
+    "scripts/local_dice_research/prepare_wbest_assets.py": "8af65250513d27d598af41420d862bb37bf7c9ea99e8ba0ef507619be16d24f8",
+    "scripts/local_dice_research/train.py": "7ce8ebe9a200dda759f982532e39633cff16852b90500271a2606bb9645e080d",
+    "src/cue_sfda/engine/local_dice_training.py": "8cb03ef7dda4900da3c89203d8fe79f851ba90eb817b2a916552f18cd5e85962",
+    "src/cue_sfda/engine/p3a_refreshed_supervision.py": "b0e24b755d248aaaa9c6c0d79828bcfe1a935fc987f556ca6ed7b2c58f7b5ca3"
+  },
+  "config": {
+    "path": "configs/local_dice_research/base.yaml",
+    "sha256": "dde036a766e55606cccf1f2d55abf75ee89f90046da4fa858ae8c00d8dd1e537"
+  },
+  "evaluation": {
+    "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/labels",
+    "label_value": 1,
+    "split": "Validation44"
+  },
+  "git": {
+    "branch": "cross-modal-consensus-reconstruction",
+    "head": "a8cc9103472f1e2c9270545ff1b66da8cd4a38a4"
+  },
+  "raw_pixel_cache_manifest_sha256": "ddc6f17eda3ee99845625dab200ade68b212dc3e87b188d4d1716bb4a5a828fb",
+  "raw_probability_manifest_sha256": "c21bebbce6abc40135802923ddb80ccee1d0fa0844cc954aa719fb7802f50425",
+  "raw_shared_cache_manifest_sha256": "ca01ffd599d72be120a56833e17ef14d06bd6851b02697ecd563104d2f9574fb",
+  "recorded_at": "2026-12-19T14:53:12.591018+00:00",
+  "result_artifact_sha256": {
+    "B0_restore_smoke": "df410e2287a1eedc29629f02f69f4c5fbe5f424aae11f56dab38792c76cea496",
+    "correct_run_per_case": "775862009ff2d31958783cc90df610faad47c04490b1698cc079f37509d5626b",
+    "correct_run_summary": "565728d2045d2e3c74b69852becc58372cbbc027850158783933dec172e727de",
+    "gt_contract": "5b4ac54ac2195d7cedb49c38c7f3bacdc73ba757cb4ec1a44eda527b26333ca4",
+    "legacy_reevaluation_per_case": "1c89bde143b725d2aae5b41e2d1c4a3dec09e24de16985b023c166cae721c951",
+    "legacy_reevaluation_summary": "9173cf817f97341d3a4592e11e49b468cfaa35d6b668b2e5da06f43b31826f2e",
+    "stage_w_restore_smoke": "20013a926b1595c777ee5c33c4c2b13cfafbd42750760a2189a80d12f7c3985b",
+    "wbest_cache_validation": "7b3e60e395aacb6cc9e1bca9f395f464e587ebb9ac56b38108f97ad90ba67012"
+  },
+  "schema": "correct-tumor-gt-run-provenance-v1",
+  "split": {
+    "path": "/data/hilab/datasets/WCH_MRI145/DWI/split.json",
+    "sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f"
+  },
+  "stages": {
+    "B0": {
+      "checkpoints": {
+        "best.pt": {
+          "path": "outputs/local_dice_research_20261219_gt_correct/B0/checkpoints/best.pt",
+          "sha256": "b33ce76131ed822ae326d6930d6a4d3422e8c92a90aeff6dd860a248661cb21c"
+        },
+        "latest.pt": {
+          "path": "outputs/local_dice_research_20261219_gt_correct/B0/checkpoints/latest.pt",
+          "sha256": "70755e551b82a645842b43c3719c6effd75f9a5533f6fd942b2160936806a717"
+        }
+      },
+      "experiment_contract": {
+        "base_checkpoint_sha256": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+        "gt_used_for_training_decisions": false,
+        "lambda": 0.0,
+        "pixel_cache_manifest_sha256": "be62712f11a9a13d2e00fc4848c605f2ee38c8ae3b481a8177beafca767e9dbe",
+        "prompts": [
+          "liver cancer",
+          "liver tumor",
+          "HCC",
+          "hepatocellular carcinoma"
+        ],
+        "resolved_config_sha256": "7b203cb38bab821b786db54b9d0222b893ddf45f2fad4f89356c3d03f4482b59",
+        "seed": 42,
+        "shared_cache_manifest_sha256": "4c70cbd7ca76598d05e71a7b0fcad76eb50776b9dacd01687e2cf24cddb25b53",
+        "stage": "B0"
+      },
+      "training_summary": {
+        "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_research_20261219_gt_correct/B0/checkpoints/best.pt",
+        "best_iteration": 30,
+        "best_validation_dice": 0.3443932814662072,
+        "candidate_only_effective_patches": 113,
+        "contract": {
+          "base_checkpoint_sha256": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+          "gt_used_for_training_decisions": false,
+          "lambda": 0.0,
+          "pixel_cache_manifest_sha256": "be62712f11a9a13d2e00fc4848c605f2ee38c8ae3b481a8177beafca767e9dbe",
+          "prompts": [
+            "liver cancer",
+            "liver tumor",
+            "HCC",
+            "hepatocellular carcinoma"
+          ],
+          "resolved_config_sha256": "7b203cb38bab821b786db54b9d0222b893ddf45f2fad4f89356c3d03f4482b59",
+          "seed": 42,
+          "shared_cache_manifest_sha256": "4c70cbd7ca76598d05e71a7b0fcad76eb50776b9dacd01687e2cf24cddb25b53",
+          "stage": "B0"
+        },
+        "early_stop_reason": "patience_exhausted",
+        "ema_update_count": 1,
+        "final_stage_step": 180,
+        "global_iteration": 420,
+        "latest_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_research_20261219_gt_correct/B0/checkpoints/latest.pt",
+        "sampled_quality_groups": {
+          "high": 142,
+          "low": 38,
+          "uniform": 0
+        },
+        "stage": "B0",
+        "successful_optimizer_steps": 176,
+        "validation_case_count": 44,
+        "validation_split": "Validation44"
+      }
+    },
+    "stage_w": {
+      "checkpoints": {
+        "best.pt": {
+          "path": "outputs/local_dice_research_20261219_gt_correct/stage_w/checkpoints/best.pt",
+          "sha256": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9"
+        },
+        "latest.pt": {
+          "path": "outputs/local_dice_research_20261219_gt_correct/stage_w/checkpoints/latest.pt",
+          "sha256": "92316305e9c64dd3c9bbd74dd80e27f41b6245160ac322d5efd8094ffd22cd27"
+        }
+      },
+      "experiment_contract": {
+        "base_checkpoint_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+        "gt_used_for_training_decisions": false,
+        "lambda": 0.0,
+        "pixel_cache_manifest_sha256": "ddc6f17eda3ee99845625dab200ade68b212dc3e87b188d4d1716bb4a5a828fb",
+        "prompts": [
+          "liver cancer",
+          "liver tumor",
+          "HCC",
+          "hepatocellular carcinoma"
+        ],
+        "resolved_config_sha256": "78f68ee4fd85e20720f488c1339039c274d019768598db6ecb0405a1c8ed3f40",
+        "seed": 42,
+        "shared_cache_manifest_sha256": "ca01ffd599d72be120a56833e17ef14d06bd6851b02697ecd563104d2f9574fb",
+        "stage": "W"
+      },
+      "training_summary": {
+        "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_research_20261219_gt_correct/stage_w/checkpoints/best.pt",
+        "best_iteration": 240,
+        "best_validation_dice": 0.3417535348060114,
+        "candidate_only_effective_patches": 0,
+        "contract": {
+          "base_checkpoint_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+          "gt_used_for_training_decisions": false,
+          "lambda": 0.0,
+          "pixel_cache_manifest_sha256": "ddc6f17eda3ee99845625dab200ade68b212dc3e87b188d4d1716bb4a5a828fb",
+          "prompts": [
+            "liver cancer",
+            "liver tumor",
+            "HCC",
+            "hepatocellular carcinoma"
+          ],
+          "resolved_config_sha256": "78f68ee4fd85e20720f488c1339039c274d019768598db6ecb0405a1c8ed3f40",
+          "seed": 42,
+          "shared_cache_manifest_sha256": "ca01ffd599d72be120a56833e17ef14d06bd6851b02697ecd563104d2f9574fb",
+          "stage": "W"
+        },
+        "early_stop_reason": "patience_exhausted",
+        "ema_update_count": 3,
+        "final_stage_step": 390,
+        "global_iteration": 390,
+        "latest_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_research_20261219_gt_correct/stage_w/checkpoints/latest.pt",
+        "sampled_quality_groups": {
+          "high": 0,
+          "low": 0,
+          "uniform": 390
+        },
+        "stage": "W",
+        "successful_optimizer_steps": 309,
+        "validation_case_count": 44,
+        "validation_split": "Validation44"
+      }
+    }
+  },
+  "wbest_pixel_cache_manifest_sha256": "be62712f11a9a13d2e00fc4848c605f2ee38c8ae3b481a8177beafca767e9dbe",
+  "wbest_shared_cache_manifest_sha256": "4c70cbd7ca76598d05e71a7b0fcad76eb50776b9dacd01687e2cf24cddb25b53"
+}

@@ -1,0 +1,21 @@
+{
+  "restore_smoke": "passed",
+  "checks": {
+    "student_lora": true,
+    "teacher_ema": true,
+    "optimizer": true,
+    "scaler": true,
+    "sampler_rng": true,
+    "view_rng": true,
+    "view_python_rng": true,
+    "prompt_rng": true,
+    "reference_rng": true,
+    "python_rng": true,
+    "numpy_rng": true,
+    "torch_rng": true,
+    "cuda_rng": true,
+    "iteration": true
+  },
+  "iteration": 390,
+  "checkpoint": "outputs/local_dice_research_20261219_gt_correct/stage_w/checkpoints/latest.pt"
+}

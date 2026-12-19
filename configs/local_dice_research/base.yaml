@@ -1,7 +1,7 @@
 experiment:
   seed: 42
   gpu_id: 0
-  output_dir: outputs/local_dice_research_20261219
+  output_dir: outputs/local_dice_research_20261219_gt_correct
 data:
   image_dir: /data/hilab/datasets/WCH_MRI145/DWI/images
   split_json: /data/hilab/datasets/WCH_MRI145/DWI/split.json
@@ -44,7 +44,7 @@ evaluation:
   tile_step_size: 0.5
   threshold: 0.5
   label_value: 1
-  gt_path: /data/hilab/datasets/WCH_MRI145/DWI/liver
+  gt_path: /data/hilab/datasets/WCH_MRI145/DWI/labels
 ema_self_training:
   variant: P1
   ema_decay: 0.99
@@ -55,6 +55,19 @@ otsu_self_training:
   pixel_pe_cache_dir: analysis/local_dice_research_20261219/raw_pixel_cache
 local_dice:
   algorithm: class_aware_local_sum_v1.0
+  pixel_reliability:
+    algorithm: class_aware_local_sum
+    algorithm_version: "1.0"
+    epsilon: 1.0e-6
+    foreground_kernel: 1
+    background_kernel: 5
+    lambda_image: 0.2
+    lambda_prompt: 0.8
+    lambda_cross: 0.0
+    confidence_beta: 0.0
+  quality_route:
+    lambda_image: 0.8
+    lambda_prompt: 0.2
   prompts: [liver cancer, liver tumor, HCC, hepatocellular carcinoma]
   max_iterations: 1000
   post_w_max_iterations: 700

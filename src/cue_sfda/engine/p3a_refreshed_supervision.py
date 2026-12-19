@@ -217,7 +217,7 @@ def compute_refreshed_patch_losses(
     high_valid, threshold, high_bce_weight, high_dice_weight,
     low_loss_weight=1.0, fn_loss_weight=1.0, fp_loss_weight=1.0,
     high_foreground_weight=1.0, high_background_focus=None, high_background_boost=0.0,
-    mixture_log_p=None, mixture_log_1mp=None,
+    mixture_log_p=None, mixture_log_1mp=None, allow_low_without_high=False,
 ):
     """Shared N1--N4 patch loss path, exercised by both training and tests."""
     from cue_sfda.engine.p3a_stage2 import (
@@ -226,7 +226,12 @@ def compute_refreshed_patch_losses(
     from cue_sfda.method.losses import balanced_masked_binary_cross_entropy, masked_soft_dice_loss
 
     low_valid = bool((low_fg | low_bg).any())
-    mode = refreshed_patch_mode(method, bool(high_valid), low_valid)
+    if allow_low_without_high:
+        if str(method).upper() not in {"N1", "N2", "N3", "N4"}:
+            raise ValueError("Independent low-candidate gating is only defined for N1-N4")
+        mode = n4_patch_mode(bool(high_valid), low_valid)
+    else:
+        mode = refreshed_patch_mode(method, bool(high_valid), low_valid)
     use_high = mode in {"high", "high+low"}
     use_low = mode in {"low", "high+low"}
     zero = probability.sum() * 0.0

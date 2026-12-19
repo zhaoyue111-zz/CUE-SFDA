@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "wbest_sha256": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+  "views": {
+    "subset": "train",
+    "case_count": 101,
+    "checkpoint_sha256_matches_wbest": true
+  },
+  "pixel_reliability": {
+    "case_count": 101,
+    "foreground_kernel": 1,
+    "background_kernel": 5,
+    "epsilon": 1e-6,
+    "lambda_image": 0.2,
+    "lambda_prompt": 0.8,
+    "lambda_cross": 0.0,
+    "confidence_beta": 0.0,
+    "probability_fingerprints": 101,
+    "source_checkpoint_matches_wbest": true
+  },
+  "shared_supervision": {
+    "train_cases": 101,
+    "validation_cases": 0,
+    "checkpoint_matches_wbest": true,
+    "aggregation_matches_pixel_manifest": true
+  },
+  "evidence_bank_generated": false
+}

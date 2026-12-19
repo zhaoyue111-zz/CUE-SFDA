@@ -1,0 +1,3 @@
+source,cases,foreground_valid_voxels,foreground_reliable_voxels,foreground_retention,foreground_case_macro_retention,background_valid_voxels,background_reliable_voxels,background_retention,background_case_macro_retention,padding_included
+raw_voxtell,101,290625,219455,0.7551139784946237,0.5756438423927047,152398107,152042521,0.9976667295480252,0.9976898178164892,False
+W-best,101,519414,406840,0.7832672973774292,0.6749395973576161,152169318,151543167,0.9958851691771399,0.9959973976987654,False

@@ -13,6 +13,7 @@ sys.path.insert(0,str(ROOT/"src"))
 from cue_sfda.data import TargetVolumeStore,load_split
 from cue_sfda.modeling import build_runtime,load_prompt_embedding
 from cue_sfda.modeling.lora import load_lora_state_dict
+from cue_sfda.engine.local_dice_training import masked_channel_mean
 
 PROMPT="liver cancer"
 
@@ -62,7 +63,7 @@ def main():
                     prompt_feature=runtime.model.source_model.project_to_decoder_channels[0](diagnostics["mask_embedding"])
                     prompt_feature=F.normalize(prompt_feature[:,0].float(),dim=1)[0]
                     if tuple(feature.shape[-3:])!=tuple(mask.shape[-3:]):mask=F.adaptive_max_pool3d(mask.float(),feature.shape[-3:])>0
-                    value=F.normalize(feature[mask.expand_as(feature)].reshape(-1,feature.shape[1]).mean(0),dim=0)
+                    value=F.normalize(masked_channel_mean(feature,mask),dim=0)
                     # Channelwise contributions to the native final mask-head einsum.
                     descriptors[name].append(F.normalize(value*prompt_feature,dim=0).cpu().numpy().astype(np.float32))
                 case_names[name].append(case.name)

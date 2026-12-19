@@ -56,6 +56,10 @@ def main():
     ap.add_argument("--restore-only", action="store_true")
     a = ap.parse_args()
     cfg = yaml.safe_load(a.config.read_text()); cfg["experiment"]["gpu_id"] = a.gpu_id
+    if "gt_path" not in cfg.get("evaluation", {}):
+        raise KeyError("evaluation.gt_path must be explicitly set to the tumor-label directory")
+    gt_path = Path(cfg["evaluation"]["gt_path"]).expanduser().resolve()
+    if not gt_path.is_dir(): raise FileNotFoundError(f"Tumor-label GT directory does not exist: {gt_path}")
     cfg["otsu_self_training"]["pixel_pe_cache_dir"] = str(a.pixel_cache.resolve())
     cfg["ema_self_training"]["pixel_pe_cache_dir"] = str(a.pixel_cache.resolve())
     if a.stage == "W": cfg["local_dice"]["lambda"] = 0.0
@@ -173,15 +177,18 @@ def main():
         best_dice = float(payload.get("extra", {}).get("best_validation_dice", float("-inf")))
         best_iteration = int(payload.get("extra", {}).get("best_iteration", 0)); stale = int(payload.get("extra", {}).get("stale_evaluations", 0))
     if not a.smoke and start == 0:
-        result = evaluate(cfg, runtime, validation, cfg["evaluation"].get("gt_path", "/data/hilab/datasets/WCH_MRI145/DWI/liver"), output / "evaluations/iteration_000000", logger, save_predictions=False)
+        result = evaluate(cfg, runtime, validation, gt_path, output / "evaluations/iteration_000000", logger, save_predictions=False)
         val_dice = float(result["mean_dice"])
         best_dice = val_dice
         experiment.save_checkpoint(best_path, 0, {"stage": a.stage, "best_iteration": 0, "best_validation_dice": val_dice, "contract": contract})
+        experiment.save_checkpoint(latest, 0, {"stage": a.stage, "best_iteration": 0,
+            "best_validation_dice": val_dice, "stale_evaluations": 0, "contract": contract})
         val_rows.append({"iteration": 0, "validation_mean_dice": val_dice})
     max_iter = int(cfg["local_dice"]["max_iterations"])
     run_until = min(max_iter, int(a.stop_after)) if a.stop_after is not None else max_iter
     if run_until < start: raise ValueError(f"stop-after={run_until} is before restored iteration {start}")
     eval_every = int(cfg["local_dice"]["evaluation_every"]); patience = int(cfg["local_dice"]["patience"])
+    early_stop_reason = "max_iterations"
     from cue_sfda.data import CaseRecord
     case_generator = experiment.generator
     for iteration in range(start + 1, run_until + 1):
@@ -212,7 +219,7 @@ def main():
         if iteration % eval_every == 0 or iteration == run_until:
             _write_csv(curve_path, rows)
             eval_dir = output / "evaluations" / f"iteration_{iteration:06d}"
-            result = evaluate(cfg, runtime, validation, cfg["evaluation"].get("gt_path", "/data/hilab/datasets/WCH_MRI145/DWI/liver"), eval_dir, logger, save_predictions=False)
+            result = evaluate(cfg, runtime, validation, gt_path, eval_dir, logger, save_predictions=False)
             score = float(result["mean_dice"])
             improved = score > best_dice
             stale = 0 if improved else stale + 1
@@ -224,7 +231,9 @@ def main():
                 "best_iteration": best_iteration, "best_validation_dice": best_dice, "stale_evaluations": stale})
             val_rows.append({"iteration": iteration, "validation_mean_dice": score})
             _write_csv(val_curve_path, val_rows)
-            if stale >= patience: break
+            if stale >= patience:
+                early_stop_reason = "patience_exhausted"
+                break
     _write_csv(curve_path, rows) if rows else None
     final_iteration = int(rows[-1]["stage_step"]) if rows else start
     if not latest.exists() or int(torch.load(latest, map_location="cpu", weights_only=False)["iteration"]) != final_iteration:
@@ -232,8 +241,10 @@ def main():
             "best_iteration": best_iteration, "best_validation_dice": best_dice, "stale_evaluations": stale})
     report = {"stage": a.stage, "final_stage_step": final_iteration, "global_iteration": (0 if a.stage == "W" else int(base_payload["iteration"])) + final_iteration,
               "best_iteration": best_iteration, "best_validation_dice": best_dice,
+              "early_stop_reason": early_stop_reason,
               "validation_split": "Validation44", "validation_case_count": len(validation),
               "successful_optimizer_steps": experiment.successful_steps, "ema_update_count": experiment.teacher.update_count,
+              "candidate_only_effective_patches": sum(int(row.get("candidate_only_effective_patches", 0) or 0) for row in rows),
               "sampled_quality_groups": {g: sum(row.get("sampled_quality_group") == g for row in rows) for g in ("uniform", "high", "low")},
               "best_checkpoint": str(best_path), "latest_checkpoint": str(latest), "contract": contract}
     save_json(report, output / "training_summary.json")

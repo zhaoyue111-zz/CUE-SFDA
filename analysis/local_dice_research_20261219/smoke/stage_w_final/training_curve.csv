@@ -1,2 +1,0 @@
-iteration,stage_step,global_iteration,primary_case_id,partner_case_id,sampled_quality_group,case_id,effective_patches,skipped_patches,low_candidate_voxels,optimizer_step_executed,successful_optimizer_steps,ema_update_count,teacher_prompt_forwards,student_prompt_forwards,gradient_norm,entropy_to_base_gradient_ratio,loss_total,loss_high,loss_low,loss_entropy,loss_semantic,loss_control
-1,1,1,0008446207.nii.gz,0008446207.nii.gz,uniform,0008446207.nii.gz,5,4,1056,1,1,0,36,20,8.969279289245605,nan,20.816574478149413,20.816574478149413,0.0,0.0,0.0,0.0

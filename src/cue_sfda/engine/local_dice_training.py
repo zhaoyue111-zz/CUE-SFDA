@@ -20,6 +20,12 @@ from cue_sfda.method.losses import masked_soft_dice_loss
 from cue_sfda.high_selection.amp import scaler_will_skip_step
 
 
+def masked_channel_mean(features: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    """Pool selected spatial positions while preserving the feature channel axis."""
+    weight = mask.to(dtype=features.dtype)
+    return (features * weight).sum(dim=(0, 2, 3, 4)) / weight.sum().clamp_min(1.0)
+
+
 class _CheckpointedModule(torch.nn.Module):
     """Recompute a frozen 3D decoder block during backward to fit four prompts."""
 
@@ -133,7 +139,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         def pooled(mask):
             m = F.adaptive_max_pool3d(mask.float(), features.shape[-3:]) > 0
             if not bool(m.any()): return None
-            visual = F.normalize(features[m.expand_as(features)].reshape(-1, features.shape[1]).mean(0), dim=0)
+            visual = F.normalize(masked_channel_mean(features, m), dim=0)
             return F.normalize(visual * F.normalize(projected_query[0], dim=0), dim=0)
         q_pos, q_neg = pooled(pos_mask), pooled(fp_mask)
         pos_ref = self._select_references("positive", case_name)
@@ -156,7 +162,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         partner_volume, partner_slicers = self.store.sliding_window(partner, self.tile_step_size)
         arrays = self._cache(case)
         self.optimizer.zero_grad(set_to_none=True)
-        effective = skipped = low_voxels = 0
+        effective = skipped = low_voxels = candidate_only_patches = 0
         sums = {k: 0.0 for k in ("total", "high", "low", "entropy", "semantic", "control")}
         last_grad_scale = float("nan")
         threshold = float(self.config["method"].get("probability_threshold", .5))
@@ -170,7 +176,10 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             fn = self._mask_patch(arrays, "fn", slicer)
             fp = self._mask_patch(arrays, "fp", slicer)
             high_valid = int((target >= threshold).sum()) >= minimum and int((reliable_fg & (target >= threshold)).sum()) >= minimum
-            if not high_valid:
+            candidate_valid = bool((fn | fp).any())
+            if (self.stage == "W" and not high_valid) or (
+                self.stage != "W" and not (high_valid or candidate_valid)
+            ):
                 skipped += 1; continue
             partner_slicer = partner_slicers[index % len(partner_slicers)]
             partner_image = self._patch(partner_volume, partner_slicer)
@@ -178,15 +187,16 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             self.model.train()
             probability, log_p, log_1mp = self._student_mix(student_view.image, student_view.align)
             bce_element = -target * log_p - (1 - target) * log_1mp
-            high_bce = _balanced_elementwise_bce(bce_element, target, reliable.float(), threshold)
-            high_dice = masked_soft_dice_loss(probability, target, reliable.float())
-            high_loss = high_bce + high_dice if high_valid else probability.sum() * 0.0
             if self.stage == "W":
+                high_bce = _balanced_elementwise_bce(bce_element, target, reliable.float(), threshold)
+                high_dice = masked_soft_dice_loss(probability, target, reliable.float())
+                high_loss = high_bce + high_dice if high_valid else probability.sum() * 0.0
                 low_loss = probability.sum() * 0.0
             else:
                 losses = compute_refreshed_patch_losses(
                     "N1", probability, target, reliable, fn, fp, high_valid, threshold,
                     1.0, 1.0, mixture_log_p=log_p, mixture_log_1mp=log_1mp,
+                    allow_low_without_high=True,
                 )
                 high_loss, low_loss = losses["loss_high"], losses["loss_low"]
             entropy_loss = self._entropy_loss(probability, arrays, slicer, reliable_fg, fn, fp) if self.stage == "E1" else probability.sum() * 0.0
@@ -222,6 +232,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             else:
                 self.scaler.scale(total).backward()
             effective += 1; low_voxels += int((fn | fp).sum())
+            candidate_only_patches += int(not high_valid and candidate_valid)
             for key, val in (("total", total), ("high", high_loss), ("low", low_loss),
                              ("entropy", entropy_loss), ("semantic", semantic_loss), ("control", control_loss)):
                 sums[key] += float(val.detach())
@@ -240,6 +251,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             grad_norm = torch.tensor(0.0); self.optimizer.zero_grad(set_to_none=True)
         d = max(effective, 1)
         return {"case_id": case.name, "effective_patches": effective, "skipped_patches": skipped,
+                "candidate_only_effective_patches": candidate_only_patches,
                 "low_candidate_voxels": low_voxels, "optimizer_step_executed": int(stepped),
                 "successful_optimizer_steps": self.successful_steps, "ema_update_count": self.teacher.update_count,
                 "teacher_prompt_forwards": self.teacher_prompt_forwards,

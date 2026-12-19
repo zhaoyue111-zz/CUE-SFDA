@@ -117,6 +117,7 @@ def main():
                             "background":kernel_value[1] if isinstance(kernel_value,list) else kernel_value},
         "epsilon":args.epsilon,"padding":"outside cropped ROI excluded; padded reliability is zero",
         "aggregation":{"image":args.lambda_image,"prompt":args.lambda_prompt,"cross":args.lambda_cross},
+        "confidence_beta":args.confidence_beta,
         "source_checkpoint":str(source_model.resolve()) if str(source_model) and source_model.is_file() else str(source_model),
         "source_checkpoint_recorded_identity":source_identity,
         "source_probability_identity":source_identity_digest,

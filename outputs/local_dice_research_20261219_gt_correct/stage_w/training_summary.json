@@ -1,0 +1,36 @@
+{
+  "stage": "W",
+  "final_stage_step": 390,
+  "global_iteration": 390,
+  "best_iteration": 240,
+  "best_validation_dice": 0.3417535348060114,
+  "early_stop_reason": "patience_exhausted",
+  "validation_split": "Validation44",
+  "validation_case_count": 44,
+  "successful_optimizer_steps": 309,
+  "ema_update_count": 3,
+  "candidate_only_effective_patches": 0,
+  "sampled_quality_groups": {
+    "uniform": 390,
+    "high": 0,
+    "low": 0
+  },
+  "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_research_20261219_gt_correct/stage_w/checkpoints/best.pt",
+  "latest_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_research_20261219_gt_correct/stage_w/checkpoints/latest.pt",
+  "contract": {
+    "stage": "W",
+    "base_checkpoint_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+    "pixel_cache_manifest_sha256": "ddc6f17eda3ee99845625dab200ade68b212dc3e87b188d4d1716bb4a5a828fb",
+    "shared_cache_manifest_sha256": "ca01ffd599d72be120a56833e17ef14d06bd6851b02697ecd563104d2f9574fb",
+    "lambda": 0.0,
+    "resolved_config_sha256": "78f68ee4fd85e20720f488c1339039c274d019768598db6ecb0405a1c8ed3f40",
+    "seed": 42,
+    "prompts": [
+      "liver cancer",
+      "liver tumor",
+      "HCC",
+      "hepatocellular carcinoma"
+    ],
+    "gt_used_for_training_decisions": false
+  }
+}
