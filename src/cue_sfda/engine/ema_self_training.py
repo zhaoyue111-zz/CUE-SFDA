@@ -307,7 +307,9 @@ class EMASelfTrainingExperiment:
             "student_lora_state": lora_state_dict(self.model),
             "teacher_lora_parameters": self.teacher.state_dict(),
             "optimizer_state": self.optimizer.state_dict(),
-            "scheduler_state": None,
+            "scheduler_state": (
+                self.scheduler.state_dict() if hasattr(self, "scheduler") else None
+            ),
             "scaler_state": self.scaler.state_dict(),
             "successful_optimizer_steps": self.successful_steps,
             "ema_update_count": self.teacher.update_count,
@@ -325,6 +327,14 @@ class EMASelfTrainingExperiment:
                     self.reference_generator.get_state()
                     if hasattr(self, "reference_generator") else None
                 ),
+                "style": (
+                    self.style_generator.get_state()
+                    if hasattr(self, "style_generator") else None
+                ),
+                "region": (
+                    self.region_generator.get_state()
+                    if hasattr(self, "region_generator") else None
+                ),
                 "python": random.getstate(),
                 "numpy": np.random.get_state(),
                 "torch": torch.get_rng_state(),
@@ -332,19 +342,29 @@ class EMASelfTrainingExperiment:
             },
             "extra": dict(extra or {}),
         }
-        temporary = path.with_suffix(path.suffix + ".tmp")
+        temporary = path.with_suffix(path.suffix + ".writing")
         try:
-            torch.save(payload, temporary)
+            with temporary.open("wb") as handle:
+                torch.save(payload, handle)
+                handle.flush()
+                os.fsync(handle.fileno())
             checked = torch.load(temporary, map_location="cpu", weights_only=False)
             required = ("student_lora_state", "teacher_lora_parameters", "optimizer_state", "scheduler_state",
-                        "scaler_state", "rng_state", "config", "iteration")
+                        "scaler_state", "rng_state", "config", "iteration",
+                        "successful_optimizer_steps", "ema_update_count")
             if checked["iteration"] != int(iteration) or any(key not in checked for key in required):
                 raise ValueError("Incomplete EMA checkpoint write")
+            if not checked["student_lora_state"] or not checked["teacher_lora_parameters"]:
+                raise ValueError("Checkpoint model or EMA state is empty")
+            if not all(key in checked["rng_state"] for key in (
+                "sampler", "view", "view_python", "python", "numpy", "torch", "cuda"
+            )):
+                raise ValueError("Checkpoint RNG state is incomplete")
             if checked.get("extra", {}).get("reconstructed_c2_implementation"):
                 extra = checked["extra"]
                 if not extra.get("candidate_cache_fingerprint") or not extra.get("base_checkpoint_sha256"):
                     raise ValueError("Incomplete reconstructed C2 checkpoint binding")
-            temporary.replace(path)
+            os.replace(temporary, path)
         finally:
             if temporary.is_file() and not temporary.is_symlink():
                 released = temporary.stat().st_size

@@ -18,10 +18,19 @@ from cue_sfda.engine.p3a_stage2 import (
 )
 from cue_sfda.engine.p3a_refreshed_supervision import compute_refreshed_patch_losses
 from cue_sfda.engine.local_dice_mechanisms import (
-    interval_candidate_loss, local_dice_directional_reliability,
+    cross_prompt_teacher, interval_candidate_loss, local_dice_directional_reliability,
+    match_candidate_regions, protected_style_intervention, region_frontier_loss,
 )
 from cue_sfda.method.losses import masked_soft_dice_loss
 from cue_sfda.high_selection.amp import scaler_will_skip_step
+
+
+LOCAL_DICE_VARIANTS = {
+    "B0_control", "I1_interval", "P0_cross_prompt_uniform",
+    "P1_cross_prompt_hierarchical", "O0_region_pixel",
+    "O1_region_hierarchical", "C0_global_style_consistency",
+    "C1_protected_context",
+}
 
 
 def masked_channel_mean(features: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
@@ -61,7 +70,14 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self.stage = stage
         self.variant = f"local-dice-{stage}"
         self.night_variant = str(config.get("local_dice", {}).get("night_variant", "B0_control"))
+        if self.night_variant not in LOCAL_DICE_VARIANTS:
+            raise ValueError(f"Unknown Local Dice variant: {self.night_variant}")
         self.quality_q_by_case = dict(config.get("local_dice", {}).get("quality_q_by_case", {}))
+        # The established protocol uses a fixed learning rate. Persist a
+        # constant scheduler so resumable state still records its full schedule.
+        self.scheduler = torch.optim.lr_scheduler.LambdaLR(
+            self.optimizer, lr_lambda=lambda _: 1.0
+        )
         self.pixel_cache_dir = Path(config.get("local_dice", {}).get("pixel_cache_dir", "" )).resolve()
         self.view_cache_dir = Path(config.get("local_dice", {}).get("view_cache_dir", "" )).resolve()
         self.current_prompt_index = 0
@@ -71,16 +87,29 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self.cache_arrays = None
         self.prompt_generator = torch.Generator(device="cpu").manual_seed(int(config["experiment"]["seed"]) + 2_000_300)
         self.reference_generator = torch.Generator(device="cpu").manual_seed(int(config["experiment"]["seed"]) + 9_000_301)
+        self.style_generator = torch.Generator(device="cpu").manual_seed(int(config["experiment"]["seed"]) + 7_000_307)
+        self.case_by_name = {case.name: case for case in train_cases}
+        self.style_reference_cases = list(config.get("local_dice", {}).get(
+            "style_reference_cases", [case.name for case in train_cases]
+        ))
         self.teacher_prompt_forwards = 0
         self.student_prompt_forwards = 0
+        self.output_dir = Path(config["experiment"]["output_dir"]).resolve()
+        self._region_records_written: set[str] = set()
 
     def _cache(self, case):
         if self.cache_case != case.name:
             path = self.cache_dir / f"{case.name.removesuffix('.nii.gz')}.npz"
             with np.load(path, allow_pickle=False) as z:
-                self.cache_arrays = {k: z[k].copy() for k in ("valid", "reliable", "reliable_fg", "reliable_bg", "fn", "fp", "prompt_views")}
+                self.cache_arrays = {k: z[k].copy() for k in (
+                    "valid", "reliable", "reliable_fg", "reliable_bg", "fn", "fp"
+                )}
                 self.cache_meta = json.loads(str(z["metadata"].item()))
-            if self.night_variant == "I1_interval":
+            uses_frozen_views = self.night_variant in {
+                "I1_interval", "O0_region_pixel", "O1_region_hierarchical",
+                "C0_global_style_consistency", "C1_protected_context",
+            }
+            if uses_frozen_views:
                 view_path = self.view_cache_dir / f"{case.name.removesuffix('.nii.gz')}.npz"
                 with np.load(view_path, allow_pickle=False) as z:
                     image_views = z["image_views"].astype(np.float32, copy=False)
@@ -96,14 +125,54 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                         view_sha != self.cache_meta.get("probability_sha256")):
                     raise ValueError(f"Frozen-view binding mismatch for {case.name}")
                 roi = tuple(slice(int(a), int(b)) for a, b in view_meta["roi_slicer"])
-                rel_fg, rel_bg = local_dice_directional_reliability(image_views, frozen_prompts)
-                padded_fg = np.zeros_like(self.cache_arrays["valid"], dtype=np.float32)
-                padded_bg = np.zeros_like(self.cache_arrays["valid"], dtype=np.float32)
-                padded_fg[roi], padded_bg[roi] = rel_fg, rel_bg
-                self.cache_arrays["reliability_foreground"] = padded_fg
-                self.cache_arrays["reliability_background"] = padded_bg
+                self.cache_arrays["image_views"] = image_views.copy()
+                self.cache_arrays["frozen_prompt_views"] = frozen_prompts.copy()
+                if self.night_variant == "I1_interval":
+                    rel_fg, rel_bg = local_dice_directional_reliability(image_views, frozen_prompts)
+                    padded_fg = np.zeros_like(self.cache_arrays["valid"], dtype=np.float32)
+                    padded_bg = np.zeros_like(self.cache_arrays["valid"], dtype=np.float32)
+                    padded_fg[roi], padded_bg[roi] = rel_fg, rel_bg
+                    self.cache_arrays["reliability_foreground"] = padded_fg
+                    self.cache_arrays["reliability_background"] = padded_bg
+                if self.night_variant in {"O0_region_pixel", "O1_region_hierarchical", "C1_protected_context"}:
+                    protected_roi = np.any(image_views >= 0.5, axis=0) | np.any(frozen_prompts >= 0.5, axis=0)
+                    protected = np.zeros_like(self.cache_arrays["valid"], dtype=bool)
+                    protected[roi] = protected_roi
+                    self.cache_arrays["protected_foreground"] = protected
+                if self.night_variant in {"O0_region_pixel", "O1_region_hierarchical"}:
+                    ids_roi, matches = match_candidate_regions(frozen_prompts, image_views)
+                    region_ids = np.zeros_like(self.cache_arrays["valid"], dtype=np.int32)
+                    region_ids[roi] = ids_roi
+                    accepted = [row for row in matches
+                                if row.prompt_support >= 2 and row.image_support >= 2]
+                    self.cache_arrays["region_ids"] = region_ids
+                    self.cache_arrays["supported_region_ids"] = tuple(row.region_id for row in accepted)
+                    self._write_region_matches(case, view_sha, matches, roi)
+                self.cache_arrays["view_roi_slicer"] = roi
+                self.cache_arrays["spacing"] = tuple(float(x) for x in view_meta["spacing"])
             self.cache_case = case.name
         return self.cache_arrays
+
+    def _write_region_matches(self, case, source_sha, matches, roi):
+        directory = self.output_dir / "region_matches"
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / f"{case.name.removesuffix('.nii.gz')}.json"
+        payload = {
+            "case_id": case.name,
+            "source_view_sha256": source_sha,
+            "roi_slicer": [[int(s.start), int(s.stop)] for s in roi],
+            "regions": [
+                {"region_id": row.region_id, "voxel_count": row.voxel_count,
+                 "prompt_support": row.prompt_support, "image_support": row.image_support,
+                 "supported": row.prompt_support >= 2 and row.image_support >= 2,
+                 "matches": [{"kind": kind, "view_index": index, "iou": iou}
+                             for kind, index, iou in row.matches]}
+                for row in matches
+            ],
+        }
+        temporary = path.with_suffix(".json.writing")
+        temporary.write_text(json.dumps(payload, sort_keys=True, indent=2, allow_nan=False), encoding="utf-8")
+        temporary.replace(path)
 
     def set_training_step(self, zero_based_step: int) -> None:
         """Set P0's balanced prompt cycle without consuming the shared data RNG."""
@@ -117,20 +186,80 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         x = np.ascontiguousarray(arrays[key][tuple(slicer)])
         return torch.from_numpy(x.astype(np.float32, copy=False)).to(self.device)[None, None]
 
+    def _int_patch(self, arrays, key, slicer):
+        x = np.ascontiguousarray(arrays[key][tuple(slicer)])
+        return torch.from_numpy(x.astype(np.int32, copy=False)).to(self.device)[None, None]
+
+    def _views_patch(self, arrays, key, slicer):
+        if key != "frozen_views":
+            raise ValueError(f"Unsupported frozen-view patch key: {key}")
+        roi = arrays["view_roi_slicer"]
+        patch_shape = tuple(int(axis.stop - axis.start) for axis in slicer)
+        patch = np.zeros((14, *patch_shape), dtype=np.float32)
+        source_slices, target_slices = [], []
+        for patch_axis, roi_axis in zip(slicer, roi, strict=True):
+            start = max(int(patch_axis.start), int(roi_axis.start))
+            stop = min(int(patch_axis.stop), int(roi_axis.stop))
+            if stop <= start:
+                return torch.from_numpy(patch).to(self.device)[None]
+            source_slices.append(slice(start - int(roi_axis.start), stop - int(roi_axis.start)))
+            target_slices.append(slice(start - int(patch_axis.start), stop - int(patch_axis.start)))
+        patch[(slice(0, 10), *target_slices)] = arrays["image_views"][(slice(None), *source_slices)]
+        patch[(slice(10, 14), *target_slices)] = arrays["frozen_prompt_views"][(slice(None), *source_slices)]
+        return torch.from_numpy(patch).to(self.device)[None]
+
     def _prompt_patch(self, arrays, slicer):
-        x = np.ascontiguousarray(arrays["prompt_views"][(slice(None), *slicer)])
-        return torch.from_numpy(x).to(self.device)[None]
+        return self._roi_view_patch(arrays, "frozen_prompt_views", slicer)
+
+    def _roi_view_patch(self, arrays, key, slicer):
+        views = arrays[key]
+        roi = arrays["view_roi_slicer"]
+        patch_shape = tuple(int(axis.stop - axis.start) for axis in slicer)
+        patch = np.zeros((views.shape[0], *patch_shape), dtype=np.float32)
+        source_slices, target_slices = [], []
+        for patch_axis, roi_axis in zip(slicer, roi, strict=True):
+            start = max(int(patch_axis.start), int(roi_axis.start))
+            stop = min(int(patch_axis.stop), int(roi_axis.stop))
+            if stop <= start:
+                return torch.from_numpy(patch).to(self.device)[None]
+            source_slices.append(slice(start - int(roi_axis.start), stop - int(roi_axis.start)))
+            target_slices.append(slice(start - int(patch_axis.start), stop - int(patch_axis.start)))
+        patch[(slice(None), *target_slices)] = views[(slice(None), *source_slices)]
+        return torch.from_numpy(patch).to(self.device)[None]
 
     def _teacher_target(self, image):
-        if self.night_variant == "P0_cross_prompt_uniform":
+        self.last_cross_prompt_values = None
+        if self.night_variant in {"P0_cross_prompt_uniform", "P1_cross_prompt_hierarchical"}:
             values = []
             with self.teacher.activate(), torch.no_grad(), self._autocast():
                 for index, embedding in enumerate(self.prompt_embeddings):
                     if index == self.current_prompt_index:
+                        values.append(None)
                         continue
-                    values.append(torch.sigmoid(self.model(image, embedding).float()))
+                    prompt_probability = torch.sigmoid(self.model(image, embedding).float())
+                    if prompt_probability.ndim != 5 or prompt_probability.shape[1] != 1:
+                        raise ValueError(
+                            f"Cross-prompt teacher expected [B,1,D,H,W], got "
+                            f"{tuple(prompt_probability.shape)}"
+                        )
+                    values.append(prompt_probability[:, 0])
                     self.teacher_prompt_forwards += 1
-            return torch.stack(values, dim=0).mean(0).detach()
+            peers = torch.stack([value for value in values if value is not None], dim=1).detach()
+            packed = []
+            peer_index = 0
+            for value in values:
+                if value is None:
+                    packed.append(torch.zeros_like(peers[:, 0]))
+                else:
+                    packed.append(peers[:, peer_index])
+                    peer_index += 1
+            packed = torch.stack(packed, dim=1)
+            self.last_cross_prompt_values = peers
+            return cross_prompt_teacher(
+                packed, self.current_prompt_index,
+                float(self.quality_q_by_case.get(self.cache_case, 0.0)),
+                hierarchical=self.night_variant == "P1_cross_prompt_hierarchical",
+            )
         values = []
         with self.teacher.activate(), torch.no_grad(), self._autocast():
             for embedding in self.prompt_embeddings:
@@ -139,7 +268,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         return torch.stack(values).mean(0).detach()
 
     def _student_mix(self, image, align):
-        if self.night_variant == "P0_cross_prompt_uniform":
+        if self.night_variant in {"P0_cross_prompt_uniform", "P1_cross_prompt_hierarchical"}:
             self.student_prompt_forwards += 1
             with self._autocast():
                 logits = align(checkpoint(
@@ -150,6 +279,44 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self.student_prompt_forwards += len(self.prompt_embeddings)
         with self._autocast():
             return _four_prompt_probability_and_logs(self.model, image, self.prompt_embeddings, align)
+
+    def _style_intervention(self, case, volume, arrays):
+        """Build the C0/C1 spatially aligned image using a separate RNG stream."""
+        candidates = self.style_reference_cases
+        if not candidates:
+            raise ValueError(f"No valid style reference cases for {self.night_variant}")
+        index = int(torch.randint(len(candidates), (1,), generator=self.style_generator).item())
+        reference = self.case_by_name[candidates[index]]
+        reference_volume, _ = self.store.sliding_window(reference, self.tile_step_size)
+        reference_arrays = self._cache(reference)
+        if self.night_variant == "C1_protected_context":
+            ref_mask = np.asarray(reference_arrays["valid"], dtype=bool) & np.asarray(
+                reference_arrays["reliable_bg"], dtype=bool
+            )
+        else:
+            ref_mask = np.asarray(reference_arrays["valid"], dtype=bool)
+        ref_values = reference_volume[0].detach().cpu().numpy()[ref_mask]
+        current_values = volume[0].detach().cpu().numpy()[np.asarray(arrays["valid"], dtype=bool)]
+        if ref_values.size == 0 or current_values.size == 0:
+            raise ValueError(f"Style reference or source ROI is empty for {case.name}")
+        ref_mean, ref_std = float(np.mean(ref_values)), float(np.std(ref_values))
+        current_mean, current_std = float(np.mean(current_values)), float(np.std(current_values))
+        source_scale = max(current_std, 1e-6)
+        scale = float(np.clip(ref_std / source_scale, 0.9, 1.1))
+        offset = float(np.clip(ref_mean - current_mean, -0.1 * source_scale, 0.1 * source_scale))
+        source = volume[0].detach().cpu().numpy()
+        valid = np.asarray(arrays["valid"], dtype=bool)
+        if self.night_variant == "C1_protected_context":
+            changed, weight = protected_style_intervention(
+                source, valid, arrays["protected_foreground"], arrays["spacing"],
+                scale, offset, radius_mm=12.0, transition_mm=3.0,
+            )
+        else:
+            weight = valid.astype(np.float32)
+            changed = np.where(valid, source * scale + offset, source).astype(np.float32)
+        tensor = torch.from_numpy(np.ascontiguousarray(changed)).unsqueeze(0).to(self.device)
+        return tensor, int(np.count_nonzero(weight)), {"reference_case_id": reference.name,
+                                                       "scale": scale, "offset": offset}
 
     def _entropy_loss(self, probability, arrays, slicer, reliable_fg, fn, fp):
         prompt_views = self._prompt_patch(arrays, slicer)
@@ -219,10 +386,18 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         arrays = self._cache(case)
         self.optimizer.zero_grad(set_to_none=True)
         effective = skipped = low_voxels = candidate_only_patches = 0
-        sums = {k: 0.0 for k in ("total", "high", "low", "entropy", "semantic", "control")}
-        last_grad_scale = float("nan")
+        region_supervision_calls = style_forward_count = 0
+        cross_prompt_supported_voxels = 0
+        sums = {k: 0.0 for k in ("total", "high", "low", "style")}
+        last_grad_scale = None
         threshold = float(self.config["method"].get("probability_threshold", .5))
         minimum = int(self.config["method"].get("min_pseudo_foreground_voxels", 8))
+        style_details = None
+        style_volume = None
+        if self.night_variant in {"C0_global_style_consistency", "C1_protected_context"}:
+            style_volume, style_voxels, style_details = self._style_intervention(case, volume, arrays)
+        else:
+            style_voxels = 0
         for index, slicer in enumerate(slicers):
             image = self._patch(volume, slicer)
             target = self._teacher_target(image)
@@ -232,7 +407,26 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             fn = self._mask_patch(arrays, "fn", slicer)
             fp = self._mask_patch(arrays, "fp", slicer)
             high_valid = int((target >= threshold).sum()) >= minimum and int((reliable_fg & (target >= threshold)).sum()) >= minimum
-            candidate_valid = bool((fn | fp).any())
+            cross_low_fg, cross_low_bg = fn, fp
+            if self.night_variant in {"P0_cross_prompt_uniform", "P1_cross_prompt_hierarchical"}:
+                peer_values = self.last_cross_prompt_values
+                peer_fg = (peer_values >= 0.5).sum(dim=1, keepdim=True) >= 2
+                peer_bg = (peer_values < 0.5).sum(dim=1, keepdim=True) >= 2
+                cross_low_fg, cross_low_bg = fn & peer_fg, fp & peer_bg
+                cross_prompt_supported_voxels += int((cross_low_fg | cross_low_bg).sum())
+            region_patch = None
+            region_u = None
+            supported_ids = ()
+            if self.night_variant in {"O0_region_pixel", "O1_region_hierarchical"}:
+                region_patch = self._int_patch(arrays, "region_ids", slicer)
+                region_u = self._mask_patch(arrays, "valid", slicer) & ~reliable
+                supported_ids = arrays["supported_region_ids"]
+                candidate_valid = any(bool(((region_patch == int(region_id)) & region_u).any())
+                                      for region_id in supported_ids)
+            elif self.night_variant in {"P0_cross_prompt_uniform", "P1_cross_prompt_hierarchical"}:
+                candidate_valid = bool((cross_low_fg | cross_low_bg).any())
+            else:
+                candidate_valid = bool((fn | fp).any())
             if (self.stage == "W" and not high_valid) or (
                 self.stage != "W" and not (high_valid or candidate_valid)
             ):
@@ -250,7 +444,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 low_loss = probability.sum() * 0.0
             else:
                 losses = compute_refreshed_patch_losses(
-                    "N1", probability, target, reliable, fn, fp, high_valid, threshold,
+                    "N1", probability, target, reliable, cross_low_fg, cross_low_bg, high_valid, threshold,
                     1.0, 1.0, mixture_log_p=log_p, mixture_log_1mp=log_1mp,
                     allow_low_without_high=True,
                 )
@@ -266,57 +460,72 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     low_loss = interval_candidate_loss(
                         probability, self._prompt_patch(arrays, slicer),
                         reliability_foreground, reliability_background,
-                        fn, fp, q,
+                        fn, fp, q, log_probability=log_p, log_complement=log_1mp,
                     )
+                elif self.night_variant in {"O0_region_pixel", "O1_region_hierarchical"}:
+                    frozen = self._views_patch(arrays, "frozen_views", slicer)[0]  # [14, D, H, W]
+                    q = float(self.quality_q_by_case.get(case.name, 0.0))
+                    slack = 0.1 if self.night_variant == "O0_region_pixel" else 0.1 + 0.4 * (1.0 - q)
+                    region_terms = []
+                    for region_id in supported_ids:
+                        mask = (region_patch == int(region_id)) & region_u
+                        if bool(mask.any()):
+                            region_supervision_calls += 1
+                            region_terms.append(region_frontier_loss(
+                                probability, frozen, region_patch == int(region_id),
+                                region_u, slack=slack,
+                            ))
+                    low_loss = torch.stack(region_terms).mean() if region_terms else probability.sum() * 0.0
                 else:
                     low_loss = losses["loss_low"]
-            entropy_loss = self._entropy_loss(probability, arrays, slicer, reliable_fg, fn, fp) if self.stage == "E1" else probability.sum() * 0.0
-            semantic_loss, control_loss = self._semantic_loss(image, arrays, slicer, case.name, student_view) \
-                if self.stage != "B1" else (probability.sum() * 0.0, probability.sum() * 0.0)
-            if self.stage == "B1-control":
-                # Same supervised regions as B1's evidence objective; control has no feature comparison.
-                control_terms = []
-                if bool(reliable_fg.any()):
-                    control_terms.append(_balanced_elementwise_bce(bce_element, target, reliable_fg.float(), threshold))
-                if bool(fp.any()):
-                    control_terms.append(_balanced_elementwise_bce(-fp.float() * log_1mp, torch.zeros_like(target), fp.float(), threshold))
-                control_loss = torch.stack(control_terms).mean() if control_terms else probability.sum() * 0.0
-            extra = semantic_loss if self.stage == "B1" else control_loss if self.stage == "B1-control" else entropy_loss if self.stage == "E1" else probability.sum() * 0.0
-            scale = float(self.config.get("local_dice", {}).get("lambda", 0.0))
-            total = high_loss + low_loss + scale * extra
+            style_variant = self.night_variant in {"C0_global_style_consistency", "C1_protected_context"}
+            if style_variant:
+                base_total = high_loss + low_loss
+                if not torch.isfinite(base_total):
+                    raise FloatingPointError(f"Non-finite base loss in {self.night_variant}, {case.name}, patch {index}")
+                self.scaler.scale(base_total).backward()
+            style_loss = probability.sum() * 0.0
+            if style_variant and style_voxels > 0 and bool(reliable_fg.any()):
+                style_patch = self._patch(style_volume, slicer)
+                style_probability, style_log_p, style_log_1mp = self._student_mix(style_patch, lambda value: value)
+                style_forward_count += 1
+                style_element = -target * style_log_p - (1 - target) * style_log_1mp
+                style_bce = _balanced_elementwise_bce(
+                    style_element, target, reliable_fg.float(), threshold,
+                )
+                style_dice = masked_soft_dice_loss(style_probability, target, reliable_fg.float())
+                style_loss = style_bce + style_dice
+            style_scale = 0.1 if style_variant else 0.0
+            total = high_loss + low_loss + style_scale * style_loss
             if not torch.isfinite(total):
-                raise FloatingPointError(f"Non-finite {self.stage} loss at {case.name} patch {index}")
-            if self.stage == "E1" and bool(entropy_loss.requires_grad):
-                ent_grads = torch.autograd.grad(entropy_loss, self.runtime.trainable_parameters, retain_graph=True, allow_unused=True)
-                base_grads = torch.autograd.grad(high_loss + low_loss, self.runtime.trainable_parameters, retain_graph=True, allow_unused=True)
-                ent_norm = torch.sqrt(sum((g.float().square().sum() for g in ent_grads if g is not None), torch.zeros((), device=self.device)))
-                base_norm = torch.sqrt(sum((g.float().square().sum() for g in base_grads if g is not None), torch.zeros((), device=self.device)))
-                last_grad_scale = float((scale * ent_norm / base_norm.clamp_min(1e-12)).detach())
-            if self.stage == "B1":
-                self.scaler.scale(high_loss + low_loss).backward()
-                semantic_loss, control_loss = self._semantic_loss(image, arrays, slicer, case.name, student_view)
-                weighted_semantic = scale * semantic_loss
-                if not torch.isfinite(weighted_semantic):
-                    raise FloatingPointError(f"Non-finite B1 semantic loss at {case.name} patch {index}")
-                self.scaler.scale(weighted_semantic).backward()
-                total = high_loss.detach() + low_loss.detach() + weighted_semantic.detach()
+                raise FloatingPointError(f"Non-finite {self.night_variant} loss at {case.name} patch {index}")
+            if not torch.isfinite(high_loss) or not torch.isfinite(low_loss) or not torch.isfinite(style_loss):
+                raise FloatingPointError(f"Non-finite component loss in {self.night_variant}, {case.name}, patch {index}")
+            if style_variant:
+                if style_scale:
+                    self.scaler.scale(style_scale * style_loss).backward()
             else:
                 self.scaler.scale(total).backward()
             effective += 1; low_voxels += int((fn | fp).sum())
             candidate_only_patches += int(not high_valid and candidate_valid)
-            for key, val in (("total", total), ("high", high_loss), ("low", low_loss),
-                             ("entropy", entropy_loss), ("semantic", semantic_loss), ("control", control_loss)):
+            for key, val in (("total", total), ("high", high_loss), ("low", low_loss), ("style", style_loss)):
                 sums[key] += float(val.detach())
         stepped = False
         if effective:
             self.scaler.unscale_(self.optimizer)
             for parameter in self.runtime.trainable_parameters:
-                if parameter.grad is not None: parameter.grad.div_(effective)
+                if parameter.grad is not None:
+                    if not torch.isfinite(parameter.grad).all():
+                        raise FloatingPointError(f"Non-finite gradient in {self.night_variant} at {case.name}")
+                    parameter.grad.div_(effective)
             grad_norm = torch.nn.utils.clip_grad_norm_(self.runtime.trainable_parameters, float(self.config["train"]["max_grad_norm"]))
+            if not torch.isfinite(grad_norm):
+                raise FloatingPointError(f"Non-finite clipped gradient norm in {self.night_variant} at {case.name}")
             skip = scaler_will_skip_step(self.scaler, self.optimizer)
             self.scaler.step(self.optimizer); self.scaler.update(); stepped = not skip
             if stepped:
                 self.successful_steps += 1
+                self.scheduler.step()
                 if self.successful_steps % self.ema_interval == 0: self.teacher.update()
         else:
             grad_norm = torch.tensor(0.0); self.optimizer.zero_grad(set_to_none=True)
@@ -325,7 +534,12 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 "candidate_only_effective_patches": candidate_only_patches,
                 "low_candidate_voxels": low_voxels, "optimizer_step_executed": int(stepped),
                 "successful_optimizer_steps": self.successful_steps, "ema_update_count": self.teacher.update_count,
+                "variant": self.night_variant,
+                "region_supervision_calls": region_supervision_calls,
+                "cross_prompt_supported_voxels": cross_prompt_supported_voxels,
+                "style_forward_count": style_forward_count,
+                "style_intervention_voxels": int(style_voxels),
                 "teacher_prompt_forwards": self.teacher_prompt_forwards,
                 "student_prompt_forwards": self.student_prompt_forwards,
-                "gradient_norm": float(grad_norm), "entropy_to_base_gradient_ratio": last_grad_scale,
+                "gradient_norm": float(grad_norm), "style_reference": style_details,
                 **{f"loss_{k}": v / d for k, v in sums.items()}}

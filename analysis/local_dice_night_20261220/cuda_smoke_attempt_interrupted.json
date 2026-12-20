@@ -1,0 +1,111 @@
+{
+  "status": "failed",
+  "physical_gpu": "0",
+  "temporary_root": "/tmp/cue-sfda-local-dice-smoke-s_ri0lzk",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/local_dice_night/cuda_smoke.py\", line 310, in main\n    second = restored.train_iteration(case, partner)\n  File \"/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/local_dice_training.py\", line 386, in train_iteration\n    threshold = float(self.config[\"method\"].get(\"probability_threshold\", .5))\n                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/local_dice_training.py\", line 299, in _style_intervention\n    scale = float(np.clip(ref_std / source_scale, 0.9, 1.1))\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n    valid = np.asarray(arrays[\"valid\"], dtype=bool)\n    ^^^^^\n  File \"/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/local_dice_mechanisms.py\", line 317, in protected_style_intervention\n    distance = (distance_transform_edt(~foreground, sampling=tuple(float(x) for x in spacing))\n                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/anaconda3/lib/python3.14/site-packages/scipy/ndimage/_morphology.py\", line 2584, in distance_transform_edt\n    _nd_image.euclidean_feature_transform(input, sampling, ft)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nKeyboardInterrupt\n",
+  "results": [
+    {
+      "variant": "B0_control",
+      "case_id": "0000155006.nii.gz",
+      "partner_case_id": "0010325750.nii.gz",
+      "first_optimizer_step": 1,
+      "restored_iteration": 1,
+      "second_optimizer_step": 1,
+      "first_loss": 23.4486026763916,
+      "first_high_loss": 11.821460723876953,
+      "first_low_loss": 11.627141952514648,
+      "first_style_loss": 0.0,
+      "region_supervision_calls": 0,
+      "style_forward_count": 0,
+      "teacher_prompt_forwards": 4,
+      "student_prompt_forwards": 4,
+      "patch_details": {
+        "patch_index": 4,
+        "patch_slicer": [
+          [
+            0,
+            192
+          ],
+          [
+            53,
+            245
+          ],
+          [
+            93,
+            285
+          ]
+        ],
+        "candidate_voxels": 323,
+        "reliable_foreground_voxels": 4091,
+        "supported_region_uncertain_voxels": 0,
+        "predicted_region_interval_loss": null,
+        "case_volume_shape": [
+          1,
+          192,
+          298,
+          378
+        ],
+        "partner_volume_shape": [
+          1,
+          192,
+          298,
+          381
+        ]
+      },
+      "successful_updates": 2,
+      "gradient_norm": 134.85438537597656
+    },
+    {
+      "variant": "C0_global_style_consistency",
+      "case_id": "0000155006.nii.gz",
+      "partner_case_id": "0010325750.nii.gz",
+      "first_optimizer_step": 1,
+      "restored_iteration": 1,
+      "second_optimizer_step": 1,
+      "first_loss": 23.452362060546875,
+      "first_high_loss": 11.821460723876953,
+      "first_low_loss": 11.627141952514648,
+      "first_style_loss": 0.03759832680225372,
+      "region_supervision_calls": 0,
+      "style_forward_count": 1,
+      "teacher_prompt_forwards": 4,
+      "student_prompt_forwards": 8,
+      "patch_details": {
+        "patch_index": 4,
+        "patch_slicer": [
+          [
+            0,
+            192
+          ],
+          [
+            53,
+            245
+          ],
+          [
+            93,
+            285
+          ]
+        ],
+        "candidate_voxels": 323,
+        "reliable_foreground_voxels": 4091,
+        "supported_region_uncertain_voxels": 0,
+        "predicted_region_interval_loss": null,
+        "case_volume_shape": [
+          1,
+          192,
+          298,
+          378
+        ],
+        "partner_volume_shape": [
+          1,
+          192,
+          298,
+          381
+        ]
+      },
+      "successful_updates": 2,
+      "gradient_norm": 134.8494873046875
+    }
+  ],
+  "elapsed_seconds": 43.99998861801578
+}

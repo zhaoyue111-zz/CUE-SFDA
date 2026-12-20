@@ -1,0 +1,17 @@
+variants:
+  B0_control:
+    mechanism: shared four-prompt EMA teacher/student, reliable-region loss, FN/FP directional BCE, 75/25 quality-group sampling
+  I1_interval:
+    mechanism: B0 with stable Bernoulli interval KL on low-confidence candidates
+  P0_cross_prompt_uniform:
+    mechanism: one cyclic student prompt; detached mean of EMA teacher's other three prompts
+  P1_cross_prompt_hierarchical:
+    mechanism: one cyclic student prompt; detached Local-Dice weighted leave-one-prompt-out teacher
+  O0_region_pixel:
+    mechanism: B0 reliable-region loss plus equal-weight patch-intersection region foreground-mass intervals, relative slack 0.1
+  O1_region_hierarchical:
+    mechanism: O0 with relative slack 0.1 + 0.4 * (1 - Train101 quality q)
+  C0_global_style_consistency:
+    mechanism: B0 plus 0.1 paired consistency on frozen reliable foreground after bounded global intensity affine transfer
+  C1_protected_context:
+    mechanism: C0 with 12 mm protected prediction union and reliable-background statistics from top-quality Train101 references

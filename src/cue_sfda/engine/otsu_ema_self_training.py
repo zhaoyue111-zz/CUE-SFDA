@@ -56,6 +56,13 @@ def _restore_checkpoint(experiment, path: Path) -> int:
         for target, source in zip(experiment.teacher.teacher_parameters, teacher, strict=True):
             target.copy_(source.to(device=target.device, dtype=target.dtype))
     experiment.optimizer.load_state_dict(payload["optimizer_state"])
+    scheduler_state = payload.get("scheduler_state")
+    if hasattr(experiment, "scheduler"):
+        if scheduler_state is None:
+            raise ValueError("Checkpoint is missing the configured learning-rate scheduler state")
+        experiment.scheduler.load_state_dict(scheduler_state)
+    elif scheduler_state is not None:
+        raise ValueError("Checkpoint contains a scheduler but experiment has none")
     experiment.scaler.load_state_dict(payload.get("scaler_state", {}))
     experiment.successful_steps = int(payload.get("successful_optimizer_steps", 0))
     experiment.teacher.update_count = int(payload.get("ema_update_count", 0))
@@ -70,6 +77,10 @@ def _restore_checkpoint(experiment, path: Path) -> int:
         experiment.prompt_generator.set_state(rng["prompt"])
     if "reference" in rng and rng["reference"] is not None and hasattr(experiment, "reference_generator"):
         experiment.reference_generator.set_state(rng["reference"])
+    if "style" in rng and rng["style"] is not None and hasattr(experiment, "style_generator"):
+        experiment.style_generator.set_state(rng["style"])
+    if "region" in rng and rng["region"] is not None and hasattr(experiment, "region_generator"):
+        experiment.region_generator.set_state(rng["region"])
     if "python" in rng:
         random.setstate(rng["python"])
     if "numpy" in rng:
