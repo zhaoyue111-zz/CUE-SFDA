@@ -47,3 +47,17 @@
 - 队列状态分别写到 `analysis/local_dice_night_20261220/queue_gpu0.json` 和 `queue_gpu1.json`；共享资产验证标记为 `shared_assets_validated.json`。
 
 启动器默认 Python 为 `/home/ubuntu/anaconda3/bin/python`，会自行进入项目目录。收到中断时，当前训练先保存 latest；修复失败原因后重跑相同 GPU 脚本即可从兼容 latest 续跑，已完成组须通过 done marker 与两份 checkpoint 校验才会跳过。失败组保留日志并让后续独立组继续运行。
+
+## 2026-12-21 运行与恢复修复复核
+
+本轮在上一节交付基础上修复了 C0/C1 反传、配置来源、验证事务恢复、AMP 溢出、队列停滞监测和基础增强随机流。以下结果覆盖本轮代码；上一节早期 smoke 的梯度/风格分支描述不用于本轮结论。
+
+- C0/C1 基础损失先反传。只有可靠前景存在、风格干预有效且独立风格损失已建立时才做第二次反传；无可靠前景但有 FN/FP 候选仍保留基础监督更新。日志零风格损失使用独立零标量。对 GradScaler 检出的 AMP 溢出执行正常跳步和 scale 回退，不推进 optimizer/scheduler 成功计数或 EMA；连续溢出达到配置上限 8 次后明确失败。该上限只控制数值故障恢复，不改变研究损失或训练预算。
+- YAML 中 `local_dice.max_steps/validation_every/save_every/patience` 是唯一调度源；入口仅将其物化到通用运行字段。完整 resolved config 与调度值一起参与运行配置哈希。
+- latest checkpoint 是验证事务提交点，含已提交验证节点、逐病例/摘要文件哈希、best/stale 状态、计数与累计时间；`run_totals.json` 原子记录每次已返回训练步的累计耗时和 forward 数，补足恢复点之间的失败尝试统计。latest 提交后再更新 best；latest 已提交新 best 而 best 未落盘时可从同一步 latest 重建。曲线从已提交历史派生；超前节点保存在 `validation_orphans.jsonl`，重放前归档，不混入状态。终止 latest 缺少 done marker 时恢复会完成最终记录，不继续训练。
+- 基础增强按 `(seed, stage step, case ID, patch index)` 生成，并恢复增强生成器原状态；patch 门控和额外 style/reference 调用不会移动共同基础增强流。队列每 30 秒打印子进程阶段/病例/patch/step/成功更新；预检、训练、验证有独立停滞超时，停滞先 SIGINT，宽限后才终止并继续其他组。
+- 定向 CPU 回归：24 passed。包含 C0/C1 四类反传图边界、增强键控与 RNG 隔离、配置唯一来源、验证指标/latest/best/done 故障边界、过期验证记录隔离、step 校验和队列三个阶段的停滞超时；原 Local Dice 机制与 GT 修复测试仍通过。
+- 默认 Python 依赖导入通过，PyTorch 为 `2.14.1+cu130`、Transformers 为 `5.23.0`。物理 GPU0 和 GPU1 的完整资产预检均通过（Train101/Validation44、W-best SHA256 与 Train101 缓存身份均匹配）；两张卡在单卡可见模式下都映射进程内 `cuda:0`。
+- 有界 CUDA smoke：物理 GPU0，8 组全部 dispatch；每组两次更新尝试，分别是连续分支和从 step 0 恢复后的相同步骤。采样、partner、增强摘要、LoRA 参数、optimizer、EMA、scheduler、scaler、RNG 逐项相等。额外 CUDA GradScaler 溢出注入通过：optimizer 未更新、scale 下降、scheduler 未前进。O0/O1 实际调用区域监督；P0/P1 实际使用 3 个排除 student 的 teacher prompt 和 1 个 student prompt。C0/C1 覆盖了“无可靠前景但有候选”的真实缓存 patch，风格前向数为 0；该 patch 的区间损失与梯度为 0，smoke 如实记录，没有为获得非零梯度挑选结果或改算法。独立风格图的双反传由 CPU 张量回归覆盖。报告为 `cuda_smoke_report.json`，临时目录已清理约 46.2 MB。
+
+当前未验证限制：CUDA smoke 没有在真实模型上执行 C0/C1 的可靠前景风格前向，也没有跑完整 1000 步队列；这两项留给正式运行协议。本轮没有启动正式训练或队列。

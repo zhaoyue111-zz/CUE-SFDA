@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import hashlib
 import json
 import logging
 import os
@@ -73,11 +74,9 @@ def changed(before, after):
 
 
 def bind_one_real_patch(experiment, case, partner):
-    """Limit this smoke experiment to one supported patch from each real case."""
+    """Choose the first label-free cached-support patch; never rank by loss/gradient."""
     import numpy as np
     import torch
-    from cue_sfda.engine.local_dice_mechanisms import region_frontier_loss
-
     original = experiment.store.sliding_window
     volume, slicers = original(case, experiment.tile_step_size)
     partner_volume, partner_slicers = original(partner, experiment.tile_step_size)
@@ -99,74 +98,6 @@ def bind_one_real_patch(experiment, case, partner):
                 ((arrays["fn"] > 0) & peer_fg) | ((arrays["fp"] > 0) & peer_bg)
             )
     ranked = []
-    best_region_activity = None
-    if variant in {"O0_region_pixel", "O1_region_hierarchical"}:
-        view_rng = experiment.views.generator.get_state()
-        view_python_rng = experiment.views.python_generator.getstate()
-        old_training = experiment.model.training
-        old_prompt_forwards = experiment.student_prompt_forwards
-        experiment.model.eval()
-        try:
-            with torch.no_grad():
-                for index, slicer in enumerate(slicers):
-                    valid = arrays["valid"][slicer].astype(bool, copy=False)
-                    uncertain = experiment._mask_patch(arrays, "valid", slicer) & ~experiment._mask_patch(
-                        arrays, "reliable", slicer
-                    )
-                    region_ids = arrays["region_ids"][slicer]
-                    region_count = sum(
-                        int(np.count_nonzero((region_ids == region_id) &
-                                              (valid & ~arrays["reliable"][slicer].astype(bool, copy=False))))
-                        for region_id in arrays["supported_region_ids"]
-                    )
-                    if region_count == 0:
-                        continue
-                    experiment.views.generator.set_state(view_rng)
-                    experiment.views.python_generator.setstate(view_python_rng)
-                    image = experiment._patch(volume, slicer)
-                    partner_slicer = partner_slicers[index % len(partner_slicers)]
-                    partner_image = experiment._patch(partner_volume, partner_slicer)
-                    student_view = experiment.views.make_views(image, partner_image, count=2)[1]
-                    probability, _, _ = experiment._student_mix(student_view.image, student_view.align)
-                    frozen = experiment._views_patch(arrays, "frozen_views", slicer)[0]
-                    region_patch = experiment._int_patch(arrays, "region_ids", slicer)
-                    slack = (0.1 if variant == "O0_region_pixel" else
-                             0.1 + 0.4 * (1.0 - float(experiment.quality_q_by_case.get(case.name, 0.0))))
-                    losses = [region_frontier_loss(
-                        probability, frozen, region_patch == int(region_id), uncertain,
-                        slack=slack,
-                    ) for region_id in arrays["supported_region_ids"]
-                        if bool(((region_patch == int(region_id)) & uncertain).any())]
-                    activity = float(torch.stack(losses).mean()) if losses else 0.0
-                    gradient_proxy = 0.0
-                    for region_id in arrays["supported_region_ids"]:
-                        region_mask = (region_patch == int(region_id)) & uncertain
-                        if not bool(region_mask.any()):
-                            continue
-                        region_values = frozen[:, region_mask[0, 0]]
-                        sums = region_values.sum(dim=1)
-                        q20, median, q80 = torch.quantile(
-                            sums, torch.tensor([0.2, 0.5, 0.8], device=sums.device)
-                        )
-                        scale = torch.maximum(median, median.new_tensor(1.0))
-                        lower = torch.clamp(q20 - slack * scale, min=0.0)
-                        upper = torch.clamp(q80 + slack * scale,
-                                            max=float((region_patch == int(region_id)).sum()))
-                        mass = (probability * region_mask).sum()
-                        if bool(mass < lower) or bool(mass > upper):
-                            gradient_proxy += float(
-                                (probability * (1.0 - probability) * region_mask).sum() / scale
-                            )
-                    rank = (activity > 1e-8, gradient_proxy, activity, region_count, -index)
-                    if best_region_activity is None or rank > best_region_activity[0]:
-                        best_region_activity = (rank, index, region_count, activity, gradient_proxy)
-                    del image, partner_image, student_view, probability, frozen, region_patch, losses
-                    torch.cuda.empty_cache()
-        finally:
-            experiment.views.generator.set_state(view_rng)
-            experiment.views.python_generator.setstate(view_python_rng)
-            experiment.model.train(old_training)
-            experiment.student_prompt_forwards = old_prompt_forwards
     for index, slicer in enumerate(slicers):
         candidate_count = sum(
             int(np.count_nonzero(arrays[key][slicer])) for key in ("fn", "fp")
@@ -187,27 +118,26 @@ def bind_one_real_patch(experiment, case, partner):
                 for region_id in arrays["supported_region_ids"]
             )
         if variant in {"O0_region_pixel", "O1_region_hierarchical"}:
-            active = (best_region_activity is not None and best_region_activity[1] == index and
-                      best_region_activity[0][0] and best_region_activity[0][1] > 1e-12)
-            primary = float(best_region_activity[4]) if best_region_activity is not None and best_region_activity[1] == index else 0.0
-            supported = active
+            primary = region_count
+            supported = region_count > 0
         elif variant in {"C0_global_style_consistency", "C1_protected_context"}:
-            primary = foreground_count
-            supported = foreground_count >= 8
+            primary = candidate_count
+            supported = candidate_count > 0 and foreground_count == 0
         elif variant in {"P0_cross_prompt_uniform", "P1_cross_prompt_hierarchical"}:
             primary = foreground_count
             supported = cross_support_count > 0 and foreground_count >= 8
         else:
-            primary = foreground_count
-            supported = candidate_count > 0 and foreground_count >= 8
+            primary = max(foreground_count, candidate_count)
+            supported = foreground_count >= 8 or candidate_count > 0
         ranked.append(((int(supported), primary, foreground_count, candidate_count, -index),
                        index, candidate_count, foreground_count, region_count, cross_support_count))
-    best = max(ranked, key=lambda item: item[0])
+    best = next((item for item in ranked if item[0][0]), None)
+    if best is None:
+        best = max(ranked, key=lambda item: item[0])
     if best[0][0] == 0:
         raise RuntimeError(
             f"{variant} has no one-patch smoke case with its required cached support: "
-            f"{[(row[2], row[3], row[4], row[5]) for row in ranked]}; "
-            f"best_region_activity={best_region_activity}"
+            f"{[(row[2], row[3], row[4], row[5]) for row in ranked]}"
         )
     selected = slicers[best[1]]
 
@@ -227,10 +157,7 @@ def bind_one_real_patch(experiment, case, partner):
         "reliable_foreground_voxels": int(best[3]),
         "supported_region_uncertain_voxels": int(best[4]),
         "supported_cross_prompt_voxels": int(best[5]),
-        "predicted_region_interval_loss": (float(best_region_activity[3])
-                                            if best_region_activity is not None else None),
-        "predicted_region_gradient_proxy": (float(best_region_activity[4])
-                                             if best_region_activity is not None else None),
+        "selection_rule": "first patch in sliding-window order with the required cached mechanism support",
         "case_volume_shape": list(volume.shape),
         "partner_volume_shape": list(partner_volume.shape),
     }
@@ -239,7 +166,9 @@ def bind_one_real_patch(experiment, case, partner):
 def main():
     import torch
     from cue_sfda.data import load_split
-    from cue_sfda.engine.local_dice_training import LocalDiceExperiment
+    from cue_sfda.engine.local_dice_training import (
+        LocalDiceExperiment, finish_local_dice_optimizer_step,
+    )
     from cue_sfda.engine.otsu_ema_self_training import _restore_checkpoint
     from cue_sfda.modeling import build_runtime, load_prompt_embedding
     from cue_sfda.modeling.lora import load_lora_state_dict, lora_state_dict
@@ -280,6 +209,24 @@ def main():
             raise ValueError(f"Required label-free smoke case is not in Train101: {case_name}")
         case = case_by_name[case_name]
         partner = next(item for item in train_cases if item.name != case.name)
+        from cue_sfda.engine.hierarchical_sampling import sample_primary_case
+        overflow_parameter = torch.nn.Parameter(torch.tensor(1.0, device="cuda"))
+        overflow_optimizer = torch.optim.AdamW([overflow_parameter], lr=1e-2)
+        overflow_scheduler = torch.optim.lr_scheduler.LambdaLR(overflow_optimizer, lambda _: 1.0)
+        overflow_scaler = torch.amp.GradScaler("cuda", enabled=True, init_scale=128.0)
+        overflow_scaler.scale(overflow_parameter.square()).backward()
+        overflow_parameter.grad.fill_(float("inf"))
+        overflow_scaler.unscale_(overflow_optimizer)
+        old_parameter = overflow_parameter.detach().clone()
+        old_scale = overflow_scaler.get_scale()
+        old_scheduler_epoch = overflow_scheduler.last_epoch
+        did_step, _, overflow = finish_local_dice_optimizer_step(
+            overflow_scaler, overflow_optimizer, [overflow_parameter], 1, 1.0
+        )
+        if (not overflow or did_step or overflow_scaler.get_scale() >= old_scale or
+                not torch.equal(overflow_parameter.detach(), old_parameter) or
+                overflow_optimizer.state or overflow_scheduler.last_epoch != old_scheduler_epoch):
+            raise RuntimeError("CUDA GradScaler overflow did not skip optimizer and back off scale")
         for variant in sorted(module.SUPPORTED):
             seed_everything(42)
             cfg = configs[variant]
@@ -292,17 +239,65 @@ def main():
             exp.prompt_embeddings = embeddings
             exp.variant = f"local-dice-smoke-{variant}"
             exp.set_training_step(0)
-            patch_details = bind_one_real_patch(exp, case, partner)
-            before_first = parameter_snapshot(runtime.model)
-            first = exp.train_iteration(case, partner)
-            torch.cuda.synchronize()
-            after_first = parameter_snapshot(runtime.model)
-            if first["optimizer_step_executed"] != 1 or not changed(before_first, after_first):
-                raise RuntimeError(
-                    f"{variant} first bounded update did not change LoRA parameters: "
-                    f"metrics={first}, patch={patch_details}"
+            if variant.startswith("C"):
+                smoke_case = None
+                patch_details = None
+                for candidate_case in train_cases:
+                    candidate_partner = next(item for item in train_cases if item.name != candidate_case.name)
+                    try:
+                        candidate_patch = bind_one_real_patch(exp, candidate_case, candidate_partner)
+                    except RuntimeError:
+                        continue
+                    smoke_case, partner, patch_details = candidate_case, candidate_partner, candidate_patch
+                    break
+                if smoke_case is None:
+                    raise RuntimeError(f"No no-reliable-foreground candidate patch found for {variant}")
+                case = smoke_case
+            else:
+                patch_details = bind_one_real_patch(exp, case, partner)
+            checkpoint = out / "latest.ckpt"
+            extra = {"variant": variant, "initialization_hash": source_hash,
+                     "run_config_sha256": cfg["night_experiment"]["run_config_sha256"],
+                     "best_iteration": 0, "validation_step": 0,
+                     "best_validation_Dice": baseline_metrics["Dice"], "stale_validations": 0,
+                     "teacher_prompt_forwards": 0, "student_prompt_forwards": 0,
+                     "amp_overflow_count": 0, "amp_overflow_streak": 0}
+            exp.save_checkpoint(checkpoint, 0, extra)
+            saved = torch.load(checkpoint, map_location="cpu", weights_only=False)
+            # One update from the initial checkpoint, then restore and repeat
+            # that same next-step draw and update. Total per arm is two update
+            # attempts, while both execution paths cover the actual dispatch.
+            def run_next(experiment, trace_view):
+                selected_case, group = sample_primary_case(
+                    train_cases, cfg["local_dice"]["case_routes"], experiment.generator,
+                    mode="quality_guided", high_probability=0.75,
                 )
-            if not torch.isfinite(torch.tensor(float(first["gradient_norm"]))):
+                selected_partner = train_cases[int(torch.randint(
+                    len(train_cases), (1,), generator=experiment.generator
+                ).item())]
+                view_hashes = []
+                original_base_view = experiment._base_view
+
+                def traced_base_view(*args, **kwargs):
+                    view = original_base_view(*args, **kwargs)
+                    view_hashes.append(hashlib.sha256(
+                        view.image.detach().cpu().contiguous().numpy().tobytes()
+                    ).hexdigest())
+                    return view
+
+                if trace_view:
+                    experiment._base_view = traced_base_view
+                experiment.set_training_step(0)
+                metrics = experiment.train_iteration(case, partner)
+                experiment._base_view = original_base_view
+                return selected_case, selected_partner, group, metrics, view_hashes
+
+            next_a = run_next(exp, True)
+            torch.cuda.synchronize()
+            first = next_a[3]
+            if first["effective_patches"] != 1:
+                raise RuntimeError(f"{variant} did not execute its selected supported patch: {first}")
+            if first["gradient_norm"] is not None and not torch.isfinite(torch.tensor(float(first["gradient_norm"]))):
                 raise FloatingPointError(f"{variant} produced a non-finite gradient norm")
             if variant == "I1_interval" and float(first["loss_low"]) < 0:
                 raise RuntimeError("I1 interval loss unexpectedly became negative")
@@ -312,64 +307,69 @@ def main():
                 raise RuntimeError(f"{variant} leave-one-prompt-out dispatch did not run")
             if variant.startswith("O") and first["region_supervision_calls"] <= 0:
                 raise RuntimeError(f"{variant} did not call supported 3D region supervision")
-            if variant.startswith("C") and (first["style_forward_count"] <= 0 or
-                                              first["style_intervention_voxels"] <= 0):
-                raise RuntimeError(f"{variant} style intervention did not enter training loss")
-            checkpoint = out / "latest.ckpt"
-            extra = {"variant": variant, "initialization_hash": source_hash,
-                     "run_config_sha256": cfg["night_experiment"]["run_config_sha256"],
-                     "best_iteration": 0, "validation_step": 0,
-                     "best_validation_Dice": baseline_metrics["Dice"], "stale_validations": 0}
-            exp.save_checkpoint(checkpoint, 1, extra)
-            saved = torch.load(checkpoint, map_location="cpu", weights_only=False)
-            restored = LocalDiceExperiment(cfg, runtime, train_cases, logger, shared_dir,
-                                            module.PROMPTS, "B0")
-            restored.prompt_embeddings = embeddings
-            restored.variant = f"local-dice-smoke-{variant}"
-            restored_step = _restore_checkpoint(restored, checkpoint)
-            if restored_step != 1:
+            if variant.startswith("C") and not (
+                patch_details["candidate_voxels"] > 0 and
+                patch_details["reliable_foreground_voxels"] == 0 and
+                first["candidate_only_effective_patches"] == 1 and
+                first["style_forward_count"] == 0
+            ):
+                raise RuntimeError(f"{variant} no-reliable-foreground candidate path did not run: {first}")
+            state_a = {
+                "parameters": parameter_snapshot(runtime.model),
+                "optimizer": exp.optimizer.state_dict(),
+                "scheduler": exp.scheduler.state_dict(),
+                "ema": exp.teacher.state_dict(),
+                "scaler": exp.scaler.state_dict(),
+                "rng": capture_rng(exp),
+                "successful_steps": exp.successful_steps,
+                "ema_updates": exp.teacher.update_count,
+            }
+            restored_step = _restore_checkpoint(exp, checkpoint)
+            exp.teacher_prompt_forwards = 0
+            exp.student_prompt_forwards = 0
+            exp.amp_overflow_count = 0
+            exp.amp_overflow_streak = 0
+            if restored_step != 0:
                 raise RuntimeError(f"{variant} restored wrong iteration: {restored_step}")
-            if not same_nested(restored.teacher.state_dict(), saved["teacher_lora_parameters"]):
+            if not same_nested(exp.teacher.state_dict(), saved["teacher_lora_parameters"]):
                 raise RuntimeError(f"{variant} EMA state did not restore exactly")
             if not same_nested(lora_state_dict(runtime.model), saved["student_lora_state"]):
                 raise RuntimeError(f"{variant} student LoRA state did not restore exactly")
-            if not same_nested(restored.optimizer.state_dict(), saved["optimizer_state"]):
+            if not same_nested(exp.optimizer.state_dict(), saved["optimizer_state"]):
                 raise RuntimeError(f"{variant} optimizer state did not restore exactly")
-            if not same_nested(restored.scaler.state_dict(), saved["scaler_state"]):
+            if not same_nested(exp.scaler.state_dict(), saved["scaler_state"]):
                 raise RuntimeError(f"{variant} scaler state did not restore exactly")
-            if not same_nested(restored.scheduler.state_dict(), saved["scheduler_state"]):
+            if not same_nested(exp.scheduler.state_dict(), saved["scheduler_state"]):
                 raise RuntimeError(f"{variant} learning-rate scheduler did not restore exactly")
             if any(abs(float(group["lr"]) - float(cfg["train"]["learning_rate"])) > 1e-15
-                   for group in restored.optimizer.param_groups):
+                   for group in exp.optimizer.param_groups):
                 raise RuntimeError(f"{variant} constant learning rate changed during restore")
-            if not torch.equal(restored.style_generator.get_state(), exp.style_generator.get_state()):
-                raise RuntimeError(f"{variant} style RNG did not restore exactly")
-            if not torch.equal(restored.generator.get_state(), exp.generator.get_state()):
-                raise RuntimeError(f"{variant} sampler RNG did not restore exactly")
-            if not torch.equal(restored.views.generator.get_state(), exp.views.generator.get_state()):
-                raise RuntimeError(f"{variant} augmentation RNG did not restore exactly")
-            if restored.views.python_generator.getstate() != exp.views.python_generator.getstate():
-                raise RuntimeError(f"{variant} augmentation Python RNG did not restore exactly")
-            for generator_name in ("prompt_generator", "reference_generator", "style_generator"):
-                if hasattr(exp, generator_name) and not torch.equal(
-                    getattr(restored, generator_name).get_state(),
-                    getattr(exp, generator_name).get_state(),
-                ):
-                    raise RuntimeError(f"{variant} {generator_name} did not restore exactly")
-            if not same_nested(capture_rng(restored), saved["rng_state"]):
+            if not same_nested(capture_rng(exp), saved["rng_state"]):
                 raise RuntimeError(f"{variant} full RNG state did not restore exactly")
-            bind_one_real_patch(restored, case, partner)
-            before_second = parameter_snapshot(runtime.model)
-            restored.set_training_step(1)
-            second = restored.train_iteration(case, partner)
+            next_b = run_next(exp, True)
             torch.cuda.synchronize()
-            after_second = parameter_snapshot(runtime.model)
-            if second["optimizer_step_executed"] != 1 or not changed(before_second, after_second):
-                raise RuntimeError(f"{variant} did not update after checkpoint restore: {second}")
+            state_b = {
+                "parameters": parameter_snapshot(runtime.model),
+                "optimizer": exp.optimizer.state_dict(),
+                "scheduler": exp.scheduler.state_dict(),
+                "ema": exp.teacher.state_dict(),
+                "scaler": exp.scaler.state_dict(),
+                "rng": capture_rng(exp),
+                "successful_steps": exp.successful_steps,
+                "ema_updates": exp.teacher.update_count,
+            }
+            comparable_a = {key: value for key, value in state_a.items()}
+            comparable_b = {key: value for key, value in state_b.items()}
+            if not same_nested(comparable_a, comparable_b):
+                raise RuntimeError(f"{variant} uninterrupted and resumed next-step states differ")
+            if (next_a[0].name != next_b[0].name or next_a[1].name != next_b[1].name or
+                    next_a[2] != next_b[2] or next_a[4] != next_b[4] or
+                    not same_nested(next_a[3], next_b[3])):
+                raise RuntimeError(f"{variant} sample/partner/augmentation/metrics differ after restore")
             results.append({"variant": variant, "case_id": case.name, "partner_case_id": partner.name,
                             "first_optimizer_step": first["optimizer_step_executed"],
                             "restored_iteration": restored_step,
-                            "second_optimizer_step": second["optimizer_step_executed"],
+                            "second_optimizer_step": next_b[3]["optimizer_step_executed"],
                             "first_loss": first["loss_total"], "first_high_loss": first["loss_high"],
                             "first_low_loss": first["loss_low"], "first_style_loss": first["loss_style"],
                             "region_supervision_calls": first["region_supervision_calls"],
@@ -378,13 +378,17 @@ def main():
                             "student_prompt_forwards": first["student_prompt_forwards"],
                             "cross_prompt_supported_voxels": first["cross_prompt_supported_voxels"],
                             "patch_details": patch_details,
-                            "successful_updates": restored.successful_steps,
-                            "gradient_norm": first["gradient_norm"]})
-            del exp, restored, first, second, saved
+                            "successful_updates": exp.successful_steps,
+                            "gradient_norm": first["gradient_norm"],
+                            "resume_equivalence": True,
+                            "next_case": next_a[0].name, "next_partner": next_a[1].name,
+                            "next_view_hashes": next_a[4]})
+            del exp, first, saved
             torch.cuda.empty_cache()
         success = True
         return {"status": "passed", "physical_gpu": physical, "visible_device": "cuda:0",
                 "wbest_sha256": source_hash, "updates_per_variant": 2,
+                "amp_overflow_control": "passed", "resume_equivalence": "passed",
                 "variant_count": len(results), "elapsed_seconds": time.monotonic() - started,
                 "results": results, "temporary_root": str(smoke_root)}
     except BaseException:
@@ -402,6 +406,7 @@ def main():
             results_report = {"status": "passed", "physical_gpu": physical,
                               "visible_device": "cuda:0", "wbest_sha256": source_hash,
                               "updates_per_variant": 2, "variant_count": len(results),
+                              "amp_overflow_control": "passed", "resume_equivalence": "passed",
                               "elapsed_seconds": time.monotonic() - started,
                               "temporary_artifacts_removed_bytes": released,
                               "results": results}

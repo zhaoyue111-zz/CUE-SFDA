@@ -33,6 +33,48 @@ LOCAL_DICE_VARIANTS = {
 }
 
 
+def backward_patch_losses(scaler, high_loss, low_loss, total_loss, style_loss,
+                          *, style_variant: bool, style_graph_built: bool,
+                          style_scale: float, has_legal_supervision: bool,
+                          include_base: bool = True) -> int:
+    """Run only the backward passes whose graphs were independently built."""
+    if not has_legal_supervision:
+        return 0
+    if not style_variant:
+        scaler.scale(total_loss).backward()
+        return 1
+    count = 0
+    if include_base:
+        scaler.scale(high_loss + low_loss).backward()
+        count = 1
+    if style_graph_built:
+        scaler.scale(style_scale * style_loss).backward()
+        count += 1
+    return count
+
+
+def finish_local_dice_optimizer_step(scaler, optimizer, parameters, effective_patches,
+                                     max_grad_norm: float):
+    """Finish the GradScaler unscale/step protocol without counting AMP skips."""
+    overflow = scaler_will_skip_step(scaler, optimizer)
+    if overflow:
+        scaler.step(optimizer)
+        scaler.update()
+        optimizer.zero_grad(set_to_none=True)
+        return False, None, True
+    for parameter in parameters:
+        if parameter.grad is not None:
+            if not torch.isfinite(parameter.grad).all():
+                raise FloatingPointError("Non-finite gradient without a GradScaler overflow")
+            parameter.grad.div_(int(effective_patches))
+    grad_norm = torch.nn.utils.clip_grad_norm_(parameters, float(max_grad_norm))
+    if not torch.isfinite(grad_norm):
+        raise FloatingPointError("Non-finite clipped gradient norm")
+    scaler.step(optimizer)
+    scaler.update()
+    return True, float(grad_norm.detach()), False
+
+
 def masked_channel_mean(features: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
     """Pool selected spatial positions while preserving the feature channel axis."""
     weight = mask.to(dtype=features.dtype)
@@ -81,6 +123,15 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self.pixel_cache_dir = Path(config.get("local_dice", {}).get("pixel_cache_dir", "" )).resolve()
         self.view_cache_dir = Path(config.get("local_dice", {}).get("view_cache_dir", "" )).resolve()
         self.current_prompt_index = 0
+        self.current_training_step = 0
+        self.progress_callback = None
+        self.amp_overflow_streak = 0
+        self.amp_overflow_count = 0
+        self.max_consecutive_amp_overflows = int(
+            config.get("local_dice", {}).get("max_consecutive_amp_overflows", 8)
+        )
+        if self.max_consecutive_amp_overflows <= 0:
+            raise ValueError("local_dice.max_consecutive_amp_overflows must be positive")
         self.evidence_bank = evidence_bank
         self.cache_dir = Path(cache_dir).resolve()
         self.cache_case = None
@@ -176,7 +227,27 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
 
     def set_training_step(self, zero_based_step: int) -> None:
         """Set P0's balanced prompt cycle without consuming the shared data RNG."""
+        self.current_training_step = int(zero_based_step)
         self.current_prompt_index = int(zero_based_step) % len(self.prompt_embeddings)
+
+    def _base_view(self, image, partner_image, case_name: str, patch_index: int):
+        """Generate a common augmentation from its fixed input position.
+
+        The keyed seed prevents a method's patch gate or auxiliary RNG calls
+        from shifting the base augmentation stream of later patches.
+        """
+        seed = int(self.config["experiment"]["seed"])
+        key = f"{seed}:{self.current_training_step}:{case_name}:{int(patch_index)}".encode()
+        keyed_seed = int.from_bytes(hashlib.sha256(key).digest()[:8], "little") & 0x7FFFFFFF
+        torch_state = self.views.generator.get_state()
+        python_state = self.views.python_generator.getstate()
+        try:
+            self.views.generator.manual_seed(keyed_seed)
+            self.views.python_generator.seed(keyed_seed)
+            return self.views.make_views(image, partner_image, count=2)[1]
+        finally:
+            self.views.generator.set_state(torch_state)
+            self.views.python_generator.setstate(python_state)
 
     def _mask_patch(self, arrays, key, slicer):
         x = np.ascontiguousarray(arrays[key][tuple(slicer)])
@@ -399,6 +470,11 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         else:
             style_voxels = 0
         for index, slicer in enumerate(slicers):
+            if self.progress_callback is not None:
+                self.progress_callback({"phase": "training", "step": self.current_training_step + 1,
+                                        "case_id": case.name, "patch_index": index,
+                                        "patch_count": len(slicers),
+                                        "successful_updates": self.successful_steps})
             image = self._patch(volume, slicer)
             target = self._teacher_target(image)
             reliable = self._mask_patch(arrays, "reliable", slicer)
@@ -433,7 +509,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 skipped += 1; continue
             partner_slicer = partner_slicers[index % len(partner_slicers)]
             partner_image = self._patch(partner_volume, partner_slicer)
-            student_view = self.views.make_views(image, partner_image, count=2)[1]
+            student_view = self._base_view(image, partner_image, case.name, index)
             self.model.train()
             probability, log_p, log_1mp = self._student_mix(student_view.image, student_view.align)
             bce_element = -target * log_p - (1 - target) * log_1mp
@@ -479,12 +555,16 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 else:
                     low_loss = losses["loss_low"]
             style_variant = self.night_variant in {"C0_global_style_consistency", "C1_protected_context"}
+            style_loss = probability.new_zeros(())
+            style_graph_built = False
             if style_variant:
-                base_total = high_loss + low_loss
-                if not torch.isfinite(base_total):
+                if not torch.isfinite(high_loss + low_loss):
                     raise FloatingPointError(f"Non-finite base loss in {self.night_variant}, {case.name}, patch {index}")
-                self.scaler.scale(base_total).backward()
-            style_loss = probability.sum() * 0.0
+                backward_patch_losses(
+                    self.scaler, high_loss, low_loss, high_loss + low_loss, style_loss,
+                    style_variant=True, style_graph_built=False, style_scale=0.0,
+                    has_legal_supervision=True,
+                )
             if style_variant and style_voxels > 0 and bool(reliable_fg.any()):
                 style_patch = self._patch(style_volume, slicer)
                 style_probability, style_log_p, style_log_1mp = self._student_mix(style_patch, lambda value: value)
@@ -495,6 +575,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 )
                 style_dice = masked_soft_dice_loss(style_probability, target, reliable_fg.float())
                 style_loss = style_bce + style_dice
+                style_graph_built = True
             style_scale = 0.1 if style_variant else 0.0
             total = high_loss + low_loss + style_scale * style_loss
             if not torch.isfinite(total):
@@ -502,10 +583,18 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             if not torch.isfinite(high_loss) or not torch.isfinite(low_loss) or not torch.isfinite(style_loss):
                 raise FloatingPointError(f"Non-finite component loss in {self.night_variant}, {case.name}, patch {index}")
             if style_variant:
-                if style_scale:
-                    self.scaler.scale(style_scale * style_loss).backward()
+                if style_graph_built:
+                    backward_patch_losses(
+                        self.scaler, high_loss, low_loss, total, style_loss,
+                        style_variant=True, style_graph_built=True, style_scale=style_scale,
+                        has_legal_supervision=True, include_base=False,
+                    )
             else:
-                self.scaler.scale(total).backward()
+                backward_patch_losses(
+                    self.scaler, high_loss, low_loss, total, style_loss,
+                    style_variant=False, style_graph_built=False, style_scale=0.0,
+                    has_legal_supervision=True,
+                )
             effective += 1; low_voxels += int((fn | fp).sum())
             candidate_only_patches += int(not high_valid and candidate_valid)
             for key, val in (("total", total), ("high", high_loss), ("low", low_loss), ("style", style_loss)):
@@ -513,17 +602,23 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         stepped = False
         if effective:
             self.scaler.unscale_(self.optimizer)
-            for parameter in self.runtime.trainable_parameters:
-                if parameter.grad is not None:
-                    if not torch.isfinite(parameter.grad).all():
-                        raise FloatingPointError(f"Non-finite gradient in {self.night_variant} at {case.name}")
-                    parameter.grad.div_(effective)
-            grad_norm = torch.nn.utils.clip_grad_norm_(self.runtime.trainable_parameters, float(self.config["train"]["max_grad_norm"]))
-            if not torch.isfinite(grad_norm):
-                raise FloatingPointError(f"Non-finite clipped gradient norm in {self.night_variant} at {case.name}")
-            skip = scaler_will_skip_step(self.scaler, self.optimizer)
-            self.scaler.step(self.optimizer); self.scaler.update(); stepped = not skip
+            stepped, grad_norm_value, skip = finish_local_dice_optimizer_step(
+                self.scaler, self.optimizer, self.runtime.trainable_parameters,
+                effective, float(self.config["train"]["max_grad_norm"]),
+            )
+            if skip:
+                self.amp_overflow_streak += 1
+                self.amp_overflow_count += 1
+                grad_norm = grad_norm_value
+                if self.amp_overflow_streak >= self.max_consecutive_amp_overflows:
+                    raise FloatingPointError(
+                        f"AMP overflow recovery limit reached ({self.amp_overflow_streak}) "
+                        f"for {self.night_variant} at {case.name}; scaler scale={self.scaler.get_scale()}"
+                    )
+            else:
+                grad_norm = grad_norm_value
             if stepped:
+                self.amp_overflow_streak = 0
                 self.successful_steps += 1
                 self.scheduler.step()
                 if self.successful_steps % self.ema_interval == 0: self.teacher.update()
@@ -541,5 +636,8 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 "style_intervention_voxels": int(style_voxels),
                 "teacher_prompt_forwards": self.teacher_prompt_forwards,
                 "student_prompt_forwards": self.student_prompt_forwards,
-                "gradient_norm": float(grad_norm), "style_reference": style_details,
+                "gradient_norm": None if grad_norm is None else float(grad_norm),
+                "amp_overflow_count": int(self.amp_overflow_count),
+                "amp_overflow_streak": int(self.amp_overflow_streak),
+                "style_reference": style_details,
                 **{f"loss_{k}": v / d for k, v in sums.items()}}

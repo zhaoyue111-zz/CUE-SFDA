@@ -62,6 +62,16 @@ def atomic_json(path: Path, value) -> None:
     os.replace(temporary, path)
 
 
+def _load_run_totals(path: Path, config_hash: str, source_hash: str) -> dict:
+    if not path.is_file():
+        return {}
+    totals = json.loads(path.read_text(encoding="utf-8"))
+    if (totals.get("run_config_sha256") != config_hash or
+            totals.get("initialization_sha256") != source_hash):
+        raise ValueError("run_totals.json belongs to a different configuration or W-best")
+    return totals
+
+
 def write_curve(path: Path, rows: list[dict]) -> None:
     ordered = sorted({int(row["step"]): row for row in rows}.values(), key=lambda row: int(row["step"]))
     temporary = path.with_name(path.name + ".writing")
@@ -73,13 +83,20 @@ def write_curve(path: Path, rows: list[dict]) -> None:
     os.replace(temporary, path)
 
 
-def cleanup_owned_temps(directory: Path, train_cases, reason: str) -> None:
+def cleanup_owned_temps(directory: Path, train_cases, reason: str, schedule: dict) -> None:
     candidates = [
         directory / "resolved_config.json.writing", directory / "analysis.json.writing",
         directory / "run_state.json.writing", directory / "done.json.writing",
+        directory / "progress.json.writing", directory / "run_totals.json.writing",
+        directory / "validation_curve.jsonl.writing",
         directory / "checkpoints/best.ckpt.writing", directory / "checkpoints/latest.ckpt.writing",
     ]
-    for step in [0, *range(30, 1000, 30), 1000]:
+    max_steps = int(schedule["max_steps"])
+    intervals = {int(schedule["save_every"]), int(schedule["validation_every"])}
+    steps = {0, max_steps}
+    for interval in intervals:
+        steps.update(range(interval, max_steps + 1, interval))
+    for step in sorted(steps):
         candidates.extend([
             directory / "evaluations" / f"step_{step:06d}" / "metrics_per_case.csv.writing",
             directory / "evaluations" / f"step_{step:06d}" / "metrics_summary.json.writing",
@@ -149,25 +166,40 @@ def make_config(variant: str, output_dir: Path, physical_gpu: str, train_cases, 
     cfg = _read_yaml(config_path)
     if variant not in SUPPORTED:
         raise ValueError(f"Unknown Local Dice variant: {variant}")
+    schedule = cfg["local_dice"]
+    for key in ("max_steps", "validation_every", "save_every", "patience"):
+        if key not in schedule:
+            raise KeyError(f"configs/local_dice_night/base.yaml missing local_dice.{key}")
+    if int(schedule["max_steps"]) <= 0 or int(schedule["validation_every"]) <= 0 or int(schedule["save_every"]) <= 0:
+        raise ValueError("Local Dice step and interval settings must be positive")
+    if int(schedule["patience"]) < 0:
+        raise ValueError("Local Dice patience cannot be negative")
     q_by_case, routes, top_image_quality_refs = _load_q_and_routes(shared_dir, train_cases)
     cfg["experiment"].update(seed=42, gpu_id=0, output_dir=str(output_dir.resolve()))
     cfg["train"].update(learning_rate=1e-5, weight_decay=0.0001,
-                         tile_step_size=0.5, save_every=30, validation_every=30,
-                         early_stopping_patience=10)
+                         tile_step_size=0.5)
     cfg["evaluation"].update(gt_path="/data/hilab/datasets/WCH_MRI145/DWI/labels",
                               label_value=1, threshold=0.5)
     cfg["ema_self_training"].update(variant="P1", ema_decay=0.99,
                                     ema_update_every_successful_steps=100,
                                     pixel_pe_cache_dir=str(Path(cfg["local_dice"]["pixel_cache_dir"]).resolve()))
     cfg["local_dice"].update(
-        stage="night", night_variant=variant, max_iterations=1000,
-        evaluation_every=30, patience=10, shared_cache=str(shared_dir.resolve()),
+        stage="night", night_variant=variant,
+        shared_cache=str(shared_dir.resolve()),
         pixel_cache_dir=str(Path(cfg["local_dice"]["pixel_cache_dir"]).resolve()),
         view_cache_dir=str(Path(cfg["local_dice"]["view_cache_dir"]).resolve()),
         quality_q_by_case=q_by_case, style_reference_cases=(
             top_image_quality_refs if variant == "C1_protected_context"
             else [case.name for case in train_cases]
         ),
+    )
+    # Materialize the sole YAML schedule into the legacy general-purpose
+    # config field consumed by runtime builders; these values remain hashed.
+    cfg["method"]["iterations"] = int(schedule["max_steps"])
+    cfg["train"].update(
+        save_every=int(schedule["save_every"]),
+        validation_every=int(schedule["validation_every"]),
+        early_stopping_patience=int(schedule["patience"]),
     )
     cfg["local_dice"]["case_routes"] = routes
     cfg["night_experiment"] = {
@@ -197,11 +229,13 @@ def make_config(variant: str, output_dir: Path, physical_gpu: str, train_cases, 
     return cfg
 
 
-def preflight(cfg, check_cuda: bool = True):
+def preflight(cfg, check_cuda: bool = True, progress_callback=None):
     import torch
     from cue_sfda.data import load_split
 
     local = cfg["local_dice"]
+    if progress_callback:
+        progress_callback({"phase": "preflight", "detail": "checking model and data identities"})
     model_cfg = cfg["model"]
     model_dir = Path(model_cfg["model_dir"]).expanduser().resolve()
     text_encoder = Path(model_cfg["text_encoder"]).expanduser().resolve()
@@ -314,7 +348,11 @@ def preflight(cfg, check_cuda: bool = True):
     shared_dir, pixel_dir, view_dir = (Path(local[key]) for key in
                                       ("shared_cache", "pixel_cache_dir", "view_cache_dir"))
     missing = []
-    for case in train_cases:
+    for case_index, case in enumerate(train_cases):
+        if progress_callback:
+            progress_callback({"phase": "preflight", "case_id": case.name,
+                               "completed_cases": case_index,
+                               "total_cases": len(train_cases)})
         stem = case.name.removesuffix(".nii.gz")
         shared_file = shared_dir / f"{stem}.npz"
         pixel_file = pixel_dir / f"{stem}.npz"
@@ -378,6 +416,9 @@ def preflight(cfg, check_cuda: bool = True):
             raise RuntimeError(f"Expected exactly one visible CUDA device, got available={torch.cuda.is_available()}, count={torch.cuda.device_count()}")
         if torch.cuda.current_device() != 0:
             raise RuntimeError("Visible GPU must be addressed inside the process as cuda:0")
+    if progress_callback:
+        progress_callback({"phase": "preflight", "detail": "all assets validated",
+                           "completed_cases": len(train_cases), "total_cases": len(train_cases)})
     return train_cases, validation_cases, observed_wbest
 
 
@@ -396,9 +437,172 @@ def _write_case_metrics(directory: Path, step: int, rows: list[dict], summary: d
         os.fsync(stream.fileno())
     os.replace(temp, node / "metrics_per_case.csv")
     atomic_json(node / "metrics_summary.json", summary)
+    return {
+        "metrics_per_case": str((node / "metrics_per_case.csv").relative_to(directory)),
+        "metrics_per_case_sha256": sha256(node / "metrics_per_case.csv"),
+        "metrics_summary": str((node / "metrics_summary.json").relative_to(directory)),
+        "metrics_summary_sha256": sha256(node / "metrics_summary.json"),
+    }
 
 
-def validate_44(runtime, cfg, cases, step: int):
+def _archive_uncommitted_node(directory: Path, step: int, committed_steps: set[int]) -> None:
+    node = directory / "evaluations" / f"step_{int(step):06d}"
+    if int(step) in committed_steps or not node.exists():
+        return
+    if node.is_symlink() or any(path.is_symlink() for path in node.iterdir()):
+        raise ValueError(f"Refusing to archive symlinked uncommitted validation node: {node}")
+    target_root = directory / "evaluations" / "orphaned"
+    target_root.mkdir(parents=True, exist_ok=True)
+    target = target_root / f"step_{int(step):06d}_{time.time_ns()}"
+    node.rename(target)
+    _record_orphan(directory, {"step": int(step), "reason": "uncommitted_validation_replayed",
+                               "archived_to": str(target.relative_to(directory))})
+
+
+def _record_orphan(directory: Path, record: dict) -> None:
+    path = directory / "validation_orphans.jsonl"
+    key = canonical_hash(record)
+    prior = set()
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                prior.add(canonical_hash(json.loads(line)))
+            except (ValueError, TypeError):
+                continue
+    if key not in prior:
+        with path.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(record, allow_nan=False) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+
+
+def _validate_committed_history(directory: Path, state: dict) -> list[dict]:
+    extra = state.get("extra", {})
+    state_step = int(state.get("iteration", -1))
+    if int(extra.get("checkpoint_iteration", -2)) != state_step:
+        raise ValueError("latest checkpoint iteration and checkpoint_iteration metadata disagree")
+    history = extra.get("validation_history")
+    if not isinstance(history, list) or not history:
+        raise ValueError("latest checkpoint has no committed validation history")
+    seen = set()
+    ordered = []
+    for item in history:
+        step = int(item["step"])
+        if step in seen or step < 0 or step > state_step:
+            raise ValueError(f"Invalid/duplicate committed validation step {step}")
+        seen.add(step)
+        node = directory / "evaluations" / f"step_{step:06d}"
+        per_case = node / "metrics_per_case.csv"
+        summary_path = node / "metrics_summary.json"
+        if (item.get("metrics_per_case") != str(per_case.relative_to(directory)) or
+                item.get("metrics_summary") != str(summary_path.relative_to(directory))):
+            raise ValueError(f"Committed validation paths are invalid at step {step}")
+        if (not per_case.is_file() or per_case.is_symlink() or
+                sha256(per_case) != item.get("metrics_per_case_sha256") or
+                not summary_path.is_file() or summary_path.is_symlink() or
+                sha256(summary_path) != item.get("metrics_summary_sha256")):
+            raise ValueError(f"Committed Validation44 metrics are missing or changed at step {step}")
+        observed = json.loads(summary_path.read_text(encoding="utf-8"))
+        if observed != item.get("summary") or int(observed.get("step", -1)) != step:
+            raise ValueError(f"Committed validation summary differs from latest checkpoint at step {step}")
+        ordered.append(item)
+    ordered.sort(key=lambda item: int(item["step"]))
+    validation_step = int(extra.get("validation_step", -1))
+    if int(ordered[-1]["step"]) != validation_step:
+        raise ValueError(
+            f"latest validation_step={validation_step} disagrees with committed history "
+            f"last step={ordered[-1]['step']}"
+        )
+    best_step = int(extra.get("best_iteration", -1))
+    best_score = float(extra.get("best_validation_Dice"))
+    best_rows = [item for item in ordered if int(item["step"]) == best_step]
+    if (len(best_rows) != 1 or
+            float(best_rows[0]["summary"]["Dice"]) != best_score or
+            best_step > validation_step):
+        raise ValueError("latest best_iteration/best Dice do not match committed Validation44 history")
+    max_dice = max(float(item["summary"]["Dice"]) for item in ordered)
+    earliest_best_step = min(int(item["step"]) for item in ordered
+                             if float(item["summary"]["Dice"]) == max_dice)
+    stale_expected = sum(int(item["step"]) > best_step for item in ordered)
+    if best_score != max_dice or best_step != earliest_best_step:
+        raise ValueError("latest best checkpoint is not the strict-improvement/earliest-tie Validation44 choice")
+    if int(extra.get("stale_validations", -1)) != stale_expected:
+        raise ValueError("latest stale validation count disagrees with committed validation history")
+    latest_validation = ordered[-1]["summary"]
+    if float(extra.get("validation_Dice")) != float(latest_validation["Dice"]):
+        raise ValueError("latest validation_Dice does not match its committed validation_step")
+
+    curve_path = directory / "validation_curve.jsonl"
+    curve = []
+    if curve_path.is_file():
+        for line in curve_path.read_text(encoding="utf-8").splitlines():
+            try:
+                curve.append(json.loads(line))
+            except ValueError:
+                _record_orphan(directory, {"reason": "invalid_curve_line", "line": line[:256]})
+    expected_curve = [{"step": int(item["step"]), "metrics": item["summary"]} for item in ordered]
+    if curve != expected_curve:
+        _record_orphan(directory, {"reason": "curve_not_checkpoint_committed",
+                                   "curve_steps": [row.get("step") for row in curve],
+                                   "committed_steps": [row["step"] for row in expected_curve]})
+        write_curve(curve_path, expected_curve)
+    evaluations = directory / "evaluations"
+    if evaluations.is_dir():
+        for node in evaluations.glob("step_[0-9]*"):
+            try:
+                step = int(node.name.removeprefix("step_"))
+            except ValueError:
+                continue
+            if step not in seen:
+                _record_orphan(directory, {"step": step, "reason": "validation_node_not_checkpoint_committed",
+                                           "path": str(node.relative_to(directory))})
+    return ordered
+
+
+def _read_validation_rows(directory: Path, step: int) -> list[dict]:
+    with (directory / "evaluations" / f"step_{step:06d}" / "metrics_per_case.csv").open(
+        newline="", encoding="utf-8"
+    ) as stream:
+        rows = list(csv.DictReader(stream))
+    for row in rows:
+        for field in ("Dice", "mIoU", "Precision", "Recall", "HD95", "ASD",
+                      "predicted_voxels", "predicted_volume_mm3", "ground_truth_voxels"):
+            if row.get(field, "") == "":
+                row[field] = None
+            elif field in {"HD95", "ASD"} and row[field].lower() in {"nan", "none"}:
+                row[field] = None
+            elif field not in {"HD95", "ASD"} or row[field] is not None:
+                row[field] = float(row[field]) if field not in {"predicted_voxels", "ground_truth_voxels"} else int(float(row[field]))
+        for field in ("HD95_valid", "ASD_valid", "empty_prediction"):
+            row[field] = int(row[field])
+    return rows
+
+
+def _commit_validation(directory: Path, step: int, rows: list[dict], summary: dict,
+                       history: list[dict], extra: dict, experiment, latest: Path,
+                       best: Path, improved: bool, fault_inject=None) -> list[dict]:
+    _archive_uncommitted_node(directory, step, {int(item["step"]) for item in history})
+    files = _write_case_metrics(directory, step, rows, summary)
+    entry = {"step": int(step), **files, "summary": summary}
+    history = [item for item in history if int(item["step"]) != int(step)] + [entry]
+    history.sort(key=lambda item: int(item["step"]))
+    extra["validation_history"] = history
+    extra["validation_step"] = int(step)
+    if fault_inject:
+        fault_inject("metrics_written")
+    experiment.save_checkpoint(latest, int(extra["checkpoint_iteration"]), extra)
+    if fault_inject:
+        fault_inject("latest_written")
+    if improved:
+        experiment.save_checkpoint(best, int(step), extra)
+        if fault_inject:
+            fault_inject("best_written")
+    write_curve(directory / "validation_curve.jsonl",
+                [{"step": int(item["step"]), "metrics": item["summary"]} for item in history])
+    return history
+
+
+def validate_44(runtime, cfg, cases, step: int, progress_callback=None):
     import numpy as np
     import torch
     from cue_sfda.data import TargetVolumeStore
@@ -409,7 +613,12 @@ def validate_44(runtime, cfg, cases, step: int):
     rows = []
     runtime.model.eval()
     with torch.inference_mode():
-        for case in cases:
+        for index, case in enumerate(cases):
+            if progress_callback:
+                progress_callback({"phase": "validation", "step": int(step),
+                                   "validation_case": case.name,
+                                   "validation_case_index": index + 1,
+                                   "validation_case_count": len(cases)})
             image, image_props = store.reader.read_images([str(case.image_path)])
             truth_volume, label_props = store.reader.read_seg([str(labels / case.name)])
             spacing = tuple(float(value) for value in image_props["spacing"])
@@ -540,8 +749,54 @@ def _write_failure(directory: Path, cfg, exc: BaseException, exit_code: int):
         traceback.print_exc(file=sys.stderr)
 
 
+def _write_done_marker(output_dir: Path, marker: dict, fault_inject=None) -> None:
+    atomic_json(output_dir / "done.json", marker)
+    if fault_inject:
+        fault_inject("done_written")
+
+
+def _base_checkpoint_extra(variant, source_hash, config_hash, config, best_step, best_dice,
+                           validation_step, validation_dice, stale, history, iteration,
+                           exp, stop_reason=None):
+    return {
+        "stage": "night", "variant": variant, "initialization_hash": source_hash,
+        "run_config_sha256": config_hash, "method_config_hash": run_config_hash(config),
+        "best_iteration": int(best_step), "validation_step": int(validation_step),
+        "best_validation_Dice": float(best_dice), "stale_validations": int(stale),
+        "validation_Dice": float(validation_dice), "selection_split": "Validation44 exploratory",
+        "patience": int(config["local_dice"]["patience"]),
+        "validation_history": history, "checkpoint_iteration": int(iteration),
+        "successful_updates": int(exp.successful_steps),
+        "teacher_prompt_forwards": int(exp.teacher_prompt_forwards),
+        "student_prompt_forwards": int(exp.student_prompt_forwards),
+        "training_wall_seconds": float(getattr(exp, "training_wall_seconds", 0.0)),
+        "validation_wall_seconds": list(getattr(exp, "validation_wall_seconds", [])),
+        "elapsed_seconds": float(getattr(exp, "elapsed_seconds_before", 0.0) +
+                                  getattr(exp, "current_elapsed_seconds", 0.0)),
+        "amp_overflow_count": int(getattr(exp, "amp_overflow_count", 0)),
+        "amp_overflow_streak": int(getattr(exp, "amp_overflow_streak", 0)),
+        "stop_reason": stop_reason,
+    }
+
+
+def _done_matches(output_dir: Path, variant: str, config_hash: str, source_hash: str) -> bool:
+    path = output_dir / "done.json"
+    if not path.is_file():
+        return False
+    marker = json.loads(path.read_text(encoding="utf-8"))
+    if (marker.get("task") != TASK or marker.get("variant") != variant or
+            marker.get("config_sha256") != config_hash or
+            marker.get("initialization_sha256") != source_hash):
+        raise ValueError("Existing done.json identity/configuration does not match this run")
+    for name, digest in (("best.ckpt", marker.get("best_sha256")),
+                         ("latest.ckpt", marker.get("latest_sha256"))):
+        checkpoint = output_dir / "checkpoints" / name
+        if not checkpoint.is_file() or sha256(checkpoint) != digest:
+            raise ValueError(f"Existing done.json has invalid {name} hash")
+    return True
+
+
 def run_variant(variant: str, output_dir: Path, physical_gpu: str, smoke_steps: int | None = None):
-    import numpy as np
     import torch
     from cue_sfda.data import load_split
     from cue_sfda.engine.hierarchical_sampling import sample_primary_case
@@ -555,16 +810,32 @@ def run_variant(variant: str, output_dir: Path, physical_gpu: str, smoke_steps: 
     if output_dir.is_symlink():
         raise ValueError(f"Output directory cannot be a symlink: {output_dir}")
     output_dir.mkdir(parents=True, exist_ok=True)
-    cfg0 = _read_yaml(ROOT / "configs/local_dice_night/base.yaml")
-    train_cases, validation_cases = load_split(cfg0["data"]["image_dir"], cfg0["data"]["split_json"])
-    shared_dir = Path(cfg0["local_dice"]["shared_cache"])
-    cfg = make_config(variant, output_dir, physical_gpu, train_cases, shared_dir)
+    progress_path = output_dir / "progress.json"
+    cfg = None
+    exp = None
+    active_train_started = None
     logger = configure_logging(output_dir)
+
+    def progress(record):
+        payload = {"pid": os.getpid(), "updated_at": time.time(),
+                   "last_successful_update": int(getattr(exp, "successful_steps", 0)), **record}
+        atomic_json(progress_path, payload)
+
     try:
-        train_cases, validation_cases, source_hash = preflight(cfg)
-        if smoke_steps is None:
-            cleanup_owned_temps(output_dir, train_cases, "retry cleanup of owned incomplete writes")
+        if variant not in SUPPORTED:
+            raise ValueError(f"Unknown Local Dice variant: {variant}")
+        cfg0 = _read_yaml(ROOT / "configs/local_dice_night/base.yaml")
+        train_cases, validation_cases = load_split(cfg0["data"]["image_dir"], cfg0["data"]["split_json"])
+        shared_dir = Path(cfg0["local_dice"]["shared_cache"])
+        cfg = make_config(variant, output_dir, physical_gpu, train_cases, shared_dir)
         config_hash = cfg["night_experiment"]["run_config_sha256"]
+        progress({"phase": "preflight", "detail": "starting frozen asset checks"})
+        train_cases, validation_cases, source_hash = preflight(cfg, progress_callback=progress)
+        totals_path = output_dir / "run_totals.json"
+        run_totals = _load_run_totals(totals_path, config_hash, source_hash)
+        if smoke_steps is None:
+            cleanup_owned_temps(output_dir, train_cases, "retry cleanup of owned incomplete writes",
+                                cfg["local_dice"])
         cfg["night_experiment"]["source_checkpoint_sha256"] = source_hash
         config_path = output_dir / "resolved_config.json"
         if config_path.is_file():
@@ -573,7 +844,11 @@ def run_variant(variant: str, output_dir: Path, physical_gpu: str, smoke_steps: 
             if old_hash != config_hash:
                 raise ValueError("Existing run directory contains a different configuration; refusing overwrite")
         atomic_json(config_path, cfg)
+        if _done_matches(output_dir, variant, config_hash, source_hash):
+            progress({"phase": "completed", "detail": "validated done marker"})
+            return 0
         seed_everything(42)
+        progress({"phase": "model_load", "detail": "building runtime and prompt embeddings"})
         runtime = build_runtime(cfg, output_dir / "prompt_cache")
         payload = torch.load(Path(cfg["local_dice"]["wbest_path"]), map_location="cpu", weights_only=False)
         load_lora_state_dict(runtime.model, payload["student_lora_state"])
@@ -583,153 +858,236 @@ def run_variant(variant: str, output_dir: Path, physical_gpu: str, smoke_steps: 
         exp = LocalDiceExperiment(cfg, runtime, train_cases, logger, shared_dir, PROMPTS, "B0")
         exp.prompt_embeddings = embeddings
         exp.variant = f"local-dice-night-{variant}"
-        exp.gpu_training_seconds = 0.0
+        exp.training_wall_seconds = 0.0
         exp.validation_wall_seconds = []
         exp.elapsed_seconds_before = 0.0
+        exp.current_elapsed_seconds = 0.0
+        exp.progress_callback = progress
         latest = output_dir / "checkpoints/latest.ckpt"
         best = output_dir / "checkpoints/best.ckpt"
         latest.parent.mkdir(parents=True, exist_ok=True)
-        curve_path = output_dir / "validation_curve.jsonl"
-        curve = [json.loads(line) for line in curve_path.read_text(encoding="utf-8").splitlines()] if curve_path.is_file() else []
         start = 0
         best_step = 0
         best_dice = None
         stale = 0
+        history = []
         last_validation = None
         last_rows = []
+        latest_state = None
         if latest.exists():
-            state = torch.load(latest, map_location="cpu", weights_only=False)
-            extra = state.get("extra", {})
-            if (extra.get("initialization_hash") != source_hash or extra.get("run_config_sha256") != config_hash or
-                    extra.get("variant") != variant):
+            latest_state = torch.load(latest, map_location="cpu", weights_only=False)
+            extra = latest_state.get("extra", {})
+            payload_config_hash = latest_state.get("config", {}).get("night_experiment", {}).get("run_config_sha256")
+            if (extra.get("initialization_hash") != source_hash or
+                    extra.get("run_config_sha256") != config_hash or
+                    payload_config_hash != config_hash or extra.get("variant") != variant):
                 raise ValueError("latest checkpoint is not compatible with this W-best/config/variant")
-            if not best.is_file():
-                raise FileNotFoundError("Compatible latest exists without best.ckpt; refusing to replace state")
-            start = _restore_checkpoint(exp, latest)
+            start = int(_restore_checkpoint(exp, latest))
+            if start != int(latest_state["iteration"]):
+                raise ValueError("Restored step differs from latest checkpoint iteration")
+            history = _validate_committed_history(output_dir, latest_state)
             best_step = int(extra["best_iteration"])
             best_dice = float(extra["best_validation_Dice"])
             stale = int(extra["stale_validations"])
-            if curve:
-                last_validation = curve[-1]["metrics"]
+            last_validation = history[-1]["summary"]
+            last_rows = _read_validation_rows(output_dir, int(history[-1]["step"]))
+            exp.training_wall_seconds = float(extra.get("training_wall_seconds", 0.0))
+            exp.validation_wall_seconds = list(extra.get("validation_wall_seconds", []))
+            exp.elapsed_seconds_before = float(extra.get("elapsed_seconds", 0.0))
+            exp.teacher_prompt_forwards = int(extra.get("teacher_prompt_forwards", 0))
+            exp.student_prompt_forwards = int(extra.get("student_prompt_forwards", 0))
+            exp.amp_overflow_count = int(extra.get("amp_overflow_count", 0))
+            exp.amp_overflow_streak = int(extra.get("amp_overflow_streak", 0))
+            exp.training_wall_seconds = max(
+                exp.training_wall_seconds, float(run_totals.get("training_wall_seconds", 0.0))
+            )
+            if len(run_totals.get("validation_wall_seconds", [])) > len(exp.validation_wall_seconds):
+                exp.validation_wall_seconds = list(run_totals["validation_wall_seconds"])
+            exp.teacher_prompt_forwards = max(
+                exp.teacher_prompt_forwards, int(run_totals.get("teacher_prompt_forwards", 0))
+            )
+            exp.student_prompt_forwards = max(
+                exp.student_prompt_forwards, int(run_totals.get("student_prompt_forwards", 0))
+            )
+            exp.amp_overflow_count = max(
+                exp.amp_overflow_count, int(run_totals.get("amp_overflow_count", 0))
+            )
+            if "amp_overflow_streak" in run_totals:
+                exp.amp_overflow_streak = int(run_totals["amp_overflow_streak"])
+            if best.is_file():
+                best_payload = torch.load(best, map_location="cpu", weights_only=False)
+                best_extra = best_payload.get("extra", {})
+                best_ok = (
+                    int(best_payload.get("iteration", -1)) == best_step and
+                    int(best_extra.get("best_iteration", -1)) == best_step and
+                    float(best_extra.get("best_validation_Dice", float("nan"))) == best_dice and
+                    best_extra.get("variant") == variant and
+                    best_extra.get("run_config_sha256") == config_hash and
+                    best_extra.get("initialization_hash") == source_hash
+                )
+            else:
+                best_ok = False
+            if not best_ok:
+                if best_step != start or int(history[-1]["step"]) != best_step:
+                    raise ValueError(
+                        "best/latest are from different commits and the older best cannot be reconstructed safely"
+                    )
+                logger.warning("Rebuilding best.ckpt from latest's committed best validation state at step %d", best_step)
+                exp.save_checkpoint(best, best_step, extra)
+            _validate_committed_history(output_dir, latest_state)
         elif best.exists():
             raise ValueError("best.ckpt exists without latest.ckpt; refusing to restart over partial run")
         else:
+            exp.training_wall_seconds = float(run_totals.get("training_wall_seconds", 0.0))
+            exp.validation_wall_seconds = list(run_totals.get("validation_wall_seconds", []))
+            exp.teacher_prompt_forwards = int(run_totals.get("teacher_prompt_forwards", 0))
+            exp.student_prompt_forwards = int(run_totals.get("student_prompt_forwards", 0))
+            exp.amp_overflow_count = int(run_totals.get("amp_overflow_count", 0))
+            exp.amp_overflow_streak = int(run_totals.get("amp_overflow_streak", 0))
             baseline, baseline_rows = reuse_wbest_initial_metrics(cfg, validation_cases)
-            exp.validation_wall_seconds.append(0.0)
             best_dice = float(baseline["Dice"])
             last_validation, last_rows = baseline, baseline_rows
-            base_extra = {
-                "stage": "night", "variant": variant, "initialization_hash": source_hash,
-                "run_config_sha256": config_hash, "method_config_hash": run_config_hash(cfg),
-                "best_iteration": 0, "validation_step": 0,
-                "best_validation_Dice": best_dice, "stale_validations": 0,
-                "validation_Dice": best_dice, "selection_split": "Validation44 exploratory",
-                "patience": 10,
-            }
-            _write_case_metrics(output_dir, 0, baseline_rows, baseline)
-            curve = [{"step": 0, "metrics": baseline}]
-            write_curve(curve_path, curve)
-            exp.save_checkpoint(best, 0, base_extra)
-            exp.save_checkpoint(latest, 0, base_extra)
-        max_steps = int(smoke_steps) if smoke_steps is not None else 1000
+            exp.validation_wall_seconds.append(0.0)
+            extra = _base_checkpoint_extra(
+                variant, source_hash, config_hash, cfg, 0, best_dice, 0, best_dice,
+                0, [], 0, exp,
+            )
+            extra["checkpoint_iteration"] = 0
+            history = _commit_validation(output_dir, 0, baseline_rows, baseline, [], extra,
+                                         exp, latest, best, True)
+        schedule = cfg["local_dice"]
+        max_steps = int(smoke_steps) if smoke_steps is not None else int(schedule["max_steps"])
+        validation_every = int(schedule["validation_every"])
+        save_every = int(schedule["save_every"])
+        patience = int(schedule["patience"])
         if max_steps < start:
             raise ValueError(f"Requested max_steps={max_steps} precedes restored step={start}")
         started = time.monotonic()
-        gpu_events = []
         stopped_reason = None
         completed = start
-        iteration = start
-        for iteration in range(start + 1, max_steps + 1):
-            if INTERRUPTED:
-                stopped_reason = "interrupted"
-                break
-            case, group = sample_primary_case(train_cases, cfg["local_dice"]["case_routes"], exp.generator,
-                                              mode="quality_guided", high_probability=0.75)
-            partner = train_cases[int(torch.randint(len(train_cases), (1,), generator=exp.generator).item())]
-            exp.set_training_step(iteration - 1)
-            if runtime.device.type == "cuda":
-                event_start, event_end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
-                event_start.record()
-            metrics = exp.train_iteration(case, partner)
-            completed = iteration
-            if runtime.device.type == "cuda":
-                event_end.record()
-                gpu_events.append((event_start, event_end))
-            row = {"step": iteration, "quality_group": group, "case_id": case.name,
-                   "partner_case_id": partner.name, **metrics}
-            with (output_dir / "iterations.jsonl").open("a", encoding="utf-8") as stream:
-                stream.write(json.dumps(row, allow_nan=False) + "\n")
-            do_validate = smoke_steps is None and (iteration % 30 == 0 or iteration == max_steps)
-            if do_validate:
-                if gpu_events:
-                    torch.cuda.synchronize()
-                    exp.gpu_training_seconds += sum(a.elapsed_time(b) for a, b in gpu_events) / 1000.0
-                    gpu_events.clear()
-                eval_started = time.monotonic()
-                last_validation, last_rows = validate_44(runtime, cfg, validation_cases, iteration)
-                exp.validation_wall_seconds.append(time.monotonic() - eval_started)
-                current_dice = float(last_validation["Dice"])
-                improved = current_dice > float(best_dice)
-                stale = 0 if improved else stale + 1
-                if improved:
-                    best_dice, best_step = current_dice, iteration
-                extra = {
-                    "stage": "night", "variant": variant, "initialization_hash": source_hash,
-                    "run_config_sha256": config_hash, "method_config_hash": run_config_hash(cfg),
-                    "best_iteration": best_step, "validation_step": iteration,
-                    "best_validation_Dice": best_dice, "stale_validations": stale,
-                    "validation_Dice": current_dice, "selection_split": "Validation44 exploratory",
-                    "patience": 10, "successful_updates": int(exp.successful_steps),
-                }
-                _write_case_metrics(output_dir, iteration, last_rows, last_validation)
-                curve = [row for row in curve if int(row["step"]) != iteration]
-                curve.append({"step": iteration, "metrics": last_validation})
-                write_curve(curve_path, curve)
-                if improved:
-                    exp.save_checkpoint(best, iteration, extra)
-                exp.save_checkpoint(latest, iteration, extra)
-                logger.info("%s step=%d Dice=%.6f best=%.6f@%d stale=%d updates=%d",
-                            variant, iteration, current_dice, best_dice, best_step, stale, exp.successful_steps)
-                if stale >= 10:
-                    stopped_reason = "patience"
+        if latest_state is not None:
+            persisted_reason = latest_state.get("extra", {}).get("stop_reason")
+            if persisted_reason in {"patience", "iteration_limit"}:
+                stopped_reason = persisted_reason
+            elif start >= max_steps and smoke_steps is None:
+                stopped_reason = "iteration_limit"
+        if stopped_reason is None:
+            for iteration in range(start + 1, max_steps + 1):
+                if INTERRUPTED:
+                    stopped_reason = "interrupted"
                     break
-            if INTERRUPTED:
-                stopped_reason = "interrupted"
-                break
+                progress({"phase": "training", "step": iteration, "detail": "sampling Train101"})
+                case, group = sample_primary_case(
+                    train_cases, cfg["local_dice"]["case_routes"], exp.generator,
+                    mode="quality_guided", high_probability=0.75,
+                )
+                partner = train_cases[int(torch.randint(len(train_cases), (1,), generator=exp.generator).item())]
+                exp.set_training_step(iteration - 1)
+                active_train_started = time.monotonic()
+                metrics = exp.train_iteration(case, partner)
+                exp.training_wall_seconds += time.monotonic() - active_train_started
+                active_train_started = None
+                run_totals = {
+                    "run_config_sha256": config_hash,
+                    "initialization_sha256": source_hash,
+                    "last_attempted_step": int(iteration),
+                    "training_wall_seconds": float(exp.training_wall_seconds),
+                    "validation_wall_seconds": list(exp.validation_wall_seconds),
+                    "teacher_prompt_forwards": int(exp.teacher_prompt_forwards),
+                    "student_prompt_forwards": int(exp.student_prompt_forwards),
+                    "amp_overflow_count": int(exp.amp_overflow_count),
+                    "amp_overflow_streak": int(exp.amp_overflow_streak),
+                }
+                atomic_json(totals_path, run_totals)
+                completed = iteration
+                exp.current_elapsed_seconds = exp.elapsed_seconds_before + time.monotonic() - started
+                row = {"step": iteration, "quality_group": group, "case_id": case.name,
+                       "partner_case_id": partner.name, **metrics}
+                with (output_dir / "iterations.jsonl").open("a", encoding="utf-8") as stream:
+                    stream.write(json.dumps(row, allow_nan=False) + "\n")
+                    stream.flush()
+                do_validate = smoke_steps is None and (iteration % validation_every == 0 or iteration == max_steps)
+                if do_validate:
+                    eval_started = time.monotonic()
+                    last_validation, last_rows = validate_44(
+                        runtime, cfg, validation_cases, iteration, progress_callback=progress
+                    )
+                    exp.validation_wall_seconds.append(time.monotonic() - eval_started)
+                    exp.current_elapsed_seconds = exp.elapsed_seconds_before + time.monotonic() - started
+                    run_totals.update({
+                        "run_config_sha256": config_hash,
+                        "initialization_sha256": source_hash,
+                        "last_attempted_step": int(iteration),
+                        "training_wall_seconds": float(exp.training_wall_seconds),
+                        "validation_wall_seconds": list(exp.validation_wall_seconds),
+                        "teacher_prompt_forwards": int(exp.teacher_prompt_forwards),
+                        "student_prompt_forwards": int(exp.student_prompt_forwards),
+                        "amp_overflow_count": int(exp.amp_overflow_count),
+                        "amp_overflow_streak": int(exp.amp_overflow_streak),
+                    })
+                    atomic_json(totals_path, run_totals)
+                    current_dice = float(last_validation["Dice"])
+                    improved = current_dice > float(best_dice)
+                    stale = 0 if improved else stale + 1
+                    if improved:
+                        best_dice, best_step = current_dice, iteration
+                    if patience > 0 and stale >= patience:
+                        stopped_reason = "patience"
+                    elif iteration >= max_steps:
+                        stopped_reason = "iteration_limit" if smoke_steps is None else "smoke_limit"
+                    extra = _base_checkpoint_extra(
+                        variant, source_hash, config_hash, cfg, best_step, best_dice,
+                        iteration, current_dice, stale, history, iteration, exp, stopped_reason,
+                    )
+                    extra["checkpoint_iteration"] = iteration
+                    history = _commit_validation(output_dir, iteration, last_rows, last_validation,
+                                                 history, extra, exp, latest, best, improved)
+                    logger.info("%s step=%d Dice=%.6f best=%.6f@%d stale=%d updates=%d",
+                                variant, iteration, current_dice, best_dice, best_step, stale,
+                                exp.successful_steps)
+                    if stopped_reason in {"patience", "iteration_limit"}:
+                        break
+                elif iteration % save_every == 0:
+                    extra = _base_checkpoint_extra(
+                        variant, source_hash, config_hash, cfg, best_step, best_dice,
+                        int(history[-1]["step"]), float(last_validation["Dice"]), stale,
+                        history, iteration, exp,
+                    )
+                    extra["checkpoint_iteration"] = iteration
+                    exp.save_checkpoint(latest, iteration, extra)
+                if INTERRUPTED:
+                    stopped_reason = "interrupted"
+                    break
         if stopped_reason == "interrupted" or INTERRUPTED:
-            if gpu_events:
-                torch.cuda.synchronize()
-                exp.gpu_training_seconds += sum(a.elapsed_time(b) for a, b in gpu_events) / 1000.0
-            extra = {
-                "stage": "night", "variant": variant, "initialization_hash": source_hash,
-                "run_config_sha256": config_hash, "method_config_hash": run_config_hash(cfg),
-                "best_iteration": best_step, "validation_step": curve[-1]["step"] if curve else 0,
-                "best_validation_Dice": best_dice, "stale_validations": stale,
-                "validation_Dice": last_validation["Dice"] if last_validation else None,
-                "selection_split": "Validation44 exploratory", "patience": 10,
-                "interrupted": True, "successful_updates": int(exp.successful_steps),
-            }
+            stopped_reason = "interrupted"
+            extra = _base_checkpoint_extra(
+                variant, source_hash, config_hash, cfg, best_step, best_dice,
+                int(history[-1]["step"]), float(last_validation["Dice"]), stale,
+                history, completed, exp, stopped_reason,
+            )
+            extra["checkpoint_iteration"] = completed
             exp.save_checkpoint(latest, completed, extra)
             atomic_json(output_dir / "run_state.json", {"status": "interrupted", "step": completed,
                                                          "best_step": best_step, "best_dice": best_dice})
+            progress({"phase": "interrupted", "step": completed})
             logger.warning("Received interrupt; latest checkpoint saved at step %d", completed)
             return 130
         if stopped_reason is None:
-            stopped_reason = "iteration_limit" if completed >= 1000 else "smoke_limit"
+            stopped_reason = "smoke_limit" if smoke_steps is not None else "iteration_limit"
         if last_validation is None:
-            last_validation, last_rows = validate_44(runtime, cfg, validation_cases, completed)
-        if exp.successful_steps <= 0:
+            raise ValueError("No committed Validation44 result is available for finalization")
+        if exp.successful_steps <= 0 and smoke_steps is None:
             raise RuntimeError("No successful optimizer update; best/latest and detailed logs retained")
-        latest_extra = {
-            "stage": "night", "variant": variant, "initialization_hash": source_hash,
-            "run_config_sha256": config_hash, "method_config_hash": run_config_hash(cfg),
-            "best_iteration": best_step, "validation_step": curve[-1]["step"] if curve else 0,
-            "best_validation_Dice": best_dice, "stale_validations": stale,
-            "validation_Dice": last_validation["Dice"], "selection_split": "Validation44 exploratory",
-            "patience": 10, "successful_updates": int(exp.successful_steps),
-            "stop_reason": stopped_reason,
-        }
-        exp.save_checkpoint(latest, completed, latest_extra)
+        exp.current_elapsed_seconds = exp.elapsed_seconds_before + time.monotonic() - started
+        latest_extra = _base_checkpoint_extra(
+            variant, source_hash, config_hash, cfg, best_step, best_dice,
+            int(history[-1]["step"]), float(last_validation["Dice"]), stale,
+            history, completed, exp, stopped_reason,
+        )
+        latest_extra["checkpoint_iteration"] = completed
+        if not (latest_state is not None and latest_state.get("extra", {}).get("stop_reason") in
+                {"patience", "iteration_limit"} and stopped_reason == latest_state["extra"].get("stop_reason")):
+            exp.save_checkpoint(latest, completed, latest_extra)
         inventory = _checkpoint_inventory(output_dir)
         analysis = {
             "config": cfg, "variant": variant, "selection_split": "Validation44 exploratory",
@@ -738,15 +1096,16 @@ def run_variant(variant: str, output_dir: Path, physical_gpu: str, smoke_steps: 
             "actual_budget": {"completed_steps": completed, "successful_updates": int(exp.successful_steps),
                               "teacher_prompt_forwards": int(exp.teacher_prompt_forwards),
                               "student_prompt_forwards": int(exp.student_prompt_forwards),
-                              "gpu_training_seconds": float(exp.gpu_training_seconds),
+                              "amp_overflow_count": int(exp.amp_overflow_count),
+                              "training_wall_seconds": float(exp.training_wall_seconds),
                               "validation_wall_seconds": exp.validation_wall_seconds,
-                              "elapsed_seconds": float(time.monotonic() - started),
+                              "elapsed_seconds": float(exp.elapsed_seconds_before + time.monotonic() - started),
                               "stop_reason": stopped_reason},
             "final_validation": last_validation,
         }
         atomic_json(output_dir / "analysis.json", analysis)
         if smoke_steps is None:
-            atomic_json(output_dir / "done.json", {
+            _write_done_marker(output_dir, {
                 "task": TASK, "variant": variant, "config_sha256": config_hash,
                 "initialization_sha256": source_hash, "step": completed,
                 "stop_reason": stopped_reason, "best_step": best_step,
@@ -757,16 +1116,47 @@ def run_variant(variant: str, output_dir: Path, physical_gpu: str, smoke_steps: 
         atomic_json(output_dir / "run_state.json", {"status": "complete" if smoke_steps is None else "smoke_complete",
                                                      "step": completed, "stop_reason": stopped_reason,
                                                      "best_step": best_step, "best_dice": best_dice})
+        progress({"phase": "completed", "step": completed, "stop_reason": stopped_reason})
         logger.info("%s finished at step %d (%s), successful updates=%d", variant, completed,
                     stopped_reason, exp.successful_steps)
         if smoke_steps is None:
-            cleanup_owned_temps(output_dir, train_cases, "successful stage cleanup of owned temporary writes")
+            cleanup_owned_temps(output_dir, train_cases, "successful stage cleanup of owned temporary writes",
+                                cfg["local_dice"])
         return 0
     except BaseException as exc:
+        if (cfg is not None and exp is not None and "config_hash" in locals() and
+                "source_hash" in locals()):
+            if active_train_started is not None:
+                exp.training_wall_seconds += time.monotonic() - active_train_started
+                active_train_started = None
+            try:
+                atomic_json(output_dir / "run_totals.json", {
+                    "run_config_sha256": config_hash,
+                    "initialization_sha256": source_hash,
+                    "training_wall_seconds": float(exp.training_wall_seconds),
+                    "validation_wall_seconds": list(exp.validation_wall_seconds),
+                    "teacher_prompt_forwards": int(exp.teacher_prompt_forwards),
+                    "student_prompt_forwards": int(exp.student_prompt_forwards),
+                    "amp_overflow_count": int(exp.amp_overflow_count),
+                    "amp_overflow_streak": int(exp.amp_overflow_streak),
+                })
+            except Exception:
+                logger.exception("Could not persist cumulative counters after failure")
         if smoke_steps is None:
-            cleanup_owned_temps(output_dir, train_cases, "failed stage cleanup of owned incomplete writes")
-        _write_failure(output_dir, cfg, exc, 1)
+            try:
+                if cfg is not None:
+                    cleanup_owned_temps(output_dir, train_cases if "train_cases" in locals() else [],
+                                        "failed stage cleanup of owned incomplete writes",
+                                        cfg["local_dice"])
+            except Exception:
+                logger.exception("Could not clean owned temporary files after failure")
+        if cfg is not None:
+            _write_failure(output_dir, cfg, exc, 1)
         logger.exception("Local Dice run failed; prior valid checkpoints were retained")
+        try:
+            progress({"phase": "failed", "error": f"{type(exc).__name__}: {exc}"})
+        except Exception:
+            pass
         raise
 
 

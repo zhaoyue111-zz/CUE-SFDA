@@ -108,12 +108,120 @@ def done_marker_valid(module, variant: str, output: Path, cfg: dict, source_hash
     return True, "completed marker and both checkpoint hashes verified"
 
 
+def _phase_timeout(phase: str) -> float:
+    key = {
+        "preflight": "CUE_SFDA_PREFLIGHT_STALL_TIMEOUT",
+        "validation": "CUE_SFDA_VALIDATION_STALL_TIMEOUT",
+        "training": "CUE_SFDA_TRAINING_STALL_TIMEOUT",
+    }.get(phase, "CUE_SFDA_PROCESS_STALL_TIMEOUT")
+    defaults = {
+        "CUE_SFDA_PREFLIGHT_STALL_TIMEOUT": 1800,
+        "CUE_SFDA_VALIDATION_STALL_TIMEOUT": 7200,
+        "CUE_SFDA_TRAINING_STALL_TIMEOUT": 7200,
+        "CUE_SFDA_PROCESS_STALL_TIMEOUT": 7200,
+    }
+    return float(os.environ.get(key, defaults[key]))
+
+
+def acquire_lock_with_timeout(lock_handle, timeout: float, label: str) -> None:
+    deadline = time.monotonic() + float(timeout)
+    while True:
+        try:
+            fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            if time.monotonic() >= deadline:
+                raise TimeoutError(f"Timed out waiting for {label} lock after {timeout:.0f}s")
+            print(f"waiting for {label} lock", flush=True)
+            time.sleep(min(5.0, max(0.1, deadline - time.monotonic())))
+
+
+def monitor_process(proc, progress_path: Path, process_log, poll_seconds: float,
+                    grace_seconds: float):
+    """Poll exit and phase-specific progress; return bounded stall failures."""
+    last_progress_at = time.monotonic()
+    last_signature = None
+    last_printed = 0.0
+    stall_reason = None
+    while True:
+        return_code = proc.poll()
+        if return_code is not None:
+            return return_code, stall_reason
+        record = None
+        try:
+            record = json.loads(progress_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+        now = time.monotonic()
+        phase = str(record.get("phase", "preflight")) if record else "preflight"
+        if record:
+            signature = (record.get("phase"), record.get("step"), record.get("case_id"),
+                         record.get("patch_index"), record.get("validation_case_index"),
+                         record.get("detail"))
+            if signature != last_signature:
+                last_progress_at = now
+                last_signature = signature
+            if now - last_printed >= max(10.0, poll_seconds):
+                detail = (f"step={record.get('step')} patch={record.get('patch_index')} "
+                          f"case={record.get('case_id') or record.get('validation_case') or '-'} "
+                          f"updates={record.get('last_successful_update', 0)}")
+                print(f"PID {proc.pid} {phase}: {detail}", flush=True)
+                last_printed = now
+        timeout = _phase_timeout(phase)
+        idle = now - last_progress_at
+        if idle >= timeout:
+            stall_reason = (f"no progress for {idle:.0f}s during {phase}; "
+                            f"last record={record}")
+            line = f"STALL: {stall_reason}; sending SIGINT for safe checkpoint save\n"
+            process_log.write(line)
+            process_log.flush()
+            print(line.strip(), file=sys.stderr, flush=True)
+            if proc.poll() is None:
+                proc.send_signal(signal.SIGINT)
+            deadline = time.monotonic() + grace_seconds
+            while proc.poll() is None and time.monotonic() < deadline:
+                time.sleep(min(poll_seconds, max(0.1, deadline - time.monotonic())))
+            if proc.poll() is None:
+                process_log.write("STALL: safe exit grace expired; sending terminate\n")
+                process_log.flush()
+                proc.terminate()
+                try:
+                    proc.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    process_log.write("STALL: terminate grace expired; sending kill\n")
+                    process_log.flush()
+                    proc.kill()
+                    proc.wait(timeout=30)
+            return proc.returncode, stall_reason
+        if INTERRUPT_REQUESTED and proc.poll() is None:
+            deadline = time.monotonic() + grace_seconds
+            while proc.poll() is None and time.monotonic() < deadline:
+                time.sleep(min(poll_seconds, max(0.1, deadline - time.monotonic())))
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=30)
+            return proc.returncode, stall_reason
+        time.sleep(poll_seconds)
+
+
 def main(argv=None):
     global CURRENT_PROCESS, INTERRUPT_REQUESTED, GPU_LOCK_HANDLE
     parser = argparse.ArgumentParser()
     parser.add_argument("--physical-gpu", required=True)
     parser.add_argument("--groups", nargs="*", default=None)
+    parser.add_argument("--progress-poll-seconds", type=float,
+                        default=float(os.environ.get("CUE_SFDA_PROGRESS_POLL_SECONDS", "30")))
+    parser.add_argument("--safe-stop-grace-seconds", type=float,
+                        default=float(os.environ.get("CUE_SFDA_SAFE_STOP_GRACE_SECONDS", "900")))
     args = parser.parse_args(argv)
+    if args.progress_poll_seconds <= 0 or args.safe_stop_grace_seconds <= 0:
+        parser.error("progress poll and safe stop grace must be positive")
+    if any(_phase_timeout(phase) <= 0 for phase in ("preflight", "training", "validation", "model_load")):
+        parser.error("phase-specific stall timeouts must be positive")
     signal.signal(signal.SIGINT, _handle_signal)
     signal.signal(signal.SIGTERM, _handle_signal)
     if not Path(sys.executable).is_file():
@@ -161,7 +269,7 @@ def main(argv=None):
         # rebuilt here; missing/incompatible assets stop before any model starts.
         lock_path = ANALYSIS_ROOT / ".shared_assets.lock"
         with lock_path.open("a+") as lock:
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            acquire_lock_with_timeout(lock, _phase_timeout("preflight"), "shared-assets")
             import torch
             cfg0 = entry._read_yaml(ROOT / "configs/local_dice_night/base.yaml")
             from cue_sfda.data import load_split
@@ -169,7 +277,32 @@ def main(argv=None):
             shared_dir = Path(cfg0["local_dice"]["shared_cache"])
             cfg = entry.make_config(groups[0], OUTPUT_ROOT / groups[0], args.physical_gpu,
                                     train_cases, shared_dir)
-            _, validation_cases, source_hash = entry.preflight(cfg, check_cuda=True)
+            preflight_path = ANALYSIS_ROOT / f"preflight_gpu{args.physical_gpu}.json"
+            last_preflight_print = [0.0]
+            previous_alarm_handler = signal.getsignal(signal.SIGALRM)
+            def preflight_timeout_handler(signum, frame):
+                raise TimeoutError(
+                    f"Shared-cache preflight made no progress for {_phase_timeout('preflight'):.0f}s"
+                )
+            signal.signal(signal.SIGALRM, preflight_timeout_handler)
+            signal.setitimer(signal.ITIMER_REAL, _phase_timeout("preflight"))
+            def preflight_progress(record):
+                signal.setitimer(signal.ITIMER_REAL, _phase_timeout("preflight"))
+                item = {"pid": os.getpid(), "updated_at": time.time(), **record}
+                atomic_json(preflight_path, item)
+                now = time.monotonic()
+                if now - last_preflight_print[0] >= 10:
+                    print(f"preflight: {record.get('completed_cases', 0)}/"
+                          f"{record.get('total_cases', 101)} cases; {record.get('case_id', record.get('detail', 'checking'))}",
+                          flush=True)
+                    last_preflight_print[0] = now
+            try:
+                _, validation_cases, source_hash = entry.preflight(
+                    cfg, check_cuda=True, progress_callback=preflight_progress
+                )
+            finally:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+                signal.signal(signal.SIGALRM, previous_alarm_handler)
             if torch.cuda.get_device_name(0) == "":
                 raise RuntimeError("Visible cuda:0 has no device name")
             manifests = [Path(cfg["local_dice"][key]) for key in
@@ -240,7 +373,8 @@ def main(argv=None):
                            "--physical-gpu", args.physical_gpu]
                 state["groups"][variant] = {"status": "running", "command": command,
                                             "log": str(process_log), "started_at": time.time(),
-                                            "resume": (output / "checkpoints/latest.ckpt").is_file()}
+                                            "resume": (output / "checkpoints/latest.ckpt").is_file(),
+                                            "progress_file": str(output / "progress.json")}
                 atomic_json(state_path, state)
                 with process_log.open("a", encoding="utf-8") as log:
                     log.write(f"\n[{time.strftime('%Y-%m-%d %H:%M:%S')}] {command!r}\n")
@@ -249,17 +383,25 @@ def main(argv=None):
                                             stdout=log, stderr=subprocess.STDOUT)
                     CURRENT_PROCESS = proc
                     try:
-                        code = proc.wait()
+                        state["groups"][variant]["pid"] = proc.pid
+                        atomic_json(state_path, state)
+                        code, stall_reason = monitor_process(
+                            proc, output / "progress.json", log,
+                            args.progress_poll_seconds, args.safe_stop_grace_seconds,
+                        )
                     except KeyboardInterrupt:
                         INTERRUPT_REQUESTED = True
                         if proc.poll() is None:
                             proc.send_signal(signal.SIGINT)
-                        code = proc.wait()
+                        code, stall_reason = monitor_process(
+                            proc, output / "progress.json", log,
+                            args.progress_poll_seconds, args.safe_stop_grace_seconds,
+                        )
                     finally:
                         CURRENT_PROCESS = None
                 if INTERRUPT_REQUESTED and code == 0:
                     code = 130
-                if code == 130:
+                if code == 130 and stall_reason is None:
                     state["groups"][variant].update(status="interrupted", return_code=code,
                                                     finished_at=time.time())
                     interrupted = True
@@ -268,7 +410,8 @@ def main(argv=None):
                 if code != 0:
                     state["groups"][variant].update(status="failed", return_code=code,
                                                     finished_at=time.time(),
-                                                    failure_report=str(output / "failure_report.json"))
+                                                    failure_report=str(output / "failure_report.json"),
+                                                    stall_reason=stall_reason)
                     failures.append(variant)
                     print(f"{variant}: failed with exit code {code}; continuing", file=sys.stderr, flush=True)
                 else:

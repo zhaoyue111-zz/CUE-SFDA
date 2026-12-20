@@ -26,8 +26,13 @@ def validate_config(config: dict[str, Any]) -> None:
     missing = required.difference(config)
     if missing:
         raise KeyError(f"Missing configuration sections: {sorted(missing)}")
-    if int(config["method"]["iterations"]) <= 0:
-        raise ValueError("method.iterations must be positive")
+    # Local Dice night schedules have one source of truth under local_dice.
+    # Older/general configurations continue to use method.iterations.
+    iterations = config.get("local_dice", {}).get(
+        "max_steps", config["method"].get("iterations", 0)
+    )
+    if int(iterations) <= 0:
+        raise ValueError("method.iterations or local_dice.max_steps must be positive")
     gpu_id = config["experiment"].get("gpu_id")
     if gpu_id is not None and int(gpu_id) < 0:
         raise ValueError("experiment.gpu_id must be non-negative")
