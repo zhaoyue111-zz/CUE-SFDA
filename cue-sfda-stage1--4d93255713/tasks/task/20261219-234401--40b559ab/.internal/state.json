@@ -1,0 +1,245 @@
+{
+  "phase": "paused",
+  "session": "01a28ef9-89dc-76d3-a5c2-9ba8ba6b02f3",
+  "round": 1,
+  "repairs": 0,
+  "searches": 2,
+  "retries": 0,
+  "session_started_round": 0,
+  "sessions": [],
+  "folders": [],
+  "history": [
+    [
+      {
+        "dir": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/.internal/round-001-a7htympu/job-0",
+        "job": {
+          "params": {
+            "task": "local_dice_night_explore",
+            "variant": "P0_cross_prompt_uniform",
+            "training_budget": 60,
+            "cache_binding_manifest": {
+              "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/cache_binding_manifest.json",
+              "sha256": "746123ad082e8504183e2d811cdd1990e3e822dbb6c3baef6339d4caf7589e73"
+            }
+          },
+          "gpu": "0",
+          "experiment_id": "local_dice_mechanisms_P0_cross_prompt_uniform_seed42",
+          "attempt": 1,
+          "spec": {
+            "method": "local_dice_mechanisms",
+            "variant": "P0_cross_prompt_uniform",
+            "seed": 42,
+            "hypothesis_id": "H_prompt_leave_one_out_uniform",
+            "params": {
+              "task": "local_dice_night_explore",
+              "variant": "P0_cross_prompt_uniform",
+              "training_budget": 60,
+              "cache_binding_manifest": {
+                "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/cache_binding_manifest.json",
+                "sha256": "746123ad082e8504183e2d811cdd1990e3e822dbb6c3baef6339d4caf7589e73"
+              }
+            },
+            "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+            "initialization_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+            "cache_dependencies": [],
+            "supplemental": null,
+            "analyzer": null,
+            "domain_analyzer": null,
+            "display_name": "P0 跨提示均匀 teacher"
+          },
+          "code_revision": "e85f478c7eb8388cc80dec5eff5dfaeed860a8ce921d9420fe349ff84aa42250",
+          "output_directory": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/experiments/p0-teacher--69cdad5208593b4c/attempt-001",
+          "artifact_directory": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/reports/experiments/p0-teacher--69cdad5208593b4c/attempt-001"
+        },
+        "codes": {
+          "train": 1
+        },
+        "error": "code_bug",
+        "research_review": {
+          "missing": [
+            "actual_config",
+            "curve",
+            "validation",
+            "checkpoints",
+            "sample_metrics",
+            "actual_budget",
+            "diagnostics"
+          ],
+          "facts": [],
+          "unresolved": [
+            "configuration mismatch: method",
+            "configuration mismatch: seed",
+            "configuration mismatch: dataset_split_hash",
+            "configuration mismatch: initialization_hash",
+            "configuration mismatch: training_budget",
+            "full training curve missing",
+            "effective optimizer steps below planned budget",
+            "formal training stage did not complete successfully",
+            "no real optimizer update was evidenced",
+            "independent evaluation evidence is missing"
+          ],
+          "post_initialization_peak": null,
+          "evidence": "analysis.json",
+          "causal_claims": [],
+          "hypothesis_status": "unverified",
+          "data": {},
+          "execution_evidence": {
+            "formal_training_completed": false,
+            "optimizer_updates": 0,
+            "optimizer_update_evidenced": false,
+            "independent_evaluation_completed": false,
+            "stage_codes": {
+              "train": 1
+            },
+            "stages": [
+              "train",
+              "evaluate"
+            ],
+            "validation_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/experiments/p0-teacher--69cdad5208593b4c/attempt-001/validation.json",
+            "validation": null,
+            "evidence_file": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/experiments/p0-teacher--69cdad5208593b4c/attempt-001/execution_evidence.json"
+          },
+          "summary": {
+            "metric": "Dice",
+            "direction": "max",
+            "evidence": [],
+            "curve_complete": false
+          }
+        }
+      },
+      {
+        "dir": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/.internal/round-001-a7htympu/job-1",
+        "job": {
+          "params": {
+            "task": "local_dice_night_explore",
+            "variant": "I1_interval",
+            "training_budget": 60,
+            "cache_binding_manifest": {
+              "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/cache_binding_manifest.json",
+              "sha256": "746123ad082e8504183e2d811cdd1990e3e822dbb6c3baef6339d4caf7589e73"
+            }
+          },
+          "gpu": "1",
+          "experiment_id": "local_dice_mechanisms_I1_interval_seed42",
+          "attempt": 1,
+          "spec": {
+            "method": "local_dice_mechanisms",
+            "variant": "I1_interval",
+            "seed": 42,
+            "hypothesis_id": "H_candidate_interval_directional_abstention",
+            "params": {
+              "task": "local_dice_night_explore",
+              "variant": "I1_interval",
+              "training_budget": 60,
+              "cache_binding_manifest": {
+                "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/cache_binding_manifest.json",
+                "sha256": "746123ad082e8504183e2d811cdd1990e3e822dbb6c3baef6339d4caf7589e73"
+              }
+            },
+            "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+            "initialization_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+            "cache_dependencies": [],
+            "supplemental": null,
+            "analyzer": null,
+            "domain_analyzer": null,
+            "display_name": "I1 候选区间与方向性弃权"
+          },
+          "code_revision": "e85f478c7eb8388cc80dec5eff5dfaeed860a8ce921d9420fe349ff84aa42250",
+          "output_directory": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/experiments/i1--9007beace893ee45/attempt-001",
+          "artifact_directory": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/reports/experiments/i1--9007beace893ee45/attempt-001"
+        },
+        "codes": {
+          "train": 1
+        },
+        "error": "code_bug",
+        "research_review": {
+          "missing": [
+            "actual_config",
+            "curve",
+            "validation",
+            "checkpoints",
+            "sample_metrics",
+            "actual_budget",
+            "diagnostics"
+          ],
+          "facts": [],
+          "unresolved": [
+            "configuration mismatch: method",
+            "configuration mismatch: seed",
+            "configuration mismatch: dataset_split_hash",
+            "configuration mismatch: initialization_hash",
+            "configuration mismatch: training_budget",
+            "full training curve missing",
+            "effective optimizer steps below planned budget",
+            "formal training stage did not complete successfully",
+            "no real optimizer update was evidenced",
+            "independent evaluation evidence is missing"
+          ],
+          "post_initialization_peak": null,
+          "evidence": "analysis.json",
+          "causal_claims": [],
+          "hypothesis_status": "unverified",
+          "data": {},
+          "execution_evidence": {
+            "formal_training_completed": false,
+            "optimizer_updates": 0,
+            "optimizer_update_evidenced": false,
+            "independent_evaluation_completed": false,
+            "stage_codes": {
+              "train": 1
+            },
+            "stages": [
+              "train",
+              "evaluate"
+            ],
+            "validation_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/experiments/i1--9007beace893ee45/attempt-001/validation.json",
+            "validation": null,
+            "evidence_file": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/experiments/i1--9007beace893ee45/attempt-001/execution_evidence.json"
+          },
+          "summary": {
+            "metric": "Dice",
+            "direction": "max",
+            "evidence": [],
+            "curve_complete": false
+          }
+        }
+      }
+    ]
+  ],
+  "notes": [
+    "已核对指定历史记录、训练入口、监督构造和协议。W-best 为 step 240，Validation44 Dice 0.341754，SHA256 为 5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9；对应 Train101 像素缓存与共享监督清单 SHA256 分别为 be62712f11a9a13d2e00fc4848c605f2ee38c8ae3b481a8177beafca767e9dbe 和 4c70cbd7ca76598d05e71a7b0fcad76eb50776b9dacd01687e2cf24cddb25b53，缓存核验记录为 passed。正确-GT B0 已有共同节点结果：best 在 step 30、Dice 0.344393；latest 在 step 180、Dice 0.210704，可作为历史对照复用并注明早停设置。未观察到其他训练进程。当前 LocalDice 入口没有本次 I1/P0/P1/O0/O1/C0/C1 的可调度实现；仓库中的相关组件不等同于指定协议。当前回合校验反馈明确要求重试时不派发实验，因此 jobs 留空；这也意味着 completion_missing 仍未完成。没有运行训练、评估、GPU 查询或数学测试。conda_env=voxtell 下对 10 个指定入口/模块完成语法解析及 LocalDice、EMA、区间损失跨文件导入，检查通过。工作树原有调度文件修改及历史产物删除保持未动。",
+    "按最新校验反馈调整了依赖声明：job 顶层 `cache_dependencies` 留空，缓存来源由 params 中的 `cache_binding_manifest` 唯一指定，训练入口从该清单读取并校验三项依赖。这样不再提交被调度器判定为“不在 pinned binding manifest 中”的重复依赖对象。清单 SHA256 为 `746123ad082e8504183e2d811cdd1990e3e822dbb6c3baef6339d4caf7589e73`；其中生产配置哈希与 provenance 的 Stage W 哈希一致。checkpoint 通过 `initialization_hash` 单独绑定。当前路线配置哈希使用规范化 params 计算。\n\n尝试将新清单加入 Git 索引以确保冻结快照包含它，但 `.git/worktrees/.../index.lock` 位于只读区域，升级执行请求未获批准；清单文件仍在工作区，params 使用其绝对路径和文件哈希。B0 复用已有正确-GT结果：stage step 180、176 次有效更新、best step 30、Validation44 Dice 0.344393。提交 P0 与 I1 的 stage 60 任务；P1、O0/O1、C0/C1 尚未端到端接入，后续继续处理，不报作完成。\n\n在 conda_env=voxtell 完成语法检查、跨文件导入、缓存绑定和 params digest 核验、8 项短 CPU 测试及 diff 检查。未运行训练或评估，也未查询 GPU。"
+  ],
+  "codex_capabilities": {
+    "version": "codex-cli 0.177.3",
+    "exec_help": "Run Codex non-interactively\n\nUsage: codex exec [OPTIONS] [PROMPT]\n       codex exec [OPTIONS] <COMMAND> [ARGS]\n\nCommands:\n  resume  Resume a previous session by id or pick the most recent with --last\n  fork    Fork a previous session by id into a new session\n  review  Run a code review against the current repository\n  help    Print this message or the help of the given subcommand(s)\n\nArguments:\n  [PROMPT]\n          Initial instructions for the agent. If not provided as an argument (or if `-` is used),\n          instructions are read from stdin. If stdin is piped and a prompt is also provided, stdin\n          is appended as a `<stdin>` block\n\nOptions:\n  -c, --config <key=value>\n          Deprecated. Override a legacy configuration key.\n          \n          Prefer a dedicated flag or set the key in `config.toml`. Use dotted paths for nested keys.\n          Values are parsed as TOML or, if parsing fails, as literal strings.\n\n      --enable <FEATURE>\n          Enable a feature (repeatable)\n\n      --disable <FEATURE>\n          Disable a feature (repeatable)\n\n      --cloud\n          Open the session on Codex Cloud\n\n      --env <ENV_ID>\n          Use this saved Cloud environment when starting a thread with --cloud\n\n      --remote <ADDR>\n          Connect to an existing app server. Explicit --model and -c model_reasoning_effort\n          overrides update the remote thread for this turn and subsequent turns; omitted settings\n          are inherited from the server\n\n      --remote-auth-token-env <ENV_VAR>\n          Environment variable containing the remote WebSocket bearer token\n\n      --strict-config\n          Error out when config.toml contains fields that are not recognized by this version of\n          Codex\n\n  -i, --image <FILE>...\n          Optional image(s) to attach to the initial prompt\n\n  -m, --model <MODEL>\n          Model the agent should use\n\n      --oss\n          Use open-source provider\n\n      --local-provider <OSS_PROVIDER>\n          Specify which local provider to use (lmstudio or ollama). If not specified with --oss,\n          will use config default or show selection\n\n  -p, --profile <CONFIG_PROFILE_V2>\n          Layer $CODEX_HOME/<name>.config.toml on top of the base user config\n\n  -s, --sandbox <SANDBOX_MODE>\n          Select the sandbox policy to use when executing model-generated shell commands\n          \n          [possible values: read-only, workspace-write, danger-full-access]\n\n      --approve-for-me\n          Route approval requests through automatic review using the workspace-write sandbox\n\n      --dangerously-bypass-approvals-and-sandbox\n          Skip all confirmation prompts and execute commands without sandboxing. EXTREMELY\n          DANGEROUS. Intended solely for running in environments that are externally sandboxed\n\n      --dangerously-bypass-hook-trust\n          Run enabled hooks without requiring persisted hook trust for this invocation. DANGEROUS.\n          Intended only for automation that already vets hook sources\n\n  -C, --cd <DIR>\n          Tell the agent to use the specified directory as its working root\n\n      --worktree\n          Run the session in a new managed Git worktree\n\n      --add-dir <DIR>\n          Additional directories that should be writable alongside the primary workspace\n\n      --thread-source <SOURCE>\n          Source classification for newly created or forked threads\n\n      --cyber-access-program <PROGRAM>\n          Request an experimental Cyber access program for this turn (OpenAI provider only). Omit to\n          use server defaults. Not supported with review; fork requires a prompt\n          \n          [possible values: standard, daybreak_blue, daybreak_red]\n\n      --skip-git-repo-check\n          Allow running Codex outside a Git repository\n\n      --trust\n          Save trust for this project and future chats, including MCP commands outside the sandbox.\n          Persists even with --ephemeral. Does not override an explicitly untrusted project\n\n      --ephemeral\n          Run without persisting session files to disk\n\n      --ignore-user-config\n          Do not load `$CODEX_HOME/config.toml`; auth still uses `CODEX_HOME`\n\n      --ignore-rules\n          Do not load user or project execpolicy `.rules` files\n\n      --output-schema <FILE>\n          Path to a JSON Schema file describing the model's final response shape. Not supported with\n          review\n\n      --color <COLOR>\n          Specifies color settings for use in the output\n          \n          [default: auto]\n          [possible values: always, never, auto]\n\n      --json\n          Print events to stdout as JSONL\n\n  -o, --output-last-message <FILE>\n          Specifies file where the last message from the agent should be written\n\n  -h, --help\n          Print help (see a summary with '-h')\n\n  -V, --version\n          Print version\n",
+    "resume_help": "Resume a previous session by id or pick the most recent with --last\n\nUsage: codex exec resume [OPTIONS] [SESSION_ID] [PROMPT]\n\nArguments:\n  [SESSION_ID]\n          Conversation/session id (UUID) or thread name. UUIDs take precedence if it parses. If\n          omitted, use --last to pick the most recent recorded session\n\n  [PROMPT]\n          Prompt to send after resuming the session. If `-` is used, read from stdin\n\nOptions:\n  -c, --config <key=value>\n          Deprecated. Override a legacy configuration key.\n          \n          Prefer a dedicated flag or set the key in `config.toml`. Use dotted paths for nested keys.\n          Values are parsed as TOML or, if parsing fails, as literal strings.\n\n      --last\n          Resume the most recent recorded session (newest) without specifying an id\n\n      --all\n          Show all sessions (disables cwd filtering)\n\n      --enable <FEATURE>\n          Enable a feature (repeatable)\n\n      --disable <FEATURE>\n          Disable a feature (repeatable)\n\n  -i, --image <FILE>\n          Optional image(s) to attach to the prompt sent after resuming\n\n      --cloud\n          Open the session on Codex Cloud\n\n      --env <ENV_ID>\n          Use this saved Cloud environment when starting a thread with --cloud\n\n      --remote <ADDR>\n          Connect to an existing app server. Explicit --model and -c model_reasoning_effort\n          overrides update the remote thread for this turn and subsequent turns; omitted settings\n          are inherited from the server\n\n      --remote-auth-token-env <ENV_VAR>\n          Environment variable containing the remote WebSocket bearer token\n\n      --strict-config\n          Error out when config.toml contains fields that are not recognized by this version of\n          Codex\n\n  -m, --model <MODEL>\n          Model the agent should use\n\n      --dangerously-bypass-approvals-and-sandbox\n          Skip all confirmation prompts and execute commands without sandboxing. EXTREMELY\n          DANGEROUS. Intended solely for running in environments that are externally sandboxed\n\n      --dangerously-bypass-hook-trust\n          Run enabled hooks without requiring persisted hook trust for this invocation. DANGEROUS.\n          Intended only for automation that already vets hook sources\n\n      --worktree\n          Run the session in a new managed Git worktree\n\n      --thread-source <SOURCE>\n          Source classification for newly created or forked threads\n\n      --cyber-access-program <PROGRAM>\n          Request an experimental Cyber access program for this turn (OpenAI provider only). Omit to\n          use server defaults. Not supported with review; fork requires a prompt\n          \n          [possible values: standard, daybreak_blue, daybreak_red]\n\n      --skip-git-repo-check\n          Allow running Codex outside a Git repository\n\n      --trust\n          Save trust for this project and future chats, including MCP commands outside the sandbox.\n          Persists even with --ephemeral. Does not override an explicitly untrusted project\n\n      --ephemeral\n          Run without persisting session files to disk\n\n      --ignore-user-config\n          Do not load `$CODEX_HOME/config.toml`; auth still uses `CODEX_HOME`\n\n      --ignore-rules\n          Do not load user or project execpolicy `.rules` files\n\n      --output-schema <FILE>\n          Path to a JSON Schema file describing the model's final response shape. Not supported with\n          review\n\n      --json\n          Print events to stdout as JSONL\n\n  -o, --output-last-message <FILE>\n          Specifies file where the last message from the agent should be written\n\n  -h, --help\n          Print help (see a summary with '-h')\n",
+    "probed_at": "2026-12-20T09:04:41+00:00"
+  },
+  "context_chars": 14428,
+  "response_repairs": 3,
+  "completion_missing": [
+    "ablation",
+    "evaluation",
+    "export",
+    "export:ablation",
+    "export:failure_analysis",
+    "export:final_report",
+    "export:hypothesis_testing",
+    "failure_analysis",
+    "final_report",
+    "hypothesis_testing",
+    "matrix",
+    "training_execution"
+  ],
+  "completion_followups": 1,
+  "protocol_feedback": [
+    {
+      "path": "research_updates.hypotheses.json",
+      "error": "invalid legacy JSON string: Expecting ',' delimiter: line 1 column 463 (char 462)",
+      "allowed": "provide a JSON object"
+    }
+  ],
+  "reason": "invalid_response_exhausted",
+  "pause_detail": "结构化回复经过 2 次纠错仍不合规。请查看 /home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/.internal/failures.jsonl，修正研究会话或任务规格后执行 codex-agent resume。"
+}

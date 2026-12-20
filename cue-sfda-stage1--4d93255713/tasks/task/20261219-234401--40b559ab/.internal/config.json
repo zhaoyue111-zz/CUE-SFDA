@@ -1,0 +1,103 @@
+{
+  "project": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1",
+  "task_type": "research",
+  "experiment_matrix": [],
+  "codex": "codex",
+  "conda": "conda",
+  "conda_env": "voxtell",
+  "gpus": [
+    "0",
+    "1"
+  ],
+  "metric": "Dice",
+  "mode": "max",
+  "target": 0.9,
+  "patience": 8,
+  "max_rounds": 30,
+  "max_repairs": 5,
+  "max_searches": 60,
+  "max_retries": 3,
+  "model_seconds": 3600,
+  "session_rollover_rounds": 3,
+  "session_rollover_policy": "rounds_or_context_budget",
+  "session_rollover_context_chars": 24000,
+  "context_budget_chars": 24000,
+  "protocol_repair_limit": 2,
+  "supervisor_restart_budget": 2,
+  "maintenance_repair_budget": 1,
+  "maintenance_max_minutes": 30,
+  "maintenance_quota_wait_seconds": 1800,
+  "quota_seconds": 18000,
+  "quota_grace_seconds": 300,
+  "quota_retry_seconds": 600,
+  "quota_max_delay_seconds": 1800,
+  "exclude": [
+    "data",
+    "datasets",
+    "checkpoints",
+    "outputs",
+    "wandb",
+    ".env",
+    "*.pt",
+    "*.ckpt"
+  ],
+  "stages": [
+    "train",
+    "evaluate"
+  ],
+  "require_checkpoint": false,
+  "max_code_file_bytes": 2097152,
+  "min_free_gib": 2,
+  "proxy": {
+    "enabled": true,
+    "url": "http://127.0.0.1:7890",
+    "start": [
+      "/usr/bin/python3",
+      "-I",
+      "/home/ubuntu/zy/codex-agent/flclash_control.py",
+      "start"
+    ],
+    "stop": [
+      "/usr/bin/python3",
+      "-I",
+      "/home/ubuntu/zy/codex-agent/flclash_control.py",
+      "quit"
+    ],
+    "status": [
+      "/usr/bin/python3",
+      "-I",
+      "/home/ubuntu/zy/codex-agent/flclash_control.py",
+      "status"
+    ],
+    "exclusive_shutdown": true,
+    "startup_timeout": 35,
+    "probe_url": "https://chatgpt.com/",
+    "probe_timeout": 8,
+    "attempts": 3,
+    "backoff": 2,
+    "retry_seconds": 60,
+    "retry_cap": 3600
+  },
+  "offline": {
+    "weights": [],
+    "datasets": [],
+    "modules": []
+  },
+  "model": "gpt-6-luna",
+  "fallback_model": "gpt-6-luna",
+  "fallback_after_repairs": 1,
+  "reasoning_effort": "xhigh",
+  "snapshot_exclude": [
+    "*.npz",
+    "*.gz",
+    "*.csv",
+    "*.png",
+    "*.svg"
+  ],
+  "project_options_sha256": "50ebeb2e1467a74b4efe1020e1c7805b1f7a5753149252c493dba66905915dca",
+  "auto_reload": true,
+  "project_cwd": false,
+  "project_slug": "cue-sfda-stage1",
+  "task_slug": "task",
+  "snapshot_store": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/code-versions"
+}

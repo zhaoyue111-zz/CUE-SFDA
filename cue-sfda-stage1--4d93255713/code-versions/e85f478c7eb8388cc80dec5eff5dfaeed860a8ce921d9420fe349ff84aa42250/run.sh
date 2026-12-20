@@ -1,0 +1,2 @@
+bash scripts/run_gpu0_full.sh c2_v2_20261218
+bash scripts/run_gpu1_full.sh c2_v2_20261218

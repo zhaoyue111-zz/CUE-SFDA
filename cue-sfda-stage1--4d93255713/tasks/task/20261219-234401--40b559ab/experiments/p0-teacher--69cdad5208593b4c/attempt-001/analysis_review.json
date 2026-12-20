@@ -1,0 +1,51 @@
+{
+  "missing": [
+    "actual_config",
+    "curve",
+    "validation",
+    "checkpoints",
+    "sample_metrics",
+    "actual_budget",
+    "diagnostics"
+  ],
+  "facts": [],
+  "unresolved": [
+    "configuration mismatch: method",
+    "configuration mismatch: seed",
+    "configuration mismatch: dataset_split_hash",
+    "configuration mismatch: initialization_hash",
+    "configuration mismatch: training_budget",
+    "full training curve missing",
+    "effective optimizer steps below planned budget",
+    "formal training stage did not complete successfully",
+    "no real optimizer update was evidenced",
+    "independent evaluation evidence is missing"
+  ],
+  "post_initialization_peak": null,
+  "evidence": "analysis.json",
+  "causal_claims": [],
+  "hypothesis_status": "unverified",
+  "data": {},
+  "execution_evidence": {
+    "formal_training_completed": false,
+    "optimizer_updates": 0,
+    "optimizer_update_evidenced": false,
+    "independent_evaluation_completed": false,
+    "stage_codes": {
+      "train": 1
+    },
+    "stages": [
+      "train",
+      "evaluate"
+    ],
+    "validation_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/experiments/p0-teacher--69cdad5208593b4c/attempt-001/validation.json",
+    "validation": null,
+    "evidence_file": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/experiments/p0-teacher--69cdad5208593b4c/attempt-001/execution_evidence.json"
+  },
+  "summary": {
+    "metric": "Dice",
+    "direction": "max",
+    "evidence": [],
+    "curve_complete": false
+  }
+}

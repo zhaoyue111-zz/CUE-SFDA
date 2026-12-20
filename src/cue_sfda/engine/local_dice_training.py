@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from pathlib import Path
 
@@ -16,6 +17,9 @@ from cue_sfda.engine.p3a_stage2 import (
     _four_prompt_probability_and_logs,
 )
 from cue_sfda.engine.p3a_refreshed_supervision import compute_refreshed_patch_losses
+from cue_sfda.engine.local_dice_mechanisms import (
+    interval_candidate_loss, local_dice_directional_reliability,
+)
 from cue_sfda.method.losses import masked_soft_dice_loss
 from cue_sfda.high_selection.amp import scaler_will_skip_step
 
@@ -56,6 +60,11 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self.prompts = list(prompts)
         self.stage = stage
         self.variant = f"local-dice-{stage}"
+        self.night_variant = str(config.get("local_dice", {}).get("night_variant", "B0_control"))
+        self.quality_q_by_case = dict(config.get("local_dice", {}).get("quality_q_by_case", {}))
+        self.pixel_cache_dir = Path(config.get("local_dice", {}).get("pixel_cache_dir", "" )).resolve()
+        self.view_cache_dir = Path(config.get("local_dice", {}).get("view_cache_dir", "" )).resolve()
+        self.current_prompt_index = 0
         self.evidence_bank = evidence_bank
         self.cache_dir = Path(cache_dir).resolve()
         self.cache_case = None
@@ -71,18 +80,57 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             with np.load(path, allow_pickle=False) as z:
                 self.cache_arrays = {k: z[k].copy() for k in ("valid", "reliable", "reliable_fg", "reliable_bg", "fn", "fp", "prompt_views")}
                 self.cache_meta = json.loads(str(z["metadata"].item()))
+            if self.night_variant == "I1_interval":
+                view_path = self.view_cache_dir / f"{case.name.removesuffix('.nii.gz')}.npz"
+                with np.load(view_path, allow_pickle=False) as z:
+                    image_views = z["image_views"].astype(np.float32, copy=False)
+                    frozen_prompts = z["prompt_views"].astype(np.float32, copy=False)
+                    view_meta = json.loads(str(z["metadata"].item()))
+                with view_path.open("rb") as stream:
+                    view_sha = hashlib.file_digest(stream, "sha256").hexdigest()
+                if (view_meta.get("model_checkpoint_sha256") != self.cache_meta.get("checkpoint_sha256") or
+                        view_meta.get("case_id") != case.name or frozen_prompts.shape[0] != 4 or
+                        image_views.shape[0] != 10 or
+                        tuple(view_meta.get("padded_shape", ())) != tuple(self.cache_arrays["valid"].shape) or
+                        tuple(view_meta.get("roi_shape", ())) != tuple(image_views.shape[-3:]) or
+                        view_sha != self.cache_meta.get("probability_sha256")):
+                    raise ValueError(f"Frozen-view binding mismatch for {case.name}")
+                roi = tuple(slice(int(a), int(b)) for a, b in view_meta["roi_slicer"])
+                rel_fg, rel_bg = local_dice_directional_reliability(image_views, frozen_prompts)
+                padded_fg = np.zeros_like(self.cache_arrays["valid"], dtype=np.float32)
+                padded_bg = np.zeros_like(self.cache_arrays["valid"], dtype=np.float32)
+                padded_fg[roi], padded_bg[roi] = rel_fg, rel_bg
+                self.cache_arrays["reliability_foreground"] = padded_fg
+                self.cache_arrays["reliability_background"] = padded_bg
             self.cache_case = case.name
         return self.cache_arrays
+
+    def set_training_step(self, zero_based_step: int) -> None:
+        """Set P0's balanced prompt cycle without consuming the shared data RNG."""
+        self.current_prompt_index = int(zero_based_step) % len(self.prompt_embeddings)
 
     def _mask_patch(self, arrays, key, slicer):
         x = np.ascontiguousarray(arrays[key][tuple(slicer)])
         return torch.from_numpy(x.astype(bool, copy=False)).to(self.device)[None, None]
+
+    def _float_patch(self, arrays, key, slicer):
+        x = np.ascontiguousarray(arrays[key][tuple(slicer)])
+        return torch.from_numpy(x.astype(np.float32, copy=False)).to(self.device)[None, None]
 
     def _prompt_patch(self, arrays, slicer):
         x = np.ascontiguousarray(arrays["prompt_views"][(slice(None), *slicer)])
         return torch.from_numpy(x).to(self.device)[None]
 
     def _teacher_target(self, image):
+        if self.night_variant == "P0_cross_prompt_uniform":
+            values = []
+            with self.teacher.activate(), torch.no_grad(), self._autocast():
+                for index, embedding in enumerate(self.prompt_embeddings):
+                    if index == self.current_prompt_index:
+                        continue
+                    values.append(torch.sigmoid(self.model(image, embedding).float()))
+                    self.teacher_prompt_forwards += 1
+            return torch.stack(values, dim=0).mean(0).detach()
         values = []
         with self.teacher.activate(), torch.no_grad(), self._autocast():
             for embedding in self.prompt_embeddings:
@@ -91,6 +139,14 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         return torch.stack(values).mean(0).detach()
 
     def _student_mix(self, image, align):
+        if self.night_variant == "P0_cross_prompt_uniform":
+            self.student_prompt_forwards += 1
+            with self._autocast():
+                logits = align(checkpoint(
+                    self.model, image, self.prompt_embeddings[self.current_prompt_index],
+                    use_reentrant=False,
+                ).float())
+            return torch.sigmoid(logits), F.logsigmoid(logits), F.logsigmoid(-logits)
         self.student_prompt_forwards += len(self.prompt_embeddings)
         with self._autocast():
             return _four_prompt_probability_and_logs(self.model, image, self.prompt_embeddings, align)
@@ -198,7 +254,22 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     1.0, 1.0, mixture_log_p=log_p, mixture_log_1mp=log_1mp,
                     allow_low_without_high=True,
                 )
-                high_loss, low_loss = losses["loss_high"], losses["loss_low"]
+                high_loss = losses["loss_high"]
+                if self.night_variant == "I1_interval":
+                    q = float(self.quality_q_by_case.get(case.name, 0.0))
+                    reliability_foreground = self._float_patch(
+                        arrays, "reliability_foreground", slicer
+                    )
+                    reliability_background = self._float_patch(
+                        arrays, "reliability_background", slicer
+                    )
+                    low_loss = interval_candidate_loss(
+                        probability, self._prompt_patch(arrays, slicer),
+                        reliability_foreground, reliability_background,
+                        fn, fp, q,
+                    )
+                else:
+                    low_loss = losses["loss_low"]
             entropy_loss = self._entropy_loss(probability, arrays, slicer, reliable_fg, fn, fp) if self.stage == "E1" else probability.sum() * 0.0
             semantic_loss, control_loss = self._semantic_loss(image, arrays, slicer, case.name, student_view) \
                 if self.stage != "B1" else (probability.sum() * 0.0, probability.sum() * 0.0)

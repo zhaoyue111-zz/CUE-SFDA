@@ -280,6 +280,10 @@ def shared_main(directory, arm, cfg):
 
 
 def main():
+    from lab_local_dice_train import is_job as is_local_dice_job, run as run_local_dice
+    if is_local_dice_job():
+        run_local_dice('train')
+        return
     from lab_dwi_train import is_training_job, run_training
     if is_training_job():
         run_training('train')

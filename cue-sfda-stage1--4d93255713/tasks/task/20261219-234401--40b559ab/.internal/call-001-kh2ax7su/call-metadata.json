@@ -1,0 +1,36 @@
+{
+  "cli_version": "codex-cli 0.177.3",
+  "requested_model": "gpt-6-luna",
+  "reasoning_effort": "xhigh",
+  "cwd": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1",
+  "session": "01a28ef9-89dc-76d3-a5c2-9ba8ba6b02f3",
+  "arguments": [
+    "codex",
+    "exec",
+    "resume",
+    "01a28ef9-89dc-76d3-a5c2-9ba8ba6b02f3",
+    "--model",
+    "gpt-6-luna",
+    "-c",
+    "model_reasoning_effort=\"xhigh\"",
+    "--json",
+    "--skip-git-repo-check",
+    "--output-schema",
+    "/home/ubuntu/zy/codex-agent/schema.json",
+    "--output-last-message",
+    "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/.internal/call-001-kh2ax7su/answer.json",
+    "-"
+  ],
+  "actual_model": "unknown",
+  "usage": {
+    "input_tokens": 23258390,
+    "cached_input_tokens": 22330983,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 195692,
+    "reasoning_output_tokens": 123458
+  },
+  "termination": "completed",
+  "elapsed_seconds": 300.463,
+  "exit_code": 0,
+  "classification": "success"
+}

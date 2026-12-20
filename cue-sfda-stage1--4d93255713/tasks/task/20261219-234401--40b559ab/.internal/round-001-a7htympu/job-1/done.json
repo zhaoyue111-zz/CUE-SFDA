@@ -1,0 +1,97 @@
+{
+  "dir": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/.internal/round-001-a7htympu/job-1",
+  "job": {
+    "params": {
+      "task": "local_dice_night_explore",
+      "variant": "I1_interval",
+      "training_budget": 60,
+      "cache_binding_manifest": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/cache_binding_manifest.json",
+        "sha256": "746123ad082e8504183e2d811cdd1990e3e822dbb6c3baef6339d4caf7589e73"
+      }
+    },
+    "gpu": "1",
+    "experiment_id": "local_dice_mechanisms_I1_interval_seed42",
+    "attempt": 1,
+    "spec": {
+      "method": "local_dice_mechanisms",
+      "variant": "I1_interval",
+      "seed": 42,
+      "hypothesis_id": "H_candidate_interval_directional_abstention",
+      "params": {
+        "task": "local_dice_night_explore",
+        "variant": "I1_interval",
+        "training_budget": 60,
+        "cache_binding_manifest": {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/cache_binding_manifest.json",
+          "sha256": "746123ad082e8504183e2d811cdd1990e3e822dbb6c3baef6339d4caf7589e73"
+        }
+      },
+      "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+      "initialization_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+      "cache_dependencies": [],
+      "supplemental": null,
+      "analyzer": null,
+      "domain_analyzer": null,
+      "display_name": "I1 候选区间与方向性弃权"
+    },
+    "code_revision": "e85f478c7eb8388cc80dec5eff5dfaeed860a8ce921d9420fe349ff84aa42250",
+    "output_directory": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/experiments/i1--9007beace893ee45/attempt-001",
+    "artifact_directory": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/reports/experiments/i1--9007beace893ee45/attempt-001"
+  },
+  "codes": {
+    "train": 1
+  },
+  "error": "code_bug",
+  "research_review": {
+    "missing": [
+      "actual_config",
+      "curve",
+      "validation",
+      "checkpoints",
+      "sample_metrics",
+      "actual_budget",
+      "diagnostics"
+    ],
+    "facts": [],
+    "unresolved": [
+      "configuration mismatch: method",
+      "configuration mismatch: seed",
+      "configuration mismatch: dataset_split_hash",
+      "configuration mismatch: initialization_hash",
+      "configuration mismatch: training_budget",
+      "full training curve missing",
+      "effective optimizer steps below planned budget",
+      "formal training stage did not complete successfully",
+      "no real optimizer update was evidenced",
+      "independent evaluation evidence is missing"
+    ],
+    "post_initialization_peak": null,
+    "evidence": "analysis.json",
+    "causal_claims": [],
+    "hypothesis_status": "unverified",
+    "data": {},
+    "execution_evidence": {
+      "formal_training_completed": false,
+      "optimizer_updates": 0,
+      "optimizer_update_evidenced": false,
+      "independent_evaluation_completed": false,
+      "stage_codes": {
+        "train": 1
+      },
+      "stages": [
+        "train",
+        "evaluate"
+      ],
+      "validation_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/experiments/i1--9007beace893ee45/attempt-001/validation.json",
+      "validation": null,
+      "evidence_file": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/experiments/i1--9007beace893ee45/attempt-001/execution_evidence.json"
+    },
+    "summary": {
+      "metric": "Dice",
+      "direction": "max",
+      "evidence": [],
+      "curve_complete": false
+    }
+  }
+}

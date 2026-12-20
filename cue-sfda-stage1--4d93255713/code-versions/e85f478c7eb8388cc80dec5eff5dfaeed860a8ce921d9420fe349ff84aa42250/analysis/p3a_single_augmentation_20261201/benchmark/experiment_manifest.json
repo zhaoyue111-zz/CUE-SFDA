@@ -1,0 +1,51 @@
+{
+  "branch": "image-level-uncertainty-benchmark",
+  "config": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/response_routing_liver_cancer_E.yaml",
+  "seed": 42,
+  "devices": [
+    0,
+    1
+  ],
+  "image_view_count": 10,
+  "prompts": [
+    "liver cancer",
+    "liver tumor",
+    "HCC",
+    "hepatocellular carcinoma"
+  ],
+  "standard_prompt": "liver cancer",
+  "gt_role": "offline_evaluation_only",
+  "gt_dir": "/data/hilab/datasets/WCH_MRI145/DWI/labels",
+  "reference_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA",
+  "model_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+  "text_encoder_dtype": "float16",
+  "original_prompt_strategy": "standard prompt only, single prompt forward",
+  "probability_threshold": 0.5,
+  "gaussian_fusion": {
+    "sigma_scale": 0.125,
+    "value_scaling_factor": 10,
+    "logit_fusion": true,
+    "tile_step_size": 0.5
+  },
+  "uncertainty_map_epsilon": 1e-08,
+  "epkl_probability_epsilon": 1e-06,
+  "confidence_transforms": {
+    "I0_CUE_DIC": "1-U",
+    "I1_Pairwise_Hard": "1-U",
+    "I2_Pairwise_Soft": "1-U",
+    "I3_VVC": "1/(1+U)",
+    "I4_MPC": "1-2U",
+    "I5_Entropy": "1-U",
+    "I6_PE": "1-U",
+    "I7_EE": "1-U",
+    "I8_PV": "1-4U",
+    "I9_MI": "1-U",
+    "I10_EPKL": "1/(1+U)",
+    "I11_VD": "1-2U",
+    "I12_Chebyshev": "1-U",
+    "I13_IPD": "1/(1+U)"
+  },
+  "existing_multiview_probability_cache": "none",
+  "prediction_mode": "full_inference",
+  "historical_E": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/response_routing/E_joint_empty_to_low/routing_summary.json"
+}

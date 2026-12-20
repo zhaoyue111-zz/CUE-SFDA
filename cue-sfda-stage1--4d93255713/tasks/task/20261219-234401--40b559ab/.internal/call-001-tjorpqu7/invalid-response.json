@@ -1,0 +1,65 @@
+{
+  "occurred_at": "2026-12-20T09:21:04+00:00",
+  "stage": "response_validation",
+  "kind": "invalid_output",
+  "attempt": 2,
+  "issues": [
+    {
+      "path": "research_updates.hypotheses.json.hypotheses.status",
+      "error": "invalid status",
+      "allowed": "inconclusive, not_supported, supported, unverified"
+    },
+    {
+      "path": "research_updates.hypotheses.json.hypotheses.evidence",
+      "error": "must be an array of evidence paths",
+      "allowed": "non-empty relative evidence paths"
+    }
+  ],
+  "call_directory": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/.internal/call-001-tjorpqu7",
+  "raw_answer": {
+    "analysis": "检查了 P0 和 I1 的 attempt-001：两组 train code 均为 1，execution evidence 显示 0 次 optimizer 更新，未完成独立评估；analysis_review 缺少配置、曲线、验证与 checkpoint 证据。attempt 目录没有 train.log、evaluate.log、worker.log 或 validation.json，diagnostics.detail 为空，因此无法读取原始 traceback。\n\n发现入口用冻结代码目录 ROOT 定位源工作区的 W-best、缓存和 provenance，并将源工作区清单路径与冻结目录路径比较。已改为使用指定源仓库的绝对资产路径，并在预检前初始化 LAB_DIR/run.log、记录预检异常。此根因尚无 traceback 直接证实。\n\n在 conda_env=voxtell 完成语法检查、跨文件导入、缓存绑定与 params digest 核验、8 项短 CPU 测试及 diff 检查。未启动训练、评估或查询 GPU。现在按原配置重试 P0 和 I1 到 stage 60；两组首轮失败不作为实验结果，B0 复用历史正确-GT结果。",
+    "jobs": [
+      {
+        "method": "local_dice_mechanisms",
+        "variant": "P0_cross_prompt_uniform",
+        "seed": 42,
+        "hypothesis_id": "H_prompt_leave_one_out_uniform",
+        "params": "{\"task\":\"local_dice_night_explore\",\"variant\":\"P0_cross_prompt_uniform\",\"training_budget\":60,\"cache_binding_manifest\":{\"path\":\"/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/cache_binding_manifest.json\",\"sha256\":\"746123ad082e8504183e2d811cdd1990e3e822dbb6c3baef6339d4caf7589e73\"}}",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+        "cache_dependencies": [],
+        "supplemental": null,
+        "analyzer": null,
+        "domain_analyzer": null,
+        "display_name": "p0-teacher"
+      },
+      {
+        "method": "local_dice_mechanisms",
+        "variant": "I1_interval",
+        "seed": 42,
+        "hypothesis_id": "H_candidate_interval_directional_abstention",
+        "params": "{\"task\":\"local_dice_night_explore\",\"variant\":\"I1_interval\",\"training_budget\":60,\"cache_binding_manifest\":{\"path\":\"/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/cache_binding_manifest.json\",\"sha256\":\"746123ad082e8504183e2d811cdd1990e3e822dbb6c3baef6339d4caf7589e73\"}}",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+        "cache_dependencies": [],
+        "supplemental": null,
+        "analyzer": null,
+        "domain_analyzer": null,
+        "display_name": "i1"
+      }
+    ],
+    "research_updates": {
+      "findings.md": "# findings\n\n- 正确-GT W-best 为 step 240，SHA256 `5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9`；DWI split SHA256 `1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f`。\n- 正确-GT B0 历史结果复用：stage step 180、176 次有效更新；best step 30、Validation44 Dice 0.344393。\n- P0 与 I1 attempt-001 均 train code 1，0 次有效更新，未产生验证结果；首轮失败不用于路线比较。\n- 修复了冻结代码目录与源工作区资产路径混用，并在预检前加入 LAB_DIR 日志记录。修复后的 CPU 检查通过，真实重试结果待调度器执行。\n",
+      "failed_approaches.md": "# failed_approaches\n\n- P0 和 I1 attempt-001 均失败：execution_evidence 记录 train code 1、0 次更新、未评估；analysis_review 缺少配置、曲线、验证和 checkpoint 证据。diagnostics 标记 code_bug、detail 为空。attempt 目录没有 train/evaluate/worker 日志或 validation.json。\n- 检查发现入口曾使用冻结代码 ROOT 定位源工作区 W-best、缓存和 provenance，并比较源清单与冻结目录路径。现已改为固定绝对源仓库路径，且在预检前启动 LAB_DIR/run.log。因缺少 traceback，此根因仍待重试验证。\n",
+      "unresolved_questions.md": "# unresolved_questions\n\n- attempt-001 没有 traceback，train code 1 的精确异常未知。下一次 attempt 的 LAB_DIR/run.log 会保留预检异常堆栈，用于核实路径修复。\n- P1、O0/O1、C0/C1 尚未端到端接入并验证。\n",
+      "next_decisions.md": "# next_decisions\n\n- 按相同 method、variant、seed、params 重试 P0_cross_prompt_uniform 和 I1_interval 到 stage 60。检查新的 LAB_DIR/run.log、训练阶段退出码、optimizer 更新、analysis.json 与 Validation44 结果。\n- B0 复用既有正确-GT结果，不重启。重试通过后继续完成 P1、O0/O1、C0/C1 的端到端接入与短 CPU 验证；未完成组保持 partial。\n",
+      "hypotheses.json": "{\"hypotheses\":{\"H_prompt_leave_one_out_uniform\":{\"status\":\"unverified\",\"evidence\":[]},\"H_candidate_interval_directional_abstention\":{\"status\":\"unverified\",\"evidence\":[]}}}",
+      "completion_evidence.json": null,
+      "analysis_report.md": null,
+      "ablation_report.md": null,
+      "hypothesis_report.md": null,
+      "failure_report.md": "# failure_report\n\nP0 与 I1 的 attempt-001 均以 train code 1 退出。execution_evidence 记录 0 次 optimizer 更新、未完成独立评估；analysis_review 缺少 actual_config、curve、validation、checkpoints、sample_metrics、actual_budget 和 diagnostics。日志文件与 validation.json 缺失，diagnostics.detail 为空，因此具体异常未能从运行记录确认。检查发现冻结代码目录与源工作区资产路径混用，已修正为绝对源路径并为预检启用 LAB_DIR/run.log。此诊断待重试证实；失败 attempts 不作为训练或假设检验结果。\n",
+      "public_artifacts.json": null
+    }
+  }
+}

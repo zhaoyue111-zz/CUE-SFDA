@@ -1,0 +1,28 @@
+{
+  "planned": {
+    "method": "local_dice_mechanisms",
+    "variant": "I1_interval",
+    "seed": 42,
+    "hypothesis_id": "H_candidate_interval_directional_abstention",
+    "params": {
+      "task": "local_dice_night_explore",
+      "variant": "I1_interval",
+      "training_budget": 60,
+      "cache_binding_manifest": {
+        "path": {
+          "redacted_path": true,
+          "sha256": "3b46dbfd51b6e0e31b1c119b5b77865bedcc56766904aeebacaf9e3808c0567f"
+        },
+        "sha256": "746123ad082e8504183e2d811cdd1990e3e822dbb6c3baef6339d4caf7589e73"
+      }
+    },
+    "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+    "initialization_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+    "cache_dependencies": [],
+    "supplemental": null,
+    "analyzer": null,
+    "domain_analyzer": null,
+    "display_name": "I1 候选区间与方向性弃权"
+  },
+  "actual": {}
+}

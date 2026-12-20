@@ -1,0 +1,38 @@
+{
+  "schema": "p3a-refreshed-candidates-v1",
+  "expected_train_cases": 101,
+  "case_count": 101,
+  "views_contract": {
+    "schema": "p3a-refreshed-views-v1",
+    "checkpoint_sha256": "5f74151765d3ac5d6dc8b25e3655a8aa360cdf0095d9dffed72ad1f3acf51da9",
+    "checkpoint_iteration": 120,
+    "historical_config_sha256": "5a6ae0a5b4dab6e1abed67ab6bf79e366e556d449e3c3f2d78e8a5dd2f863b8e",
+    "view_signature": "b4dbba1d1051ce3ce8620f3282761abb17cf301410b937fb6df8f6a3ca2f59f0",
+    "prompt_order": [
+      "liver",
+      "whole liver",
+      "hepatic organ",
+      "liver organ"
+    ],
+    "pe_algorithm_version": "historical-p3a-log2-eps1e-6-v1",
+    "otsu_algorithm_version": "cue-otsu-256-v1",
+    "lora_enabled": true
+  },
+  "min_fn_prompt_agreement": 2,
+  "min_fp_prompt_agreement": 2,
+  "totals": {
+    "n1_fn": 18624,
+    "n1_fp": 77833,
+    "n2_fn": 21932,
+    "n2_fp": 105022,
+    "n3_a": 21932,
+    "n3_b": 105022,
+    "n3_c": 1760340,
+    "n3_d": 5702561,
+    "n4_fn": 21932,
+    "n4_fp": 105022
+  },
+  "fingerprint": "9e9e0ca0a6aeb587534834b9a073d52f2bd78fd21facac8c4ac1aed4094764f2",
+  "gt_used": false,
+  "status": "complete"
+}

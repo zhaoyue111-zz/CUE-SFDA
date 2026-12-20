@@ -1,0 +1,24 @@
+{
+  "budget_chars": 24000,
+  "used_chars": 14428,
+  "final_prompt_chars": 14428,
+  "remaining_chars": 9572,
+  "parts_chars": {
+    "fixed_prompt": 9477,
+    "scheduler_state": 718,
+    "protocol_feedback": 369,
+    "evidence_summary": 3864,
+    "已确认事实": 603,
+    "已失败路线": 358,
+    "未决问题": 98,
+    "下一步决策": 267,
+    "相关实验摘要与可按需读取的证据路径": 2409,
+    "本轮及剩余预算": 115
+  },
+  "omitted_or_compressed": [],
+  "memory_versions": 2,
+  "registry_entries": 2,
+  "selected_experiments": 2,
+  "fixed_task_chars": 10195,
+  "question_chars": 689
+}

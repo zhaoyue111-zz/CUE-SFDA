@@ -1,0 +1,76 @@
+{
+  "selected_config": "U6",
+  "fg_kernel": 1,
+  "bg_kernel": 5,
+  "selection_scope": "fit81 only",
+  "validation20_used_for_offline_configuration_selection": false,
+  "test44_used": false,
+  "decision_rule": "maximize the equally weighted mean of reliable foreground accuracy, reliable TP retention, FP-to-UF coverage, and FN-to-UB coverage; tie-break by foreground accuracy, TP retention, then config ID",
+  "weights": {
+    "reliable_fg_accuracy_micro": 0.25,
+    "reliable_tp_retention_micro": 0.25,
+    "fp_to_uf_coverage_micro": 0.25,
+    "fn_to_ub_coverage_micro": 0.25
+  },
+  "balanced_score": 0.47582498732669587,
+  "selected_metrics": {
+    "reliable_fg_accuracy_micro": 0.6295242630084804,
+    "reliable_tp_retention_micro": 0.7332612556954204,
+    "fp_to_uf_coverage_micro": 0.3247349629222741,
+    "fn_to_ub_coverage_micro": 0.2157794676806083
+  },
+  "candidate_precision_reported_but_not_used_for_selection": {
+    "fp_candidate_micro_precision": 0.9248692827047058,
+    "fn_candidate_micro_precision": 0.517464424320828
+  },
+  "ranking": [
+    {
+      "config": "U6",
+      "balanced_score": 0.47582498732669587,
+      "reliable_fg_accuracy_micro": 0.6295242630084804,
+      "reliable_tp_retention_micro": 0.7332612556954204,
+      "fp_to_uf_coverage_micro": 0.3247349629222741,
+      "fn_to_ub_coverage_micro": 0.2157794676806083
+    },
+    {
+      "config": "U5",
+      "balanced_score": 0.4642817972543132,
+      "reliable_fg_accuracy_micro": 0.6048581331140223,
+      "reliable_tp_retention_micro": 0.7228708429573362,
+      "fp_to_uf_coverage_micro": 0.2610271903323263,
+      "fn_to_ub_coverage_micro": 0.2683710226135681
+    },
+    {
+      "config": "U1",
+      "balanced_score": 0.45329897171733025,
+      "reliable_fg_accuracy_micro": 0.6295242630084804,
+      "reliable_tp_retention_micro": 0.7332612556954204,
+      "fp_to_uf_coverage_micro": 0.3247349629222741,
+      "fn_to_ub_coverage_micro": 0.1256754052431458
+    },
+    {
+      "config": "U4",
+      "balanced_score": 0.45113390852107327,
+      "reliable_fg_accuracy_micro": 0.6048581331140223,
+      "reliable_tp_retention_micro": 0.7228708429573362,
+      "fp_to_uf_coverage_micro": 0.2610271903323263,
+      "fn_to_ub_coverage_micro": 0.2157794676806083
+    },
+    {
+      "config": "U3",
+      "balanced_score": 0.4462370369224403,
+      "reliable_fg_accuracy_micro": 0.599053964023984,
+      "reliable_tp_retention_micro": 0.6312737382318044,
+      "fp_to_uf_coverage_micro": 0.3388409777533644,
+      "fn_to_ub_coverage_micro": 0.2157794676806083
+    },
+    {
+      "config": "U2",
+      "balanced_score": 0.43732812505099117,
+      "reliable_fg_accuracy_micro": 0.6048581331140223,
+      "reliable_tp_retention_micro": 0.7228708429573362,
+      "fp_to_uf_coverage_micro": 0.2610271903323263,
+      "fn_to_ub_coverage_micro": 0.1605563338002801
+    }
+  ]
+}

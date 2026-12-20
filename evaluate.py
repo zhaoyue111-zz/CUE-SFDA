@@ -8,6 +8,10 @@ from lab_protocol import config, setup, validate
 
 
 def main():
+    from lab_local_dice_train import is_job as is_local_dice_job, run as run_local_dice
+    if is_local_dice_job():
+        run_local_dice('evaluate')
+        return
     from lab_dwi_train import is_training_job, run_training
     if is_training_job():
         run_training('evaluate')

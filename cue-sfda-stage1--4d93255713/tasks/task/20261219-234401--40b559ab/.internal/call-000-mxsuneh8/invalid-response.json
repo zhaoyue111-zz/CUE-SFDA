@@ -1,0 +1,15 @@
+{
+  "occurred_at": "2026-12-19T15:44:36+00:00",
+  "stage": "response_validation",
+  "kind": "model_error",
+  "attempt": 1,
+  "issues": [
+    {
+      "path": "Codex invocation",
+      "error": "Codex call failed (model_error): see call stderr and events",
+      "allowed": "retry the same research session with a corrected response; do not dispatch experiments"
+    }
+  ],
+  "call_directory": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/.internal/call-000-mxsuneh8",
+  "raw_answer": null
+}

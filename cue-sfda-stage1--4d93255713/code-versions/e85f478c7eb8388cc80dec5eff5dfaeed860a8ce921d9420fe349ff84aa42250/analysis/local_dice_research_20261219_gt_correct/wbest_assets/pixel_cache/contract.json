@@ -1,0 +1,20 @@
+{
+  "cases_requested": 101,
+  "algorithm_manifest": "manifest.json",
+  "parameters": {
+    "metric": "local_classaware_dice",
+    "cache": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/views/probabilities",
+    "out": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/pixel_cache",
+    "kernel_size": "1,5",
+    "epsilon": 1e-06,
+    "lambda_image": 0.2,
+    "lambda_prompt": 0.8,
+    "lambda_cross": 0.0,
+    "pe_image_weight": 0.5,
+    "pe_prompt_weight": 0.5,
+    "confidence_beta": 0.0,
+    "gpu_id": 0,
+    "limit_cases": null,
+    "resume": true
+  }
+}

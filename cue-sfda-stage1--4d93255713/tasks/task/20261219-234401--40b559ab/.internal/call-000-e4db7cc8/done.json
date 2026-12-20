@@ -1,0 +1,109 @@
+{
+  "exit": 0,
+  "session": "01a28ef9-89dc-76d3-a5c2-9ba8ba6b02f3",
+  "call_metadata": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/task/20261219-234401--40b559ab/.internal/call-000-e4db7cc8/call-metadata.json",
+  "answer": {
+    "analysis": "继续追踪缓存绑定：B0 消费配置哈希也不能代表 W-best 缓存的生产配置。当前依赖改用生成 W-best 的 Stage W 配置哈希 `78f68ee4fd85e20720f488c1339039c2741d019768598db6ecb0405a1c8ed3f40`，入口从 provenance 读取同一字段并校验。W-best step 240 SHA256 为 `5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9`；Train101/Validation44 split SHA256 为 `1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f`。四个依赖文件的 SHA256 已重算。\n\n已有正确-GT B0 训练到 stage step 180，176 次有效 optimizer 更新；best 位于 step 30，Validation44 Dice 为 0.344393。复用该历史结果，不重启。现在提交 P0 和 I1 的 stage 60 任务。其余 P1、O0/O1、C0/C1 尚未端到端接入，后续继续实现并派发；当前不将八配置报告为完成。\n\n在 `conda_env=voxtell` 完成 6 个文件的语法检查、跨文件导入、8 项 CPU 机制测试和 `git diff --check`。未启动训练或评估，未查询 GPU。实验入口将由调度器在各自 LAB_DIR 中运行，并保留 best/latest 与验证记录。",
+    "jobs": [
+      {
+        "method": "local_dice_mechanisms",
+        "variant": "P0_cross_prompt_uniform",
+        "seed": 42,
+        "hypothesis_id": "H_prompt_leave_one_out_uniform",
+        "params": "{\"task\":\"local_dice_night_explore\",\"variant\":\"P0_cross_prompt_uniform\",\"training_budget\":60}",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+        "cache_dependencies": [
+          {
+            "checkpoint_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+            "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+            "method_config_hash": "78f68ee4fd85e20720f488c1339039c2741d019768598db6ecb0405a1c8ed3f40",
+            "sha256": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+            "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_research_20261219_gt_correct/stage_w/checkpoints/best.pt"
+          },
+          {
+            "checkpoint_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+            "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+            "method_config_hash": "78f68ee4fd85e20720f488c1339039c2741d019768598db6ecb0405a1c8ed3f40",
+            "sha256": "4c70cbd7ca76598d05e71a7b0fcad76eb50776b9dacd01687e2cf24cddb25b53",
+            "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/shared_cache/manifest.json"
+          },
+          {
+            "checkpoint_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+            "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+            "method_config_hash": "78f68ee4fd85e20720f488c1339039c2741d019768598db6ecb0405a1c8ed3f40",
+            "sha256": "be62712f11a9a13d2e00fc4848c605f2ee38c8ae3b481a8177beafca767e9dbe",
+            "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/pixel_cache/manifest.json"
+          },
+          {
+            "checkpoint_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+            "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+            "method_config_hash": "78f68ee4fd85e20720f488c1339039c2741d019768598db6ecb0405a1c8ed3f40",
+            "sha256": "ac511aee91e0ac3d98a5a43ed11e730dfdcaa018fa02ab03f212f0cc4899e663",
+            "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/views/experiment_manifest.json"
+          }
+        ],
+        "supplemental": null,
+        "analyzer": null,
+        "domain_analyzer": null,
+        "display_name": "P0 跨提示均匀 teacher"
+      },
+      {
+        "method": "local_dice_mechanisms",
+        "variant": "I1_interval",
+        "seed": 42,
+        "hypothesis_id": "H_candidate_interval_directional_abstention",
+        "params": "{\"task\":\"local_dice_night_explore\",\"variant\":\"I1_interval\",\"training_budget\":60}",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+        "cache_dependencies": [
+          {
+            "checkpoint_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+            "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+            "method_config_hash": "78f68ee4fd85e20720f488c1339039c2741d019768598db6ecb0405a1c8ed3f40",
+            "sha256": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+            "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_research_20261219_gt_correct/stage_w/checkpoints/best.pt"
+          },
+          {
+            "checkpoint_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+            "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+            "method_config_hash": "78f68ee4fd85e20720f488c1339039c2741d019768598db6ecb0405a1c8ed3f40",
+            "sha256": "4c70cbd7ca76598d05e71a7b0fcad76eb50776b9dacd01687e2cf24cddb25b53",
+            "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/shared_cache/manifest.json"
+          },
+          {
+            "checkpoint_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+            "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+            "method_config_hash": "78f68ee4fd85e20720f488c1339039c2741d019768598db6ecb0405a1c8ed3f40",
+            "sha256": "be62712f11a9a13d2e00fc4848c605f2ee38c8ae3b481a8177beafca767e9dbe",
+            "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/pixel_cache/manifest.json"
+          },
+          {
+            "checkpoint_hash": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+            "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+            "method_config_hash": "78f68ee4fd85e20720f488c1339039c2741d019768598db6ecb0405a1c8ed3f40",
+            "sha256": "ac511aee91e0ac3d98a5a43ed11e730dfdcaa018fa02ab03f212f0cc4899e663",
+            "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/local_dice_research_20261219_gt_correct/wbest_assets/views/experiment_manifest.json"
+          }
+        ],
+        "supplemental": null,
+        "analyzer": null,
+        "domain_analyzer": null,
+        "display_name": "I1 候选区间与方向性弃权"
+      }
+    ],
+    "research_updates": {
+      "findings.md": "# findings\n\n- 正确-GT W-best 来源：step 240，checkpoint SHA256 `5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9`；其生成配置哈希为 `78f68ee4fd85e20720f488c1339039c2741d019768598db6ecb0405a1c8ed3f40`。\n- DWI split SHA256：`1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f`。Train101 W-best views、shared cache 与 pixel cache 清单均核对绑定同一 checkpoint；Validation44 使用 DWI/labels、label 1。\n- 已有正确-GT B0 契约确认未用 GT 作训练决策，训练到 stage step 180，176 次有效 optimizer 更新；best 位于 step 30，Validation44 Dice 0.344393。该历史结果复用，不重启。\n- 本轮 8 项 CPU 机制测试、语法及导入检查通过；尚无本轮训练结果。",
+      "failed_approaches.md": "# failed_approaches\n\n- 缓存依赖先后使用了新路线自定义配置哈希及 B0 消费配置哈希，均未能证明它们是这些冻结缓存的生产配置绑定。现改用 provenance 中 W-best Stage W `resolved_config_sha256`，入口会从同一来源读取并核对；需以本轮调度器校验反馈确认绑定是否兼容。此前失败仅为依赖声明校验失败，未启动训练。\n",
+      "unresolved_questions.md": null,
+      "next_decisions.md": "# next_decisions\n\n- 当前派发 P0_cross_prompt_uniform 和 I1_interval 到 stage 60。按 Validation44 预定义指标记录，不依据验证 Dice 提前淘汰路线。\n- B0 复用正确-GT历史结果。后续轮次继续实现并验证 P1、O0/O1、C0/C1 的端到端训练接入，再按每轮优先覆盖不同路线的顺序提交；未完成路线保持 partial，不报作八配置完成。\n",
+      "hypotheses.json": null,
+      "completion_evidence.json": null,
+      "analysis_report.md": null,
+      "ablation_report.md": null,
+      "hypothesis_report.md": null,
+      "failure_report.md": null,
+      "public_artifacts.json": null
+    }
+  }
+}

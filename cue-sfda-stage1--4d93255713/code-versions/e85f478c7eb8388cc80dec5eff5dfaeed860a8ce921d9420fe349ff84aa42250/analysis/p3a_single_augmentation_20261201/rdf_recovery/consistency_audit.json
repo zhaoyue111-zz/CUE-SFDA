@@ -1,0 +1,26 @@
+{
+  "expected_from_new_multiview_csv": {
+    "candidate_voxels": 175758,
+    "true_candidate_voxels": 20816,
+    "original_fn_voxels": 120347
+  },
+  "observed": {
+    "candidate_voxels": 175758,
+    "true_candidate_voxels": 20816,
+    "original_fn_voxels": 120347
+  },
+  "delta": {
+    "candidate_voxels": 0,
+    "true_candidate_voxels": 0,
+    "original_fn_voxels": 0
+  },
+  "match": true,
+  "previous_per_case_comparison": {
+    "reference_csv": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/analysis/p3a_single_augmentation_20261201/multiview_recovery/per_case_recovery.csv",
+    "case_count": 101,
+    "mismatch_case_count": 0,
+    "mismatch_cases": [],
+    "match": true
+  },
+  "failure_policy": "stop_before_metric_aggregation_if_any_total_differs"
+}

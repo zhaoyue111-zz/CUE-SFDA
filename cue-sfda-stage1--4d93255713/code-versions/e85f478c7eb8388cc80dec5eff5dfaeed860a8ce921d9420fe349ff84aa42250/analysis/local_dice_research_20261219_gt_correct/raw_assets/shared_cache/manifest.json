@@ -1,0 +1,2161 @@
+{
+  "cases": {
+    "0000155006": {
+      "candidate_votes": 2,
+      "case_id": "0000155006.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "6aa6c3849347795b94b70d8a2516982896ca43c0f2b209e122f8a17356aefc5a",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "8f869c1204fce7de81bdd46a23641cd948129bc09e41690cf1e204d602fbe2b0"
+    },
+    "0000321625": {
+      "candidate_votes": 2,
+      "case_id": "0000321625.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "dbb53ea3d435afac655793526ce187e979003ac9da1ed8f53762268700e9be5a",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "5a8667c475af255fbbad5e7cf4b677c3d6711470bda080649318352d01f826c9"
+    },
+    "0000480919": {
+      "candidate_votes": 2,
+      "case_id": "0000480919.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "f1093de59dc11e98435f1ab95f29c800c29052041c9a0722d70397ff0b00e7af",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "bcb7ce834fc413a18a7ade154404bb0bbc6fc3265b653f34dff981f1b6bbe9bd"
+    },
+    "0000503556": {
+      "candidate_votes": 2,
+      "case_id": "0000503556.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "7d305a26ce675361f2a18b3fc3dde1a6dc6398ca89dbf64f54b8059e210b8c09",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "cdafa09b3dc92544fc5df7e5b76577625880b4689fbf95427b74b835b5ff0506"
+    },
+    "0000801631": {
+      "candidate_votes": 2,
+      "case_id": "0000801631.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "19b22fa34eb0ae145c72713ea4fbe538479b193a233bd072b3c716f747cbb4c5",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "4d151591f457c0e04a5dd8ba75f6a01576c201f7ac9e17a2c33f77482afb98ef"
+    },
+    "0001439686": {
+      "candidate_votes": 2,
+      "case_id": "0001439686.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "cb5049cc52335d88c08ec7ed4a143e62ffb9b79b50cfa66e6f5efcf70a2ec503",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "7ca60681950296cffc961da590aa0416048aa3ccfef37d4eb101f4f926db3118"
+    },
+    "0001491294": {
+      "candidate_votes": 2,
+      "case_id": "0001491294.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "5b9c3a3d9ab6e216ff2d035ae92fbbae816245163959d53693dd6d2d60a9a742",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "38464a1b532c1cfa5eb850a7851f5eef8a1fc4e9c15120391d37074864fd72ba"
+    },
+    "0001679853": {
+      "candidate_votes": 2,
+      "case_id": "0001679853.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "7380b4ccfe8569fb241961918dfabdbf88e5d2c6190d4a4347cde068f64e0593",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "8bcdb3b90371916f943d4dd3aae8aa730641c8d438e6161a78e26c9431724810"
+    },
+    "0002088892": {
+      "candidate_votes": 2,
+      "case_id": "0002088892.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "cbc6645b42c38f42477e641f1a3dd1a7de1d4edac7151023b5708c66c5df9bd9",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "be1fd80537e1b4cfb85fcd950ccba99ea0d4d8c748df91649fe8ea12403dec4e"
+    },
+    "0002265234": {
+      "candidate_votes": 2,
+      "case_id": "0002265234.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "915941b79587afa0f0c5336f45ad09185c310715dbb5557292bccb03e512920a",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "ace512a10d0d77157064773210329e0d054c3e385347187185d4da6c2e3d712c"
+    },
+    "0002453066": {
+      "candidate_votes": 2,
+      "case_id": "0002453066.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "5e5a3b3771177785d0f435fe6fd85371ae17d0cf2b7be4f93f85dd9de2afa375",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "65fa99ab62e40fa6c0517458fa86d8a0b05a54f8985ab1eda85fb4f740a489aa"
+    },
+    "0002855133": {
+      "candidate_votes": 2,
+      "case_id": "0002855133.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "660e08ebe8f34dc2647e381c3e451acb9ad9d5339315b726072b444e8e87bc9b",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "aadd6f271d840f5e392067412ed69f895629f40fb3da79eeeea297b1c7230d25"
+    },
+    "0003081296": {
+      "candidate_votes": 2,
+      "case_id": "0003081296.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "b7c0d3464e0a435a3d8c9a530f11c5e6e396fcfa00eb17d2f21d42d411fe8674",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "ae205932eb8f4c58fac4ecfba9d49ea0bf622fc3ddfe9ed23c37dec0c7fc6393"
+    },
+    "0004918328": {
+      "candidate_votes": 2,
+      "case_id": "0004918328.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "38b0e897d00966379a2ea8c7d34d2546b4f14fb2d667e9a04d9d99d9662c40cd",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "206a1a15bd3926918c202830e88fec9d64ebb23468599b01e435ef86cdf39381"
+    },
+    "0006150559": {
+      "candidate_votes": 2,
+      "case_id": "0006150559.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "d931222ec887aa3ec48aa9f647a0886db7275b3f63b12985e39bfc563d54cd3a",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "0a232b3c64dea36505bc6ab821cf49254b6022e005b84728b32bd7c8af53548c"
+    },
+    "0006317240": {
+      "candidate_votes": 2,
+      "case_id": "0006317240.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "0c985aed480e1426f0e1658c2078019fd145679227b3c236de9672d458aecf62",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "43471a333c579bdddd6409288aa33994654af26cb784792c0cc4c78e1355f6c8"
+    },
+    "0006410698": {
+      "candidate_votes": 2,
+      "case_id": "0006410698.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "c1c60edf80118149fde866533df5c058af17b73d0acf06662d082e0f10626c50",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "f99c1d58a754a1ad1aa1503f08c06b3c65385ed31633617c64d185567c22432f"
+    },
+    "0007059954": {
+      "candidate_votes": 2,
+      "case_id": "0007059954.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "7f085a31e71987ecd770098a140c26f1ab36dd5fbb97f154f1d42bdd577ce05d",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "1413e20c19b49422aeb8251eaceadf0807473aba27e2ddbbac4228b5f442d750"
+    },
+    "0007994390": {
+      "candidate_votes": 2,
+      "case_id": "0007994390.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "467732113363f0c9bbb799e3f691451debe4d0a7d89417133edd4b3e448b17e3",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "d9f127bb6c0b491268f28bb967977356bddee159716a1658606c58f02480de8e"
+    },
+    "0008006851": {
+      "candidate_votes": 2,
+      "case_id": "0008006851.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "03f745429dd4790733e4f0af7cd3d516feeb341abd1d276f26cfca5d7ab4c42c",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "52f4ca272fd7aeb82bd65f199d0bdc2e6184bf1202c7dcbd9d38776a77b45c57"
+    },
+    "0008266836": {
+      "candidate_votes": 2,
+      "case_id": "0008266836.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "4bfa5a2c4e5fad81494aeb802363579169fe6779a9c632e90e04f27abe7739ec",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "bb449993067958ebaa94f62da9d8cd81b314977bd7c5b4e5fd9c4660c0241e7d"
+    },
+    "0008386298": {
+      "candidate_votes": 2,
+      "case_id": "0008386298.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "858295907788dd13854d1e64ff6d3c5ec78f74ee773c22b702d48ac20f221351",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "d5496023e280e2efed7489a8de703210c81d413510543aa79751cef7db048873"
+    },
+    "0008446207": {
+      "candidate_votes": 2,
+      "case_id": "0008446207.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "d4803b750e163712bc993886815359dc57e4c04a98ff689eb016c0cfcd901ae1",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "1d33687e4b709796106bb4c3b6d05d22769b842dcf26480e76d6e2e10d3e102b"
+    },
+    "0008877866": {
+      "candidate_votes": 2,
+      "case_id": "0008877866.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "6426a8b3650ff6f5231d999e1445d7f20b2768c88657bd63cb9f6dc13b5f79be",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "dfadbdc5c85bd0216449e758503f36459e7db8762f3d6762045abe00e1617b7a"
+    },
+    "0009011272": {
+      "candidate_votes": 2,
+      "case_id": "0009011272.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "c19a369cd3bfddcc47450536828918f89ad2b7bed749a2a431cefbf2af7da056",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "ea62d5f19d3fa7034b8588449340db70733d97656121efdcf5153ba93d18321b"
+    },
+    "0009699253": {
+      "candidate_votes": 2,
+      "case_id": "0009699253.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "3f59ccfcf4b52d2da15547a70e7502d5d7ee1ce49aeddae098b6403ecf2297b8",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "b843ad0a3bb855da691a490c0aa96cbbb9553491c785ee7dbe1dc6b12d9006bb"
+    },
+    "0009772348": {
+      "candidate_votes": 2,
+      "case_id": "0009772348.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "06c5dbc7d262d8523000731ea1374f6432bf0a5b7af7aa3434c6223d912ac958",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "459c2eb088f453312db8c78f0861b4eed9a0edaeccf7bc3297bfc49a72b541b6"
+    },
+    "0009808605": {
+      "candidate_votes": 2,
+      "case_id": "0009808605.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "98c34a22de06a7103c2d8f9af4c914366860dad42c8f965f040239bf1b760ffe",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "16918424d7e838f0d92985a48c2ec68d79ab006936dab86bf5385ca106cf65d4"
+    },
+    "0009818705": {
+      "candidate_votes": 2,
+      "case_id": "0009818705.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "638cf6fdfd351e8f3f3c33743667a0b9dabf271de5499517e588304af8c9885a",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "35dc47f70f32abac7f061e21d401c3726af4aaccce1592b2acd717b5d7f43d64"
+    },
+    "0010325750": {
+      "candidate_votes": 2,
+      "case_id": "0010325750.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "525135ff551d08733cdf5094422445435435d6a04509069280ee05e455a8a229",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "2138abe52abcf99e83a93e45238f94188832723a27ae4e2dffb3ff7fde3214a2"
+    },
+    "0010392655": {
+      "candidate_votes": 2,
+      "case_id": "0010392655.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "2049656dea2c30d2515adb95f0777e11ff5fc47f8b61ef7794097aba69a58fc2",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "0de08a0dc598ecb9769affa0ea22b1f80543f66c0496a4052fd6731c53b209ce"
+    },
+    "0010909045": {
+      "candidate_votes": 2,
+      "case_id": "0010909045.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "983a986dcf2dd686688e9eb24dc5be16b0396004cc96b6cd728e0025d72f73dc",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "355cd226068bc4594f2cb2cf1677f397c0e4381a48c419e8bcf4659a466e7d85"
+    },
+    "0011024068": {
+      "candidate_votes": 2,
+      "case_id": "0011024068.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "fe5a37b15786fbb561b8327c719a95472cf2e894a3122b251bb9c75928facdfb",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "204e6caef45089dd57400d62284f58a8297ae2763c6c8fef72e29f8264ec9e68"
+    },
+    "0011295982": {
+      "candidate_votes": 2,
+      "case_id": "0011295982.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "ffeb1eeb1f18252c00dd6822c0f48603d07a46981ca13a2c084915425c972544",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "40393c03d861e5e027025f01aeb2692fe0c1e9e581deaef781ef572f097d1af0"
+    },
+    "0011880319": {
+      "candidate_votes": 2,
+      "case_id": "0011880319.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "e46b6a0bb28fc7eff3192b6ab362177ad0b669f1d9dbbbdf9414f234a44eeedc",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "1945bf765ee49c09784f984accd128a349e1e17c1a41442753398a4d04826d1c"
+    },
+    "0013263151": {
+      "candidate_votes": 2,
+      "case_id": "0013263151.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "413d30d6e378877a64e5393001cb72043c9440bffb5dce2d0bab5e2976e71fcf",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "d4a324c24240a16dee861271ad49fd56bc43855a2551dc7eb4bae5623816129b"
+    },
+    "0013482554": {
+      "candidate_votes": 2,
+      "case_id": "0013482554.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "9d95939a643b2b21865e5c8c8ecdf56726a7e2e6988c72b01c51de04952dc694",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "953841e044160a6498a65458645f66e36067016ccffb4c1be89020dc2d16c6aa"
+    },
+    "0013837968": {
+      "candidate_votes": 2,
+      "case_id": "0013837968.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "1bbdcb8ab295f7cde65ebbce7f89f2aecc2247533b313b24731e61910da7897e",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "8ba0ee26fc8e71b013a7c5ba24972152e5adaee02f17489ee164ea664abb701d"
+    },
+    "0014186880": {
+      "candidate_votes": 2,
+      "case_id": "0014186880.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "783c85e20584dcdf99a44bb16e225ce3618bad36b59ba84737f1be9a033fd7fa",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "d2475ad1516d9e75d60c6252d27e6093e96111c62ecc3153d3c4ca62fa969cef"
+    },
+    "0015026134": {
+      "candidate_votes": 2,
+      "case_id": "0015026134.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "122929f33dbc935472d757ef2fcf4864104eb1b1747c5240f78ee2d528434d7c",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "c61270d2efb317e757efd34c513abd084398a68cce923f5cb4f4cfa1bc358200"
+    },
+    "0015474563": {
+      "candidate_votes": 2,
+      "case_id": "0015474563.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "0bd263ab45f809a649870d024ea74eeb7998577018f27638999e8a26e8d7a840",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "eb07e8f963697d2484320f4df76ed0b457bf15a609c594cd5ee826c75d1054b6"
+    },
+    "0015743530": {
+      "candidate_votes": 2,
+      "case_id": "0015743530.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "773955684ee68f92fc22e0987c0522ffc78b8dbe85c0954037e9e0011eab7a64",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "bebb62b26aaf09f2b9445daf631af3166ab574d124f931222857905ee20d1484"
+    },
+    "0015855177": {
+      "candidate_votes": 2,
+      "case_id": "0015855177.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "c9688e97823dc298850a35204a4bfe32aea6c8b7a9d8c5a8cfccbb391736cc16",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "d6251c7aa6e62f7236b6e039dafaea8a7e09ee2c5cb412ffe8ca41625e826d90"
+    },
+    "0015953398": {
+      "candidate_votes": 2,
+      "case_id": "0015953398.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "21865034b1b59ff86390ceb858bf13f35fbb6f08e1d58490e4b14bdb5beab780",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "8c8edd94e5e0914649b9c981948f8698c2dc5681a393da2775e6a85d29852398"
+    },
+    "0015978449": {
+      "candidate_votes": 2,
+      "case_id": "0015978449.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "3d9ba78de10c62b1932f808490979e21bcb07838627c460baadb51b469356855",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "e7873e07f9ef105635487cc39317e4bd145cfe8c0a807af133af2641a0218757"
+    },
+    "0015988711": {
+      "candidate_votes": 2,
+      "case_id": "0015988711.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "900652f94118601a683b632e4e3604180c0a7a54f0b0b696ed61b9b542a0b60c",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "52b11e48880db1e045a67ef30cc48337d82a6a8e6aa55ebfb508cf8392d23e2f"
+    },
+    "0016011685": {
+      "candidate_votes": 2,
+      "case_id": "0016011685.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "88a6f94f011a237d149c4928b76952e0d180344f7f052c0422bb3dd460fa8b12",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "ac6a6241f285e305587cc117d4559a7e43901d1bb9a3e5d03d649435e91789e1"
+    },
+    "0016167739": {
+      "candidate_votes": 2,
+      "case_id": "0016167739.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "2a90a0bdf450ca5514db8b9d6dc048bff95108afce78efa248feda9225fa146d",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "fa2c793088773ae3cfe8f455bef84af0b39bf757ccd67924069f4db8334a0595"
+    },
+    "0016224160": {
+      "candidate_votes": 2,
+      "case_id": "0016224160.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "92102c799eb04cef4b8baef5441f248c25e48896750d7ac3432206d20a767700",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "971762d3d78fa974b7945e0c8d632fe4d25cf5eb8e5c4e7e1ddbb9b17f2a1015"
+    },
+    "0016377191": {
+      "candidate_votes": 2,
+      "case_id": "0016377191.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "af3013f5902f8954ab6772bb1268c2bc369b9dff0827522dc2ab4ed2f95030bf",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "9dc9151b3132e057e5f70b98fa90242e84eb4e5f707316bc5f5090a6659785fd"
+    },
+    "0016804070": {
+      "candidate_votes": 2,
+      "case_id": "0016804070.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "1d5ecb7239ddb96a9b3feb888589dafe0b728fb9ed83798cb15f0a3f62cd46ef",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "69851ff4328a0ebfaece1714dd4d5f93defbb26617de79738e0b3dca19736484"
+    },
+    "0016980775": {
+      "candidate_votes": 2,
+      "case_id": "0016980775.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "bece36d5e43d537ac0803f485d2ed5bb8c4c7b744f343869198cd6cb51cabd34",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "778e05e5a6e82c4fc85bdc5babf5a872972b0c83cd459d36175dfc4687056c4a"
+    },
+    "0017174204": {
+      "candidate_votes": 2,
+      "case_id": "0017174204.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "963c37cdd3d0e635f41e2b9a276da55212cc391a6e0d1b7605078eabef4ab9da",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "84ac1fa0402aa1346014e88e074c51e1623b3d6082423a3860b0c90c7119f482"
+    },
+    "0017224470": {
+      "candidate_votes": 2,
+      "case_id": "0017224470.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "8301b8b25bba5aab0141269e548774835bb46aefe3b94aa4da59ee3b8e85e729",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "36032fe834f89a211323c568cc8c4a0f699abedc9e2c57e973d790aab65b6412"
+    },
+    "0017351674": {
+      "candidate_votes": 2,
+      "case_id": "0017351674.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "7df60588bff60c191fe521a7b2d094243129aadb705129d5c94e6e6415f7224b",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "7202547ae83a6287ba17ced5a2c33580052eb78de7dac4979d1900889c83acfe"
+    },
+    "0017354579": {
+      "candidate_votes": 2,
+      "case_id": "0017354579.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "48244b505c548b716982e9f48a2ed5cefb4e20c06d918e8bd669353c7034146e",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "38744dc78a0fd1ea39a61cd37e5f8ed5214b3143e98900bdef24d4083626ee8c"
+    },
+    "0017405680": {
+      "candidate_votes": 2,
+      "case_id": "0017405680.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "037fb58aa0059db7b522fc3ccf1c33772136770dc29163ba359afc2d6383c950",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "d4104d1d2036509afef650e101e63f8e4c31c9a4dff5a2a4b15a79ad2aec8a96"
+    },
+    "0017452826": {
+      "candidate_votes": 2,
+      "case_id": "0017452826.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "b80fa98574cc60292e2c27201c157f7951a8d0200ab49cb2942fcf6224448320",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "e974205a23b6fa93a96866ce871ed6688fbfa5462f1980cc11e6df9c3bf06471"
+    },
+    "0017484860": {
+      "candidate_votes": 2,
+      "case_id": "0017484860.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "e11bacd7c7fdb614acdfa2f30863136d11129ea33e0ca5babf075162df383f8d",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "edfebcd24a8b4745b4fa835bb12299c7a0a6b957a36c6e1014e5c2c0102f4574"
+    },
+    "0017554294": {
+      "candidate_votes": 2,
+      "case_id": "0017554294.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "0d3c4145a9e09c5be3d263c29e6f00959cf6d621e0a18b09ab4c572a6e6c946e",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "81758f31ae5f771ef494fc4ae4cc0a067fb1acefba862150d9c62a156958f151"
+    },
+    "0017686511": {
+      "candidate_votes": 2,
+      "case_id": "0017686511.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "bbf88c6fd09fa80a34e68541bf52f4ede413b2dbd58555e9b635b7049c76cf02",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "b3956797909ff73250c3af9fb9ea377086cc895743b9ad6ff02993be3433b777"
+    },
+    "0017805624": {
+      "candidate_votes": 2,
+      "case_id": "0017805624.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "7d8283de3207f57a7758ced151a32edc3feeaa95a7e55e7faa987269bfd0426d",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "3b27e94a2b3407eff86a8f1a1096c57f5736c2642c2a7311c84aa8f76538d19a"
+    },
+    "0017811498": {
+      "candidate_votes": 2,
+      "case_id": "0017811498.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "5f17a0c1484897692725e897cd920cf019f6903001e69c9641f9df4ea9fdadb9",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "624c65c3bb22468d1526db011a097967db07f55cf385f4e8f6119aa665a9eba6"
+    },
+    "0017815612": {
+      "candidate_votes": 2,
+      "case_id": "0017815612.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "b2116b3627a748f1ea960dd03f55c772cdf59419944c593ede4b55bddd29b60d",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "2dfeb5b0d5f20c48647bcc4b8d11c5a113368a85510ced22b0f1d833982de98d"
+    },
+    "0018022330": {
+      "candidate_votes": 2,
+      "case_id": "0018022330.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "e437205665e3303e5dccbbc87071548803563bc08a655899a35400d13dda2c28",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "2c1319f6c0cdd2b4ad68e470438b99dc33884fea2b6f4ce72ab97cbcf7004247"
+    },
+    "0018122332": {
+      "candidate_votes": 2,
+      "case_id": "0018122332.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "a84f1fcbacc28cd03ac768f0e1f32bbc509c318870f98f01f7bad634bd571a72",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "0d55d729f94f276b00780f1f50a0fd5b30286d1a2011e443e05c1d9eee18f650"
+    },
+    "0018128083": {
+      "candidate_votes": 2,
+      "case_id": "0018128083.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "14c53fc60ec8290c841524e0626f0344adc86bf680526e240733fffbd7ff1c63",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "b03ecc39941144b200290d2edbf301061d25a526cb507a71073d91ccadc9ce4f"
+    },
+    "0018199637": {
+      "candidate_votes": 2,
+      "case_id": "0018199637.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "deca9ca9cdda54ae3fcfe7f187cf3128c2c94905833c663f45017cc3291e335b",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "ce94f826685c170c553689851269e9952293d243891a3ddbedef37418f893a25"
+    },
+    "0018289026": {
+      "candidate_votes": 2,
+      "case_id": "0018289026.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "0ac75d45d34d94fb18fd77b0023c0291069a527451510c1d6eea68c24c473c4e",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "54364350eed80e357391a385125d98c9f856e784dbab8f845e4adfdfafba0c75"
+    },
+    "0018290394": {
+      "candidate_votes": 2,
+      "case_id": "0018290394.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "8256ca869b654d4b5859a270949115b36a7bf06b58266fc15fc6b12dad0d1a2b",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "4c81d9dd87aa26da1efb3380ba2c3d9f582937307b2a4864605b0dee12f29516"
+    },
+    "0018411622": {
+      "candidate_votes": 2,
+      "case_id": "0018411622.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "6e5e86281e92f9112e5cb6e00e428d911c8b7a1e728d0d7482e74c99afc9dce6",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "870f8eee59fffc5a2342763e3c6b6e86f457cf026e82ce690794fd84914b3010"
+    },
+    "0018689853": {
+      "candidate_votes": 2,
+      "case_id": "0018689853.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "cd608799ab95f612489d8b6d9dc3353ab888ce14ac845d6a8bc66edc41821630",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "421174a5708aeedddbf3542df2b39e3842f13fd4a46f566602a0a37139e62646"
+    },
+    "0018806748": {
+      "candidate_votes": 2,
+      "case_id": "0018806748.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "d19191847ee5d982558ba9ddff9987e89edaf1c7e5ecff05a8f31d959189b44c",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "cf8e0c8e2d5b0da3aaaadefd71f516ec33ca16447bd4b10b65e9789ed5bc47a7"
+    },
+    "0019209571": {
+      "candidate_votes": 2,
+      "case_id": "0019209571.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "ff487ea48685fe30d98775b1ebecfa3b1c1455c77be43f51c0fe1c9cb74230f0",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "f8db44e836d1432275385091d1561d7b278187f62a1f86179d0950a680ac1f40"
+    },
+    "0019218185": {
+      "candidate_votes": 2,
+      "case_id": "0019218185.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "b58eebc3dcd7cc45840ab558081c3d1fcbe311ffca3517388373e2c534a4604e",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "132d4c9fa582ccc01380931d3b2d7d7d6c827b3a35be12b0bfc1b9fc73e95071"
+    },
+    "0019227930": {
+      "candidate_votes": 2,
+      "case_id": "0019227930.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "f83cebaee3de6bd8b784916e7dd9d4aa05047fa7eea7343a1df3de179929542b",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "a17a88ab221b1c443b637dc7b1f10c5d6303be774a4eef9af7c5ada929f3772e"
+    },
+    "0019873347": {
+      "candidate_votes": 2,
+      "case_id": "0019873347.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "4e1d38403fec841e25a7dd4620448d470b2ee50b656c3f34205d8a4a290ffe11",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "ed7e44103160b462db5cc2744d189f16fc7903b4a4f3c14d4b7501338575e006"
+    },
+    "0019971803": {
+      "candidate_votes": 2,
+      "case_id": "0019971803.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "07535cfa9ff93897de3e0a94f178024d748c864f37df835ca8145b4bd05023e7",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "7a61fbd131a6373900378b97d6954cb1ee5cd81cbca587ee2ef1f669f568f459"
+    },
+    "0020946113": {
+      "candidate_votes": 2,
+      "case_id": "0020946113.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "dfed18b8a1bd7dc989be37420c71e83ed2226e14b0960a285debef55f4775888",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "6357c9faef42ce57fedbb4b9fc4f2eb2f535b5ca0f9067c2a72c5f95d92af62b"
+    },
+    "0021127910": {
+      "candidate_votes": 2,
+      "case_id": "0021127910.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "8b1f5497fc9598ae77b37ccbb32e527749022f11772d77c9168db05089e5f512",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "bf9b50b8217026fd024dcabde196409ae45558a118c949196f98aa36cabff9c8"
+    },
+    "0032174364": {
+      "candidate_votes": 2,
+      "case_id": "0032174364.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "490875195b83d4cc94a81d05a498a13596dd17c59ea81090441205dbc942d92f",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "3089fe344a3cd6f040a43ec12f714b7d0cb164581fa4a0c63b673f904f01fc0e"
+    },
+    "0032182222": {
+      "candidate_votes": 2,
+      "case_id": "0032182222.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "a6e21a2a56d6a66307fe490de7f6565f5fb5f9744fe9287041b8e9becb1d55c2",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "12beaa5c651ae79542393e3c67f9d6fa9bed11e02225e03553d9fe36cc69f4a2"
+    },
+    "0032229283": {
+      "candidate_votes": 2,
+      "case_id": "0032229283.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "9e653f93953ce0a7ab47c1547fe1ac9a78a9fa1d899af4caf46dc985a41e22fd",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "6e53830726eada3c5c4001e4a0931c3862af87db30673a70d737bac3c4fdd310"
+    },
+    "0032257210": {
+      "candidate_votes": 2,
+      "case_id": "0032257210.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "481a8649392f04a8deea342c69bf5721c68075185b42a630c933a247b27a6dc1",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "8b212a076216d9599aed338c7b4ca635cd04de9ef713c430a3b2d9aff2e9f4ac"
+    },
+    "0032540537": {
+      "candidate_votes": 2,
+      "case_id": "0032540537.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "3542688b74f0445b591eee59a48b772fd0659f1e9ce7557ab50b4c9130be6825",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "cd353c3ef5074f3acdcbe079477b684c9fb2449c989509e768e4d3d61c5b6a56"
+    },
+    "0032677922": {
+      "candidate_votes": 2,
+      "case_id": "0032677922.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "eec9e344f516c6428f99265c8d50deba84d7202b20208fc82a5f76d426dda494",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "a02c7fce3b537433469c8eb65ba715cfeb227ac44ead4a6c6b5998101be87779"
+    },
+    "0032710370": {
+      "candidate_votes": 2,
+      "case_id": "0032710370.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "88263a196f9c945168c282a241638772a0aaa95eacdfcc389ba6e0be70eeeb4d",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "74774580802b5c25919794558ccc2a1cbee851b096760dc62b4d96443f8232b7"
+    },
+    "0032812091": {
+      "candidate_votes": 2,
+      "case_id": "0032812091.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "dd0625632c25c58abf7db506496be559f05d2528356e78843a838bdb723cb819",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "4ff5d7ede3543ebbc2aad8b11c8a1f4f8ce746f0229901369f8b9246727d08ae"
+    },
+    "0032834064": {
+      "candidate_votes": 2,
+      "case_id": "0032834064.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "138df4c251611c0ed20cd484b6b2ac015fbacd42ee1ace91ac3ee1598aaee145",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "2b396841cc23eeea11f9a9ce8bbddb714583bd5e506abee9c0b8d7f992c61697"
+    },
+    "0032929968": {
+      "candidate_votes": 2,
+      "case_id": "0032929968.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "5cb9925c0c2006db6fe2e7483369e3eaf7d5cedd2a2003da3c2dc01d37e626b6",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "dbb9d1e6ceb5617c959729aec93d85cbf5a70aca83ad849d4a495f0935e6c20f"
+    },
+    "0032961497": {
+      "candidate_votes": 2,
+      "case_id": "0032961497.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "1ba7db2cd8fed89e00326203e1b36a381599d8dfb82b8bb067acb9486ceb75af",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "111954e5fdf6960c7fb52f9e79a069d54dee7af12dc306943995b7ef0da9c15c"
+    },
+    "0033052451": {
+      "candidate_votes": 2,
+      "case_id": "0033052451.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "5ec7e24955253c9228fe163c28ab4e32bd7efdd3890e269d4b5509ae91b2756a",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "c26617a203ceffcd8a8a06b24e236e80ef76323f4a5b1a5ead2bf59fd36ad767"
+    },
+    "0033102538": {
+      "candidate_votes": 2,
+      "case_id": "0033102538.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "173c84060ce3c499e05966694625aa040eba87738e3fbd8f47fc362c2e645f64",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "49cbdc3bd27b9e282f734c8d00a136dbc0f52c8035080b411b5b3f2b03c1ab37"
+    },
+    "0033164178": {
+      "candidate_votes": 2,
+      "case_id": "0033164178.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "7c64d886ca5acf547a9bb9481b63c74b910984fe103cebfbc9bddf7db123b8a4",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "92fcc84f4e2ab920d174fb5d35c569ab3061a049e7b8e31ac5c197f81ed81d7c"
+    },
+    "0033235247": {
+      "candidate_votes": 2,
+      "case_id": "0033235247.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "80ee83317024ab0c9a2ccbac16c6c0eff7229306a32bf921c160c063c4802c89",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "e552a8f06dabc6bbbdc72a04eb6d9b63bd6a36a73ea2117b664d0aedea899d01"
+    },
+    "0033315871": {
+      "candidate_votes": 2,
+      "case_id": "0033315871.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "3183c27da3870f78218c3492a8adbf7f87d5aeddb6f116920d0ca20674d82c2f",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "abf32f44ee4f127eba57beae9a2caa1f4d1ab067c7b836bda35c4c7742dfbe52"
+    },
+    "0033498429": {
+      "candidate_votes": 2,
+      "case_id": "0033498429.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "86254520fa48bf15f91d07cdc63622e24fe7d5ab28f30fc4748cb92687ee4561",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "dcdea3aac48904236987e76e2aa58ab8f8b2d2fd4f3ab07af150de1516b1c1f0"
+    },
+    "0033655986": {
+      "candidate_votes": 2,
+      "case_id": "0033655986.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "627d098eaca026ddd3b71b9d042a0b11e83b1eb7b6d2339b31e060f659d2acb4",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "b8c5376cfb6c270da21ce781a9f33f40958e2708e552acf96c8420870ad493c5"
+    },
+    "0033923781": {
+      "candidate_votes": 2,
+      "case_id": "0033923781.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "283a4fae2a2ba617bee0f1c28b3f86082554b4ac74a593156d39efdbd67ad7b4",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "5b9cd84dd2f6239c443c692a2f99be8f49d073f67afe9ee789d435c70525b30e"
+    },
+    "0034092512": {
+      "candidate_votes": 2,
+      "case_id": "0034092512.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "f0a9f5a5b2219ba93a58e2bd541e53eccfbb90acfb581a97ba649c5478272413",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "a045b3362d4684c5286b0a16a7390ef49d96331b1c2a2c11aecab8fc6e05af17"
+    },
+    "0034131385": {
+      "candidate_votes": 2,
+      "case_id": "0034131385.nii.gz",
+      "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+      "checkpoint_sha256": null,
+      "gt_used": false,
+      "probability_sha256": "2b06ee60c6d1e3497a0e2db91a96fea8dff40a3304dbd70bb2d70725cd306232",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "recorded_checkpoint_identity": {
+        "exists": true,
+        "mtime_ns": 1778555868000000000,
+        "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+        "size": 1774589029
+      },
+      "reliability_sha256": "0d7d3215e1abe155ad9d7e3e8e52d66520a6e30fe5813629fe3ff6275cab427a"
+    }
+  },
+  "checkpoint_identity": "6ecbfdf3a8f4455e2f250f54d3989b14365e900975cf02d92849883a36ac4f04",
+  "checkpoint_sha256": null,
+  "confidence_beta": 0.0,
+  "epsilon": 1e-06,
+  "neighborhood_zyx": {
+    "background": 5,
+    "foreground": 1
+  },
+  "pixel_aggregation": {
+    "cross": 0.0,
+    "image": 0.2,
+    "prompt": 0.8
+  },
+  "pixel_metric": "class_aware_local_sum",
+  "pixel_metric_version": "1.0",
+  "prompts": [
+    "liver cancer",
+    "liver tumor",
+    "HCC",
+    "hepatocellular carcinoma"
+  ],
+  "quality": "0.8*global_pairwise_foreground_soft_dice(image_views)+0.2*...prompt_views; empty standard prediction forced low",
+  "recorded_checkpoint_identity": {
+    "exists": true,
+    "mtime_ns": 1778555868000000000,
+    "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+    "size": 1774589029
+  },
+  "route_aggregation": {
+    "image": 0.8,
+    "prompt": 0.2
+  },
+  "schema": "local-dice-shared-supervision-v1",
+  "status": "complete",
+  "train_cases": 101,
+  "validation_cases": 0
+}

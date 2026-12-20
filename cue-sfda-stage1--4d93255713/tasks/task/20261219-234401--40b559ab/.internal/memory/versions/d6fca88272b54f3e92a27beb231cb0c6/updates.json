@@ -1,0 +1,5 @@
+{
+  "findings.md": "# findings\n\n- 正确-GT W-best：step 240，SHA256 `5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9`；Train101/Validation44 DWI split SHA256 `1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f`。\n- 固定缓存绑定清单 SHA256 `746123ad082e8504183e2d811cdd1990e3e822dbb6c3baef6339d4caf7589e73`；生产配置哈希从 provenance 读取为 `78f68ee4fd85e20720f488c1339039c2741d019768598db6ecb0405a1c8ed3f40`。\n- 正确-GT B0 已训练到 stage step 180，176 次有效更新；best step 30，Validation44 Dice 0.344393，复用且不重启。\n- 8 项短 CPU 机制测试、语法、导入、缓存绑定及 params digest 核验通过；本轮尚无训练结果。",
+  "failed_approaches.md": "# failed_approaches\n\n- 之前将缓存依赖重复放入 job 顶层数组时，调度器报告依赖不在 pinned binding manifest。当前改为由 params 中的 cache_binding_manifest 单独声明来源；顶层 cache_dependencies 为空，入口从绑定清单读取依赖并核验缓存内容、checkpoint、split 和生产配置哈希。新清单无法加入 Git 索引：`.git/worktrees/.../index.lock` 位于只读区域，升级请求未获批准；文件保留在工作区并通过绝对路径和 SHA256 引用。\n",
+  "next_decisions.md": "# next_decisions\n\n- 当前提交 P0_cross_prompt_uniform 和 I1_interval 到 stage 60；按 Validation44 预定义指标记录，不依据验证 Dice 提前淘汰路线。\n- B0 复用历史正确-GT结果。后续继续完成 P1、O0/O1、C0/C1 的端到端接入和短 CPU 验证，再按轮次优先覆盖不同路线。未完成组标为 partial。\n"
+}
