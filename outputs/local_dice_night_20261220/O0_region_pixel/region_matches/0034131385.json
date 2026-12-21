@@ -1,0 +1,1824 @@
+{
+  "case_id": "0034131385.nii.gz",
+  "regions": [
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 1,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 2,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 4,
+      "matches": [
+        {
+          "iou": 0.8154621848739496,
+          "kind": "prompt",
+          "view_index": 1
+        },
+        {
+          "iou": 0.8574026918879593,
+          "kind": "prompt",
+          "view_index": 2
+        },
+        {
+          "iou": 0.7088402270884022,
+          "kind": "prompt",
+          "view_index": 3
+        },
+        {
+          "iou": 0.444935691318328,
+          "kind": "image",
+          "view_index": 2
+        },
+        {
+          "iou": 0.6703910614525139,
+          "kind": "image",
+          "view_index": 3
+        },
+        {
+          "iou": 0.3627450980392157,
+          "kind": "image",
+          "view_index": 4
+        },
+        {
+          "iou": 0.25678658132862503,
+          "kind": "image",
+          "view_index": 9
+        }
+      ],
+      "prompt_support": 4,
+      "region_id": 3,
+      "supported": true,
+      "voxel_count": 2459
+    },
+    {
+      "image_support": 10,
+      "matches": [
+        {
+          "iou": 0.9788404847690796,
+          "kind": "prompt",
+          "view_index": 1
+        },
+        {
+          "iou": 0.9397297124191379,
+          "kind": "prompt",
+          "view_index": 2
+        },
+        {
+          "iou": 0.9662330836946524,
+          "kind": "prompt",
+          "view_index": 3
+        },
+        {
+          "iou": 0.4880442828178805,
+          "kind": "image",
+          "view_index": 0
+        },
+        {
+          "iou": 0.37028743884927107,
+          "kind": "image",
+          "view_index": 1
+        },
+        {
+          "iou": 0.6205840310394118,
+          "kind": "image",
+          "view_index": 2
+        },
+        {
+          "iou": 0.6665352260778128,
+          "kind": "image",
+          "view_index": 3
+        },
+        {
+          "iou": 0.7877585126383957,
+          "kind": "image",
+          "view_index": 4
+        },
+        {
+          "iou": 0.27432590855803046,
+          "kind": "image",
+          "view_index": 5
+        },
+        {
+          "iou": 0.20641855270505535,
+          "kind": "image",
+          "view_index": 6
+        },
+        {
+          "iou": 0.5559832446507416,
+          "kind": "image",
+          "view_index": 7
+        },
+        {
+          "iou": 0.4765710703651465,
+          "kind": "image",
+          "view_index": 8
+        },
+        {
+          "iou": 0.7896765089014329,
+          "kind": "image",
+          "view_index": 9
+        }
+      ],
+      "prompt_support": 4,
+      "region_id": 4,
+      "supported": true,
+      "voxel_count": 15215
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 5,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 6,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 0,
+      "matches": [
+        {
+          "iou": 0.4,
+          "kind": "prompt",
+          "view_index": 1
+        }
+      ],
+      "prompt_support": 2,
+      "region_id": 7,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 8,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [
+        {
+          "iou": 1.0,
+          "kind": "image",
+          "view_index": 9
+        }
+      ],
+      "prompt_support": 1,
+      "region_id": 9,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 10,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 11,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 12,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 13,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 14,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 15,
+      "supported": false,
+      "voxel_count": 15
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 16,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 17,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 18,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 19,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 20,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 21,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 22,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 23,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 24,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 25,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 26,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 27,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 2,
+      "matches": [
+        {
+          "iou": 0.2,
+          "kind": "image",
+          "view_index": 5
+        }
+      ],
+      "prompt_support": 0,
+      "region_id": 28,
+      "supported": false,
+      "voxel_count": 7
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 29,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 30,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 2,
+      "matches": [
+        {
+          "iou": 0.2,
+          "kind": "image",
+          "view_index": 5
+        }
+      ],
+      "prompt_support": 0,
+      "region_id": 31,
+      "supported": false,
+      "voxel_count": 5
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 32,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 33,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 34,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 35,
+      "supported": false,
+      "voxel_count": 5
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 36,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 37,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 38,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 39,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 40,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 41,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 42,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 43,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 44,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 45,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 46,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 47,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 48,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 49,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 50,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 51,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 2,
+      "matches": [
+        {
+          "iou": 0.3333333333333333,
+          "kind": "image",
+          "view_index": 9
+        }
+      ],
+      "prompt_support": 0,
+      "region_id": 52,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 53,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 54,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 55,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 56,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 2,
+      "matches": [
+        {
+          "iou": 0.42105263157894735,
+          "kind": "image",
+          "view_index": 7
+        }
+      ],
+      "prompt_support": 0,
+      "region_id": 57,
+      "supported": false,
+      "voxel_count": 48
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 58,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 59,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 2,
+      "matches": [
+        {
+          "iou": 0.8435643564356435,
+          "kind": "image",
+          "view_index": 8
+        }
+      ],
+      "prompt_support": 0,
+      "region_id": 60,
+      "supported": false,
+      "voxel_count": 452
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 61,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 62,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 2,
+      "matches": [
+        {
+          "iou": 0.5,
+          "kind": "image",
+          "view_index": 6
+        }
+      ],
+      "prompt_support": 0,
+      "region_id": 63,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 64,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 65,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 66,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 67,
+      "supported": false,
+      "voxel_count": 3
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 68,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 2,
+      "matches": [
+        {
+          "iou": 1.0,
+          "kind": "image",
+          "view_index": 6
+        }
+      ],
+      "prompt_support": 0,
+      "region_id": 69,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 70,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 71,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 72,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 73,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 74,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 75,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 76,
+      "supported": false,
+      "voxel_count": 6
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 77,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 78,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 79,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 80,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 81,
+      "supported": false,
+      "voxel_count": 6
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 82,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 83,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 84,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 85,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 86,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 87,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 88,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 89,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 90,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 91,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 92,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 93,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 94,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 95,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 96,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 97,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 98,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 99,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 100,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 101,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 102,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 103,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 104,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 105,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 106,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 107,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 108,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 109,
+      "supported": false,
+      "voxel_count": 3
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 110,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 111,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 112,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 113,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 114,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 115,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 116,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 117,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 118,
+      "supported": false,
+      "voxel_count": 5
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 119,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 120,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 121,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 122,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 123,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 124,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 125,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 126,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 127,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 128,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 129,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 130,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 131,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 132,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 133,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 134,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 135,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 136,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 137,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 138,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 139,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 140,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 141,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 142,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 143,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 144,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 145,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 146,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 147,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 148,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 149,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 150,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 151,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 152,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 153,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 154,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 155,
+      "supported": false,
+      "voxel_count": 20
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 156,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 157,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 158,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 159,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 160,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 161,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 162,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 163,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 164,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 165,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 166,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 167,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 168,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 169,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 170,
+      "supported": false,
+      "voxel_count": 2
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 171,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 172,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 173,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 174,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 175,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 176,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 177,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 178,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 179,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 180,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 181,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 182,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 183,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 184,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 185,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 186,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 187,
+      "supported": false,
+      "voxel_count": 13
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 188,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 189,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 190,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 191,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 192,
+      "supported": false,
+      "voxel_count": 3
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 193,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 194,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 195,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 196,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 197,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 198,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 199,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 200,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 201,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 202,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 203,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 204,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 205,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 206,
+      "supported": false,
+      "voxel_count": 1
+    }
+  ],
+  "roi_slicer": [
+    [
+      83,
+      108
+    ],
+    [
+      0,
+      298
+    ],
+    [
+      0,
+      376
+    ]
+  ],
+  "source_view_sha256": "18222a341acd3cf8ff82c3dc5b236e91a3794aa3e29ea87cbb176abec7f6788d"
+}

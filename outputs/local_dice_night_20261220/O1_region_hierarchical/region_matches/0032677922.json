@@ -1,0 +1,102 @@
+{
+  "case_id": "0032677922.nii.gz",
+  "regions": [
+    {
+      "image_support": 10,
+      "matches": [
+        {
+          "iou": 0.987929993964997,
+          "kind": "prompt",
+          "view_index": 1
+        },
+        {
+          "iou": 0.9359365466748018,
+          "kind": "prompt",
+          "view_index": 2
+        },
+        {
+          "iou": 0.9432580841976815,
+          "kind": "prompt",
+          "view_index": 3
+        },
+        {
+          "iou": 0.9469188529591214,
+          "kind": "image",
+          "view_index": 0
+        },
+        {
+          "iou": 0.9767025089605734,
+          "kind": "image",
+          "view_index": 1
+        },
+        {
+          "iou": 0.7281191806331471,
+          "kind": "image",
+          "view_index": 2
+        },
+        {
+          "iou": 0.9932926829268293,
+          "kind": "image",
+          "view_index": 3
+        },
+        {
+          "iou": 0.7770302739067756,
+          "kind": "image",
+          "view_index": 4
+        },
+        {
+          "iou": 0.9612448620082208,
+          "kind": "image",
+          "view_index": 5
+        },
+        {
+          "iou": 0.9951249238269348,
+          "kind": "image",
+          "view_index": 6
+        },
+        {
+          "iou": 0.9601406799531067,
+          "kind": "image",
+          "view_index": 7
+        },
+        {
+          "iou": 0.9939024390243902,
+          "kind": "image",
+          "view_index": 8
+        },
+        {
+          "iou": 0.7352802637776731,
+          "kind": "image",
+          "view_index": 9
+        }
+      ],
+      "prompt_support": 4,
+      "region_id": 1,
+      "supported": true,
+      "voxel_count": 1639
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 2,
+      "supported": false,
+      "voxel_count": 1
+    }
+  ],
+  "roi_slicer": [
+    [
+      84,
+      108
+    ],
+    [
+      0,
+      192
+    ],
+    [
+      0,
+      251
+    ]
+  ],
+  "source_view_sha256": "e16c83c10056dfec559f81aac801ad4222de4eeddf7b379a2928317c62d67f09"
+}

@@ -1,0 +1,153 @@
+{
+  "case_id": "0032229283.nii.gz",
+  "regions": [
+    {
+      "image_support": 2,
+      "matches": [
+        {
+          "iou": 0.4676258992805755,
+          "kind": "prompt",
+          "view_index": 1
+        },
+        {
+          "iou": 0.1510791366906475,
+          "kind": "image",
+          "view_index": 5
+        },
+        {
+          "iou": 0.12949640287769784,
+          "kind": "image",
+          "view_index": 7
+        }
+      ],
+      "prompt_support": 2,
+      "region_id": 1,
+      "supported": true,
+      "voxel_count": 139
+    },
+    {
+      "image_support": 3,
+      "matches": [
+        {
+          "iou": 0.12121212121212122,
+          "kind": "prompt",
+          "view_index": 1
+        },
+        {
+          "iou": 0.16666666666666666,
+          "kind": "image",
+          "view_index": 4
+        },
+        {
+          "iou": 0.2,
+          "kind": "image",
+          "view_index": 5
+        },
+        {
+          "iou": 0.22727272727272727,
+          "kind": "image",
+          "view_index": 7
+        }
+      ],
+      "prompt_support": 2,
+      "region_id": 2,
+      "supported": true,
+      "voxel_count": 9
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 3,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 4,
+      "matches": [
+        {
+          "iou": 0.2587991718426501,
+          "kind": "image",
+          "view_index": 4
+        },
+        {
+          "iou": 0.44834710743801653,
+          "kind": "image",
+          "view_index": 7
+        },
+        {
+          "iou": 0.34191176470588236,
+          "kind": "image",
+          "view_index": 8
+        }
+      ],
+      "prompt_support": 0,
+      "region_id": 4,
+      "supported": false,
+      "voxel_count": 473
+    },
+    {
+      "image_support": 4,
+      "matches": [
+        {
+          "iou": 0.2222222222222222,
+          "kind": "image",
+          "view_index": 4
+        },
+        {
+          "iou": 0.22727272727272727,
+          "kind": "image",
+          "view_index": 5
+        },
+        {
+          "iou": 0.3333333333333333,
+          "kind": "image",
+          "view_index": 7
+        }
+      ],
+      "prompt_support": 0,
+      "region_id": 5,
+      "supported": false,
+      "voxel_count": 6
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 6,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 7,
+      "supported": false,
+      "voxel_count": 8
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 8,
+      "supported": false,
+      "voxel_count": 1
+    }
+  ],
+  "roi_slicer": [
+    [
+      84,
+      108
+    ],
+    [
+      0,
+      193
+    ],
+    [
+      0,
+      252
+    ]
+  ],
+  "source_view_sha256": "d7c2cff1a12875d9a7cbbe47ab7050d079980c6ad3c297b6f90d64a25416e1a3"
+}

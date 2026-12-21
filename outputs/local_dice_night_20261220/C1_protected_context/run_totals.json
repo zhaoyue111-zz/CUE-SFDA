@@ -1,0 +1,23 @@
+{
+  "run_config_sha256": "239a87f773bb6af92804b209ee95313026e144e2714c6d7cd76e9ba9e4392b43",
+  "initialization_sha256": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+  "last_attempted_step": 300,
+  "training_wall_seconds": 7681.156472751434,
+  "validation_wall_seconds": [
+    0.0,
+    53.27016273702611,
+    52.5404976340069,
+    53.031769626017194,
+    53.203727341024205,
+    53.16623161797179,
+    53.44745910196798,
+    52.92936183902202,
+    53.064894771028776,
+    52.8083038610057,
+    53.13593442400452
+  ],
+  "teacher_prompt_forwards": 5964,
+  "student_prompt_forwards": 9420,
+  "amp_overflow_count": 0,
+  "amp_overflow_streak": 0
+}

@@ -1,6 +1,7 @@
 import json
 import io
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -243,3 +244,61 @@ def test_queue_monitor_detects_preflight_training_and_validation_timeouts(tmp_pa
         )
         assert code == 130
         assert f"during {phase}" in reason
+
+
+def test_validation_passes_single_gt_path_to_nnunet_reader(monkeypatch, tmp_path):
+    import numpy as np
+    import cue_sfda.data
+    import cue_sfda.evaluation
+
+    seen = []
+
+    class Reader:
+        def read_images(self, paths):
+            return np.ones((1, 2, 2, 2), dtype=np.float32), {"spacing": (1.0, 1.0, 1.0)}
+
+        def read_seg(self, path):
+            assert isinstance(path, str)
+            seen.append(path)
+            return np.ones((1, 2, 2, 2), dtype=np.uint8), {"spacing": (1.0, 1.0, 1.0)}
+
+    class Store:
+        def __init__(self, *args, **kwargs):
+            self.reader = Reader()
+            self.normalizer = object()
+
+    class Model:
+        def eval(self):
+            return self
+
+    monkeypatch.setattr(cue_sfda.data, "TargetVolumeStore", Store)
+    monkeypatch.setattr(cue_sfda.evaluation, "predict_volume",
+                        lambda runtime, image, normalizer, cfg: np.ones((2, 2, 2), dtype=np.float32))
+    monkeypatch.setattr(cue_sfda.evaluation, "binary_metrics_full",
+                        lambda prediction, truth, spacing: {
+                            "dice": 1.0, "miou": 1.0, "precision": 1.0, "recall": 1.0,
+                            "hd95": 0.0, "asd": 0.0,
+                        })
+    cases = [SimpleNamespace(name=f"case_{index}.nii.gz", image_path=tmp_path / f"case_{index}.nii.gz")
+             for index in range(44)]
+    summary, rows = runner.validate_44(
+        SimpleNamespace(model=Model(), patch_size=(2, 2, 2)),
+        {"evaluation": {"gt_path": str(tmp_path), "threshold": 0.5}}, cases, 30,
+    )
+    assert len(rows) == 44 and summary["cases"] == 44
+    assert len(seen) == 44
+    assert seen[0] == str(tmp_path / "case_0.nii.gz")
+
+
+def test_iteration_log_after_latest_is_preserved_as_orphaned_and_not_replayed(tmp_path):
+    path = tmp_path / "iterations.jsonl"
+    path.write_text("".join(json.dumps({"step": step, "case_id": f"c{step}"}) + "\n"
+                            for step in range(4)), encoding="utf-8")
+    runner._reconcile_iteration_log(tmp_path, committed_step=1)
+    kept = [json.loads(line)["step"] for line in path.read_text().splitlines()]
+    orphaned_path = tmp_path / "iterations_orphaned.jsonl"
+    orphaned = [json.loads(line) for line in orphaned_path.read_text().splitlines()]
+    assert kept == [0, 1]
+    assert [item["row"]["step"] for item in orphaned] == [2, 3]
+    runner._reconcile_iteration_log(tmp_path, committed_step=1)
+    assert len(orphaned_path.read_text().splitlines()) == 2

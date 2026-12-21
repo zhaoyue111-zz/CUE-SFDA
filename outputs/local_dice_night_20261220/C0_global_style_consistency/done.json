@@ -1,0 +1,12 @@
+{
+  "task": "local_dice_night_20261220",
+  "variant": "C0_global_style_consistency",
+  "config_sha256": "848fd01edb1902dfb76a91dfbfb0f88df0ba89df6b26cf988fcc5e7e224c6e23",
+  "initialization_sha256": "5238b9c69db2cc13c689e0b83b1bc2798cfffca9ee6e3323241bd8c696bc90e9",
+  "step": 300,
+  "stop_reason": "patience",
+  "best_step": 0,
+  "best_validation_Dice": 0.3417535348060114,
+  "best_sha256": "96ca4a48a9e754da3068434bce94ac42fa51959f3d7902f19ea85d0c5224f4d0",
+  "latest_sha256": "fce7e438b26daad54143947697cc594cdc79add22f77c3c6a9ddf639498a6e6b"
+}

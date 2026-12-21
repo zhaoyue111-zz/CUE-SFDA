@@ -1,0 +1,94 @@
+{
+  "case_id": "0016167739.nii.gz",
+  "regions": [
+    {
+      "image_support": 10,
+      "matches": [
+        {
+          "iou": 0.9767607424357997,
+          "kind": "prompt",
+          "view_index": 1
+        },
+        {
+          "iou": 0.9627749576988156,
+          "kind": "prompt",
+          "view_index": 2
+        },
+        {
+          "iou": 0.9759314379554552,
+          "kind": "prompt",
+          "view_index": 3
+        },
+        {
+          "iou": 0.9485137741728078,
+          "kind": "image",
+          "view_index": 0
+        },
+        {
+          "iou": 0.8518900520860193,
+          "kind": "image",
+          "view_index": 1
+        },
+        {
+          "iou": 0.8791735366859027,
+          "kind": "image",
+          "view_index": 2
+        },
+        {
+          "iou": 0.9675956590411168,
+          "kind": "image",
+          "view_index": 3
+        },
+        {
+          "iou": 0.9596435262544939,
+          "kind": "image",
+          "view_index": 4
+        },
+        {
+          "iou": 0.8589836099371199,
+          "kind": "image",
+          "view_index": 5
+        },
+        {
+          "iou": 0.9007440400870578,
+          "kind": "image",
+          "view_index": 6
+        },
+        {
+          "iou": 0.8511582314399215,
+          "kind": "image",
+          "view_index": 7
+        },
+        {
+          "iou": 0.928141592920354,
+          "kind": "image",
+          "view_index": 8
+        },
+        {
+          "iou": 0.8053992670211119,
+          "kind": "image",
+          "view_index": 9
+        }
+      ],
+      "prompt_support": 4,
+      "region_id": 1,
+      "supported": true,
+      "voxel_count": 19362
+    }
+  ],
+  "roi_slicer": [
+    [
+      84,
+      108
+    ],
+    [
+      0,
+      192
+    ],
+    [
+      0,
+      251
+    ]
+  ],
+  "source_view_sha256": "8a1b783b0398216f7f209e861253aacd3bef37fca5c58e6c56bdcf424d4084b7"
+}

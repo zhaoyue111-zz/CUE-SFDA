@@ -1,0 +1,142 @@
+{
+  "case_id": "0032174364.nii.gz",
+  "regions": [
+    {
+      "image_support": 10,
+      "matches": [
+        {
+          "iou": 0.8975609756097561,
+          "kind": "prompt",
+          "view_index": 1
+        },
+        {
+          "iou": 0.7806603773584906,
+          "kind": "prompt",
+          "view_index": 2
+        },
+        {
+          "iou": 0.7361809045226131,
+          "kind": "prompt",
+          "view_index": 3
+        },
+        {
+          "iou": 0.7852028639618138,
+          "kind": "image",
+          "view_index": 0
+        },
+        {
+          "iou": 0.30407523510971785,
+          "kind": "image",
+          "view_index": 1
+        },
+        {
+          "iou": 0.8266033254156769,
+          "kind": "image",
+          "view_index": 2
+        },
+        {
+          "iou": 0.9,
+          "kind": "image",
+          "view_index": 3
+        },
+        {
+          "iou": 0.7084188911704312,
+          "kind": "image",
+          "view_index": 4
+        },
+        {
+          "iou": 0.5665584415584416,
+          "kind": "image",
+          "view_index": 5
+        },
+        {
+          "iou": 0.8170426065162907,
+          "kind": "image",
+          "view_index": 6
+        },
+        {
+          "iou": 0.5396825396825397,
+          "kind": "image",
+          "view_index": 7
+        },
+        {
+          "iou": 0.8732057416267942,
+          "kind": "image",
+          "view_index": 8
+        },
+        {
+          "iou": 0.556782334384858,
+          "kind": "image",
+          "view_index": 9
+        }
+      ],
+      "prompt_support": 4,
+      "region_id": 1,
+      "supported": true,
+      "voxel_count": 398
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 2,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 3,
+      "supported": false,
+      "voxel_count": 4
+    },
+    {
+      "image_support": 0,
+      "matches": [],
+      "prompt_support": 1,
+      "region_id": 4,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 5,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 6,
+      "supported": false,
+      "voxel_count": 1
+    },
+    {
+      "image_support": 1,
+      "matches": [],
+      "prompt_support": 0,
+      "region_id": 7,
+      "supported": false,
+      "voxel_count": 43
+    }
+  ],
+  "roi_slicer": [
+    [
+      84,
+      108
+    ],
+    [
+      0,
+      251
+    ],
+    [
+      0,
+      255
+    ]
+  ],
+  "source_view_sha256": "2c60d9c7f0b25b60287eea07d18a366d391b186452887bb28f306451b7f3ed4e"
+}

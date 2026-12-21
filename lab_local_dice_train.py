@@ -89,6 +89,7 @@ def cleanup_owned_temps(directory: Path, train_cases, reason: str, schedule: dic
         directory / "run_state.json.writing", directory / "done.json.writing",
         directory / "progress.json.writing", directory / "run_totals.json.writing",
         directory / "validation_curve.jsonl.writing",
+        directory / "iterations.jsonl.writing",
         directory / "checkpoints/best.ckpt.writing", directory / "checkpoints/latest.ckpt.writing",
     ]
     max_steps = int(schedule["max_steps"])
@@ -578,6 +579,64 @@ def _read_validation_rows(directory: Path, step: int) -> list[dict]:
     return rows
 
 
+def _reconcile_iteration_log(directory: Path, committed_step: int) -> None:
+    """Keep the main iteration log aligned with latest; preserve later rows as orphaned attempts."""
+    path = directory / "iterations.jsonl"
+    if not path.is_file():
+        return
+    if path.is_symlink():
+        raise ValueError(f"Refusing to reconcile symlinked iteration log: {path}")
+    committed_lines, orphan_rows = [], []
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        try:
+            row = json.loads(raw)
+            if int(row["step"]) <= int(committed_step):
+                committed_lines.append(raw)
+            else:
+                orphan_rows.append(row)
+        except (ValueError, TypeError, KeyError):
+            orphan_rows.append({"unparsed_line": raw})
+    orphan_path = directory / "iterations_orphaned.jsonl"
+    if orphan_path.is_symlink():
+        raise ValueError(f"Refusing to write symlinked orphan iteration log: {orphan_path}")
+    if orphan_path.is_symlink():
+        raise ValueError(f"Refusing to write symlinked orphan iteration log: {orphan_path}")
+    existing_keys = set()
+    if orphan_path.is_file():
+        for raw in orphan_path.read_text(encoding="utf-8").splitlines():
+            try:
+                row = json.loads(raw)
+                existing_keys.add(row.get("source_line_sha256"))
+            except ValueError:
+                continue
+    with orphan_path.open("a", encoding="utf-8") as stream:
+        for row in orphan_rows:
+            original = json.dumps(row, ensure_ascii=False, sort_keys=True, allow_nan=False)
+            digest = hashlib.sha256(original.encode("utf-8")).hexdigest()
+            if digest in existing_keys:
+                continue
+            stream.write(json.dumps({
+                "reason": "iteration_after_latest_checkpoint",
+                "latest_step": int(committed_step),
+                "source_line_sha256": digest,
+                "row": row,
+            }, ensure_ascii=False, allow_nan=False) + "\n")
+            existing_keys.add(digest)
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary = path.with_name(path.name + ".writing")
+    if temporary.is_symlink():
+        raise ValueError(f"Refusing to replace symlinked iteration log temp: {temporary}")
+    if temporary.is_symlink():
+        raise ValueError(f"Refusing to replace symlinked iteration log temp: {temporary}")
+    with temporary.open("w", encoding="utf-8") as stream:
+        for raw in committed_lines:
+            stream.write(raw + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temporary, path)
+
+
 def _commit_validation(directory: Path, step: int, rows: list[dict], summary: dict,
                        history: list[dict], extra: dict, experiment, latest: Path,
                        best: Path, improved: bool, fault_inject=None) -> list[dict]:
@@ -620,7 +679,7 @@ def validate_44(runtime, cfg, cases, step: int, progress_callback=None):
                                    "validation_case_index": index + 1,
                                    "validation_case_count": len(cases)})
             image, image_props = store.reader.read_images([str(case.image_path)])
-            truth_volume, label_props = store.reader.read_seg([str(labels / case.name)])
+            truth_volume, label_props = store.reader.read_seg(str(labels / case.name))
             spacing = tuple(float(value) for value in image_props["spacing"])
             if image.shape != truth_volume.shape or not np.allclose(spacing, label_props["spacing"]):
                 raise ValueError(f"Validation44 image/GT geometry mismatch: {case.name}")
@@ -955,6 +1014,7 @@ def run_variant(variant: str, output_dir: Path, physical_gpu: str, smoke_steps: 
             extra["checkpoint_iteration"] = 0
             history = _commit_validation(output_dir, 0, baseline_rows, baseline, [], extra,
                                          exp, latest, best, True)
+        _reconcile_iteration_log(output_dir, start)
         schedule = cfg["local_dice"]
         max_steps = int(smoke_steps) if smoke_steps is not None else int(schedule["max_steps"])
         validation_every = int(schedule["validation_every"])

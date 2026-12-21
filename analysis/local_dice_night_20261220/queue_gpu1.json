@@ -1,0 +1,97 @@
+{
+  "task": "local_dice_night_20261220",
+  "physical_gpu": "1",
+  "visible_device": "cuda:0",
+  "started_at": 1797821445.514118,
+  "status": "completed",
+  "preflight_completed_at": 1797821543.0560675,
+  "groups": {
+    "P0_cross_prompt_uniform": {
+      "status": "completed",
+      "command": [
+        "/home/ubuntu/anaconda3/bin/python",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/lab_local_dice_train.py",
+        "--variant",
+        "P0_cross_prompt_uniform",
+        "--output-dir",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_night_20261220/P0_cross_prompt_uniform",
+        "--physical-gpu",
+        "1"
+      ],
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_night_20261220/P0_cross_prompt_uniform/logs/queue_process.log",
+      "started_at": 1797821543.0633621,
+      "resume": true,
+      "progress_file": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_night_20261220/P0_cross_prompt_uniform/progress.json",
+      "pid": 4173494,
+      "return_code": 0,
+      "finished_at": 1797824093.10698,
+      "reason": "completed marker and both checkpoint hashes verified"
+    },
+    "P1_cross_prompt_hierarchical": {
+      "status": "completed",
+      "command": [
+        "/home/ubuntu/anaconda3/bin/python",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/lab_local_dice_train.py",
+        "--variant",
+        "P1_cross_prompt_hierarchical",
+        "--output-dir",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_night_20261220/P1_cross_prompt_hierarchical",
+        "--physical-gpu",
+        "1"
+      ],
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_night_20261220/P1_cross_prompt_hierarchical/logs/queue_process.log",
+      "started_at": 1797824093.114629,
+      "resume": true,
+      "progress_file": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_night_20261220/P1_cross_prompt_hierarchical/progress.json",
+      "pid": 16796,
+      "return_code": 0,
+      "finished_at": 1797826733.163688,
+      "reason": "completed marker and both checkpoint hashes verified"
+    },
+    "C0_global_style_consistency": {
+      "status": "completed",
+      "command": [
+        "/home/ubuntu/anaconda3/bin/python",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/lab_local_dice_train.py",
+        "--variant",
+        "C0_global_style_consistency",
+        "--output-dir",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_night_20261220/C0_global_style_consistency",
+        "--physical-gpu",
+        "1"
+      ],
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_night_20261220/C0_global_style_consistency/logs/queue_process.log",
+      "started_at": 1797826733.1712203,
+      "resume": true,
+      "progress_file": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_night_20261220/C0_global_style_consistency/progress.json",
+      "pid": 54201,
+      "return_code": 0,
+      "finished_at": 1797834113.243984,
+      "reason": "completed marker and both checkpoint hashes verified"
+    },
+    "C1_protected_context": {
+      "status": "completed",
+      "command": [
+        "/home/ubuntu/anaconda3/bin/python",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/lab_local_dice_train.py",
+        "--variant",
+        "C1_protected_context",
+        "--output-dir",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_night_20261220/C1_protected_context",
+        "--physical-gpu",
+        "1"
+      ],
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_night_20261220/C1_protected_context/logs/queue_process.log",
+      "started_at": 1797834113.2517853,
+      "resume": true,
+      "progress_file": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/local_dice_night_20261220/C1_protected_context/progress.json",
+      "pid": 159311,
+      "return_code": 0,
+      "finished_at": 1797841733.3364549,
+      "reason": "completed marker and both checkpoint hashes verified"
+    }
+  },
+  "failed_groups": [],
+  "ended_at": 1797841733.3376186,
+  "elapsed_seconds": 20287.82350087166
+}

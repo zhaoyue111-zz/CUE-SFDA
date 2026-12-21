@@ -1,0 +1,17 @@
+{
+  "Dice": 0.1780550816281733,
+  "mIoU": 0.5515270798443093,
+  "Precision": 0.1478191635238143,
+  "Recall": 0.7373839696051472,
+  "HD95": 196.41313300924006,
+  "HD95_valid_cases": 44,
+  "HD95_invalid_cases": 0,
+  "ASD": 115.26631285527611,
+  "ASD_valid_cases": 44,
+  "ASD_invalid_cases": 0,
+  "step": 270,
+  "cases": 44,
+  "empty_predictions": 0,
+  "mean_predicted_voxels": 46977.34090909091,
+  "mean_predicted_volume_mm3": 619784.9752545505
+}
