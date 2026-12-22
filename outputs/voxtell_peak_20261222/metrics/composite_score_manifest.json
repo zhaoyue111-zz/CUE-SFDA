@@ -1,0 +1,13 @@
+{
+  "cases": 44,
+  "gt_read_after_prediction_seal": true,
+  "label_value": 1,
+  "per_case_metrics_sha256": "4fb7264811bfdaf055272b93075ed9e2b07b0b7bf6b0b6153f3d8089254ecdc3",
+  "route_source_sha256": "f7660d5fa249d80db65f109140d3286d7d422c73880477bb663e8dd0115a4448",
+  "score_source": "per-case GT scoring completed after all sealed predictions; subgroup summary rebuilt from scored per-case CSV with distinct prediction_kind",
+  "scored_rows": 3828,
+  "spec_count": 87,
+  "status": "complete",
+  "summary_grouping": "group,seed,variant,route_rule,step_E,step_L,prediction_kind",
+  "summary_metrics_sha256": "4b4bd936a7b796c845d09c40ed7202ebca0d2d4e5990dc95e137775c8a217967"
+}

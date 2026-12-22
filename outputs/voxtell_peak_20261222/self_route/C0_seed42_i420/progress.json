@@ -1,0 +1,18 @@
+{
+  "assets_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222/self_route/C0_seed42_i420/assets",
+  "assets_manifest_sha256": "1b79c7dd59a68223eb33ee7832bd1169a691f5befab76bca9dd86d4fb89d7754",
+  "case_count": 145,
+  "checkpoint_sha256": "807dbd320d98c8551e9dba23c5ed2b557d6c5abc16c9e6a09757d3e66a37f67d",
+  "elapsed_seconds": 3354.4137606159784,
+  "group": "C0",
+  "label_free": true,
+  "route_csv_sha256": "82c57d352671a5bf70f789b6fef5adb1b2644141ce414d2186c390c34c29d740",
+  "seed": 42,
+  "status": "complete",
+  "step": 420,
+  "train_count": 101,
+  "validation_count": 44,
+  "validation_high": 25,
+  "validation_low": 19,
+  "views_manifest_sha256": "4fdd431ba31b5d38dc268e85642dab64deb99dadd311cc4f16b8ed3e03f74c6c"
+}

@@ -1,0 +1,17 @@
+{
+  "case_count": 44,
+  "case_id": "008093816.nii.gz",
+  "checkpoint_sha256": "87d6f7c2a1728a34996d4b4824019a96a3496df9e8f953f9d2ae205ea55542c1",
+  "completed_cases": 44,
+  "elapsed_seconds": 69.82949854299659,
+  "gpu": 1,
+  "gpu_memory": {
+    "allocated_bytes": 1794161664,
+    "peak_allocated_bytes": 5481461760,
+    "reserved_bytes": 6153043968
+  },
+  "group": "C1",
+  "seed": 42,
+  "step": 300,
+  "windows": 9
+}

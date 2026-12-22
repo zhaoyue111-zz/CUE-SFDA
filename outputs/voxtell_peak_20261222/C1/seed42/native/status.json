@@ -1,0 +1,76 @@
+{
+  "finished_utc": "2026-12-22T03:48:42Z",
+  "gpu": 1,
+  "group": "C1",
+  "nodes": {
+    "300": {
+      "case_count": 44,
+      "checkpoint_sha256": "87d6f7c2a1728a34996d4b4824019a96a3496df9e8f953f9d2ae205ea55542c1",
+      "prediction_manifest_sha256": "2a2b1af6512ee5ad740d176078df1066af9d1a246d42c53a10cf1eb36c385a36",
+      "status": "complete"
+    },
+    "330": {
+      "case_count": 44,
+      "checkpoint_sha256": "3ba467f5bc20bc482e48e8601436342139e687f51d1b128f069a50c3baf2ff3c",
+      "prediction_manifest_sha256": "93107c93bad409986927f85daa98508bcfe7f0bbb2e2d93352ccd8054cf17b62",
+      "status": "complete"
+    },
+    "360": {
+      "case_count": 44,
+      "checkpoint_sha256": "244329a96f50a422d24d6a2698217459f08c9de5751dd25ac1ebf84983f2b99c",
+      "prediction_manifest_sha256": "642658498e7ee9c510caf8abba4d95520e9ceb228a08bcc763a58d1a17cbac79",
+      "status": "complete"
+    },
+    "390": {
+      "case_count": 44,
+      "checkpoint_sha256": "40a9e36c4b30ba2157932c49ca6f529295b8df894f683da494e5be35606476cd",
+      "prediction_manifest_sha256": "dde1ec8bd1186f1257a85bbe57cf62315fc89be6b6f8d7f0e9b5542a342e192d",
+      "status": "complete"
+    },
+    "420": {
+      "case_count": 44,
+      "checkpoint_sha256": "0785fbe3bccaaf3a7f220cd7471faf1009ce5af7ad5656b0b8d0b0cefa9123f8",
+      "prediction_manifest_sha256": "a936c4b5b0287f78e66171b91c61484ec9337b361042b2928dbbe82b7712d386",
+      "status": "complete"
+    },
+    "450": {
+      "case_count": 44,
+      "checkpoint_sha256": "b79bff9104c5fc530e1539ab51d6df7662ce496bce244731e1dc3a214e4fd18a",
+      "prediction_manifest_sha256": "4200d01e26ffcdb8a6bf08746d820ec8f1edb188786afabd18d3269b64e0109e",
+      "status": "complete"
+    },
+    "480": {
+      "case_count": 44,
+      "checkpoint_sha256": "db6f427c66fa232db9caced2627691711c157acc3be8402c5b63b31223af86dd",
+      "prediction_manifest_sha256": "69eb2d47cc502c680d7c6a89c584c430cbd96681a108d829ba121d961deffd9a",
+      "status": "complete"
+    },
+    "510": {
+      "case_count": 44,
+      "checkpoint_sha256": "5e327f518b53a30a8f13ac0262e0edd4ad3d05130006542c0eb17f10015c4876",
+      "prediction_manifest_sha256": "9ca8607c7c08e4a91296e448c8896978c5332e76d0678b96b60b43dc9dcaaabe",
+      "status": "complete"
+    },
+    "540": {
+      "case_count": 44,
+      "checkpoint_sha256": "002ee4a1c0575940ef59b61b2e15881f35d871ee1b7d33ea4a1d3e9aef7647ee",
+      "prediction_manifest_sha256": "8233a3f2cf52c46af6dc54ff62311e69f8c21fe78a50bbd5fd0ed684e62f37de",
+      "status": "complete"
+    },
+    "570": {
+      "case_count": 44,
+      "checkpoint_sha256": "9df2c2426ec7eae372bd1a0f7f4c72a6afe9658d513151ae5ad2bd6469da074b",
+      "prediction_manifest_sha256": "74b88ba8479b53023133bbdd8883276bb978efc5a9d4c6642c2fe2769fe8e5fb",
+      "status": "complete"
+    },
+    "600": {
+      "case_count": 44,
+      "checkpoint_sha256": "65dd56a986e6103685abc5d55c51e0a613d196379ffb5ba2d927f3b094a784e6",
+      "prediction_manifest_sha256": "2f06b1cd00e20fcde27cf4eb2268594a13d4beab4fac7e2b2b387d5259b7b0f2",
+      "status": "complete"
+    }
+  },
+  "seed": 42,
+  "started_utc": "2026-12-22T03:35:48Z",
+  "status": "complete"
+}

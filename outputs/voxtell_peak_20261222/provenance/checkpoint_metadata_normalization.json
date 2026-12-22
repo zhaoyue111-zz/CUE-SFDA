@@ -1,0 +1,138 @@
+{
+  "schema": "voxtell-peak-checkpoint-metadata-normalization-v1",
+  "group": "C0",
+  "seed": 43,
+  "reason": "Persist the historical fixed-learning-rate contract (scheduler_state=null) and disabled early-stop counter explicitly. Model, EMA, optimizer, scaler, iteration and RNG tensors were left unchanged.",
+  "training_learning_rate": 1e-05,
+  "early_stopping_enabled": false,
+  "early_stopping_counter": 0,
+  "source_hashes_are_runtime_hashes": true,
+  "prediction_contracts_keep_original_runtime_hashes": true,
+  "nodes": [
+    {
+      "file": "iteration_000300.pt",
+      "iteration": 300,
+      "original_runtime_sha256": "86ad1a8cf3552adcdbfacab1670f039ed156b6ec6c08444f533c6e6796fb09ff",
+      "normalized_sha256": "d466da730b4db2e62204941f3c583d7baf59ec0f57dc56a72a26ba78590aaea4",
+      "scheduler_state": null,
+      "fixed_learning_rate": 1e-05,
+      "early_stop_counter": 0,
+      "early_stopping_enabled": false
+    },
+    {
+      "file": "iteration_000330.pt",
+      "iteration": 330,
+      "original_runtime_sha256": "a2c2be147ae4bea9bd90754230d506f340908e9e2af094efe7676811baff3a7a",
+      "normalized_sha256": "d1268c5f1bd6f3ef40ba3f09880148c1a2f8505e208a4b982f906677e7720055",
+      "scheduler_state": null,
+      "fixed_learning_rate": 1e-05,
+      "early_stop_counter": 0,
+      "early_stopping_enabled": false
+    },
+    {
+      "file": "iteration_000360.pt",
+      "iteration": 360,
+      "original_runtime_sha256": "d6e487283bf9dc611d3f94ed69efde1b1192b5a33b49c9390a694a75925ec184",
+      "normalized_sha256": "f856d44d9f9334d2f06bfeb99c9b08ea3029f7c068008ae62d5a45eb19829162",
+      "scheduler_state": null,
+      "fixed_learning_rate": 1e-05,
+      "early_stop_counter": 0,
+      "early_stopping_enabled": false
+    },
+    {
+      "file": "iteration_000390.pt",
+      "iteration": 390,
+      "original_runtime_sha256": "1e672459664391342c54bf4c468cac56d06ec0e6179b58d5fb601c91a5d55084",
+      "normalized_sha256": "b08ce2ec6d993466fd32355a8cf1526d3f776cd02f54222b9b5bdad7f121d943",
+      "scheduler_state": null,
+      "fixed_learning_rate": 1e-05,
+      "early_stop_counter": 0,
+      "early_stopping_enabled": false
+    },
+    {
+      "file": "iteration_000420.pt",
+      "iteration": 420,
+      "original_runtime_sha256": "7740d09a34a979a0f773a1ecafe41a611e33fcc8109915bd2abcb42eac162f7f",
+      "normalized_sha256": "ec87a9f9774ef81ceb028f5c2788502e08f6b80632bd85d630cf4fd49710b4b9",
+      "scheduler_state": null,
+      "fixed_learning_rate": 1e-05,
+      "early_stop_counter": 0,
+      "early_stopping_enabled": false
+    },
+    {
+      "file": "iteration_000450.pt",
+      "iteration": 450,
+      "original_runtime_sha256": "2fd9e72b6b45e20f1caf73c5f5988fc554b66fcaa7cfd63d03596f27ac0c541a",
+      "normalized_sha256": "f3e41c538eef7ca3d4415ab909e73f10e9db27004b34a366a8295ee1b666fed4",
+      "scheduler_state": null,
+      "fixed_learning_rate": 1e-05,
+      "early_stop_counter": 0,
+      "early_stopping_enabled": false
+    },
+    {
+      "file": "iteration_000480.pt",
+      "iteration": 480,
+      "original_runtime_sha256": "c2a0e92a1f0d1e6a7d36d2a49c18e8ce80f23f20700f1b185e98c0122ae01f7d",
+      "normalized_sha256": "531a0e7786e06f101337ec3c3d8992fb5699026eb849979ef9d5a4b25867035d",
+      "scheduler_state": null,
+      "fixed_learning_rate": 1e-05,
+      "early_stop_counter": 0,
+      "early_stopping_enabled": false
+    },
+    {
+      "file": "iteration_000510.pt",
+      "iteration": 510,
+      "original_runtime_sha256": "131604c36c4e7f89436b8e549a126000a6560bd7ed0e86b15da97a48128296eb",
+      "normalized_sha256": "29e9e8ff9153b82eef0fd2916c4d61b555c15eb0a22dfdd4956caaa9441c1ba2",
+      "scheduler_state": null,
+      "fixed_learning_rate": 1e-05,
+      "early_stop_counter": 0,
+      "early_stopping_enabled": false
+    },
+    {
+      "file": "iteration_000540.pt",
+      "iteration": 540,
+      "original_runtime_sha256": "6c5a45af0e4f05a90d32d52f67e71317f4b6c870874b4b44c8c8e9486ff265c6",
+      "normalized_sha256": "02d51430532d392da9c7210f53d1888aa4fbe7616b87dfdd633069f2a61c881b",
+      "scheduler_state": null,
+      "fixed_learning_rate": 1e-05,
+      "early_stop_counter": 0,
+      "early_stopping_enabled": false
+    },
+    {
+      "file": "iteration_000570.pt",
+      "iteration": 570,
+      "original_runtime_sha256": "9333a563969c468989477cfe76e010bc4f349f50bf5e8495b58129590d2a4608",
+      "normalized_sha256": "3ad2c145f46ae1fb964822c5205f28f8df959aa6b8b076a0c9ac352b2afc4c3e",
+      "scheduler_state": null,
+      "fixed_learning_rate": 1e-05,
+      "early_stop_counter": 0,
+      "early_stopping_enabled": false
+    },
+    {
+      "file": "iteration_000600.pt",
+      "iteration": 600,
+      "original_runtime_sha256": "57937f3fc7b7892ab390c1449312c4e4ca6be79d4bd29b2ea7b87fb254b48d2e",
+      "normalized_sha256": "8b9650e32c39f26bccddb92df73829c6e574e8c7d1fab3f1d2af20d69afe2b8e",
+      "scheduler_state": null,
+      "fixed_learning_rate": 1e-05,
+      "early_stop_counter": 0,
+      "early_stopping_enabled": false
+    },
+    {
+      "file": "latest.pt",
+      "iteration": 600,
+      "original_runtime_sha256": "57937f3fc7b7892ab390c1449312c4e4ca6be79d4bd29b2ea7b87fb254b48d2e",
+      "normalized_sha256": "8b9650e32c39f26bccddb92df73829c6e574e8c7d1fab3f1d2af20d69afe2b8e",
+      "scheduler_state": null,
+      "fixed_learning_rate": 1e-05,
+      "early_stop_counter": 0,
+      "early_stopping_enabled": false
+    }
+  ],
+  "retained_named_checkpoints": {
+    "best.ckpt": "ec87a9f9774ef81ceb028f5c2788502e08f6b80632bd85d630cf4fd49710b4b9",
+    "latest.ckpt": "8b9650e32c39f26bccddb92df73829c6e574e8c7d1fab3f1d2af20d69afe2b8e",
+    "latest.pt": "8b9650e32c39f26bccddb92df73829c6e574e8c7d1fab3f1d2af20d69afe2b8e"
+  }
+}

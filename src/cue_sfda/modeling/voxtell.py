@@ -11,6 +11,7 @@ from pathlib import Path
 import torch
 from einops import rearrange
 from torch import nn
+import torch.nn.functional as F
 
 from cue_sfda.modeling.lora import (
     freeze_except_lora,
@@ -33,6 +34,136 @@ class DynamicVoxTell(nn.Module):
         super().__init__()
         self.source_model = source_model
         self.native_patch_size = tuple(int(value) for value in native_patch_size)
+        # The MLMP experiment installs a per-forward context here. Keeping the
+        # hooks in the CUE wrapper leaves the external VoxTell checkout read-only.
+        self._forward_context: dict[str, object] = {}
+
+    def set_forward_context(self, **context: object) -> None:
+        """Set input-local attention and decoder-gate context for the next forward.
+
+        The context is deliberately explicit. Callers must replace it before
+        every teacher/student prompt pass, which prevents a gate from one patch
+        or prompt leaking into a later checkpoint recomputation.
+        """
+        self._forward_context = dict(context)
+
+    def clear_forward_context(self) -> None:
+        self._forward_context = {}
+
+    @staticmethod
+    def _replace_lora_subset(model: nn.Module, state: dict[str, torch.Tensor]) -> None:
+        current = model.state_dict()
+        resolved = {}
+        for name, value in state.items():
+            key = name if name in current else name.removeprefix("source_model.")
+            if key in current:
+                resolved[key] = value
+            else:
+                resolved[name] = value
+        missing = sorted(name for name in resolved if name not in current)
+        if missing:
+            raise RuntimeError(f"W reference contains LoRA keys absent from model: {missing[:5]}")
+        with torch.no_grad():
+            for name, value in resolved.items():
+                current[name].copy_(value.to(device=current[name].device, dtype=current[name].dtype))
+
+    def _call_with_attention_bias(self, image, text_embedding, bias, **kwargs):
+        if bias is None:
+            return self.source_model(image, text_embedding, **kwargs)
+        decoder = self.source_model.transformer_decoder
+
+        def add_bias(_module, args, call_kwargs):
+            if "memory_mask" in call_kwargs and call_kwargs["memory_mask"] is not None:
+                raise RuntimeError("VoxTell already supplied a memory mask; refusing to combine ambiguously")
+            memory = call_kwargs.get("memory", args[1] if len(args) > 1 else None)
+            if memory is None:
+                raise RuntimeError("Could not locate VoxTell image memory for attention bias")
+            call_kwargs["memory_mask"] = bias.to(device=memory.device, dtype=memory.dtype)
+            return args, call_kwargs
+
+        handle = decoder.register_forward_pre_hook(add_bias, with_kwargs=True)
+        try:
+            return self.source_model(image, text_embedding, **kwargs)
+        finally:
+            handle.remove()
+
+    def _call_with_decoder_gates(self, image, text_embedding, gate, reference_state, **kwargs):
+        """Apply G_W + M(G_adapt-G_W) to D1-D4 fusion channels.
+
+        A read-only pre-hook on the next up-convolution sees the 32 appended
+        text-guidance channels after the preceding einsum and before they enter
+        the next decoder stage. This is exactly the decoder's concatenated
+        representation, and avoids editing the installed VoxTell source.
+        """
+        if gate is None or reference_state is None:
+            raise ValueError("Internal gates require both a mask and frozen W LoRA state")
+        source = self.source_model
+        decoder = source.decoder
+        heads = int(decoder.num_heads)
+        mask = gate.detach().to(device=image.device, dtype=torch.float32)
+        if mask.ndim == 4:
+            mask = mask.unsqueeze(1)
+        if mask.ndim != 5 or mask.shape[1] != 1:
+            raise ValueError(f"Expected gate [B,1,D,H,W], got {tuple(mask.shape)}")
+
+        # The W path is evaluated with all of its learned LoRA state, while the
+        # newly added middle adapters retain their zero initialization.
+        student_state = {
+            name: value.detach().clone()
+            for name, value in source.state_dict().items()
+            if ".lora_" in name
+        }
+        self._replace_lora_subset(source, reference_state)
+        references: dict[int, torch.Tensor] = {}
+        handles = []
+        try:
+            for stage_index in range(4):
+                def capture(_module, args, index=stage_index):
+                    if not args or args[0].shape[1] < heads:
+                        raise RuntimeError(f"D{index + 1} fusion channels were not found")
+                    references[index] = args[0][:, -heads:].detach().float()
+                handles.append(decoder.transpconvs[stage_index + 1].register_forward_pre_hook(capture))
+            with torch.no_grad():
+                self._call_with_attention_bias(image, text_embedding, None, **kwargs)
+        finally:
+            for handle in handles:
+                handle.remove()
+            self._replace_lora_subset(source, student_state)
+        if set(references) != set(range(4)):
+            raise RuntimeError(f"Incomplete D1-D4 reference capture: {sorted(references)}")
+
+        handles = []
+        gate_stats = []
+        try:
+            for stage_index in range(4):
+                reference = references[stage_index]
+                def apply(_module, args, index=stage_index, ref=reference):
+                    value = args[0]
+                    if value.shape[1] < heads:
+                        raise RuntimeError(f"D{index + 1} fusion channels were not found")
+                    adapted = value[:, -heads:]
+                    pooled_num = F.adaptive_avg_pool3d(mask, adapted.shape[-3:])
+                    pooled_den = F.adaptive_avg_pool3d(torch.ones_like(mask), adapted.shape[-3:])
+                    projected = (pooled_num / pooled_den.clamp_min(1e-6)).clamp_(0.0, 1.0)
+                    guided = ref.to(device=value.device, dtype=value.dtype) + projected.to(value.dtype) * (
+                        adapted - ref.to(device=value.device, dtype=value.dtype)
+                    )
+                    output = value.clone()
+                    output[:, -heads:] = guided
+                    gate_stats.append({
+                        "stage": f"D{index + 1}",
+                        "mean": float(projected.detach().mean()),
+                        "coverage": float((projected.detach() > 0).float().mean()),
+                        "change": float((guided.detach().float() - ref.to(value.device).float()).abs().mean()),
+                    })
+                    return (output, *args[1:])
+                handles.append(decoder.transpconvs[stage_index + 1].register_forward_pre_hook(apply))
+            result = self._call_with_attention_bias(image, text_embedding, None, **kwargs)
+        finally:
+            for handle in handles:
+                handle.remove()
+        self._forward_context["gate_stats"] = gate_stats
+        return result
 
     def forward(
         self,
@@ -40,31 +171,47 @@ class DynamicVoxTell(nn.Module):
         text_embedding: torch.Tensor,
         return_features: bool = False,
         return_decoder_outputs: bool = False,
+        return_diagnostics: bool = False,
     ) -> torch.Tensor | list[torch.Tensor] | tuple[torch.Tensor, torch.Tensor]:
+        context = self._forward_context
+        attention_bias = context.get("memory_attention_bias")
+        gate = context.get("gate")
+        reference_state = context.get("w_reference_state")
+        call_kwargs = {
+            "return_features": return_features,
+            "return_decoder_outputs": return_decoder_outputs,
+        }
+        if return_diagnostics:
+            call_kwargs["return_diagnostics"] = True
         if tuple(image.shape[-3:]) == self.native_patch_size:
-            if return_features:
-                prediction, diagnostics = self.source_model(
-                    image,
-                    text_embedding,
-                    return_features=True,
+            if gate is not None:
+                if return_features or return_diagnostics:
+                    raise ValueError("Gate forwards do not combine with feature diagnostics")
+                return self._call_with_decoder_gates(
+                    image, text_embedding, gate, reference_state, **call_kwargs
                 )
+            if return_features or return_diagnostics:
+                prediction, diagnostics = self._call_with_attention_bias(
+                    image, text_embedding, attention_bias, **call_kwargs
+                )
+            elif attention_bias is not None:
+                return self._call_with_attention_bias(image, text_embedding, attention_bias)
+            else:
+                return self.source_model(image, text_embedding)
+            if return_diagnostics:
+                return prediction, diagnostics
+            if return_features:
                 features = diagnostics["d5_pre_head"]
                 if features.shape[1] != 1:
                     raise ValueError(
                         "Training expects exactly one text prompt feature map"
                     )
                 return prediction, features[:, 0]
-            if return_decoder_outputs:
-                return self.source_model(
-                    image,
-                    text_embedding,
-                    return_decoder_outputs=True,
-                )
-            return self.source_model(image, text_embedding)
+            return prediction
 
-        if return_decoder_outputs:
+        if return_decoder_outputs or gate is not None or attention_bias is not None:
             raise ValueError(
-                "Decoder-stage diagnostics require the native VoxTell patch size"
+                "Mechanism contexts require the native VoxTell patch size"
             )
 
         from positional_encodings.torch_encodings import PositionalEncoding3D

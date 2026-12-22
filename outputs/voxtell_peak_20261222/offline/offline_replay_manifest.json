@@ -1,0 +1,53 @@
+{
+  "expected_checkpoints": {
+    "C0/420/480": 0.405873,
+    "C0/450/480": 0.400857,
+    "C0/480/420": 0.324555,
+    "C1/420/480": 0.400172,
+    "C1/450/480": 0.394688,
+    "C1/480/420": 0.305612,
+    "C2/420/480": 0.391238,
+    "C2/450/480": 0.390286,
+    "C2/480/420": 0.354417
+  },
+  "history_source": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun",
+  "kind": "offline_historical_csv_replay",
+  "quality_thresholds": {
+    "image": {
+      "column": "image_quality",
+      "rank_59_cutoff": 0.5146542165294961,
+      "train_nonempty_n": 99
+    },
+    "prompt": {
+      "column": "prompt_quality",
+      "rank_59_cutoff": 0.7975489570314727,
+      "train_nonempty_n": 99
+    },
+    "volume": {
+      "rank_59_cutoff_voxels": 1387.0,
+      "source": "W_views/probabilities/original",
+      "train_nonempty_n": 99
+    }
+  },
+  "random_control": {
+    "draws": 20000,
+    "high_count_matches": 21,
+    "seed": 1222
+  },
+  "route_source": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_mlmp_20261221/assets/hcc/W/case_route.csv",
+  "status": "complete",
+  "train_case_count": 101,
+  "validation_case_count": 44,
+  "w_route_audit": {
+    "all_empty_predictions_are_low": true,
+    "formula": "0.8 * image_quality + 0.2 * prompt_quality",
+    "formula_max_abs_residual": 2.220446049250313e-16,
+    "global_pairwise_soft_dice_definition": "2 * sum(p_i * p_j) / (sum(p_i^2) + sum(p_j^2) + epsilon), across all aligned ROI voxels and view pairs",
+    "rank_59_threshold": 0.5671265142166795,
+    "threshold_population": "nonempty Train101 only, descending rank 59",
+    "validation_empty_forced_low": 5,
+    "validation_high": 21,
+    "validation_low": 23
+  },
+  "warning": "Historical metrics replay only; not a new inference result. Validation44 has been repeatedly used for method selection."
+}

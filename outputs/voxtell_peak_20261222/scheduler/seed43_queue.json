@@ -1,0 +1,46 @@
+{
+  "attached_to_existing_process": false,
+  "command": [
+    "/home/ubuntu/anaconda3/envs/voxtell/bin/python",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222/provenance/seed43_runtime_source/scripts/run_p3a_refreshed_supervision.py",
+    "--config",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_peak/C0_seed43_N1.yaml",
+    "--method",
+    "N1",
+    "--gpu-id",
+    "0",
+    "--checkpoint",
+    "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt",
+    "--output-dir",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222/C0/seed43/train"
+  ],
+  "config_sha256": "6621488c55001a9840071e7bcc78f9f17157aead5bbb5daa1a5e96544b865182",
+  "exit_code": 0,
+  "finished_epoch": 1797912592.2414372,
+  "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222/scheduler/logs/C0_seed43_train.log",
+  "pid": 1310483,
+  "runner_sha256": "caf8053756df598a10fd2aa1179ef2c6c6aa2c482c73e3d4532a60552f09f039",
+  "schema": "voxtell-peak-seed43-queue-v1",
+  "started_epoch": 1797911972.1304197,
+  "status": "completed",
+  "updated_epoch": 1797912592.2414372,
+  "verified": {
+    "checkpoint_sha256": {
+      "iteration_000300.pt": "86ad1a8cf3552adcdbfacab1670f039ed156b6ec6c08444f533c6e6796fb09ff",
+      "iteration_000330.pt": "a2c2be147ae4bea9bd90754230d506f340908e9e2af094efe7676811baff3a7a",
+      "iteration_000360.pt": "d6e487283bf9dc611d3f94ed69efde1b1192b5a33b49c9390a694a75925ec184",
+      "iteration_000390.pt": "1e672459664391342c54bf4c468cac56d06ec0e6179b58d5fb601c91a5d55084",
+      "iteration_000420.pt": "7740d09a34a979a0f773a1ecafe41a611e33fcc8109915bd2abcb42eac162f7f",
+      "iteration_000450.pt": "2fd9e72b6b45e20f1caf73c5f5988fc554b66fcaa7cfd63d03596f27ac0c541a",
+      "iteration_000480.pt": "c2a0e92a1f0d1e6a7d36d2a49c18e8ce80f23f20700f1b185e98c0122ae01f7d",
+      "iteration_000510.pt": "131604c36c4e7f89436b8e549a126000a6560bd7ed0e86b15da97a48128296eb",
+      "iteration_000540.pt": "6c5a45af0e4f05a90d32d52f67e71317f4b6c870874b4b44c8c8e9486ff265c6",
+      "iteration_000570.pt": "9333a563969c468989477cfe76e010bc4f349f50bf5e8495b58129590d2a4608",
+      "iteration_000600.pt": "57937f3fc7b7892ab390c1449312c4e4ca6be79d4bd29b2ea7b87fb254b48d2e",
+      "latest.pt": "57937f3fc7b7892ab390c1449312c4e4ca6be79d4bd29b2ea7b87fb254b48d2e"
+    },
+    "first_iteration": 301,
+    "last_iteration": 600,
+    "training_rows": 300
+  }
+}

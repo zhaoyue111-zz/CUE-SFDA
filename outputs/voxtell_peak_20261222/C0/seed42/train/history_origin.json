@@ -1,0 +1,15 @@
+{
+  "status": "historical_backup_copy",
+  "group": "C0",
+  "seed": 42,
+  "source": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C0_N1_PE_REPRO",
+  "copied_files_sha256": {
+    "training_curve_historical.csv": "897331ede31b1018916da433e2dbcb79663532c7d1d4755b46fe6f73c0cc54ca",
+    "command_historical.txt": "29ede4187c8e58fe584d5bceca6a67856400ff74201f530a34bfe46e1738e5d1",
+    "experiment_contract_historical.json": "48b5c308786f0884012aa6a54d75a398b1bd39348d1c82c7f92628b66c03af08",
+    "training_summary_historical.json": "62c239aa6a7b67c392d7333536f3c202607abf16f7a9e9a993b414470a0ad098",
+    "resolved_config_historical.json": "9701909cb0ccf7abad36278b6fca6034fadbca5829ea776aec88d920adf99d90",
+    "git_commit_historical.txt": "9de613f5cd68589f440f6e4f74cdff5c63204a446936a3f680e9f13fe52b6912"
+  },
+  "new_training_performed": false
+}

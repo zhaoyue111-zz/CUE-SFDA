@@ -1,0 +1,80 @@
+{
+  "config_sha256": "0fd9f83b3136b737fee9df100f6c4e6d39ed3d4e722d139099656f5cb1f19607",
+  "failed_jobs": [],
+  "finished_epoch": 1797911337.2075377,
+  "groups": {
+    "C0": {
+      "physical_gpu": 0,
+      "seed": 42
+    },
+    "C1": {
+      "physical_gpu": 1,
+      "seed": 42
+    }
+  },
+  "jobs": {
+    "C0": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_peak/infer_nodes.py",
+        "--group",
+        "C0",
+        "--seed",
+        "42",
+        "--gpu",
+        "0"
+      ],
+      "exit_code": 0,
+      "finished_epoch": 1797911317.2020674,
+      "gpu": 0,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222/scheduler/logs/C0_seed42_native.log",
+      "pid": 1272269,
+      "seed": 42,
+      "started_epoch": 1797910547.091928,
+      "status": "completed"
+    },
+    "C1": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_peak/infer_nodes.py",
+        "--group",
+        "C1",
+        "--seed",
+        "42",
+        "--gpu",
+        "1"
+      ],
+      "exit_code": 0,
+      "finished_epoch": 1797911327.204767,
+      "gpu": 1,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222/scheduler/logs/C1_seed42_native.log",
+      "pid": 1272270,
+      "seed": 42,
+      "started_epoch": 1797910547.093576,
+      "status": "completed"
+    }
+  },
+  "nodes": [
+    300,
+    330,
+    360,
+    390,
+    420,
+    450,
+    480,
+    510,
+    540,
+    570,
+    600
+  ],
+  "runner_sha256": "7051f48c3ee0db892084b08f1822c18c73892b27a03881a0dd2062247abc1cbb",
+  "schema": "voxtell-peak-persistent-queue-v1",
+  "source_sha256": {
+    "src/cue_sfda/data/volumes.py": "3ad6b50ec1f68c1d72b9d36efba607dc6da5a21a586bd1adccca7c159f19ac0d",
+    "src/cue_sfda/evaluation.py": "ab5109855a135ed7b80efc8c3c180fb955cf74add5a154be441942a4c66a4f47",
+    "src/cue_sfda/modeling/voxtell.py": "07f49b76ba3fd3dcc0a23353a21c132d2ff0400c269a05f954701a47b616a616"
+  },
+  "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "status": "completed",
+  "updated_epoch": 1797911327.2061684
+}

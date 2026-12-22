@@ -1,0 +1,12 @@
+{
+  "status": "offline_historical_csv_only",
+  "mean_dice": 0.3845625312508194,
+  "w_best_step": 210,
+  "high_cases": 21,
+  "low_nonempty_cases": 18,
+  "low_empty_cases": 5,
+  "cached_W_B0_i180_mean_dice": 0.34059264797801564,
+  "native_W_best_i210_mean_dice": 0.3405891856216839,
+  "native_minus_cached_W": -3.462356331751515e-06,
+  "warning": "historical CSV replay, not a new inference"
+}

@@ -1,0 +1,32 @@
+{
+  "checkpoint_sha256": "7740d09a34a979a0f773a1ecafe41a611e33fcc8109915bd2abcb42eac162f7f",
+  "command": [
+    "/home/ubuntu/anaconda3/envs/voxtell/bin/python",
+    "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_peak/own_route_views.py",
+    "--group",
+    "C0",
+    "--seed",
+    "43",
+    "--step",
+    "420",
+    "--gpu",
+    "1"
+  ],
+  "exit_code": 0,
+  "finished_epoch": 1797918695.339646,
+  "gpu": 1,
+  "group": "C0",
+  "job": "C0_seed43_i420",
+  "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222/scheduler/logs/C0_seed43_i420_own_route.log",
+  "pid": 1365924,
+  "runner_sha256": "43fac119bdefe993db5d66ffc7d0094a03ed7c04c4b612a74d0cf51fddf57932",
+  "scheduler_sha256": "9626013e06fb869acb0cfd08393018724014aa90a6260fb28676ea1f738f0cda",
+  "schema": "voxtell-peak-own-route-queue-v1",
+  "sealed_complete": true,
+  "seed": 43,
+  "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "started_epoch": 1797915394.716035,
+  "status": "completed",
+  "step": 420,
+  "updated_epoch": 1797918695.339648
+}

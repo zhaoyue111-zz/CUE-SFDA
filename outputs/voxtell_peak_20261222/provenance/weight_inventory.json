@@ -1,0 +1,91 @@
+{
+  "p3a300": {
+    "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/ema_self_training/P3a/checkpoints/iteration_000300.pt",
+    "exists": true,
+    "sha256": "c0a26f046eaaa2a1c9e86e9190c27e9213a7405295245d50851794a46a397f77"
+  },
+  "historical_groups": {
+    "C0": {
+      "300": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C0_N1_PE_REPRO/checkpoints/iteration_000300.pt",
+        "exists": true,
+        "sha256": "b504aff4e8aa8e1ed3084c8519ea3996accdd239df118b2553c60fcd81600e8c"
+      },
+      "420": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C0_N1_PE_REPRO/checkpoints/iteration_000420.pt",
+        "exists": true,
+        "sha256": "807dbd320d98c8551e9dba23c5ed2b557d6c5abc16c9e6a09757d3e66a37f67d"
+      },
+      "450": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C0_N1_PE_REPRO/checkpoints/iteration_000450.pt",
+        "exists": true,
+        "sha256": "5c920f8ef51d3013191e698e6113dce71c6c5de8d22b61dc9ce06e57d0b3c035"
+      },
+      "480": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C0_N1_PE_REPRO/checkpoints/iteration_000480.pt",
+        "exists": true,
+        "sha256": "ff2bf6faee8005b87771dc1a95a3f6493811165e48243f7d6adb0aa603b9260c"
+      },
+      "600": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C0_N1_PE_REPRO/checkpoints/iteration_000600.pt",
+        "exists": true,
+        "sha256": "485549dc0cfe6af9927559b8d1aa50399d7b9459c6942011965629e8f8df2a81"
+      }
+    },
+    "C1": {
+      "300": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1_NEW_PIXEL_N1/checkpoints/iteration_000300.pt",
+        "exists": true,
+        "sha256": "87d6f7c2a1728a34996d4b4824019a96a3496df9e8f953f9d2ae205ea55542c1"
+      },
+      "420": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1_NEW_PIXEL_N1/checkpoints/iteration_000420.pt",
+        "exists": true,
+        "sha256": "0785fbe3bccaaf3a7f220cd7471faf1009ce5af7ad5656b0b8d0b0cefa9123f8"
+      },
+      "450": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1_NEW_PIXEL_N1/checkpoints/iteration_000450.pt",
+        "exists": true,
+        "sha256": "b79bff9104c5fc530e1539ab51d6df7662ce496bce244731e1dc3a214e4fd18a"
+      },
+      "480": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1_NEW_PIXEL_N1/checkpoints/iteration_000480.pt",
+        "exists": true,
+        "sha256": "db6f427c66fa232db9caced2627691711c157acc3be8402c5b63b31223af86dd"
+      },
+      "600": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C1_NEW_PIXEL_N1/checkpoints/iteration_000600.pt",
+        "exists": true,
+        "sha256": "65dd56a986e6103685abc5d55c51e0a613d196379ffb5ba2d927f3b094a784e6"
+      }
+    },
+    "C2": {
+      "300": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C2_NEW_PIXEL_IMAGE_N1/checkpoints/iteration_000300.pt",
+        "exists": true,
+        "sha256": "501f4491609075ea9fe134cd3a805dea3542b304598247ae901b26ffe00cc5d2"
+      },
+      "420": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C2_NEW_PIXEL_IMAGE_N1/checkpoints/iteration_000420.pt",
+        "exists": true,
+        "sha256": "ed77dc08b10ee1d8bfd9289d5a0bf1199fcfa10c60448d4dd9152b5016d8fa31"
+      },
+      "450": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C2_NEW_PIXEL_IMAGE_N1/checkpoints/iteration_000450.pt",
+        "exists": true,
+        "sha256": "ea0325d6d73cc1c88d61c3c9caf1f0f25085b8c58269f7c2ca300564c889e5bc"
+      },
+      "480": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C2_NEW_PIXEL_IMAGE_N1/checkpoints/iteration_000480.pt",
+        "exists": true,
+        "sha256": "467e229f05fe66f90b9b10293af11063018f52a5546e94d955d10f8d94369e56"
+      },
+      "600": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/outputs/101_44_fair_rerun/C2_NEW_PIXEL_IMAGE_N1/checkpoints/iteration_000600.pt",
+        "exists": true,
+        "sha256": "f2cc84f1ee531ce6a359d302642fe15bf7e83053077fc86dc4805f521eb8b55b"
+      }
+    }
+  },
+  "source": "read-only authorized backup"
+}

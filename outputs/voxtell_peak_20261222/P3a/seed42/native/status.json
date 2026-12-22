@@ -1,0 +1,16 @@
+{
+  "finished_utc": "2026-12-22T04:46:32Z",
+  "gpu": 0,
+  "group": "P3a",
+  "nodes": {
+    "300": {
+      "case_count": 44,
+      "checkpoint_sha256": "c0a26f046eaaa2a1c9e86e9190c27e9213a7405295245d50851794a46a397f77",
+      "prediction_manifest_sha256": "8111b2e3973456c4eca78226d215965bc78fb31b096a7357c491dfcb70b75f28",
+      "status": "complete"
+    }
+  },
+  "seed": 42,
+  "started_utc": "2026-12-22T04:45:07Z",
+  "status": "complete"
+}

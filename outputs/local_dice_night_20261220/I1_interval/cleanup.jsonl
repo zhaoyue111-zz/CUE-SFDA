@@ -1,4 +1,0 @@
-{"file": null, "reason": "retry cleanup of owned incomplete writes", "released_bytes": 0, "retained_weights": ["checkpoints/best.ckpt", "checkpoints/latest.ckpt"]}
-{"file": null, "reason": "failed stage cleanup of owned incomplete writes", "released_bytes": 0, "retained_weights": ["checkpoints/best.ckpt", "checkpoints/latest.ckpt"]}
-{"file": null, "reason": "retry cleanup of owned incomplete writes", "released_bytes": 0, "retained_weights": ["checkpoints/best.ckpt", "checkpoints/latest.ckpt"]}
-{"file": null, "reason": "successful stage cleanup of owned temporary writes", "released_bytes": 0, "retained_weights": ["checkpoints/best.ckpt", "checkpoints/latest.ckpt"]}

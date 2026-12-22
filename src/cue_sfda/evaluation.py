@@ -35,6 +35,8 @@ def evaluate(
     logger,
     save_predictions: bool = True,
     save_probabilities: bool = False,
+    progress_callback=None,
+    forward_context_callback=None,
 ) -> dict[str, float]:
     gt_root = Path(gt_path).expanduser().resolve()
     if not gt_root.is_dir():
@@ -88,7 +90,8 @@ def evaluate(
                 source_tile_step,
                 logger,
             )
-        probability = predict_volume(runtime, image, normalizer, config)
+        probability = predict_volume(runtime, image, normalizer, config, case=case,
+                                     forward_context_callback=forward_context_callback)
         threshold = float(config["evaluation"]["threshold"])
         prediction = probability >= threshold
         label_value = int(config["evaluation"]["label_value"])
@@ -136,6 +139,9 @@ def evaluate(
                 ),
             )
         rows.append(row)
+        if progress_callback is not None:
+            progress_callback({"phase": "validation", "case_id": case.name,
+                               "case_index": index, "case_count": len(cases)})
         logger.info(
             "evaluation=%d/%d case=%s dice=%.6f iou=%.6f",
             index,
@@ -229,6 +235,8 @@ def predict_volume(
     image: np.ndarray,
     normalizer: ZScoreNormalization,
     config: dict,
+    case: CaseRecord | None = None,
+    forward_context_callback=None,
 ) -> np.ndarray:
     data = image.astype(np.float32, copy=True)
     original_shape = data.shape[1:]
@@ -268,6 +276,7 @@ def predict_volume(
         device=runtime.device,
     )
     amp_context = torch.autocast if amp_enabled else None
+    patch_index = 0
     for start_d in steps[0]:
         for start_h in steps[1]:
             for start_w in steps[2]:
@@ -278,6 +287,10 @@ def predict_volume(
                 )
                 tile = padded[(slice(None), *spatial_slice)].unsqueeze(0)
                 tile = tile.to(runtime.device, non_blocking=True)
+                if forward_context_callback is not None:
+                    if case is None:
+                        raise ValueError("Forward context callback requires a CaseRecord")
+                    forward_context_callback(case, spatial_slice, patch_index)
                 context = (
                     amp_context("cuda", dtype=torch.float16)
                     if amp_context
@@ -285,6 +298,7 @@ def predict_volume(
                 )
                 with context:
                     logits = runtime.model(tile, runtime.embedding)
+                patch_index += 1
                 tile_logits = logits[0, 0].to(dtype=accumulation_dtype)
                 accumulated_logits[spatial_slice] += tile_logits * gaussian
                 normalization[spatial_slice] += gaussian
@@ -293,6 +307,7 @@ def predict_volume(
     cropped_probability = cropped_probability[revert_slicer[1:]].cpu().numpy()
     restored = np.zeros(original_shape, dtype=np.float32)
     restored = insert_crop_into_image(restored, cropped_probability, bounding_box)
+    runtime.model.clear_forward_context()
     return restored
 
 

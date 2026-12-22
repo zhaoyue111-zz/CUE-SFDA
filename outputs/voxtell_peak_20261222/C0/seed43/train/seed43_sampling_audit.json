@@ -1,0 +1,108 @@
+{
+  "seed43_first10": [
+    {
+      "iteration": 301,
+      "primary_case_id": "0008006851.nii.gz",
+      "partner_case_id": "0032677922.nii.gz"
+    },
+    {
+      "iteration": 302,
+      "primary_case_id": "0016011685.nii.gz",
+      "partner_case_id": "0018199637.nii.gz"
+    },
+    {
+      "iteration": 303,
+      "primary_case_id": "0033655986.nii.gz",
+      "partner_case_id": "0032257210.nii.gz"
+    },
+    {
+      "iteration": 304,
+      "primary_case_id": "0017351674.nii.gz",
+      "partner_case_id": "0018022330.nii.gz"
+    },
+    {
+      "iteration": 305,
+      "primary_case_id": "0011024068.nii.gz",
+      "partner_case_id": "0017686511.nii.gz"
+    },
+    {
+      "iteration": 306,
+      "primary_case_id": "0017686511.nii.gz",
+      "partner_case_id": "0002265234.nii.gz"
+    },
+    {
+      "iteration": 307,
+      "primary_case_id": "0016011685.nii.gz",
+      "partner_case_id": "0018289026.nii.gz"
+    },
+    {
+      "iteration": 308,
+      "primary_case_id": "0017815612.nii.gz",
+      "partner_case_id": "0007059954.nii.gz"
+    },
+    {
+      "iteration": 309,
+      "primary_case_id": "0016167739.nii.gz",
+      "partner_case_id": "0032174364.nii.gz"
+    },
+    {
+      "iteration": 310,
+      "primary_case_id": "0006410698.nii.gz",
+      "partner_case_id": "0033164178.nii.gz"
+    }
+  ],
+  "historical_seed42_first10": [
+    {
+      "iteration": 301,
+      "primary_case_id": "0018290394.nii.gz",
+      "partner_case_id": "0007994390.nii.gz"
+    },
+    {
+      "iteration": 302,
+      "primary_case_id": "0006410698.nii.gz",
+      "partner_case_id": "0010909045.nii.gz"
+    },
+    {
+      "iteration": 303,
+      "primary_case_id": "0008006851.nii.gz",
+      "partner_case_id": "0017815612.nii.gz"
+    },
+    {
+      "iteration": 304,
+      "primary_case_id": "0032710370.nii.gz",
+      "partner_case_id": "0011295982.nii.gz"
+    },
+    {
+      "iteration": 305,
+      "primary_case_id": "0017811498.nii.gz",
+      "partner_case_id": "0009772348.nii.gz"
+    },
+    {
+      "iteration": 306,
+      "primary_case_id": "0015743530.nii.gz",
+      "partner_case_id": "0011024068.nii.gz"
+    },
+    {
+      "iteration": 307,
+      "primary_case_id": "0017174204.nii.gz",
+      "partner_case_id": "0001491294.nii.gz"
+    },
+    {
+      "iteration": 308,
+      "primary_case_id": "0033164178.nii.gz",
+      "partner_case_id": "0008877866.nii.gz"
+    },
+    {
+      "iteration": 309,
+      "primary_case_id": "0032677922.nii.gz",
+      "partner_case_id": "0002088892.nii.gz"
+    },
+    {
+      "iteration": 310,
+      "primary_case_id": "0010909045.nii.gz",
+      "partner_case_id": "0018290394.nii.gz"
+    }
+  ],
+  "different_rows": 10,
+  "all_different": true
+}

@@ -1,0 +1,50 @@
+{
+  "best": {
+    "mean_dice": 0.36112646331000325,
+    "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222/C0/seed43/train/checkpoints/best.ckpt",
+    "sha256": "ec87a9f9774ef81ceb028f5c2788502e08f6b80632bd85d630cf4fd49710b4b9",
+    "step": 420
+  },
+  "early_stopping_contract": {
+    "counter": 0,
+    "enabled": false,
+    "reason": "disabled_by_config"
+  },
+  "group": "C0",
+  "latest": {
+    "ema_update_count": 4,
+    "mean_dice": 0.2538297054968774,
+    "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222/C0/seed43/train/checkpoints/latest.ckpt",
+    "sha256": "8b9650e32c39f26bccddb92df73829c6e574e8c7d1fab3f1d2af20d69afe2b8e",
+    "step": 600,
+    "successful_optimizer_steps": 470
+  },
+  "prediction_score_manifest_sha256": "c6a48fd6f81cf0d1d31f383c85f2955983645bdbd886abc0303814370ed7ec25",
+  "scheduler_contract": {
+    "kind": "fixed_learning_rate",
+    "learning_rate": 1e-05,
+    "state_saved_as": null
+  },
+  "schema": "voxtell-peak-best-latest-v1",
+  "seed": 43,
+  "selection_metric": "Validation44 patient macro Dice, strictly greater only, ascending 30-step node order",
+  "status": "complete",
+  "strict_improvement_updates": [
+    {
+      "mean_dice": 0.3530900159420442,
+      "step": 330
+    },
+    {
+      "mean_dice": 0.3540302314041553,
+      "step": 360
+    },
+    {
+      "mean_dice": 0.3556105616856305,
+      "step": 390
+    },
+    {
+      "mean_dice": 0.36112646331000325,
+      "step": 420
+    }
+  ]
+}

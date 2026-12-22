@@ -1,0 +1,157 @@
+{
+  "schema": "voxtell-peak-cleanup-v1",
+  "status": "complete",
+  "scope": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222",
+  "created_utc": "2026-12-22T07:04:01.356324+00:00",
+  "active_related_processes": 0,
+  "targets": [
+    {
+      "path": "self_route/C0_seed42_i420/views",
+      "kind": "directory",
+      "file_count": 146,
+      "allocated_bytes": 6507601920,
+      "apparent_bytes": 6507288355,
+      "reason": "E-self-route probabilities are reduced to frozen route CSV and sealed downstream predictions"
+    },
+    {
+      "path": "self_route/C0_seed43_i420/views",
+      "kind": "directory",
+      "file_count": 146,
+      "allocated_bytes": 6481903616,
+      "apparent_bytes": 6481608175,
+      "reason": "E-self-route probabilities are reduced to frozen route CSV and sealed downstream predictions"
+    },
+    {
+      "path": "prompt_cache",
+      "kind": "directory",
+      "file_count": 24,
+      "allocated_bytes": 294912,
+      "apparent_bytes": 290460,
+      "reason": "prompt embeddings are regenerable and all inference/scoring is complete"
+    },
+    {
+      "path": "C0/seed43/train/checkpoints/iteration_000300.pt",
+      "kind": "file",
+      "file_count": 1,
+      "allocated_bytes": 11448320,
+      "apparent_bytes": 11445373,
+      "reason": "non-required seed43 numbered checkpoint; nodes 420/450/480 and best/latest resumable checkpoints are retained",
+      "sha256_before_cleanup": "d466da730b4db2e62204941f3c583d7baf59ec0f57dc56a72a26ba78590aaea4"
+    },
+    {
+      "path": "C0/seed43/train/checkpoints/iteration_000330.pt",
+      "kind": "file",
+      "file_count": 1,
+      "allocated_bytes": 11448320,
+      "apparent_bytes": 11445373,
+      "reason": "non-required seed43 numbered checkpoint; nodes 420/450/480 and best/latest resumable checkpoints are retained",
+      "sha256_before_cleanup": "d1268c5f1bd6f3ef40ba3f09880148c1a2f8505e208a4b982f906677e7720055"
+    },
+    {
+      "path": "C0/seed43/train/checkpoints/iteration_000360.pt",
+      "kind": "file",
+      "file_count": 1,
+      "allocated_bytes": 11448320,
+      "apparent_bytes": 11445373,
+      "reason": "non-required seed43 numbered checkpoint; nodes 420/450/480 and best/latest resumable checkpoints are retained",
+      "sha256_before_cleanup": "f856d44d9f9334d2f06bfeb99c9b08ea3029f7c068008ae62d5a45eb19829162"
+    },
+    {
+      "path": "C0/seed43/train/checkpoints/iteration_000390.pt",
+      "kind": "file",
+      "file_count": 1,
+      "allocated_bytes": 11448320,
+      "apparent_bytes": 11445373,
+      "reason": "non-required seed43 numbered checkpoint; nodes 420/450/480 and best/latest resumable checkpoints are retained",
+      "sha256_before_cleanup": "b08ce2ec6d993466fd32355a8cf1526d3f776cd02f54222b9b5bdad7f121d943"
+    },
+    {
+      "path": "C0/seed43/train/checkpoints/iteration_000510.pt",
+      "kind": "file",
+      "file_count": 1,
+      "allocated_bytes": 11448320,
+      "apparent_bytes": 11445373,
+      "reason": "non-required seed43 numbered checkpoint; nodes 420/450/480 and best/latest resumable checkpoints are retained",
+      "sha256_before_cleanup": "29e9e8ff9153b82eef0fd2916c4d61b555c15eb0a22dfdd4956caaa9441c1ba2"
+    },
+    {
+      "path": "C0/seed43/train/checkpoints/iteration_000540.pt",
+      "kind": "file",
+      "file_count": 1,
+      "allocated_bytes": 11448320,
+      "apparent_bytes": 11445373,
+      "reason": "non-required seed43 numbered checkpoint; nodes 420/450/480 and best/latest resumable checkpoints are retained",
+      "sha256_before_cleanup": "02d51430532d392da9c7210f53d1888aa4fbe7616b87dfdd633069f2a61c881b"
+    },
+    {
+      "path": "C0/seed43/train/checkpoints/iteration_000570.pt",
+      "kind": "file",
+      "file_count": 1,
+      "allocated_bytes": 11448320,
+      "apparent_bytes": 11445373,
+      "reason": "non-required seed43 numbered checkpoint; nodes 420/450/480 and best/latest resumable checkpoints are retained",
+      "sha256_before_cleanup": "3ad2c145f46ae1fb964822c5205f28f8df959aa6b8b076a0c9ac352b2afc4c3e"
+    },
+    {
+      "path": "C0/seed43/train/checkpoints/iteration_000600.pt",
+      "kind": "file",
+      "file_count": 1,
+      "allocated_bytes": 11448320,
+      "apparent_bytes": 11445373,
+      "reason": "non-required seed43 numbered checkpoint; nodes 420/450/480 and best/latest resumable checkpoints are retained",
+      "sha256_before_cleanup": "8b9650e32c39f26bccddb92df73829c6e574e8c7d1fab3f1d2af20d69afe2b8e"
+    }
+  ],
+  "previously_removed_generated_cache": [
+    {
+      "path": "provenance/code_snapshot/scripts/voxtell_peak/__pycache__",
+      "kind": "directory",
+      "file_count": 36,
+      "apparent_bytes": 487137,
+      "reason": "Python bytecode generated while snapshotting; source files and their hashes are retained",
+      "removed_before_final_cleanup_manifest": true
+    }
+  ],
+  "retained_checkpoint_contract": {
+    "fixed_downstream_nodes": [
+      "iteration_000420.pt",
+      "iteration_000450.pt",
+      "iteration_000480.pt"
+    ],
+    "best": "best.ckpt",
+    "latest": [
+      "latest.ckpt",
+      "latest.pt"
+    ],
+    "metadata_normalization_manifest": "provenance/checkpoint_metadata_normalization.json",
+    "old_to_new_checkpoint_hashes_recorded": 12
+  },
+  "total_allocated_bytes_released": 13081387008,
+  "total_apparent_bytes_removed": 13081237111,
+  "retained_checkpoints": {
+    "best.ckpt": {
+      "sha256": "ec87a9f9774ef81ceb028f5c2788502e08f6b80632bd85d630cf4fd49710b4b9",
+      "bytes": 11445373
+    },
+    "latest.ckpt": {
+      "sha256": "8b9650e32c39f26bccddb92df73829c6e574e8c7d1fab3f1d2af20d69afe2b8e",
+      "bytes": 11445373
+    },
+    "latest.pt": {
+      "sha256": "8b9650e32c39f26bccddb92df73829c6e574e8c7d1fab3f1d2af20d69afe2b8e",
+      "bytes": 11445373
+    },
+    "iteration_000420.pt": {
+      "sha256": "ec87a9f9774ef81ceb028f5c2788502e08f6b80632bd85d630cf4fd49710b4b9",
+      "bytes": 11445373
+    },
+    "iteration_000450.pt": {
+      "sha256": "f3e41c538eef7ca3d4415ab909e73f10e9db27004b34a366a8295ee1b666fed4",
+      "bytes": 11445373
+    },
+    "iteration_000480.pt": {
+      "sha256": "531a0e7786e06f101337ec3c3d8992fb5699026eb849979ef9d5a4b25867035d",
+      "bytes": 11445373
+    }
+  }
+}

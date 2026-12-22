@@ -1,0 +1,195 @@
+{
+  "label_free": true,
+  "note": "Forward-call count for one selected route from cached nodes; preparatory node sweep cost is recorded separately.",
+  "overlap": {
+    "W": {
+      "high_count": 21,
+      "high_overlap_with_w": 21,
+      "low_count": 23,
+      "same_branch_cases": 44
+    },
+    "W_nonempty": {
+      "high_count": 39,
+      "high_overlap_with_w": 21,
+      "low_count": 5,
+      "same_branch_cases": 26
+    },
+    "W_reverse": {
+      "high_count": 23,
+      "high_overlap_with_w": 0,
+      "low_count": 21,
+      "same_branch_cases": 0
+    },
+    "image": {
+      "high_count": 22,
+      "high_overlap_with_w": 20,
+      "low_count": 22,
+      "same_branch_cases": 41
+    },
+    "prompt": {
+      "high_count": 24,
+      "high_overlap_with_w": 19,
+      "low_count": 20,
+      "same_branch_cases": 37
+    },
+    "quality_combined": {
+      "high_count": 21,
+      "high_overlap_with_w": 21,
+      "low_count": 23,
+      "same_branch_cases": 44
+    },
+    "volume": {
+      "high_count": 24,
+      "high_overlap_with_w": 15,
+      "low_count": 20,
+      "same_branch_cases": 29
+    }
+  },
+  "per_route_predicted_forward_calls": 44,
+  "quality_definition": "0.8 image + 0.2 prompt; squared-denominator global pairwise soft Dice",
+  "quality_threshold_population": "Train101 nonempty only, rank 59; empty W prediction is forced Low",
+  "route_source_sha256": "cb3da4bff900025fa06209b6f5b57e64496cf1177d83106129472971312cdb0c",
+  "routes": {
+    "W": {
+      "quality_formula_max_abs_residual": 2.220446049250313e-16,
+      "source": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_mlmp_20261221/assets/hcc/W/case_route.csv",
+      "train_nonempty_route_threshold": 0.5671265142166795,
+      "validation_empty_w": 5,
+      "validation_high_count": 21,
+      "validation_low_count": 23
+    },
+    "image": {
+      "name": "image",
+      "rank_59_threshold": 0.5146542165294961,
+      "train_high_count": 59,
+      "train_nonempty_cases": 99,
+      "validation_high_case_ids": [
+        "0000661245.nii.gz",
+        "0002365751.nii.gz",
+        "0009478318.nii.gz",
+        "0010724905.nii.gz",
+        "0013211509.nii.gz",
+        "0015575075.nii.gz",
+        "0015853256.nii.gz",
+        "0017078287.nii.gz",
+        "0017078538.nii.gz",
+        "0017528614.nii.gz",
+        "0017850633.nii.gz",
+        "0018552274.nii.gz",
+        "0019836454.nii.gz",
+        "0021111082.nii.gz",
+        "0032098440.nii.gz",
+        "0032340293.nii.gz",
+        "0032500938.nii.gz",
+        "0032558055.nii.gz",
+        "0033330770.nii.gz",
+        "0033818833.nii.gz",
+        "0033819949.nii.gz",
+        "0033973814.nii.gz"
+      ],
+      "validation_high_count": 22,
+      "validation_low_count": 22
+    },
+    "prompt": {
+      "name": "prompt",
+      "rank_59_threshold": 0.7975489570314727,
+      "train_high_count": 59,
+      "train_nonempty_cases": 99,
+      "validation_high_case_ids": [
+        "0002365751.nii.gz",
+        "0009478318.nii.gz",
+        "0010724905.nii.gz",
+        "0013211509.nii.gz",
+        "0015575075.nii.gz",
+        "0015853256.nii.gz",
+        "0015868885.nii.gz",
+        "0015880526.nii.gz",
+        "0016161882.nii.gz",
+        "0017078287.nii.gz",
+        "0017528614.nii.gz",
+        "0017850633.nii.gz",
+        "0017926194.nii.gz",
+        "0018830835.nii.gz",
+        "0019836454.nii.gz",
+        "0032098440.nii.gz",
+        "0032340293.nii.gz",
+        "0032500938.nii.gz",
+        "0032558055.nii.gz",
+        "0033330770.nii.gz",
+        "0033818833.nii.gz",
+        "0033819949.nii.gz",
+        "0033973814.nii.gz",
+        "008093816.nii.gz"
+      ],
+      "validation_high_count": 24,
+      "validation_low_count": 20
+    },
+    "quality_combined": {
+      "name": "quality_combined",
+      "rank_59_threshold": 0.5671265142166795,
+      "train_high_count": 59,
+      "train_nonempty_cases": 99,
+      "validation_high_case_ids": [
+        "0002365751.nii.gz",
+        "0009478318.nii.gz",
+        "0010724905.nii.gz",
+        "0013211509.nii.gz",
+        "0015575075.nii.gz",
+        "0015853256.nii.gz",
+        "0016161882.nii.gz",
+        "0017078287.nii.gz",
+        "0017078538.nii.gz",
+        "0017528614.nii.gz",
+        "0017850633.nii.gz",
+        "0018552274.nii.gz",
+        "0019836454.nii.gz",
+        "0032098440.nii.gz",
+        "0032340293.nii.gz",
+        "0032500938.nii.gz",
+        "0032558055.nii.gz",
+        "0033330770.nii.gz",
+        "0033818833.nii.gz",
+        "0033819949.nii.gz",
+        "0033973814.nii.gz"
+      ],
+      "validation_high_count": 21,
+      "validation_low_count": 23
+    },
+    "volume": {
+      "name": "volume",
+      "rank_59_threshold": 1387.0,
+      "train_high_count": 59,
+      "train_nonempty_cases": 99,
+      "validation_high_case_ids": [
+        "0000661245.nii.gz",
+        "0001547059.nii.gz",
+        "0002365751.nii.gz",
+        "0002452267.nii.gz",
+        "0009478318.nii.gz",
+        "0010724905.nii.gz",
+        "0013586010.nii.gz",
+        "0014578613.nii.gz",
+        "0015575075.nii.gz",
+        "0015853256.nii.gz",
+        "0016161882.nii.gz",
+        "0017078538.nii.gz",
+        "0017528614.nii.gz",
+        "0017850633.nii.gz",
+        "0017926194.nii.gz",
+        "0018830835.nii.gz",
+        "0019836454.nii.gz",
+        "0021111082.nii.gz",
+        "0032098440.nii.gz",
+        "0032340293.nii.gz",
+        "0032500938.nii.gz",
+        "0033330770.nii.gz",
+        "0033973814.nii.gz",
+        "008093816.nii.gz"
+      ],
+      "validation_high_count": 24,
+      "validation_low_count": 20
+    }
+  },
+  "schema": "voxtell-peak-routes-v1",
+  "status": "complete"
+}

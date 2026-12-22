@@ -1,0 +1,48 @@
+{
+  "attempt": 1,
+  "failed_jobs": [],
+  "finished_epoch": 1797916925.5036044,
+  "job_state": {
+    "C0_seed42": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_peak/pair_ablation.py",
+        "--group",
+        "C0",
+        "--seed",
+        "42",
+        "--gpu",
+        "0",
+        "--self-assets",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222/self_route/C0_seed42_i420/assets"
+      ],
+      "exit_code": 0,
+      "finished_epoch": 1797916915.5007746,
+      "gpu": 0,
+      "group": "C0",
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222/scheduler/logs/C0_seed42_pair_attempt1.log",
+      "pid": 1375207,
+      "seed": 42,
+      "self_assets": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222/self_route/C0_seed42_i420/assets",
+      "started_epoch": 1797915955.3423665,
+      "status": "completed"
+    }
+  },
+  "jobs": {
+    "C0_seed42": {
+      "gpu": 0,
+      "group": "C0",
+      "seed": 42,
+      "self_assets": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_peak_20261222/self_route/C0_seed42_i420/assets"
+    }
+  },
+  "runner_sha256": "a21f8d250bc41f93c5bf5ce6a4378c5c4e836ca98f585ab3eb7fb283d269a5a9",
+  "schema": "voxtell-peak-pair-queue-v1",
+  "source_sha256": {
+    "src/cue_sfda/data/volumes.py": "3ad6b50ec1f68c1d72b9d36efba607dc6da5a21a586bd1adccca7c159f19ac0d",
+    "src/cue_sfda/modeling/voxtell.py": "07f49b76ba3fd3dcc0a23353a21c132d2ff0400c269a05f954701a47b616a616"
+  },
+  "started_epoch": 1797915955.3418663,
+  "status": "completed",
+  "updated_epoch": 1797916925.503605
+}

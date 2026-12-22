@@ -1,0 +1,11 @@
+{
+  "bootstrap_draws_per_row": 20000,
+  "case_count": 44,
+  "comparison_rows": 472,
+  "comparison_sha256": "bc35b7b8f062f9f719a19c99619e70948301f584320785d825e051dba5896067",
+  "pairing": "exact case_id; gain/tie/loss epsilon=1e-6",
+  "report_limit": "reused Validation44 is a development set; intervals describe this sample only",
+  "source_metrics_sha256": "4fb7264811bfdaf055272b93075ed9e2b07b0b7bf6b0b6153f3d8089254ecdc3",
+  "status": "complete",
+  "subset_route": "frozen W unless method is self-routed; paired comparison strata use W"
+}

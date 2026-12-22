@@ -23,6 +23,7 @@ from cue_sfda.engine.local_dice_mechanisms import (
 )
 from cue_sfda.method.losses import masked_soft_dice_loss
 from cue_sfda.high_selection.amp import scaler_will_skip_step
+from cue_sfda.modeling.voxtell import load_prompt_embedding
 
 
 LOCAL_DICE_VARIANTS = {
@@ -31,6 +32,7 @@ LOCAL_DICE_VARIANTS = {
     "O1_region_hierarchical", "C0_global_style_consistency",
     "C1_protected_context",
 }
+MLMP_VARIANTS = {"B0", "W_rebuilt", "M", "F", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"}
 
 
 def backward_patch_losses(scaler, high_loss, low_loss, total_loss, style_loss,
@@ -109,10 +111,17 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             decoder.transpconvs = torch.nn.ModuleList(_CheckpointedModule(m) for m in decoder.transpconvs)
             decoder._local_dice_checkpointed = True
         self.prompts = list(prompts)
+        if len(self.prompts) != 4:
+            raise ValueError(f"MLMP requires four ordered prompts, got {self.prompts}")
+        self.prompt_embeddings = [runtime.embedding]
+        for prompt in self.prompts[1:]:
+            self.prompt_embeddings.append(
+                load_prompt_embedding(config, prompt, Path(config["experiment"]["output_dir"]), runtime.device)
+            )
         self.stage = stage
         self.variant = f"local-dice-{stage}"
         self.night_variant = str(config.get("local_dice", {}).get("night_variant", "B0_control"))
-        if self.night_variant not in LOCAL_DICE_VARIANTS:
+        if self.night_variant not in LOCAL_DICE_VARIANTS | MLMP_VARIANTS:
             raise ValueError(f"Unknown Local Dice variant: {self.night_variant}")
         self.quality_q_by_case = dict(config.get("local_dice", {}).get("quality_q_by_case", {}))
         # The established protocol uses a fixed learning rate. Persist a
@@ -153,13 +162,27 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             path = self.cache_dir / f"{case.name.removesuffix('.nii.gz')}.npz"
             with np.load(path, allow_pickle=False) as z:
                 self.cache_arrays = {k: z[k].copy() for k in (
-                    "valid", "reliable", "reliable_fg", "reliable_bg", "fn", "fp"
-                )}
+                    "valid", "reliable", "reliable_fg", "reliable_bg", "fn", "fp", "evidence"
+                ) if k in z}
                 self.cache_meta = json.loads(str(z["metadata"].item()))
+                self.cache_arrays["assigned_branch"] = self.cache_meta.get("assigned_branch", "low")
+            evidence_dir = self.config.get("local_dice", {}).get("evidence_cache_dir")
+            if evidence_dir:
+                evidence_path = Path(evidence_dir).resolve() / f"{case.name.removesuffix('.nii.gz')}.npz"
+                if evidence_path.is_file():
+                    with np.load(evidence_path, allow_pickle=False) as evidence_archive:
+                        evidence_meta = json.loads(str(evidence_archive["metadata"].item()))
+                        if (evidence_meta.get("case_id") != case.name or
+                                tuple(evidence_meta.get("padded_shape", ())) != tuple(self.cache_arrays["valid"].shape) or
+                                evidence_meta.get("route") != self.cache_arrays["assigned_branch"]):
+                            raise ValueError(f"E evidence geometry/route binding mismatch for {case.name}")
+                        self.cache_arrays["evidence"] = evidence_archive["evidence"].astype(bool, copy=True)
+                elif self.night_variant in {"GE", "GE_FN"}:
+                    raise FileNotFoundError(f"GE variants require frozen E evidence: {evidence_path}")
             uses_frozen_views = self.night_variant in {
                 "I1_interval", "O0_region_pixel", "O1_region_hierarchical",
                 "C0_global_style_consistency", "C1_protected_context",
-            }
+            } | MLMP_VARIANTS
             if uses_frozen_views:
                 view_path = self.view_cache_dir / f"{case.name.removesuffix('.nii.gz')}.npz"
                 with np.load(view_path, allow_pickle=False) as z:
@@ -168,8 +191,18 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     view_meta = json.loads(str(z["metadata"].item()))
                 with view_path.open("rb") as stream:
                     view_sha = hashlib.file_digest(stream, "sha256").hexdigest()
-                if (view_meta.get("model_checkpoint_sha256") != self.cache_meta.get("checkpoint_sha256") or
-                        view_meta.get("case_id") != case.name or frozen_prompts.shape[0] != 4 or
+                view_identity = view_meta.get("model_identity", view_meta.get("model_checkpoint_sha256"))
+                if view_identity is None:
+                    recorded = view_meta.get("model_checkpoint")
+                    raw_path = Path(self.config["model"]["model_dir"]).resolve() / "checkpoint_final.pth"
+                    if isinstance(recorded, dict) and raw_path.is_file():
+                        stat = raw_path.stat()
+                        if (Path(recorded.get("path", "")).resolve() == raw_path and
+                                int(recorded.get("size", -1)) == stat.st_size and
+                                int(recorded.get("mtime_ns", -1)) == stat.st_mtime_ns):
+                            view_identity = self.cache_meta.get("checkpoint_sha256")
+                if (view_identity != self.cache_meta.get("checkpoint_sha256") or
+                        view_meta.get("case_id") not in {case.name, case.name.removesuffix(".nii.gz")} or frozen_prompts.shape[0] != 4 or
                         image_views.shape[0] != 10 or
                         tuple(view_meta.get("padded_shape", ())) != tuple(self.cache_arrays["valid"].shape) or
                         tuple(view_meta.get("roi_shape", ())) != tuple(image_views.shape[-3:]) or
@@ -229,6 +262,56 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         """Set P0's balanced prompt cycle without consuming the shared data RNG."""
         self.current_training_step = int(zero_based_step)
         self.current_prompt_index = int(zero_based_step) % len(self.prompt_embeddings)
+
+    def _set_gate_context(self, arrays, slicer, branch: str, align=None):
+        """Set the exact D1-D4 mask for this teacher/student patch pass."""
+        if self.night_variant not in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ"}:
+            self.model.clear_forward_context()
+            return
+        valid = self._mask_patch(arrays, "valid", slicer).float()
+        reliable = self._mask_patch(arrays, "reliable", slicer).float()
+        uncertainty = valid * (1.0 - reliable)
+        q = float(self.quality_q_by_case.get(self.cache_case, 0.0))
+        b = 0.0 if branch == "high" else 1.0 - q
+        if self.night_variant == "GU":
+            gate = uncertainty
+        elif self.night_variant in {"GQ", "Liver_GQ"}:
+            gate = uncertainty + b * (valid * reliable)
+        else:
+            reliable_fg = self._mask_patch(arrays, "reliable_fg", slicer).float()
+            reliable_bg = self._mask_patch(arrays, "reliable_bg", slicer).float()
+            if "evidence" not in arrays:
+                evidence = torch.zeros_like(reliable_bg)
+            else:
+                evidence = self._mask_patch(arrays, "evidence", slicer).float()
+            gate = uncertainty + b * (reliable_fg + reliable_bg * evidence)
+        gate = gate.clamp_(0.0, 1.0)
+        if align is not None:
+            gate = align(gate)
+        self.model.set_forward_context(
+            gate=gate,
+            w_reference_state=self.w_reference_state,
+            gate_variant=self.night_variant,
+        )
+
+    def validation_forward_context(self, case, slicer, _patch_index=0):
+        arrays = self._cache(case)
+        self._set_gate_context(arrays, slicer, str(arrays.get("assigned_branch", "low")))
+
+    def training_region_masks(self, case, arrays, slicer, reliable, fn, fp):
+        if self.night_variant != "GE_FN":
+            return reliable, fn, fp
+        route = str(arrays.get("assigned_branch", "low"))
+        if route != "low" or "evidence" not in arrays:
+            return reliable, fn, fp
+        reliable_bg = self._mask_patch(arrays, "reliable_bg", slicer)
+        evidence = self._mask_patch(arrays, "evidence", slicer)
+        conflict = fn | fp
+        selected = reliable_bg & evidence & ~conflict
+        if bool(selected.any()):
+            reliable = reliable & ~selected
+            fn = fn | selected
+        return reliable, fn, fp
 
     def _base_view(self, image, partner_image, case_name: str, patch_index: int):
         """Generate a common augmentation from its fixed input position.
@@ -460,6 +543,8 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         region_supervision_calls = style_forward_count = 0
         cross_prompt_supported_voxels = 0
         sums = {k: 0.0 for k in ("total", "high", "low", "style")}
+        gate_stage_sums = {}
+        gate_stage_counts = {}
         last_grad_scale = None
         threshold = float(self.config["method"].get("probability_threshold", .5))
         minimum = int(self.config["method"].get("min_pseudo_foreground_voxels", 8))
@@ -476,12 +561,16 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                                         "patch_count": len(slicers),
                                         "successful_updates": self.successful_steps})
             image = self._patch(volume, slicer)
+            self._set_gate_context(arrays, slicer, str(arrays.get("assigned_branch", "low")))
             target = self._teacher_target(image)
             reliable = self._mask_patch(arrays, "reliable", slicer)
             reliable_fg = self._mask_patch(arrays, "reliable_fg", slicer)
             reliable_bg = self._mask_patch(arrays, "reliable_bg", slicer)
             fn = self._mask_patch(arrays, "fn", slicer)
             fp = self._mask_patch(arrays, "fp", slicer)
+            reliable, fn, fp = self.training_region_masks(
+                case, arrays, slicer, reliable, fn, fp
+            )
             high_valid = int((target >= threshold).sum()) >= minimum and int((reliable_fg & (target >= threshold)).sum()) >= minimum
             cross_low_fg, cross_low_bg = fn, fp
             if self.night_variant in {"P0_cross_prompt_uniform", "P1_cross_prompt_hierarchical"}:
@@ -510,8 +599,18 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             partner_slicer = partner_slicers[index % len(partner_slicers)]
             partner_image = self._patch(partner_volume, partner_slicer)
             student_view = self._base_view(image, partner_image, case.name, index)
+            self._set_gate_context(
+                arrays, slicer, str(arrays.get("assigned_branch", "low")),
+                align=student_view.align,
+            )
             self.model.train()
             probability, log_p, log_1mp = self._student_mix(student_view.image, student_view.align)
+            for gate_stat in self.model._forward_context.get("gate_stats", []):
+                stage_name = str(gate_stat["stage"])
+                current = gate_stage_sums.setdefault(stage_name, {"mean": 0.0, "coverage": 0.0, "change": 0.0})
+                for metric_name in current:
+                    current[metric_name] += float(gate_stat[metric_name])
+                gate_stage_counts[stage_name] = gate_stage_counts.get(stage_name, 0) + 1
             bce_element = -target * log_p - (1 - target) * log_1mp
             if self.stage == "W":
                 high_bce = _balanced_elementwise_bce(bce_element, target, reliable.float(), threshold)
@@ -600,8 +699,27 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             for key, val in (("total", total), ("high", high_loss), ("low", low_loss), ("style", style_loss)):
                 sums[key] += float(val.detach())
         stepped = False
+        adapter_gradient_norms = {}
         if effective:
             self.scaler.unscale_(self.optimizer)
+            grad_squares = {}
+            grad_finite = {}
+            for name, parameter in self.model.named_parameters():
+                if not parameter.requires_grad or parameter.grad is None:
+                    continue
+                component = "other"
+                for projection_index in range(5):
+                    if f"project_to_decoder_channels.{projection_index}." in name:
+                        component = f"D{5 - projection_index}"
+                        break
+                grad = parameter.grad.detach().float()
+                grad_finite[component] = grad_finite.get(component, True) and bool(torch.isfinite(grad).all())
+                if bool(torch.isfinite(grad).all()):
+                    grad_squares[component] = grad_squares.get(component, 0.0) + float(grad.square().sum().cpu())
+            adapter_gradient_norms = {
+                component: (float(np.sqrt(total)) if grad_finite.get(component, True) else None)
+                for component, total in grad_squares.items()
+            }
             stepped, grad_norm_value, skip = finish_local_dice_optimizer_step(
                 self.scaler, self.optimizer, self.runtime.trainable_parameters,
                 effective, float(self.config["train"]["max_grad_norm"]),
@@ -640,4 +758,10 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 "amp_overflow_count": int(self.amp_overflow_count),
                 "amp_overflow_streak": int(self.amp_overflow_streak),
                 "style_reference": style_details,
+                "gate_stage_statistics": {
+                    stage_name: {metric: total / max(gate_stage_counts.get(stage_name, 0), 1)
+                                 for metric, total in values.items()}
+                    for stage_name, values in gate_stage_sums.items()
+                },
+                "adapter_gradient_norms": adapter_gradient_norms,
                 **{f"loss_{k}": v / d for k, v in sums.items()}}
