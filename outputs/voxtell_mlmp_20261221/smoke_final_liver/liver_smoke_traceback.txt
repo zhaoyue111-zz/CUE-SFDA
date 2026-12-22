@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/liver_cuda_smoke.py", line 65, in main
+    result = run_group(base, group, args.gpu, output / "dispatch", train, route,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/cuda_smoke.py", line 190, in run_group
+    record = experiment.train_iteration(case, partner)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/local_dice_training.py", line 540, in train_iteration
+    arrays = self._cache(case)
+             ^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/local_dice_training.py", line 188, in _cache
+    with np.load(view_path, allow_pickle=False) as z:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/anaconda3/envs/voxtell/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_mlmp_20261221/smoke_final_liver/assets/liver/raw_views/0000155006.npz'

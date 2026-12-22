@@ -1,0 +1,4 @@
+category,anonymous_case,case_id,route,w_dice,a_full_dice,a_u_only_dice,empty_to_nonempty_fp_only,figure
+high_protection_success,Validation-021,0017078538.nii.gz,high,0.5594459407520912,0.7299813780283564,0.7327461039615453,0,high_protection_success.png
+high_protection_failure,Validation-020,0017078287.nii.gz,high,0.7368421053401046,0.34604904641062,0.4912959382028441,0,high_protection_failure.png
+low_recovery_success,Validation-028,0018624757.nii.gz,low,5.376344083130998e-10,0.011049724030096762,0.016528926026227717,0,low_recovery_success.png

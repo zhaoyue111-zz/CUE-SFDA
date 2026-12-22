@@ -1,0 +1,11 @@
+{
+  "group": "F",
+  "names": [
+    "source_model.project_to_decoder_channels.0.0.lora_A",
+    "source_model.project_to_decoder_channels.0.0.lora_B",
+    "source_model.project_to_decoder_channels.0.2.lora_A",
+    "source_model.project_to_decoder_channels.0.2.lora_B"
+  ],
+  "parameter_count": 49408,
+  "w_state_sha256": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2"
+}

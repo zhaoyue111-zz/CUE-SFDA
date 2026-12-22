@@ -1,0 +1,20 @@
+{
+  "case_id": "0008006851.nii.gz",
+  "dispatch": "passed",
+  "effective_patches": 6,
+  "ema_updates": 0,
+  "evidence_cache_present": false,
+  "finite_gradient_norm": 5.561666488647461,
+  "group": "F",
+  "max_parameter_delta": 9.99999883788405e-06,
+  "partner_case_id": "0019218185.nii.gz",
+  "smoke_evidence_fixture": null,
+  "successful_updates": 1,
+  "trainable_parameter_count": 49408,
+  "trainable_parameter_names": [
+    "source_model.project_to_decoder_channels.0.0.lora_A",
+    "source_model.project_to_decoder_channels.0.0.lora_B",
+    "source_model.project_to_decoder_channels.0.2.lora_A",
+    "source_model.project_to_decoder_channels.0.2.lora_B"
+  ]
+}

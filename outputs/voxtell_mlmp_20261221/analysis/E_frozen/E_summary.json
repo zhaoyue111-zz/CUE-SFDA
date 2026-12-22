@@ -1,0 +1,33 @@
+{
+  "evidence_manifest_sha256": "cd1007337cb324ab1b5e346ba48d1bcdf8fbddd1c5936e93b8b9af2b2d26df13",
+  "models": {
+    "E00": {
+      "empty_predictions": 5,
+      "mean_dice_all": 0.34059264797801564,
+      "mean_dice_high": 0.5859639780396717,
+      "mean_dice_low": 0.11655795531302528
+    },
+    "E01": {
+      "empty_predictions": 19,
+      "mean_dice_all": 0.2848748309575293,
+      "mean_dice_high": 0.5859639780396717,
+      "mean_dice_low": 0.009967348839051374
+    },
+    "E10": {
+      "empty_predictions": 4,
+      "mean_dice_all": 0.3410926822532472,
+      "mean_dice_high": 0.5859639780396717,
+      "mean_dice_low": 0.1175145426221639
+    },
+    "E11": {
+      "empty_predictions": 19,
+      "mean_dice_all": 0.2827076082664471,
+      "mean_dice_high": 0.5859639780396717,
+      "mean_dice_low": 0.005821357603937618
+    }
+  },
+  "source_checkpoint_sha256": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+  "status": "completed",
+  "validation_cases": 44,
+  "validation_is_exploratory": true
+}

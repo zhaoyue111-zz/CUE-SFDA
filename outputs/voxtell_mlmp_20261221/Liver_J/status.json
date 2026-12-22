@@ -1,0 +1,19 @@
+{
+  "asset_hash": "f077a321a14dc7196596da11ca1be52aa167688f012e999701bfee1841604a22",
+  "best_checkpoint_sha256": "1b4779e772ce66f07b7cbae73ad0a46d339ee989951656275bdea37982313c15",
+  "best_iteration": 30,
+  "best_validation_dice": 0.7330041373233271,
+  "config_hash": "18f25ef347519bc9acd8117a52792e5430194519c13589a2e890f479decc7ea6",
+  "ema_update_count": 1,
+  "group": "Liver_J",
+  "latest_checkpoint_sha256": "8f8a58240b39d8b180558284416b2fbe5e70063b227ea00ab17f3e48c255d3fe",
+  "peak_gpu_memory_mib": 7181.904296875,
+  "physical_gpu_visible": "0",
+  "status": "completed",
+  "step": 180,
+  "stop_reason": "early_stopping_patience_reached",
+  "student_prompt_forwards": 3044,
+  "successful_optimizer_steps": 178,
+  "teacher_prompt_forwards": 3052,
+  "total_elapsed_seconds": 2961.1777727029985
+}

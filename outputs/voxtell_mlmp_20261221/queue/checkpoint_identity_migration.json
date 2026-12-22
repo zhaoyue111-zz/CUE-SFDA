@@ -1,0 +1,80 @@
+{
+  "b0_diagnostic_quarantined": 1,
+  "b0_uncommitted_training_row_quarantined": 1,
+  "groups": {
+    "B0": {
+      "asset_hash": "8b97679d828d19db91c8f3b8d390671028ae924c6decb3bd9823d2e7631459eb",
+      "config_hash": "5e7a58ee72d09eba08a1ed9cdbc326f3e45d23ebcd60264e1529d41dd5558cb0",
+      "old_best_hash": "d6c4b6de8183cedb95fa9c19c44a9fffe3e81f774ed804fe5c87641d94b5cf43",
+      "old_latest_hash": "d6c4b6de8183cedb95fa9c19c44a9fffe3e81f774ed804fe5c87641d94b5cf43",
+      "step": 29,
+      "validation_step": 0,
+      "was_done": 0
+    },
+    "F": {
+      "asset_hash": "8b97679d828d19db91c8f3b8d390671028ae924c6decb3bd9823d2e7631459eb",
+      "config_hash": "18110e617464ea05bcfdf2ad8366ae5f55db621bc399f897577283fd231172a0",
+      "old_best_hash": "92a7f9bddbad6ce5e25a244ed902cc8929951af1826f0f55f2662400145ad2dd",
+      "old_latest_hash": "92a7f9bddbad6ce5e25a244ed902cc8929951af1826f0f55f2662400145ad2dd",
+      "step": 60,
+      "validation_step": 60,
+      "was_done": 0
+    },
+    "GE": {
+      "asset_hash": "e1d23d4abcde1789fc1234e3845b8fc5f4ee876d97afba409f94ccc6fc1b0763",
+      "config_hash": "5cf816539a615c44908bf67d918df55670b84b968e2d898a6e1cda5f5a5207aa",
+      "old_best_hash": "ce7c5f0229936fc6c0c502ae4bb9b3e86af6cce1ea0a6946f0981e828d4ae35f",
+      "old_latest_hash": "ce7c5f0229936fc6c0c502ae4bb9b3e86af6cce1ea0a6946f0981e828d4ae35f",
+      "step": 180,
+      "validation_step": 180,
+      "was_done": 1
+    },
+    "GE_FN": {
+      "asset_hash": "e1d23d4abcde1789fc1234e3845b8fc5f4ee876d97afba409f94ccc6fc1b0763",
+      "config_hash": "a534adff705d5bd2b22c92d03aaece21fdd2038f6810b19c58055877cdd6bc76",
+      "old_best_hash": "5acccce5c30b26e8e7b3ed9cb59162f102167b37e0966e7ec92d6436473159c7",
+      "old_latest_hash": "5acccce5c30b26e8e7b3ed9cb59162f102167b37e0966e7ec92d6436473159c7",
+      "step": 180,
+      "validation_step": 180,
+      "was_done": 1
+    },
+    "GQ": {
+      "asset_hash": "8b97679d828d19db91c8f3b8d390671028ae924c6decb3bd9823d2e7631459eb",
+      "config_hash": "62e5c1774e9274d32d24d66bf110a5d75f9f294654a7065ecb036faf7a98dfeb",
+      "old_best_hash": "62e5c1774e9274d32d24d66bf110a5d75f9f294654a7065ecb036faf7a98dfeb",
+      "old_latest_hash": "62e5c1774e9274d32d24d66bf110a5d75f9f294654a7065ecb036faf7a98dfeb",
+      "step": 60,
+      "validation_step": 60,
+      "was_done": 0
+    },
+    "GU": {
+      "asset_hash": "8b97679d828d19db91c8f3b8d390671028ae924c6decb3bd9823d2e7631459eb",
+      "config_hash": "47b15c830951f737d170eea119a7891ce31620f477a037742dfbd0b443b71a5c",
+      "old_best_hash": "47b15c830951f737d170eea119a7891ce31620f477a037742dfbd0b443b71a5c",
+      "old_latest_hash": "47b15c830951f737d170eea119a7891ce31620f477a037742dfbd0b443b71a5c",
+      "step": 61,
+      "validation_step": 60,
+      "was_done": 0
+    },
+    "J": {
+      "asset_hash": "8b97679d828d19db91c8f3b8d390671028ae924c6decb3bd9823d2e7631459eb",
+      "config_hash": "f41fb2572b99788fcb9b238a7b05ef09258f64fa448300263423e69fbcb2fd24",
+      "old_best_hash": "f41fb2572b99788fcb9b238a7b05ef09258f64fa448300263423e69fbcb2fd24",
+      "old_latest_hash": "f41fb2572b99788fcb9b238a7b05ef09258f64fa448300263423e69fbcb2fd24",
+      "step": 62,
+      "validation_step": 60,
+      "was_done": 0
+    },
+    "M": {
+      "asset_hash": "8b97679d828d19db91c8f3b8d390671028ae924c6decb3bd9823d2e7631459eb",
+      "config_hash": "ac20d8f3380b8100f2df9c7d2321a054c641341799c2292a0266a5fb5dbdb0d7",
+      "old_best_hash": "584de415bf120a05b92f7f0b084cc4922e9f6b69424f3d1b845162f85f109c40",
+      "old_latest_hash": "584de415bf120a05b92f7f0b084cc4922e9f6b69424f3d1b845162f85f109c40",
+      "step": 60,
+      "validation_step": 60,
+      "was_done": 0
+    }
+  },
+  "reason": "metadata-only compatibility migration after analysis/orchestration code hash update; model/optimizer/RNG tensors and experiment configuration were validated unchanged",
+  "timestamp": 1797877121.257095
+}

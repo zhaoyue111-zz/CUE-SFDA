@@ -1,0 +1,214 @@
+{
+  "code_identity": "6e9c282ae76ea6d81f30984e58491a4958ec0f72942252128a6d5311fb957398",
+  "failures": [],
+  "jobs": {
+    "build_final_report": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/report.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/base.yaml"
+      ],
+      "duration_seconds": 5.002903938293457,
+      "exit_code": 0,
+      "finished_at": 1797898564.4815013,
+      "gpu": 0,
+      "group": null,
+      "last_progress": 1797898560.1120653,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_mlmp_20261221/queue/logs/liver_transfer/build_final_report.log",
+      "phase": "report_generation",
+      "reason": null,
+      "started_at": 1797898559.4785974,
+      "status": "completed"
+    },
+    "group_Liver_GQ_through_120": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/train_group.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/base.yaml",
+        "--group",
+        "Liver_GQ",
+        "--pause-after",
+        "120"
+      ],
+      "duration_seconds": 2025.1546959877014,
+      "exit_code": 0,
+      "finished_at": 1797892493.202833,
+      "gpu": 1,
+      "group": "Liver_GQ",
+      "last_progress": 1797892488.4881945,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_mlmp_20261221/queue/logs/liver_transfer/group_Liver_GQ_through_120.log",
+      "phase": "training_round_120",
+      "reason": null,
+      "started_at": 1797890468.048137,
+      "status": "completed"
+    },
+    "group_Liver_GQ_through_180": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/train_group.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/base.yaml",
+        "--group",
+        "Liver_GQ",
+        "--pause-after",
+        "180"
+      ],
+      "duration_seconds": 2070.174096107483,
+      "exit_code": 0,
+      "finished_at": 1797894568.3929777,
+      "gpu": 1,
+      "group": "Liver_GQ",
+      "last_progress": 1797894566.0391183,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_mlmp_20261221/queue/logs/liver_transfer/group_Liver_GQ_through_180.log",
+      "phase": "training_round_180",
+      "reason": null,
+      "started_at": 1797892498.2188816,
+      "status": "completed"
+    },
+    "group_Liver_GQ_through_300": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/train_group.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/base.yaml",
+        "--group",
+        "Liver_GQ"
+      ],
+      "duration_seconds": 3980.258649110794,
+      "exit_code": 0,
+      "finished_at": 1797898554.4171462,
+      "gpu": 0,
+      "group": "Liver_GQ",
+      "last_progress": 1797898549.1939287,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_mlmp_20261221/queue/logs/liver_transfer/group_Liver_GQ_through_300.log",
+      "phase": "training_round_300",
+      "reason": null,
+      "started_at": 1797894574.158497,
+      "status": "completed"
+    },
+    "group_Liver_GQ_through_60": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/train_group.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/base.yaml",
+        "--group",
+        "Liver_GQ",
+        "--pause-after",
+        "60"
+      ],
+      "duration_seconds": 2115.1624569892883,
+      "exit_code": 0,
+      "finished_at": 1797890463.039144,
+      "gpu": 1,
+      "group": "Liver_GQ",
+      "last_progress": 1797890461.09134,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_mlmp_20261221/queue/logs/liver_transfer/group_Liver_GQ_through_60.log",
+      "phase": "training_round_60",
+      "reason": null,
+      "started_at": 1797888347.876687,
+      "status": "completed"
+    },
+    "group_Liver_J_through_120": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/train_group.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/base.yaml",
+        "--group",
+        "Liver_J",
+        "--pause-after",
+        "120"
+      ],
+      "duration_seconds": 1100.1022267341614,
+      "exit_code": 0,
+      "finished_at": 1797891568.1460109,
+      "gpu": 0,
+      "group": "Liver_J",
+      "last_progress": 1797891563.5984,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_mlmp_20261221/queue/logs/liver_transfer/group_Liver_J_through_120.log",
+      "phase": "training_round_120",
+      "reason": null,
+      "started_at": 1797890468.0437841,
+      "status": "completed"
+    },
+    "group_Liver_J_through_180": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/train_group.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/base.yaml",
+        "--group",
+        "Liver_J",
+        "--pause-after",
+        "180"
+      ],
+      "duration_seconds": 1150.1215329170227,
+      "exit_code": 0,
+      "finished_at": 1797893648.3360658,
+      "gpu": 0,
+      "group": "Liver_J",
+      "last_progress": 1797893644.327866,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_mlmp_20261221/queue/logs/liver_transfer/group_Liver_J_through_180.log",
+      "phase": "training_round_180",
+      "reason": null,
+      "started_at": 1797892498.2145329,
+      "status": "completed"
+    },
+    "group_Liver_J_through_60": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/train_group.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/base.yaml",
+        "--group",
+        "Liver_J",
+        "--pause-after",
+        "60"
+      ],
+      "duration_seconds": 1190.1069757938385,
+      "exit_code": 0,
+      "finished_at": 1797889537.9801738,
+      "gpu": 0,
+      "group": "Liver_J",
+      "last_progress": 1797889534.0622487,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_mlmp_20261221/queue/logs/liver_transfer/group_Liver_J_through_60.log",
+      "phase": "training_round_60",
+      "reason": null,
+      "started_at": 1797888347.873198,
+      "status": "completed"
+    },
+    "liver_transfer_preflight": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/preflight.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/base.yaml",
+        "--gpu0",
+        "0",
+        "--gpu1",
+        "1"
+      ],
+      "duration_seconds": 15.00259518623352,
+      "exit_code": 0,
+      "finished_at": 1797888347.8690362,
+      "gpu": 0,
+      "group": null,
+      "last_progress": 1797888343.3981664,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_mlmp_20261221/queue/logs/liver_transfer/liver_transfer_preflight.log",
+      "phase": "cache_preflight",
+      "reason": null,
+      "started_at": 1797888332.866441,
+      "status": "completed"
+    }
+  },
+  "physical_gpus": [
+    0,
+    1
+  ],
+  "python": "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+  "run_id": "voxtell_mlmp_20261221",
+  "updated_at": 1797898564.4841962
+}

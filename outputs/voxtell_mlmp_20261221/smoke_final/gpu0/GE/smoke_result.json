@@ -1,0 +1,41 @@
+{
+  "case_id": "0008006851.nii.gz",
+  "dispatch": "passed",
+  "effective_patches": 6,
+  "ema_updates": 0,
+  "evidence_cache_present": true,
+  "finite_gradient_norm": 25.099348068237305,
+  "group": "GE",
+  "max_parameter_delta": 9.999997928389348e-06,
+  "partner_case_id": "0019218185.nii.gz",
+  "smoke_evidence_fixture": {
+    "case_id": "0008006851.nii.gz",
+    "fixture_voxels": 2803660,
+    "fn_voxels": 2066,
+    "reliable_background_voxels": 2801594
+  },
+  "successful_updates": 1,
+  "trainable_parameter_count": 442624,
+  "trainable_parameter_names": [
+    "source_model.project_to_decoder_channels.0.0.lora_A",
+    "source_model.project_to_decoder_channels.0.0.lora_B",
+    "source_model.project_to_decoder_channels.0.2.lora_A",
+    "source_model.project_to_decoder_channels.0.2.lora_B",
+    "source_model.project_to_decoder_channels.1.0.lora_A",
+    "source_model.project_to_decoder_channels.1.0.lora_B",
+    "source_model.project_to_decoder_channels.1.2.lora_A",
+    "source_model.project_to_decoder_channels.1.2.lora_B",
+    "source_model.project_to_decoder_channels.2.0.lora_A",
+    "source_model.project_to_decoder_channels.2.0.lora_B",
+    "source_model.project_to_decoder_channels.2.2.lora_A",
+    "source_model.project_to_decoder_channels.2.2.lora_B",
+    "source_model.project_to_decoder_channels.3.0.lora_A",
+    "source_model.project_to_decoder_channels.3.0.lora_B",
+    "source_model.project_to_decoder_channels.3.2.lora_A",
+    "source_model.project_to_decoder_channels.3.2.lora_B",
+    "source_model.project_to_decoder_channels.4.0.lora_A",
+    "source_model.project_to_decoder_channels.4.0.lora_B",
+    "source_model.project_to_decoder_channels.4.2.lora_A",
+    "source_model.project_to_decoder_channels.4.2.lora_B"
+  ]
+}

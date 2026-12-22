@@ -1,0 +1,21 @@
+{
+  "improved": 0,
+  "mean_dice": 0.7354160433934956,
+  "metrics_dir": "validation/runs/step_0240",
+  "stale_validations": 2,
+  "status": "committed",
+  "step": 240,
+  "summary": {
+    "empty_prediction_cases": 0,
+    "mean_asd": 11.559303328143262,
+    "mean_dice": 0.7354160433934956,
+    "mean_foreground_iou": 0.6056027721555574,
+    "mean_hd95": 42.12959757810882,
+    "mean_iou": 0.6056027721555574,
+    "mean_miou": 0.7868795791726964,
+    "mean_precision": 0.7549220636414747,
+    "mean_predicted_volume_mm3": 1381397.1320595553,
+    "mean_recall": 0.7864771230245953,
+    "num_cases": 44
+  }
+}

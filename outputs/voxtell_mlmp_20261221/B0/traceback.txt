@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/train_group.py", line 560, in train
+    run_a_cross_analysis(resolved, runtime, validation_cases,
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/ab_analysis.py", line 347, in run_a_cross_analysis
+    probs, geometry, details = _predict_four(runtime, store, case, runtime.embedding,
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/ab_analysis.py", line 91, in _predict_four
+    fa, wa = fa_native.float(), wa_native.float()
+             ^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 864.00 MiB. GPU 0 has a total capacity of 10.57 GiB of which 126.00 MiB is free. Including non-PyTorch memory, this process has 10.44 GiB memory in use. Of the allocated memory 9.42 GiB is allocated by PyTorch, and 834.72 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

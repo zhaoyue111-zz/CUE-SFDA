@@ -1,0 +1,755 @@
+#!/usr/bin/env python3
+"""Resumable training entry point for VoxTell MLMP groups."""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import logging
+import os
+import random
+import signal
+import subprocess
+import sys
+import time
+import traceback
+from pathlib import Path
+
+import numpy as np
+import torch
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
+
+from cue_sfda.data import TargetVolumeStore, load_split
+from cue_sfda.engine.local_dice_training import LocalDiceExperiment
+from cue_sfda.engine.otsu_ema_self_training import _restore_checkpoint
+from cue_sfda.evaluation import evaluate
+from cue_sfda.modeling import build_runtime, load_prompt_embedding
+from cue_sfda.modeling.lora import inject_linear_lora, lora_state_dict, load_lora_state_dict
+from assets import sha256
+from ab_analysis import run_a_cross_analysis, run_b_protection
+
+
+STOP_REQUESTED = False
+STOP_SIGNAL = signal.SIGINT
+
+
+class StopRequested(Exception):
+    """A signal arrived at a safe case/patch boundary."""
+
+
+def on_signal(signum, _frame):
+    global STOP_REQUESTED, STOP_SIGNAL
+    STOP_REQUESTED = True
+    STOP_SIGNAL = int(signum)
+
+
+def json_safe(value):
+    if isinstance(value, dict):
+        return {str(key): json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(item) for item in value]
+    if isinstance(value, (np.floating, float)):
+        return float(value) if np.isfinite(value) else None
+    if isinstance(value, (np.integer, int)):
+        return int(value)
+    if isinstance(value, Path):
+        return str(value)
+    if torch.is_tensor(value):
+        return value.detach().cpu()
+    return value
+
+
+def atomic_json(path: Path, payload: dict):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + f".{os.getpid()}.writing")
+    with temporary.open("w", encoding="utf-8") as handle:
+        json.dump(json_safe(payload), handle, ensure_ascii=False, sort_keys=True,
+                  indent=2, allow_nan=False)
+        handle.write("\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(temporary, path)
+
+
+def stable_hash(payload: dict) -> str:
+    raw = json.dumps(json_safe(payload), sort_keys=True, ensure_ascii=False,
+                     separators=(",", ":"), allow_nan=False, default=str).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def read_route(path: Path, train_cases) -> tuple[dict[str, str], dict[str, float]]:
+    with path.open("r", newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    expected = {case.name for case in train_cases}
+    all_by_case = {row["case_id"]: row for row in rows}
+    by_case = {name: row for name, row in all_by_case.items() if row.get("split") == "train"}
+    if set(by_case) != expected:
+        raise ValueError(f"Route file coverage mismatch: expected {len(expected)}, got {len(by_case)}")
+    route = {name: row["assigned_branch"] for name, row in all_by_case.items()}
+    q = {name: float(row["quality_q"]) for name, row in all_by_case.items()}
+    train_routes = [row["assigned_branch"] for row in by_case.values()]
+    high_count = sum(value == "high" for value in train_routes)
+    low_count = sum(value == "low" for value in train_routes)
+    if high_count != 59 or low_count != 42:
+        raise ValueError(
+            f"Frozen Train101 route must be High59/Low42; got High{high_count}/Low{low_count}"
+        )
+    return route, q
+
+
+def select_parameters(runtime, group: str):
+    source = runtime.model.source_model
+    if group in {"M", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"}:
+        for index in range(1, 5):
+            count = inject_linear_lora(source.project_to_decoder_channels[index],
+                                       int(runtime._rank), float(runtime._alpha))
+            if count != 2:
+                raise RuntimeError(f"Projection {index} expected two Linear adapters, found {count}")
+    for parameter in runtime.model.parameters():
+        parameter.requires_grad_(False)
+    trainable = []
+    names = []
+    for name, parameter in runtime.model.named_parameters():
+        selected = False
+        if group in {"B0", "W_rebuilt"}:
+            selected = ".lora_" in name and ".project_to_decoder_channels.1." not in name and ".project_to_decoder_channels.2." not in name and ".project_to_decoder_channels.3." not in name and ".project_to_decoder_channels.4." not in name
+        elif group == "F":
+            selected = ".project_to_decoder_channels.0." in name and ".lora_" in name
+        elif group == "M":
+            selected = any(f".project_to_decoder_channels.{index}." in name for index in range(1, 5)) and ".lora_" in name
+        elif group in {"J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"}:
+            selected = (".project_to_decoder_channels.0." in name or
+                        any(f".project_to_decoder_channels.{index}." in name for index in range(1, 5))) and ".lora_" in name
+        if selected:
+            parameter.requires_grad_(True)
+            trainable.append(parameter)
+            names.append(name)
+    if not trainable:
+        raise RuntimeError(f"No trainable parameters selected for {group}")
+    runtime.trainable_parameters = trainable
+    return names
+
+
+def atomic_best(path: Path, state: dict, step: int, dice: float, config_hash: str, asset_hash: str):
+    payload = {"format_version": 1, "kind": "best_inference_checkpoint",
+               "iteration": int(step), "best_iteration": int(step),
+               "best_validation_dice": float(dice), "config_hash": config_hash,
+               "asset_hash": asset_hash, "student_lora_state": state,
+               "extra": {"stage": "W_rebuilt" if path.parent.parent.name == "W_rebuilt" else path.parent.parent.name}}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + f".{os.getpid()}.writing")
+    with temporary.open("wb") as handle:
+        torch.save(payload, handle)
+        handle.flush()
+        os.fsync(handle.fileno())
+    checked = torch.load(temporary, map_location="cpu", weights_only=False)
+    if checked.get("config_hash") != config_hash or checked.get("iteration") != int(step):
+        raise IOError("Best checkpoint verification failed")
+    if set(checked["student_lora_state"]) != set(state):
+        raise IOError("Best checkpoint LoRA state is incomplete")
+    os.replace(temporary, path)
+
+
+def write_latest(experiment, path: Path, step: int, state: dict):
+    extra = dict(state)
+    extra.update({
+        "teacher_prompt_forwards": int(experiment.teacher_prompt_forwards),
+        "student_prompt_forwards": int(experiment.student_prompt_forwards),
+        "amp_overflow_count": int(experiment.amp_overflow_count),
+    })
+    experiment.save_checkpoint(path, step, extra=extra)
+
+
+def restore_best_from_latest(latest_extra: dict, best_path: Path, config_hash: str, asset_hash: str):
+    state = latest_extra.get("best_lora_state")
+    iteration = latest_extra.get("best_iteration")
+    dice = latest_extra.get("best_validation_dice")
+    if state is None or iteration is None or dice is None:
+        raise ValueError("Latest checkpoint lacks its committed best model reference")
+    if latest_extra.get("config_hash") != config_hash or latest_extra.get("asset_hash") != asset_hash:
+        raise ValueError("Latest checkpoint configuration or asset identity mismatch")
+    existing = None
+    if best_path.is_file():
+        existing = torch.load(best_path, map_location="cpu", weights_only=False)
+    if (existing is None or existing.get("config_hash") != config_hash or
+            int(existing.get("iteration", -1)) != int(iteration) or
+            not np.isclose(float(existing.get("best_validation_dice", -1)), float(dice), atol=0, rtol=0)):
+        atomic_best(best_path, state, int(iteration), float(dice), config_hash, asset_hash)
+
+
+def orphan_pending_validation(output: Path, latest_validation_step: int, latest_dice: float | None):
+    nodes = output / "validation" / "nodes"
+    orphan = output / "validation" / "uncommitted"
+    if not nodes.is_dir():
+        return
+    for record_path in sorted(nodes.glob("step_*.json")):
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        step = int(record["step"])
+        committed = step < latest_validation_step or (
+            step == latest_validation_step and latest_dice is not None and
+            np.isclose(float(record["mean_dice"]), float(latest_dice), atol=1e-12, rtol=0)
+        )
+        if step == latest_validation_step and committed and record.get("status") != "committed":
+            record["status"] = "committed"
+            atomic_json(record_path, record)
+        elif step > latest_validation_step or (step == latest_validation_step and not committed):
+            orphan.mkdir(parents=True, exist_ok=True)
+            record["status"] = "uncommitted_or_mismatched"
+            atomic_json(orphan / record_path.name, record)
+            record_path.unlink()
+
+
+def evaluate_node(config, runtime, validation_cases, output: Path, step: int, logger,
+                  config_hash: str, asset_hash: str, forward_context_callback=None):
+    node = output / "validation" / "runs" / f"step_{step:04d}"
+    if node.exists():
+        import shutil
+        quarantine = output / "validation" / "uncommitted" / "runs"
+        quarantine.mkdir(parents=True, exist_ok=True)
+        suffix = 0
+        target = quarantine / f"step_{step:04d}_{int(time.time())}_{suffix}"
+        while target.exists():
+            suffix += 1
+            target = quarantine / f"step_{step:04d}_{int(time.time())}_{suffix}"
+        shutil.move(str(node), str(target))
+    def validation_progress(payload):
+        write_progress(output, output.name, {**payload, "step": step}, config_hash, asset_hash)
+        if STOP_REQUESTED:
+            raise StopRequested()
+
+    result = evaluate(config, runtime, validation_cases, config["evaluation"]["gt_path"],
+                      node, logger, save_predictions=False, save_probabilities=False,
+                      progress_callback=validation_progress,
+                      forward_context_callback=forward_context_callback)
+    summary_path = node / "metrics_summary.csv"
+    with summary_path.open("r", newline="", encoding="utf-8") as handle:
+        summary = next(csv.DictReader(handle))
+    return result, summary, node
+
+
+def train(args):
+    global STOP_REQUESTED
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGINT, on_signal)
+    base = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    group = args.group
+    task = "liver" if group.startswith("Liver_") else "hcc"
+    prompts = list(base["prompts"][task])
+    output = (Path(base["experiment"]["run_root"]) / group).resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    for subdir in ("checkpoints", "validation", "logs"):
+        (output / subdir).mkdir(parents=True, exist_ok=True)
+    logger = logging.getLogger("voxtell_mlmp")
+    logger.setLevel(logging.INFO)
+    logger.handlers.clear()
+    fmt = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
+    stream = logging.StreamHandler(sys.stdout); stream.setFormatter(fmt); logger.addHandler(stream)
+    file_handler = logging.FileHandler(output / "logs" / "train.log", encoding="utf-8")
+    file_handler.setFormatter(fmt); logger.addHandler(file_handler)
+
+    train_cases, validation_cases = load_split(base["data"]["image_dir"], base["data"]["split_json"])
+    route_dir = Path(base["experiment"]["run_root"]) / "assets" / task / ("raw" if group.startswith("Liver_") or group == "W_rebuilt" else "W")
+    cache_dir = route_dir / "supervision"
+    route, quality = read_route(route_dir / "case_route.csv", train_cases)
+    cache_manifest = route_dir / "manifest.json"
+    if not cache_manifest.is_file():
+        raise FileNotFoundError(f"Supervision manifest missing: {cache_manifest}")
+    manifest = json.loads(cache_manifest.read_text(encoding="utf-8"))
+    view_dir = (Path(base["assets"]["raw_train_views"]).resolve() if group == "W_rebuilt"
+                else Path(base["experiment"]["run_root"]) / "assets" / task / ("raw_views" if group.startswith("Liver_") else "W_views"))
+    # Staged view directories contain complete Train101 + Validation44 entries.
+    if task == "hcc" and group == "W_rebuilt":
+        view_dir = Path(base["assets"]["raw_train_views"]).resolve()
+    probability_subdir = view_dir / "probabilities"
+    if probability_subdir.is_dir():
+        view_dir = probability_subdir
+    if not view_dir.is_dir():
+        raise FileNotFoundError(f"Frozen view directory missing: {view_dir}")
+
+    resolved = json.loads(json.dumps(base))
+    resolved["experiment"]["output_dir"] = str(output)
+    resolved["experiment"]["gpu_id"] = 0
+    resolved["model"]["prompt"] = prompts[0]
+    resolved["model"]["lora_rank"] = int(base["model"]["rank"])
+    resolved["model"]["lora_alpha"] = float(base["model"]["alpha"])
+    resolved["model"]["lora_dropout"] = float(base["model"]["dropout"])
+    resolved["model"]["lora_linear_targets"] = ["text_projection", "final_mask_projection"]
+    resolved["local_dice"]["night_variant"] = group
+    resolved["local_dice"]["cache_dir"] = str(cache_dir)
+    resolved["local_dice"]["view_cache_dir"] = str(view_dir)
+    if group in {"GE", "GE_FN"}:
+        resolved["local_dice"]["evidence_cache_dir"] = str(
+            Path(base["experiment"]["run_root"]) / "assets/hcc/evidence/supervision")
+    resolved["local_dice"]["quality_q_by_case"] = quality
+    resolved["evaluation"]["gt_path"] = base["data"]["liver_gt_dir"] if task == "liver" else base["data"]["tumor_gt_dir"]
+    resolved["evaluation"]["label_value"] = int(base["data"]["label_value"])
+    resolved["ema_self_training"]["ema_decay"] = float(base["experiment"]["ema_decay"])
+    resolved["ema_self_training"]["ema_update_every_successful_steps"] = int(base["experiment"]["ema_update_every_successful_steps"])
+    resolved["train"]["tile_step_size"] = float(base["train"]["tile_step_size"])
+    if group == "W_rebuilt":
+        reference = base["reference_stage"]
+        reference_steps = list(range(0, int(reference["max_steps"]) + 1,
+                                     int(reference["validation_interval"])))
+        if not reference_steps or reference_steps[-1] != int(reference["max_steps"]):
+            reference_steps.append(int(reference["max_steps"]))
+        schedule = {"max_steps": int(reference["max_steps"]),
+                    "validation_steps": reference_steps,
+                    "patience": int(reference["patience"]),
+                    "minimum_early_stop_step": int(reference["minimum_early_stop_step"])}
+    else:
+        schedule = {"max_steps": int(base["experiment"]["max_steps"]),
+                    "validation_steps": [int(x) for x in base["experiment"]["validation_steps"]],
+                    "patience": int(base["experiment"]["early_stopping_patience"]),
+                    "minimum_early_stop_step": int(base["experiment"]["minimum_early_stop_step"])}
+    resolved["training_schedule"] = schedule
+    code_files = tuple(sorted((ROOT / "scripts/voxtell_dual").glob("*.py"))) + (
+                  ROOT / "src/cue_sfda/modeling/voxtell.py",
+                  ROOT / "src/cue_sfda/modeling/lora.py",
+                  ROOT / "src/cue_sfda/engine/local_dice_training.py",
+                  ROOT / "src/cue_sfda/engine/ema_self_training.py",
+                  ROOT / "src/cue_sfda/engine/local_dice_mechanisms.py",
+                  ROOT / "src/cue_sfda/engine/p3a_refreshed_supervision.py",
+                  ROOT / "src/cue_sfda/engine/p3a_stage2.py",
+                  ROOT / "src/cue_sfda/method/augmentations.py",
+                  ROOT / "src/cue_sfda/data/volumes.py",
+                  ROOT / "src/cue_sfda/evaluation.py",
+                  args.config.resolve())
+    code_hashes = {str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path): sha256(path)
+                   for path in code_files}
+    external_root = Path(base["model"]["voxtell_root"]).resolve()
+    for relative in ("voxtell/model/voxtell_model.py", "voxtell/model/transformer.py"):
+        source_path = external_root / relative
+        code_hashes[str(source_path)] = sha256(source_path)
+    gt_root = Path(resolved["evaluation"]["gt_path"]).resolve()
+    validation_gt_hashes = {}
+    for case in validation_cases:
+        gt_path = gt_root / case.name
+        if not gt_path.is_file():
+            raise FileNotFoundError(f"Missing validation GT required by this task: {gt_path}")
+        validation_gt_hashes[case.name] = sha256(gt_path)
+    config_hash = stable_hash({"resolved_config": resolved, "code_hashes": code_hashes,
+                               "split_sha256": sha256(Path(base["data"]["split_json"])),
+                               "validation_gt_hashes": validation_gt_hashes})
+    evidence_manifest = (Path(resolved["local_dice"]["evidence_cache_dir"]).parent / "manifest.json"
+                         if group in {"GE", "GE_FN"} else None)
+    if evidence_manifest is not None and not evidence_manifest.is_file():
+        raise FileNotFoundError(f"Frozen E evidence manifest missing: {evidence_manifest}")
+    asset_hash = stable_hash({"manifest": sha256(cache_manifest), "supervision": manifest["cases"],
+                              "views": str(view_dir), "source_model": manifest["source_model_identity"],
+                              "evidence_manifest": sha256(evidence_manifest) if evidence_manifest else None})
+    code_revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    working_tree_status = subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True).splitlines()[:200]
+    atomic_json(output / "resolved_config.json", {**resolved, "config_hash": config_hash, "asset_hash": asset_hash,
+                                                   "code_hashes": code_hashes,
+                                                   "validation_gt_hashes": validation_gt_hashes,
+                                                   "group": group, "task": task,
+                                                   "code_revision": code_revision,
+                                                   "working_tree_status": working_tree_status})
+
+    prompt_cache = output / "prompt_cache"
+    # Materialize every fixed prompt vector before loading the segmentation
+    # network, so Qwen never competes with the 192^3 VoxTell forward for VRAM.
+    for prompt in prompts:
+        load_prompt_embedding(resolved, prompt, prompt_cache, torch.device("cuda:0"))
+    seed = int(base["experiment"]["seed"])
+    random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
+    if torch.cuda.is_available(): torch.cuda.manual_seed_all(seed)
+    runtime = build_runtime(resolved, prompt_cache)
+    if runtime.device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(runtime.device)
+    setattr(runtime, "_rank", int(base["model"]["rank"]))
+    setattr(runtime, "_alpha", float(base["model"]["alpha"]))
+    reference_payload = None
+    if group != "W_rebuilt" and not group.startswith("Liver_"):
+        w_path = Path(base["assets"]["reference_checkpoint"]).resolve()
+        if not w_path.is_file():
+            raise FileNotFoundError(f"Common W_rebuilt checkpoint unavailable: {w_path}")
+        reference_payload = torch.load(w_path, map_location="cpu", weights_only=False)
+        if reference_payload.get("extra", {}).get("stage") != "W_rebuilt":
+            raise ValueError("HCC group must initialize from the shared W_rebuilt checkpoint")
+        load_lora_state_dict(runtime.model, reference_payload["student_lora_state"])
+    names = select_parameters(runtime, group)
+    current_state = lora_state_dict(runtime.model)
+    if reference_payload is not None:
+        reference_state = {key: value.detach().cpu().clone() for key, value in current_state.items()}
+        for key, value in reference_payload["student_lora_state"].items():
+            if key not in reference_state:
+                raise ValueError(f"W checkpoint state does not match current model: {key}")
+            reference_state[key] = value.detach().cpu().clone()
+    else:
+        reference_state = {key: value.detach().cpu().clone() for key, value in current_state.items()}
+    runtime.model.set_forward_context()
+
+    experiment = LocalDiceExperiment(resolved, runtime, train_cases, logger,
+                                     cache_dir, prompts,
+                                     "W" if group == "W_rebuilt" else "N1")
+    experiment.w_reference_state = reference_state
+    experiment.route_by_case = route
+    experiment.quality_q_by_case = quality
+    progress_callback = make_progress_callback(output, group, config_hash, asset_hash)
+    experiment.progress_callback = progress_callback
+    if not (output / "step0_identity.json").is_file():
+        identity = verify_step0_identity(experiment, train_cases, output, group)
+        logger.info("step0 identity group=%s status=%s max_abs=%s", group,
+                    identity["status"], identity.get("max_abs_logit_diff"))
+    atomic_json(output / "trainable_parameters.json", {
+        "group": group, "names": names, "parameter_count": sum(p.numel() for p in runtime.trainable_parameters),
+        "w_state_sha256": sha256(Path(base["assets"]["reference_checkpoint"])) if reference_payload else None,
+    })
+    atomic_json(output / "resolved_config.json", {**resolved, "config_hash": config_hash, "asset_hash": asset_hash,
+                                                   "code_hashes": code_hashes,
+                                                   "validation_gt_hashes": validation_gt_hashes,
+                                                   "group": group, "task": task,
+                                                   "code_revision": code_revision,
+                                                   "working_tree_status": working_tree_status,
+                                                   "trainable_parameter_names": names})
+
+    checkpoints = output / "checkpoints"
+    latest_path, best_path = checkpoints / "latest.ckpt", checkpoints / "best.ckpt"
+    max_steps = int(schedule["max_steps"])
+    validation_steps = set(int(x) for x in schedule["validation_steps"])
+    patience = int(schedule["patience"])
+    minimum_stop_step = int(schedule["minimum_early_stop_step"])
+    step, validation_step, stale, best_dice, best_iteration = 0, -1, 0, None, None
+    total_elapsed = 0.0
+    last_successful = 0
+    if latest_path.is_file():
+        payload = torch.load(latest_path, map_location="cpu", weights_only=False)
+        latest_extra = payload.get("extra", {})
+        if latest_extra.get("config_hash") != config_hash or latest_extra.get("asset_hash") != asset_hash:
+            raise ValueError("latest.ckpt identity differs from resolved configuration or assets")
+        step = _restore_checkpoint(experiment, latest_path)
+        validation_step = int(latest_extra.get("validation_step", -1))
+        stale = int(latest_extra.get("stale_validations", 0))
+        stored_best_dice = latest_extra.get("best_validation_dice")
+        stored_best_iteration = latest_extra.get("best_iteration")
+        best_dice = float(stored_best_dice) if stored_best_dice is not None else None
+        best_iteration = int(stored_best_iteration) if stored_best_iteration is not None else None
+        total_elapsed = float(latest_extra.get("total_elapsed_seconds", 0.0))
+        last_successful = int(payload.get("successful_optimizer_steps", 0))
+        experiment.teacher_prompt_forwards = int(latest_extra.get("teacher_prompt_forwards", 0))
+        experiment.student_prompt_forwards = int(latest_extra.get("student_prompt_forwards", 0))
+        experiment.amp_overflow_count = int(latest_extra.get("amp_overflow_count", 0))
+        orphan_pending_validation(output, validation_step, latest_extra.get("validation_dice"))
+        if validation_step >= 0:
+            restore_best_from_latest(latest_extra, best_path, config_hash, asset_hash)
+        elif best_path.is_file():
+            raise ValueError("latest has no committed step-zero validation but best.ckpt already exists")
+        if validation_step >= 0:
+            row_path = output / "validation" / "nodes" / f"step_{validation_step:04d}.json"
+            if not row_path.is_file():
+                raise ValueError(f"latest references missing validation record: {row_path}")
+            record = json.loads(row_path.read_text(encoding="utf-8"))
+            if not np.isclose(float(record["mean_dice"]), float(latest_extra["validation_dice"]), atol=1e-12, rtol=0):
+                raise ValueError("Committed validation record and latest checkpoint metrics differ")
+        logger.info("resume step=%d validation_step=%d best_step=%s best_dice=%s",
+                    step, validation_step, best_iteration, best_dice)
+    elif best_path.exists():
+        raise ValueError("best exists without latest; refusing to guess a training state")
+
+    route_high = [case for case in train_cases if route[case.name] == "high"]
+    route_low = [case for case in train_cases if route[case.name] == "low"]
+    if not route_high or not route_low:
+        raise ValueError("Both frozen High and Low routes must be nonempty")
+    done_path = output / "done.json"
+    if done_path.exists():
+        done = json.loads(done_path.read_text(encoding="utf-8"))
+        valid_done = (
+            done.get("config_hash") == config_hash and done.get("asset_hash") == asset_hash and
+            latest_path.is_file() and best_path.is_file() and
+            done.get("latest_checkpoint_sha256") == sha256(latest_path) and
+            done.get("best_checkpoint_sha256") == sha256(best_path)
+        )
+        if valid_done:
+            logger.info("group already complete; marker and identities verified")
+            return 0
+        raise ValueError("Existing done marker belongs to a different configuration")
+
+    stop_reason = None
+    pause_after = int(args.pause_after) if args.pause_after is not None else None
+    run_start = time.monotonic()
+    elapsed_base = total_elapsed
+    try:
+        # Step zero is a real 44-case evaluation and is committed before any update.
+        if validation_step < 0:
+            if not latest_path.is_file():
+                initial_state = {"config_hash": config_hash, "asset_hash": asset_hash,
+                                 "validation_step": -1, "validation_dice": None,
+                                 "best_lora_state": None, "best_iteration": None,
+                                 "best_validation_dice": None, "stale_validations": 0,
+                                 "total_elapsed_seconds": total_elapsed,
+                                 "stop_reason": None}
+                write_latest(experiment, latest_path, 0, initial_state)
+            runtime.model.eval()
+            result, summary, node = evaluate_node(resolved, runtime, validation_cases, output, 0, logger,
+                                                  config_hash, asset_hash,
+                                                  forward_context_callback=(
+                                                      experiment.validation_forward_context
+                                                      if group != "W_rebuilt" else None
+                                                  ))
+            current_dice = float(result["mean_dice"])
+            best_state = lora_state_dict(runtime.model)
+            best_dice, best_iteration, stale, validation_step = current_dice, 0, 0, 0
+            record = {"step": 0, "status": "pending", "mean_dice": current_dice,
+                      "summary": json_safe(result), "metrics_dir": str(node.relative_to(output))}
+            atomic_json(output / "validation" / "nodes" / "step_0000.json", record)
+            state = {"config_hash": config_hash, "asset_hash": asset_hash,
+                     "validation_step": 0, "validation_dice": current_dice,
+                     "best_lora_state": best_state, "best_iteration": 0,
+                     "best_validation_dice": current_dice, "stale_validations": 0,
+                     "total_elapsed_seconds": total_elapsed,
+                     "stop_reason": None}
+            write_latest(experiment, latest_path, 0, state)
+            # latest carries the committed best state. Writing it first makes
+            # a crash between these files recoverable even at step zero, when
+            # no older best/latest pair exists yet.
+            atomic_best(best_path, best_state, 0, current_dice, config_hash, asset_hash)
+            record["status"] = "committed"
+            atomic_json(output / "validation" / "nodes" / "step_0000.json", record)
+            validation_step = 0
+
+        if step >= max_steps or (step >= minimum_stop_step and stale >= patience):
+            stop_reason = "max_steps_reached" if step >= max_steps else "early_stopping_patience_reached"
+        elif pause_after is not None and step >= pause_after:
+            stop_reason = "round_pause"
+        while stop_reason is None:
+            if STOP_REQUESTED:
+                stop_reason = "interrupted"
+                break
+            draw = float(torch.rand((), generator=experiment.generator).item())
+            pool = route_high if draw < float(base["method"]["high_sampling_probability"]) else route_low
+            case = pool[int(torch.randint(len(pool), (1,), generator=experiment.generator).item())]
+            partner_pool = [item for item in train_cases if item.name != case.name]
+            partner = partner_pool[int(torch.randint(len(partner_pool), (1,), generator=experiment.generator).item())]
+            next_step = step + 1
+            experiment.set_training_step(next_step - 1)
+            before_success = experiment.successful_steps
+            train_record = experiment.train_iteration(case, partner)
+            step = next_step
+            if experiment.successful_steps < before_success:
+                raise RuntimeError("Successful update counter moved backwards")
+            elapsed = elapsed_base + (time.monotonic() - run_start)
+            train_record.update({"step": step, "partner_case_id": partner.name,
+                                 "elapsed_seconds": elapsed, "sampling_branch": route[case.name],
+                                 "sampling_q": quality[case.name]})
+            with (output / "training.jsonl").open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(json_safe(train_record), sort_keys=True, allow_nan=False) + "\n")
+                handle.flush(); os.fsync(handle.fileno())
+
+            validate_now = step in validation_steps
+            if validate_now:
+                runtime.model.eval()
+                result, summary, node = evaluate_node(resolved, runtime, validation_cases, output, step, logger,
+                                                      config_hash, asset_hash,
+                                                      forward_context_callback=(
+                                                          experiment.validation_forward_context
+                                                          if group != "W_rebuilt" else None
+                                                      ))
+                current_dice = float(result["mean_dice"])
+                if task == "hcc" and group == "B0" and step in {30, 60}:
+                    diagnostic = output / "analysis" / f"step_{step:04d}"
+                    run_b_protection(resolved, runtime, validation_cases, experiment.w_reference_state,
+                                     view_dir, route_dir, diagnostic / "B", step, group,
+                                     forward_context_callback=experiment.validation_forward_context,
+                                     progress_callback=progress_callback)
+                    run_a_cross_analysis(resolved, runtime, validation_cases,
+                                         experiment.w_reference_state, diagnostic / "A", step,
+                                         progress_callback=progress_callback)
+                elif task == "hcc" and group in {"J", "GU", "GQ", "GE", "GE_FN"} and step in {60, 180}:
+                    diagnostic = output / "analysis" / f"step_{step:04d}" / "B"
+                    run_b_protection(resolved, runtime, validation_cases, experiment.w_reference_state,
+                                     view_dir, route_dir, diagnostic, step, group,
+                                     forward_context_callback=experiment.validation_forward_context,
+                                     progress_callback=progress_callback)
+                elif task == "liver" and group in {"Liver_J", "Liver_GQ"} and step in {60, 180}:
+                    diagnostic = output / "analysis" / f"step_{step:04d}" / "B"
+                    run_b_protection(resolved, runtime, validation_cases, experiment.w_reference_state,
+                                     view_dir, route_dir, diagnostic, step, group,
+                                     forward_context_callback=experiment.validation_forward_context,
+                                     progress_callback=progress_callback)
+                improved = best_dice is None or current_dice > best_dice
+                stale = 0 if improved else stale + 1
+                if improved:
+                    best_dice, best_iteration = current_dice, step
+                    best_state = lora_state_dict(runtime.model)
+                    atomic_best(best_path, best_state, step, current_dice, config_hash, asset_hash)
+                record = {"step": step, "status": "pending", "mean_dice": current_dice,
+                          "improved": bool(improved), "stale_validations": stale,
+                          "summary": json_safe(result), "metrics_dir": str(node.relative_to(output))}
+                atomic_json(output / "validation" / "nodes" / f"step_{step:04d}.json", record)
+                validation_step = step
+                state = {"config_hash": config_hash, "asset_hash": asset_hash,
+                         "validation_step": validation_step,
+                         "validation_dice": current_dice,
+                         "best_lora_state": (best_state if improved else
+                                             torch.load(latest_path, map_location="cpu", weights_only=False)["extra"]["best_lora_state"]),
+                         "best_iteration": best_iteration, "best_validation_dice": best_dice,
+                         "stale_validations": stale,
+                         "total_elapsed_seconds": elapsed,
+                         "stop_reason": None}
+            else:
+                latest_extra = torch.load(latest_path, map_location="cpu", weights_only=False)["extra"]
+                state = {**{key: latest_extra[key] for key in ("config_hash", "asset_hash", "validation_step", "validation_dice", "best_lora_state", "best_iteration", "best_validation_dice", "stale_validations")},
+                         "total_elapsed_seconds": elapsed, "stop_reason": None}
+            write_latest(experiment, latest_path, step, state)
+            if validate_now:
+                record["status"] = "committed"
+                atomic_json(output / "validation" / "nodes" / f"step_{step:04d}.json", record)
+            if experiment.successful_steps != last_successful:
+                last_successful = experiment.successful_steps
+            total_elapsed = elapsed
+            if step >= minimum_stop_step and stale >= patience:
+                stop_reason = "early_stopping_patience_reached"
+            elif step >= max_steps:
+                stop_reason = "max_steps_reached"
+            elif STOP_REQUESTED:
+                stop_reason = "interrupted"
+            elif pause_after is not None and step >= pause_after:
+                stop_reason = "round_pause"
+            if stop_reason:
+                final_extra = torch.load(latest_path, map_location="cpu", weights_only=False)["extra"]
+                final_extra["stop_reason"] = stop_reason
+                final_extra["total_elapsed_seconds"] = total_elapsed
+                write_latest(experiment, latest_path, step, final_extra)
+
+        if stop_reason == "interrupted":
+            atomic_json(output / "status.json", {"status": "partial", "reason": stop_reason,
+                                                  "step": step, "config_hash": config_hash,
+                                                  "asset_hash": asset_hash})
+            return 128 + (signal.SIGINT if STOP_REQUESTED else signal.SIGTERM)
+        if stop_reason == "round_pause":
+            atomic_json(output / "status.json", {"status": "partial", "reason": stop_reason,
+                                                  "step": step, "resume_from_latest": True,
+                                                  "config_hash": config_hash, "asset_hash": asset_hash})
+            logger.info("round pause group=%s step=%d; latest is resumable", group, step)
+            return 0
+        if task == "hcc" and group == "B0" and step not in {30, 60}:
+            diagnostic = output / "analysis" / f"step_{step:04d}"
+            if not (diagnostic / "A" / "a_case_metrics.csv").is_file():
+                run_b_protection(resolved, runtime, validation_cases, experiment.w_reference_state,
+                                 view_dir, route_dir, diagnostic / "B", step, group,
+                                 progress_callback=progress_callback)
+                run_a_cross_analysis(resolved, runtime, validation_cases,
+                                     experiment.w_reference_state, diagnostic / "A", step,
+                                     progress_callback=progress_callback)
+        done = {"status": "completed", "group": group, "step": step,
+                "stop_reason": stop_reason, "best_iteration": best_iteration,
+                "best_validation_dice": best_dice, "successful_optimizer_steps": experiment.successful_steps,
+                "ema_update_count": experiment.teacher.update_count,
+                "teacher_prompt_forwards": experiment.teacher_prompt_forwards,
+                "student_prompt_forwards": experiment.student_prompt_forwards,
+                "peak_gpu_memory_mib": (float(torch.cuda.max_memory_allocated(runtime.device) / (1024 ** 2))
+                                         if runtime.device.type == "cuda" else None),
+                "physical_gpu_visible": os.environ.get("CUDA_VISIBLE_DEVICES"),
+                "total_elapsed_seconds": total_elapsed, "config_hash": config_hash,
+                "asset_hash": asset_hash, "best_checkpoint_sha256": sha256(best_path),
+                "latest_checkpoint_sha256": sha256(latest_path)}
+        atomic_json(done_path, done)
+        atomic_json(output / "status.json", {"status": "completed", **done})
+        logger.info("completed group=%s step=%d stop=%s best=%.6f@%d", group, step,
+                    stop_reason, best_dice, best_iteration)
+        return 0
+    except StopRequested:
+        atomic_json(output / "status.json", {"status": "partial", "reason": "interrupted",
+                                              "step": step, "resume_from_latest": True,
+                                              "config_hash": config_hash, "asset_hash": asset_hash})
+        logger.info("stop requested at safe boundary; latest remains resumable at step=%d", step)
+        return 128 + int(STOP_SIGNAL)
+    except BaseException:
+        exc = traceback.format_exc()
+        failures_dir = output / "failures"
+        failures_dir.mkdir(parents=True, exist_ok=True)
+        attempt = f"attempt_{int(time.time())}_{os.getpid()}"
+        (failures_dir / f"{attempt}.traceback.txt").write_text(exc, encoding="utf-8")
+        (output / "traceback.txt").write_text(exc, encoding="utf-8")
+        atomic_json(output / "exit_code.json", {"exit_code": 1, "group": group,
+                                                 "config_hash": config_hash, "asset_hash": asset_hash,
+                                                 "latest_valid": latest_path.is_file(),
+                                                 "traceback_file": f"failures/{attempt}.traceback.txt"})
+        with (output / "failures.jsonl").open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"attempt": attempt, "exit_code": 1,
+                                     "config_hash": config_hash, "asset_hash": asset_hash,
+                                     "traceback_file": f"failures/{attempt}.traceback.txt"},
+                                    sort_keys=True) + "\n")
+            handle.flush(); os.fsync(handle.fileno())
+        atomic_json(output / "status.json", {"status": "failed", "group": group,
+                                              "step": step, "config_hash": config_hash,
+                                              "asset_hash": asset_hash})
+        logger.exception("group failed")
+        raise
+
+
+def write_progress(output: Path, group: str, payload: dict, config_hash: str, asset_hash: str):
+    atomic_json(output / "progress.json", {"pid": os.getpid(), "group": group,
+                                            "phase": payload.get("phase", "training"),
+                                            "step": payload.get("step"),
+                                            "case_id": payload.get("case_id"),
+                                            "patch_index": payload.get("patch_index"),
+                                            "patch_count": payload.get("patch_count"),
+                                            "successful_updates": payload.get("successful_updates"),
+                                            "last_progress_time": time.time(),
+                                            "config_hash": config_hash, "asset_hash": asset_hash})
+
+
+def make_progress_callback(output: Path, group: str, config_hash: str, asset_hash: str):
+    def callback(payload):
+        write_progress(output, group, payload, config_hash, asset_hash)
+        if STOP_REQUESTED:
+            raise StopRequested()
+    return callback
+
+
+def verify_step0_identity(experiment, train_cases, output: Path, group: str):
+    if group == "W_rebuilt":
+        result = {"status": "raw_reference_stage", "max_abs_logit_diff": None}
+        atomic_json(output / "step0_identity.json", result)
+        return result
+    case = sorted(train_cases, key=lambda item: item.name)[0]
+    store = TargetVolumeStore(tuple(experiment.config["data"]["patch_size"]), cache_size=1)
+    volume, slicers = store.sliding_window(case, float(experiment.config["train"]["tile_step_size"]))
+    patch = experiment._patch(volume, slicers[0])
+    arrays = experiment._cache(case)
+    current_state = lora_state_dict(experiment.model)
+    reference_state = current_state if group.startswith("Liver_") else experiment.w_reference_state
+    experiment.model.eval()
+    experiment.model._replace_lora_subset(experiment.model.source_model, reference_state)
+    with torch.inference_mode(), experiment._autocast():
+        reference_logits = experiment.model(patch, experiment.prompt_embeddings[0]).float()
+    experiment.model._replace_lora_subset(experiment.model.source_model, current_state)
+    experiment._set_gate_context(arrays, slicers[0], str(arrays.get("assigned_branch", "low")))
+    with torch.inference_mode(), experiment._autocast():
+        initial_logits = experiment.model(patch, experiment.prompt_embeddings[0]).float()
+    experiment.model.clear_forward_context()
+    difference = float((reference_logits - initial_logits).abs().max().cpu())
+    if not np.isfinite(difference) or difference > 0.05:
+        raise RuntimeError(f"Step-0 W identity failed for {group}: max logit difference={difference}")
+    result = {"status": "passed", "case_id": case.name,
+              "max_abs_logit_diff": difference,
+              "trainable_parameter_count": sum(parameter.numel() for parameter in experiment.runtime.trainable_parameters),
+              "trainable_parameter_names": [name for name, parameter in experiment.model.named_parameters()
+                                             if parameter.requires_grad]}
+    atomic_json(output / "step0_identity.json", result)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=Path, default=ROOT / "configs/voxtell_dual/base.yaml")
+    parser.add_argument("--group", required=True,
+                        choices=("W_rebuilt", "B0", "M", "F", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"))
+    parser.add_argument("--pause-after", type=int, default=None,
+                        help="Persist at a common comparison node and exit partial for a later round")
+    args = parser.parse_args()
+    return train(args)
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except BaseException:
+        raise

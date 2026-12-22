@@ -1,0 +1,11 @@
+{
+  "finite_loss": true,
+  "grad_norm": null,
+  "optimizer_state_unchanged": true,
+  "optimizer_step": false,
+  "overflow_skipped": true,
+  "parameter_unchanged": true,
+  "passed": true,
+  "scale_after": 64.0,
+  "scale_before": 128.0
+}

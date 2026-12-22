@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "B0": "completed",
+    "F": "completed",
+    "GE": "completed",
+    "GE_FN": "completed",
+    "GQ": "completed",
+    "GU": "completed",
+    "J": "completed",
+    "Liver_GQ": "completed",
+    "Liver_J": "completed",
+    "M": "completed",
+    "W_rebuilt": "completed"
+  },
+  "liver_transfer_prompts": [
+    "liver",
+    "whole liver",
+    "hepatic organ",
+    "liver organ"
+  ],
+  "paired_rows": 72,
+  "per_case_rows": 3388,
+  "plots": [
+    "validation_curves.png",
+    "liver_validation_curves.png",
+    "region_fp_change.png",
+    "d5_contributions.png"
+  ],
+  "primary_prompts": [
+    "liver cancer",
+    "liver tumor",
+    "HCC",
+    "hepatocellular carcinoma"
+  ],
+  "primary_task": "hcc",
+  "status": "generated",
+  "summary_rows": 77
+}

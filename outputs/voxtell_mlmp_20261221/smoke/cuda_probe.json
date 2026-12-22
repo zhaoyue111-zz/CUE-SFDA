@@ -1,0 +1,96 @@
+{
+  "case_id": "0008006851.nii.gz",
+  "d5_identity_max_abs": 0.0,
+  "external_voxtell_model": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/voxtell/model/voxtell_model.py",
+  "gate_max_changes": {
+    "local": 0.0,
+    "one": 0.0,
+    "zero": 0.0
+  },
+  "gate_stats": {
+    "local": [
+      {
+        "change": 0.0,
+        "coverage": 0.125,
+        "mean": 0.125,
+        "stage": "D1"
+      },
+      {
+        "change": 0.0,
+        "coverage": 0.125,
+        "mean": 0.125,
+        "stage": "D2"
+      },
+      {
+        "change": 0.0,
+        "coverage": 0.125,
+        "mean": 0.125,
+        "stage": "D3"
+      },
+      {
+        "change": 0.0,
+        "coverage": 0.125,
+        "mean": 0.125,
+        "stage": "D4"
+      }
+    ],
+    "one": [
+      {
+        "change": 0.0,
+        "coverage": 1.0,
+        "mean": 1.0,
+        "stage": "D1"
+      },
+      {
+        "change": 0.0,
+        "coverage": 1.0,
+        "mean": 1.0,
+        "stage": "D2"
+      },
+      {
+        "change": 0.0,
+        "coverage": 1.0,
+        "mean": 1.0,
+        "stage": "D3"
+      },
+      {
+        "change": 0.0,
+        "coverage": 1.0,
+        "mean": 1.0,
+        "stage": "D4"
+      }
+    ],
+    "zero": [
+      {
+        "change": 0.0,
+        "coverage": 0.0,
+        "mean": 0.0,
+        "stage": "D1"
+      },
+      {
+        "change": 0.0,
+        "coverage": 0.0,
+        "mean": 0.0,
+        "stage": "D2"
+      },
+      {
+        "change": 0.0,
+        "coverage": 0.0,
+        "mean": 0.0,
+        "stage": "D3"
+      },
+      {
+        "change": 0.0,
+        "coverage": 0.0,
+        "mean": 0.0,
+        "stage": "D4"
+      }
+    ]
+  },
+  "logical_device": "cuda:0",
+  "nonuniform_attention_bias_max_change": 16.4375,
+  "peak_allocated_mib": 5824.52978515625,
+  "prompt_forwards": 7,
+  "status": "passed",
+  "zero_attention_bias_max_abs": 0.0
+}

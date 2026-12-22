@@ -1,0 +1,19 @@
+{
+  "case_ids": [
+    "0000155006.nii.gz"
+  ],
+  "gpu": 0,
+  "model_identity": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+  "prompts": [
+    "liver",
+    "whole liver",
+    "hepatic organ",
+    "liver organ"
+  ],
+  "shard": 0,
+  "source": "raw",
+  "status": "complete",
+  "subset": "train",
+  "task": "liver",
+  "world": 1
+}

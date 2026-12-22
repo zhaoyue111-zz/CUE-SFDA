@@ -1,0 +1,19 @@
+{
+  "asset_hash": "5634054c34ce916e36dbb76abb39f341e824c8d8661cfefc5334082db839aac5",
+  "best_checkpoint_sha256": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+  "best_iteration": 210,
+  "best_validation_dice": 0.3405891856216839,
+  "config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+  "ema_update_count": 4,
+  "group": "W_rebuilt",
+  "latest_checkpoint_sha256": "454f122c7bec63e7627c8f6dc0f5a9c912836f41dd5c39e9cb7e8540687eb134",
+  "peak_gpu_memory_mib": 7500.43701171875,
+  "physical_gpu_visible": "0",
+  "status": "completed",
+  "step": 510,
+  "stop_reason": "early_stopping_patience_reached",
+  "student_prompt_forwards": 4924,
+  "successful_optimizer_steps": 438,
+  "teacher_prompt_forwards": 9164,
+  "total_elapsed_seconds": 6247.885086525057
+}

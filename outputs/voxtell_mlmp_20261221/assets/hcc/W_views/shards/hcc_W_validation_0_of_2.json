@@ -1,0 +1,40 @@
+{
+  "case_ids": [
+    "0000661245.nii.gz",
+    "0002365751.nii.gz",
+    "0008836521.nii.gz",
+    "0010724905.nii.gz",
+    "0013211509.nii.gz",
+    "0014578613.nii.gz",
+    "0015853256.nii.gz",
+    "0015880526.nii.gz",
+    "0016116007.nii.gz",
+    "0016161882.nii.gz",
+    "0017078538.nii.gz",
+    "0017850633.nii.gz",
+    "0018104483.nii.gz",
+    "0018552274.nii.gz",
+    "0018830835.nii.gz",
+    "0019368194.nii.gz",
+    "0021111082.nii.gz",
+    "0032340293.nii.gz",
+    "0032558055.nii.gz",
+    "0033185119.nii.gz",
+    "0033818833.nii.gz",
+    "0033973814.nii.gz"
+  ],
+  "gpu": 0,
+  "model_identity": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+  "prompts": [
+    "liver cancer",
+    "liver tumor",
+    "HCC",
+    "hepatocellular carcinoma"
+  ],
+  "shard": 0,
+  "source": "W",
+  "status": "complete",
+  "subset": "validation",
+  "task": "hcc",
+  "world": 2
+}

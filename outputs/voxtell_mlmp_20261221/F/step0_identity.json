@@ -1,0 +1,12 @@
+{
+  "case_id": "0000155006.nii.gz",
+  "max_abs_logit_diff": 0.0,
+  "status": "passed",
+  "trainable_parameter_count": 49408,
+  "trainable_parameter_names": [
+    "source_model.project_to_decoder_channels.0.0.lora_A",
+    "source_model.project_to_decoder_channels.0.0.lora_B",
+    "source_model.project_to_decoder_channels.0.2.lora_A",
+    "source_model.project_to_decoder_channels.0.2.lora_B"
+  ]
+}
