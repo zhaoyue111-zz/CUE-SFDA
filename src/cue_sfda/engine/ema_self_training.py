@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from cue_sfda.data import CaseRecord, TargetVolumeStore
+from cue_sfda.dataset_io import CaseRecord, TargetVolumeStore
 from cue_sfda.engine.high_only_fixed import load_pairwise_hard_partition
 from cue_sfda.evaluation import evaluate
 from cue_sfda.high_selection.amp import scaler_will_skip_step

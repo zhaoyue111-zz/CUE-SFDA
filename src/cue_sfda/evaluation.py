@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 from contextlib import nullcontext
 from pathlib import Path
 
@@ -20,8 +21,7 @@ from nnunetv2.preprocessing.cropping.cropping import crop_to_nonzero
 from nnunetv2.preprocessing.normalization.default_normalization_schemes import (
     ZScoreNormalization,
 )
-from cue_sfda.data import CaseRecord
-from cue_sfda.data import TargetVolumeStore
+from cue_sfda.dataset_io import CaseRecord, TargetVolumeStore
 from cue_sfda.method.source_volume import SourceVolumeCache
 from cue_sfda.modeling.voxtell import VoxTellRuntime
 
@@ -96,6 +96,9 @@ def evaluate(
         prediction = probability >= threshold
         label_value = int(config["evaluation"]["label_value"])
         ground_truth = label == label_value
+        prediction_sha256 = hashlib.sha256(
+            np.ascontiguousarray(prediction, dtype=np.uint8).tobytes()
+        ).hexdigest()
         metrics = binary_metrics_full(
             prediction,
             ground_truth,
@@ -121,6 +124,7 @@ def evaluate(
             "predicted_voxels": int(prediction.sum()),
             "predicted_volume_mm3": float(prediction.sum()) * voxel_volume_mm3,
             "empty_prediction": int(not prediction.any()),
+            "prediction_sha256": prediction_sha256,
             "ground_truth_voxels": int(ground_truth.sum()),
             "ground_truth_volume_mm3": float(ground_truth.sum()) * voxel_volume_mm3,
         }

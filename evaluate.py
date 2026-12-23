@@ -4,10 +4,13 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
-from lab_protocol import config, setup, validate
 
 
 def main():
+    from scripts.voxtell_single_dice.dispatch import is_job as is_single_dice_job, run as run_single_dice
+    if is_single_dice_job():
+        run_single_dice('evaluate')
+        return
     from lab_local_dice_train import is_job as is_local_dice_job, run as run_local_dice
     if is_local_dice_job():
         run_local_dice('evaluate')
@@ -20,6 +23,8 @@ def main():
     if is_dwi_job():
         run_baseline('evaluate')
         return
+    global config, setup, validate
+    from lab_protocol import config, setup, validate
     directory, arm = setup()
     from lab_checkpoint import cleanup_owned
     cleanup_owned(directory)

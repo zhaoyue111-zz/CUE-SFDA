@@ -19,7 +19,7 @@ from nnunetv2.inference.sliding_window_prediction import compute_gaussian
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from cue_sfda.data import TargetVolumeStore, load_split
+from cue_sfda.dataset_io import TargetVolumeStore, load_split
 from cue_sfda.engine.local_dice_mechanisms import midrank_quality
 from cue_sfda.engine.otsu_ema_self_training import otsu_threshold
 from cue_sfda.engine.p3a_stage2 import _directional_consensus

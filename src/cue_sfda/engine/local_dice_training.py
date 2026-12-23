@@ -22,6 +22,8 @@ from cue_sfda.engine.local_dice_mechanisms import (
     match_candidate_regions, protected_style_intervention, region_frontier_loss,
 )
 from cue_sfda.method.losses import masked_soft_dice_loss
+from cue_sfda.engine.single_dice import single_student_loss
+from cue_sfda.engine.single_dice_guard import ReferenceResponseGuard
 from cue_sfda.high_selection.amp import scaler_will_skip_step
 from cue_sfda.modeling.voxtell import load_prompt_embedding
 
@@ -32,7 +34,9 @@ LOCAL_DICE_VARIANTS = {
     "O1_region_hierarchical", "C0_global_style_consistency",
     "C1_protected_context",
 }
-MLMP_VARIANTS = {"B0", "W_rebuilt", "M", "F", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"}
+MLMP_VARIANTS = {"B0", "W_rebuilt", "M", "F", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ",
+                 "G0", "G1", "G2", "G3"}
+SINGLE_DICE_VARIANTS = {"G0", "G1", "G2", "G3"}
 
 
 def backward_patch_losses(scaler, high_loss, low_loss, total_loss, style_loss,
@@ -56,8 +60,12 @@ def backward_patch_losses(scaler, high_loss, low_loss, total_loss, style_loss,
 
 
 def finish_local_dice_optimizer_step(scaler, optimizer, parameters, effective_patches,
-                                     max_grad_norm: float):
+                                     max_grad_norm: float, *, prepare_update=None,
+                                     apply_update=None):
     """Finish the GradScaler unscale/step protocol without counting AMP skips."""
+    if int(effective_patches) <= 0:
+        optimizer.zero_grad(set_to_none=True)
+        return False, None, True
     overflow = scaler_will_skip_step(scaler, optimizer)
     if overflow:
         scaler.step(optimizer)
@@ -72,8 +80,13 @@ def finish_local_dice_optimizer_step(scaler, optimizer, parameters, effective_pa
     grad_norm = torch.nn.utils.clip_grad_norm_(parameters, float(max_grad_norm))
     if not torch.isfinite(grad_norm):
         raise FloatingPointError("Non-finite clipped gradient norm")
+    old_parameters = ([parameter.detach().clone() for parameter in parameters]
+                      if apply_update is not None else None)
+    update_context = prepare_update() if prepare_update is not None else None
     scaler.step(optimizer)
     scaler.update()
+    if apply_update is not None:
+        apply_update(old_parameters, update_context)
     return True, float(grad_norm.detach()), False
 
 
@@ -89,9 +102,13 @@ class _CheckpointedModule(torch.nn.Module):
     def __init__(self, module):
         super().__init__()
         self.module = module
+        # Reference-response gradients run the student in eval mode to keep
+        # dropout and normalization behavior fixed. They can still opt into
+        # the same activation recomputation used for ordinary training.
+        self.force_checkpoint = False
 
     def forward(self, *args):
-        if self.training and torch.is_grad_enabled():
+        if (self.training or self.force_checkpoint) and torch.is_grad_enabled():
             if len(args) == 1 and hasattr(self.module, "all_modules"):
                 return checkpoint_sequential(
                     self.module.all_modules, 2, args[0], use_reentrant=False
@@ -156,13 +173,14 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self.student_prompt_forwards = 0
         self.output_dir = Path(config["experiment"]["output_dir"]).resolve()
         self._region_records_written: set[str] = set()
+        self.single_dice_guard: ReferenceResponseGuard | None = None
 
     def _cache(self, case):
         if self.cache_case != case.name:
             path = self.cache_dir / f"{case.name.removesuffix('.nii.gz')}.npz"
             with np.load(path, allow_pickle=False) as z:
                 self.cache_arrays = {k: z[k].copy() for k in (
-                    "valid", "reliable", "reliable_fg", "reliable_bg", "fn", "fp", "evidence"
+                    "valid", "reliable", "reliable_fg", "reliable_bg", "fn", "fp", "uncertainty", "evidence"
                 ) if k in z}
                 self.cache_meta = json.loads(str(z["metadata"].item()))
                 self.cache_arrays["assigned_branch"] = self.cache_meta.get("assigned_branch", "low")
@@ -188,6 +206,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 with np.load(view_path, allow_pickle=False) as z:
                     image_views = z["image_views"].astype(np.float32, copy=False)
                     frozen_prompts = z["prompt_views"].astype(np.float32, copy=False)
+                    original_prediction = z["original"].astype(np.float32, copy=False)
                     view_meta = json.loads(str(z["metadata"].item()))
                 with view_path.open("rb") as stream:
                     view_sha = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -204,13 +223,24 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 if (view_identity != self.cache_meta.get("checkpoint_sha256") or
                         view_meta.get("case_id") not in {case.name, case.name.removesuffix(".nii.gz")} or frozen_prompts.shape[0] != 4 or
                         image_views.shape[0] != 10 or
+                        original_prediction.shape != (1, *image_views.shape[-3:]) or
+                        view_meta.get("source") != "W" or view_meta.get("lora_enabled") is not True or
+                        list(view_meta.get("prompts", ())) != self.prompts or
+                        int(view_meta.get("image_view_count", -1)) != 10 or
+                        int(view_meta.get("prompt_view_count", -1)) != 4 or
+                        tuple(view_meta.get("patch_size", ())) != tuple(self.patch_size) or
+                        not np.isclose(float(view_meta.get("tile_step_size", -1.0)), self.tile_step_size) or
                         tuple(view_meta.get("padded_shape", ())) != tuple(self.cache_arrays["valid"].shape) or
                         tuple(view_meta.get("roi_shape", ())) != tuple(image_views.shape[-3:]) or
                         view_sha != self.cache_meta.get("probability_sha256")):
                     raise ValueError(f"Frozen-view binding mismatch for {case.name}")
+                if not np.allclose(original_prediction[0], frozen_prompts[0], atol=1e-6, rtol=1e-6):
+                    raise ValueError(f"W original prediction differs from the first standard-prompt view for {case.name}")
                 roi = tuple(slice(int(a), int(b)) for a, b in view_meta["roi_slicer"])
                 self.cache_arrays["image_views"] = image_views.copy()
                 self.cache_arrays["frozen_prompt_views"] = frozen_prompts.copy()
+                if self.night_variant in SINGLE_DICE_VARIANTS:
+                    self.cache_arrays["original_prediction"] = original_prediction.copy()
                 if self.night_variant == "I1_interval":
                     rel_fg, rel_bg = local_dice_directional_reliability(image_views, frozen_prompts)
                     padded_fg = np.zeros_like(self.cache_arrays["valid"], dtype=np.float32)
@@ -422,6 +452,13 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         return torch.stack(values).mean(0).detach()
 
     def _student_mix(self, image, align):
+        if self.night_variant in SINGLE_DICE_VARIANTS:
+            self.student_prompt_forwards += 1
+            with self._autocast():
+                logits = align(checkpoint(
+                    self.model, image, self.prompt_embeddings[0], use_reentrant=False,
+                ).float())
+            return torch.sigmoid(logits), F.logsigmoid(logits), F.logsigmoid(-logits)
         if self.night_variant in {"P0_cross_prompt_uniform", "P1_cross_prompt_hierarchical"}:
             self.student_prompt_forwards += 1
             with self._autocast():
@@ -540,6 +577,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         arrays = self._cache(case)
         self.optimizer.zero_grad(set_to_none=True)
         effective = skipped = low_voxels = candidate_only_patches = 0
+        candidate_windows = standard_candidate_windows = auxiliary_only_candidate_windows = 0
         region_supervision_calls = style_forward_count = 0
         cross_prompt_supported_voxels = 0
         sums = {k: 0.0 for k in ("total", "high", "low", "style")}
@@ -568,6 +606,21 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             reliable_bg = self._mask_patch(arrays, "reliable_bg", slicer)
             fn = self._mask_patch(arrays, "fn", slicer)
             fp = self._mask_patch(arrays, "fp", slicer)
+            if self.night_variant in SINGLE_DICE_VARIANTS:
+                frozen_prompts = self._prompt_patch(arrays, slicer)
+                original_prediction = self._roi_view_patch(arrays, "original_prediction", slicer)
+                valid_patch = self._mask_patch(arrays, "valid", slicer) > 0
+                standard_foreground = original_prediction >= threshold
+                auxiliary_votes = (frozen_prompts[:, 1:] >= threshold).sum(dim=1, keepdim=True) >= 2
+                candidate = valid_patch & (standard_foreground | auxiliary_votes)
+                standard_supported = bool((valid_patch & standard_foreground).any())
+                auxiliary_supported = bool((valid_patch & auxiliary_votes).any())
+                if not bool(candidate.any()):
+                    skipped += 1
+                    continue
+                candidate_windows += 1
+                standard_candidate_windows += int(standard_supported)
+                auxiliary_only_candidate_windows += int(auxiliary_supported and not standard_supported)
             reliable, fn, fp = self.training_region_masks(
                 case, arrays, slicer, reliable, fn, fp
             )
@@ -592,9 +645,9 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 candidate_valid = bool((cross_low_fg | cross_low_bg).any())
             else:
                 candidate_valid = bool((fn | fp).any())
-            if (self.stage == "W" and not high_valid) or (
+            if self.night_variant not in SINGLE_DICE_VARIANTS and ((self.stage == "W" and not high_valid) or (
                 self.stage != "W" and not (high_valid or candidate_valid)
-            ):
+            )):
                 skipped += 1; continue
             partner_slicer = partner_slicers[index % len(partner_slicers)]
             partner_image = self._patch(partner_volume, partner_slicer)
@@ -612,7 +665,21 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     current[metric_name] += float(gate_stat[metric_name])
                 gate_stage_counts[stage_name] = gate_stage_counts.get(stage_name, 0) + 1
             bce_element = -target * log_p - (1 - target) * log_1mp
-            if self.stage == "W":
+            if self.night_variant in SINGLE_DICE_VARIANTS:
+                uncertainty = self._float_patch(arrays, "uncertainty", slicer)
+                valid_weight = self._mask_patch(arrays, "valid", slicer).float()
+                total_loss, components = single_student_loss(
+                    (log_p - log_1mp).float(),
+                    target, uncertainty, valid_weight,
+                )
+                if not bool(components["weight_sum"].detach() > 0):
+                    skipped += 1
+                    continue
+                high_loss = total_loss
+                low_loss = probability.sum() * 0.0
+                sums["bce"] = sums.get("bce", 0.0) + float(components["bce"].detach())
+                sums["dice"] = sums.get("dice", 0.0) + float(components["dice"].detach())
+            elif self.stage == "W":
                 high_bce = _balanced_elementwise_bce(bce_element, target, reliable.float(), threshold)
                 high_dice = masked_soft_dice_loss(probability, target, reliable.float())
                 high_loss = high_bce + high_dice if high_valid else probability.sum() * 0.0
@@ -700,6 +767,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 sums[key] += float(val.detach())
         stepped = False
         adapter_gradient_norms = {}
+        guard_metrics = None
         if effective:
             self.scaler.unscale_(self.optimizer)
             grad_squares = {}
@@ -720,9 +788,51 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 component: (float(np.sqrt(total)) if grad_finite.get(component, True) else None)
                 for component, total in grad_squares.items()
             }
+            guard = self.single_dice_guard if self.night_variant in {"G1", "G2", "G3"} else None
+            guard_record = None
+            guard_patch = None
+            guard_context = None
+            if guard is not None:
+                # The main window has already completed backward. Drop its
+                # retained output/loss tensors before the separate reference
+                # autograd pass; keeping them alive can push the 192^3 guard
+                # forward over the memory limit on the smaller training GPUs.
+                del (image, partner_image, target, reliable, reliable_fg, reliable_bg,
+                     fn, fp, frozen_prompts, original_prediction, valid_patch,
+                     standard_foreground, auxiliary_votes, candidate, student_view,
+                     probability, log_p, log_1mp, bce_element, uncertainty,
+                     valid_weight, total_loss, components, high_loss, low_loss,
+                     style_loss)
+                self.model.clear_forward_context()
+                if self.device.type == "cuda":
+                    torch.cuda.empty_cache()
+                guard_record = guard.pick(self.successful_steps, case.name)
+                guard_patch = guard.load_patch(guard_record, self.device)
+
+            def prepare_guard_update():
+                nonlocal guard_context
+                if guard is not None:
+                    guard_context = guard.prepare(
+                        self.model, guard_record, guard_patch, self.runtime.trainable_parameters
+                    )
+                return guard_context
+
+            def apply_guard_update(old_parameters, prepared):
+                nonlocal guard_metrics
+                if guard is None:
+                    return
+                if prepared is None:
+                    raise RuntimeError("Response guard update was not prepared")
+                guard_metrics = guard.apply(
+                    self.model, self.runtime.trainable_parameters, old_parameters,
+                    prepared, guard_record, guard_patch,
+                )
+
             stepped, grad_norm_value, skip = finish_local_dice_optimizer_step(
                 self.scaler, self.optimizer, self.runtime.trainable_parameters,
                 effective, float(self.config["train"]["max_grad_norm"]),
+                prepare_update=prepare_guard_update if guard is not None else None,
+                apply_update=apply_guard_update if guard is not None else None,
             )
             if skip:
                 self.amp_overflow_streak += 1
@@ -744,7 +854,11 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             grad_norm = torch.tensor(0.0); self.optimizer.zero_grad(set_to_none=True)
         d = max(effective, 1)
         return {"case_id": case.name, "effective_patches": effective, "skipped_patches": skipped,
+                "window_count": len(slicers),
                 "candidate_only_effective_patches": candidate_only_patches,
+                "candidate_windows": candidate_windows,
+                "standard_candidate_windows": standard_candidate_windows,
+                "auxiliary_only_candidate_windows": auxiliary_only_candidate_windows,
                 "low_candidate_voxels": low_voxels, "optimizer_step_executed": int(stepped),
                 "successful_optimizer_steps": self.successful_steps, "ema_update_count": self.teacher.update_count,
                 "variant": self.night_variant,
@@ -758,6 +872,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 "amp_overflow_count": int(self.amp_overflow_count),
                 "amp_overflow_streak": int(self.amp_overflow_streak),
                 "style_reference": style_details,
+                "guard": guard_metrics,
                 "gate_stage_statistics": {
                     stage_name: {metric: total / max(gate_stage_counts.get(stage_name, 0), 1)
                                  for metric, total in values.items()}

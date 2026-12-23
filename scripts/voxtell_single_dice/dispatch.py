@@ -1,0 +1,974 @@
+"""LAB_DIR entry points for the frozen single-student Dice experiment."""
+from __future__ import annotations
+
+import csv
+import fcntl
+import hashlib
+import importlib
+import json
+import logging
+import os
+import shutil
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import torch
+import yaml
+from contextlib import contextmanager
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+BASE_CONFIG = ROOT / "configs/voxtell_single_dice/base.yaml"
+SUPPORTED_GROUPS = {"G0", "G1", "G2", "G3"}
+
+
+def _actual_budget_summary(done: dict, training_records: list[dict]) -> dict:
+    """Report the fixed case-iteration budget separately from successful updates."""
+    planned_iterations = 180
+    completed_iterations = int(done.get("step", 0))
+    attempted_iterations = int(done.get("attempted_case_iterations", len(training_records)))
+    no_update = [row for row in training_records if not bool(row.get("optimizer_step_executed"))]
+    no_effective_window = [row for row in no_update if int(row.get("effective_patches", 0)) == 0]
+    successful_updates = int(done.get("successful_optimizer_steps", 0))
+    return {
+        "planned_iterations": planned_iterations,
+        "completed_iterations": completed_iterations,
+        "attempted_case_iterations": attempted_iterations,
+        "optimizer_steps": successful_updates,
+        "successful_optimizer_steps": successful_updates,
+        "iterations_without_optimizer_update": len(no_update),
+        "skipped_for_no_effective_windows": len(no_effective_window),
+        "skipped_with_effective_windows": len(no_update) - len(no_effective_window),
+        "iteration_budget_complete": (
+            completed_iterations == planned_iterations and attempted_iterations == planned_iterations
+        ),
+        "optimizer_update_policy": (
+            "The budget counts 180 outer case iterations. An iteration with no legal candidate window "
+            "or an AMP non-finite skip remains in the fixed iteration count but does not advance the "
+            "successful optimizer update count."
+        ),
+        "ema_update_count": int(done.get("ema_update_count", 0)),
+        "elapsed_seconds": float(done.get("total_elapsed_seconds", 0.0)),
+    }
+
+
+def _compat_data_module():
+    """Build the small data API needed when a frozen snapshot omits cue_sfda.data."""
+    import json as _json
+    from collections import OrderedDict
+    from dataclasses import dataclass
+
+    import numpy as np
+    import torch
+    from acvl_utils.cropping_and_padding.padding import pad_nd_image
+    from nnunetv2.imageio.nibabel_reader_writer import NibabelIOWithReorient
+    from nnunetv2.inference.sliding_window_prediction import compute_steps_for_sliding_window
+    from nnunetv2.preprocessing.cropping.cropping import crop_to_nonzero
+    from nnunetv2.preprocessing.normalization.default_normalization_schemes import ZScoreNormalization
+
+    @dataclass(frozen=True)
+    class CaseRecord:
+        name: str
+        image_path: Path
+
+    def load_split(image_dir, split_json):
+        image_root = Path(image_dir)
+        if not image_root.is_dir():
+            raise FileNotFoundError(f"Image directory does not exist: {image_root}")
+        with Path(split_json).open("r", encoding="utf-8") as handle:
+            split = _json.load(handle)
+        train_entries = split.get("train_cases", split.get("train"))
+        validation_entries = split.get(
+            "validation_cases", split.get("validation", split.get("test_cases", split.get("test")))
+        )
+        if train_entries is None or validation_entries is None:
+            raise KeyError("Split JSON must contain Train and Validation case lists")
+
+        def build(entries, split_name):
+            records = []
+            for entry in entries:
+                name = Path(entry).name
+                image_path = image_root / name
+                if not image_path.is_file():
+                    raise FileNotFoundError(f"Missing {split_name} image: {image_path}")
+                records.append(CaseRecord(name=name, image_path=image_path))
+            if len({case.name for case in records}) != len(records):
+                raise ValueError(f"Duplicate case in {split_name} split")
+            return records
+
+        train_cases = build(train_entries, "train")
+        validation_cases = build(validation_entries, "validation")
+        overlap = {case.name for case in train_cases}.intersection(case.name for case in validation_cases)
+        if overlap:
+            raise ValueError(f"Train/validation overlap: {sorted(overlap)[:5]}")
+        return train_cases, validation_cases
+
+    class TargetVolumeStore:
+        def __init__(self, patch_size, cache_size=8):
+            self.patch_size = tuple(int(value) for value in patch_size)
+            self.cache_size = int(cache_size)
+            self.reader = NibabelIOWithReorient()
+            self.normalizer = ZScoreNormalization(intensityproperties={})
+            self.cache = OrderedDict()
+            self.properties = OrderedDict()
+
+        def load(self, case):
+            cached = self.cache.pop(case.name, None)
+            if cached is not None:
+                self.cache[case.name] = cached
+                return cached
+            image, properties = self.reader.read_images([str(case.image_path)])
+            image = image.astype(np.float32, copy=False)
+            image, _, _ = crop_to_nonzero(image, None)
+            image = self.normalizer.run(image, None)
+            tensor = torch.from_numpy(np.ascontiguousarray(image)).float()
+            self.cache[case.name] = tensor
+            self.properties[case.name] = dict(properties)
+            while len(self.cache) > self.cache_size:
+                evicted, _ = self.cache.popitem(last=False)
+                self.properties.pop(evicted, None)
+            return tensor
+
+        def sliding_window(self, case, step_size):
+            volume, _ = pad_nd_image(self.load(case), self.patch_size, "constant", {"value": 0}, True, None)
+            return volume, self._make_slicers(volume, step_size)
+
+        def sliding_window_with_geometry(self, case, step_size):
+            import numpy as _np
+
+            unpadded = self.load(case)
+            volume, revert_slicer = pad_nd_image(unpadded, self.patch_size, "constant", {"value": 0}, True, None)
+            slicers = self._make_slicers(volume, step_size)
+            properties = self.properties.get(case.name, {})
+            spacing = tuple(float(value) for value in properties.get("spacing", ()))
+            if len(spacing) != 3 or any(not _np.isfinite(value) or value <= 0 for value in spacing):
+                raise ValueError(f"Invalid physical spacing for {case.name}: {properties.get('spacing')}")
+            roi_slicer = tuple(
+                slice(int(item.start or 0), int(item.stop or size))
+                for item, size in zip(revert_slicer[1:], unpadded.shape[-3:], strict=True)
+            )
+            geometry = {"roi_shape": tuple(int(value) for value in unpadded.shape[-3:]),
+                        "padded_shape": tuple(int(value) for value in volume.shape[-3:]),
+                        "roi_slicer": roi_slicer, "spacing": spacing}
+            return volume, slicers, geometry
+
+        def _make_slicers(self, volume, step_size):
+            spatial_shape = tuple(int(value) for value in volume.shape[-3:])
+            steps = compute_steps_for_sliding_window(spatial_shape, self.patch_size, float(step_size))
+            return [
+                (slice(start_d, start_d + self.patch_size[0]),
+                 slice(start_h, start_h + self.patch_size[1]),
+                 slice(start_w, start_w + self.patch_size[2]))
+                for start_d in steps[0]
+                for start_h in steps[1]
+                for start_w in steps[2]
+            ]
+
+        @staticmethod
+        def extract_patch(volume, slicer):
+            return volume[(slice(None), *slicer)].clone()
+
+    from types import ModuleType
+
+    module = ModuleType("cue_sfda.data")
+    module.__dict__.update({"CaseRecord": CaseRecord, "TargetVolumeStore": TargetVolumeStore,
+                            "load_split": load_split, "__all__": ["CaseRecord", "TargetVolumeStore", "load_split"]})
+    return module
+
+
+def _install_data_compat() -> None:
+    """Supply data imports in frozen code bundles that omit the tracked data package."""
+    package = importlib.import_module("cue_sfda")
+    try:
+        dataset_io_module = importlib.import_module("cue_sfda.dataset_io")
+    except ModuleNotFoundError as exc:
+        if exc.name != "cue_sfda.dataset_io":
+            raise
+        dataset_io_module = None
+    try:
+        data_module = importlib.import_module("cue_sfda.data")
+    except ModuleNotFoundError as exc:
+        if exc.name != "cue_sfda.data":
+            raise
+        data_module = dataset_io_module or sys.modules.get("cue_sfda.data") or _compat_data_module()
+        sys.modules["cue_sfda.data"] = data_module
+        setattr(package, "data", data_module)
+    if dataset_io_module is None:
+        dataset_io_module = data_module
+        sys.modules["cue_sfda.dataset_io"] = dataset_io_module
+        setattr(package, "dataset_io", dataset_io_module)
+
+
+def _supported_variant(value: object) -> bool:
+    if value == "single_dice_v1":
+        return True
+    if not isinstance(value, str) or not value.startswith("single_dice_v1_retry"):
+        return False
+    suffix = value.removeprefix("single_dice_v1_retry")
+    return suffix.isdigit() and int(suffix) > 0
+
+
+def _lab_dir() -> Path:
+    value = os.environ.get("LAB_DIR")
+    if not value:
+        raise RuntimeError("LAB_DIR is required for voxtell_single_dice jobs")
+    path = Path(value).resolve()
+    if not path.is_dir():
+        raise FileNotFoundError(f"LAB_DIR does not exist: {path}")
+    return path
+
+
+def _job() -> dict:
+    path = _lab_dir() / "job.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("params"), dict):
+        raise ValueError("job.json must contain a params object")
+    # codex-agent keeps the complete validated job in ``spec`` and mirrors
+    # only the fields needed by the generic launcher at top level.
+    spec = data.get("spec")
+    if isinstance(spec, dict):
+        for key in ("method", "variant", "seed", "hypothesis_id",
+                    "dataset_split_hash", "initialization_hash", "cache_dependencies"):
+            if (key not in data or data[key] is None) and key in spec:
+                data[key] = spec[key]
+    return data
+
+
+def is_job() -> bool:
+    try:
+        job = _job()
+    except (FileNotFoundError, OSError, ValueError, json.JSONDecodeError):
+        return False
+    return _supported_variant(job.get("variant")) and job.get("method") in SUPPORTED_GROUPS
+
+
+def _configuration(job: dict, out: Path) -> dict:
+    config = yaml.safe_load(BASE_CONFIG.read_text(encoding="utf-8"))
+    params = job["params"]
+    group = str(job["method"])
+    if not _supported_variant(job.get("variant")) or group not in SUPPORTED_GROUPS:
+        raise ValueError("unsupported single-dice job identity")
+    expected = {
+        "steps": 180,
+        "validation_steps": [0, 30, 60, 90, 120, 150, 180],
+        "learning_rate": 1e-5,
+        "weight_decay": 1e-4,
+        "rank": 8,
+        "alpha": 16.0,
+        "dropout": 0.0,
+        "ema_decay": 0.99,
+        "ema_every": 100,
+        "sampling_high_probability": 0.75,
+        "prompt": "liver cancer",
+        "prompts": ["liver cancer", "liver tumor", "HCC", "hepatocellular carcinoma"],
+    }
+    for key, value in expected.items():
+        if params.get(key) != value:
+            raise ValueError(f"job param {key!r} differs from the fixed protocol")
+    training_budget = int(params.get("training_budget", params["steps"]))
+    if training_budget != int(expected["steps"]):
+        raise ValueError("job training_budget differs from the fixed 180-iteration protocol")
+    config["experiment"].update({
+        "seed": int(job["seed"]), "run_root": str(out), "max_steps": 180,
+        "validation_steps": list(expected["validation_steps"]),
+        "early_stopping_patience": 10000, "minimum_early_stop_step": 10000,
+        "ema_decay": 0.99, "ema_update_every_successful_steps": 100,
+        "gpu_id": 0,
+    })
+    config["model"].update({"rank": 8, "alpha": 16.0, "dropout": 0.0,
+                            "amp": True, "amp_init_scale": 128.0})
+    config["train"].update({"learning_rate": 1e-5, "weight_decay": 1e-4,
+                            "max_grad_norm": 1.0, "tile_step_size": 0.5})
+    config["local_dice"].update({"max_iterations": 180, "evaluation_every": 30,
+                                 "patience": 10000})
+    # The old Local Dice config carried this path for unrelated variants. The
+    # single-student objective never reads PE or historical E evidence.
+    config["local_dice"]["pixel_cache_dir"] = ""
+    config["local_dice"].pop("evidence_cache_dir", None)
+    config["assets"]["reference_checkpoint"] = str(Path(config["assets"]["reference_checkpoint"]).resolve())
+    config["assets"]["w_supervision_dir"] = str(Path(config["assets"]["w_supervision_dir"]).resolve())
+    config["assets"]["w_view_dir"] = str(Path(config["assets"]["w_view_dir"]).resolve())
+    config["_job"] = {"method": group, "variant": job["variant"], "seed": int(job["seed"]),
+                      "hypothesis_id": str(job.get("hypothesis_id", "")),
+                      "training_budget": training_budget}
+    return config
+
+
+def _atomic_json(path: Path, payload: dict) -> None:
+    temporary = path.with_name(path.name + f".{os.getpid()}.writing")
+    try:
+        with temporary.open("w", encoding="utf-8") as stream:
+            json.dump(payload, stream, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary.is_file() and not temporary.is_symlink():
+            released = temporary.stat().st_size
+            try:
+                temporary.unlink()
+                with (path.parent / "cleanup.jsonl").open("a", encoding="utf-8") as stream:
+                    stream.write(json.dumps({"file": temporary.name, "reason": "uncommitted atomic JSON",
+                                             "released_bytes": released}, sort_keys=True) + "\n")
+            except OSError:
+                pass
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _assert_prediction_hashes_match(expected: dict[str, str], actual: dict[str, str]) -> None:
+    if len(expected) != 44 or len(actual) != 44 or actual != expected:
+        raise RuntimeError("reloaded best checkpoint binary Validation44 predictions differ from the committed outputs")
+
+
+def _w_cache_scorer_args(resolved: dict) -> list[str]:
+    """Use the concrete per-case cache directories recorded by training."""
+    local = resolved.get("local_dice", {})
+    supervision_dir = local.get("cache_dir")
+    view_dir = local.get("view_cache_dir")
+    if not supervision_dir or not view_dir:
+        raise ValueError("independent region scoring requires both resolved frozen W cache directories")
+    return ["--w-supervision-dir", str(Path(supervision_dir).resolve()),
+            "--w-view-dir", str(Path(view_dir).resolve())]
+
+
+def _validate_existing_sealed_predictions(metrics_dir: Path, expected_cases: set[str],
+                                          step: int, config_hash: str, asset_hash: str,
+                                          file_sha256) -> None:
+    prediction_dir = metrics_dir / "predictions"
+    seal_path = metrics_dir / "sealed_predictions.json"
+    if (metrics_dir.is_symlink() or prediction_dir.is_symlink() or
+            not prediction_dir.is_dir() or not seal_path.is_file() or seal_path.is_symlink()):
+        raise FileExistsError(f"Independent validation output is incomplete or unsafe: {metrics_dir}")
+    sealed = json.loads(seal_path.read_text(encoding="utf-8"))
+    sealed_rows = sealed.get("cases", [])
+    if (sealed.get("schema") != "voxtell-single-dice-sealed-predictions-v1" or
+            int(sealed.get("step", -1)) != int(step) or
+            int(sealed.get("case_count", -1)) != len(expected_cases) or
+            sealed.get("config_hash") != str(config_hash) or
+            sealed.get("asset_hash") != str(asset_hash) or
+            {row.get("case_id") for row in sealed_rows} != expected_cases):
+        raise ValueError("Existing independent prediction seal has a mismatched identity")
+    for row in sealed_rows:
+        relative = Path(str(row.get("prediction_path", "")))
+        if (relative.is_absolute() or len(relative.parts) != 2 or
+                relative.parts[0] != "predictions" or relative.name != str(row["case_id"])
+                or relative.name not in expected_cases):
+            raise ValueError("Existing independent prediction path escapes its sealed folder")
+        prediction_path = metrics_dir / relative
+        if (prediction_path.is_symlink() or not prediction_path.is_file() or
+                file_sha256(prediction_path) != row.get("sha256")):
+            raise ValueError(f"Existing sealed prediction is missing or changed: {row['case_id']}")
+
+
+def _json_safe_metric_summary(summary: dict, np_module) -> tuple[dict, list[str]]:
+    """Replace non-finite aggregate metrics with JSON null and report their keys."""
+    safe = {}
+    nonfinite = []
+    for key, value in summary.items():
+        if isinstance(value, (int, float, np_module.number)):
+            number = float(value)
+            if not np_module.isfinite(number):
+                safe[key] = None
+                nonfinite.append(str(key))
+            else:
+                safe[key] = number
+        else:
+            safe[key] = value
+    return safe, nonfinite
+
+
+def _flat_validation_metrics(summary: dict, best_iteration: int, best_dice: float, np_module) -> dict:
+    """Return the numeric-only flat schema required by the lab metric reader."""
+    payload = {}
+    for key, value in summary.items():
+        if isinstance(value, (int, float, np_module.number)) and not isinstance(value, bool):
+            number = float(value)
+            if np_module.isfinite(number):
+                payload[str(key)] = number
+    payload["Dice"] = float(summary["mean_dice"])
+    payload["best_iteration"] = int(best_iteration)
+    payload["best_validation_dice"] = float(best_dice)
+    if any(not np_module.isfinite(value) for value in payload.values()):
+        raise ValueError("validation metrics must be finite numeric values")
+    return payload
+
+
+def _verify_cache_binding(job: dict, config: dict) -> dict:
+    params = job["params"]
+    spec = params.get("cache_binding_manifest")
+    if not isinstance(spec, dict) or not spec.get("path") or not spec.get("sha256"):
+        raise ValueError("single-dice training requires a bound shared-cache manifest")
+    manifest_path = Path(spec["path"]).resolve()
+    if _sha256(manifest_path) != spec["sha256"]:
+        raise ValueError("shared-cache binding manifest SHA-256 mismatch")
+    binding = json.loads(manifest_path.read_text(encoding="utf-8"))
+    declared = job.get("cache_dependencies")
+    nested_declared = job.get("spec", {}).get("cache_dependencies") if isinstance(job.get("spec"), dict) else None
+    if declared is None:
+        declared = nested_declared
+    elif nested_declared is not None and declared != nested_declared:
+        raise ValueError("top-level and spec cache_dependencies disagree")
+    if not isinstance(declared, list) or binding.get("dependencies") != declared:
+        raise ValueError("job cache_dependencies do not exactly match the frozen manifest")
+    producer_path = Path(binding["producer_config_path"]).resolve()
+    if _sha256(producer_path) != binding.get("producer_config_sha256"):
+        raise ValueError("producer resolved config SHA-256 differs from cache binding")
+    producer = json.loads(producer_path.read_text(encoding="utf-8"))
+    producer_hash = str(producer.get("config_hash", ""))
+    if producer_hash != binding.get("producer_config_hash"):
+        raise ValueError("producer config hash does not match its resolved provenance")
+    split_hash = _sha256(Path(config["data"]["split_json"]).resolve())
+    if split_hash != str(job.get("dataset_split_hash")):
+        raise ValueError("dataset split hash differs from the job identity")
+    initial_hash = str(job.get("initialization_hash", ""))
+    for dependency in declared:
+        needed = {"checkpoint_hash", "dataset_split_hash", "method_config_hash", "sha256", "path"}
+        if not needed.issubset(dependency):
+            raise ValueError("cache dependency is missing a required contract field")
+        path = Path(dependency["path"]).resolve()
+        if _sha256(path) != dependency["sha256"]:
+            raise ValueError(f"cache dependency content mismatch: {path}")
+        if dependency["checkpoint_hash"] != initial_hash or dependency["dataset_split_hash"] != split_hash:
+            raise ValueError(f"cache dependency identity mismatch: {path}")
+        if dependency["method_config_hash"] != producer_hash:
+            raise ValueError(f"cache dependency producer config mismatch: {path}")
+    reference = Path(config["assets"]["reference_checkpoint"]).resolve()
+    if _sha256(reference) != initial_hash:
+        raise ValueError("fixed W initialization hash differs from the job identity")
+    checkpoint = torch.load(reference, map_location="cpu", weights_only=False)
+    extra = checkpoint.get("extra", {})
+    if (extra.get("stage") != "W_rebuilt" or int(checkpoint.get("iteration", -1)) != 210
+            or int(checkpoint.get("best_iteration", -1)) != 210
+            or not checkpoint.get("student_lora_state")):
+        raise ValueError("fixed initialization is not the verified W_rebuilt best checkpoint at step 210")
+    binding["_initialization_audit"] = {
+        "checkpoint_path": str(reference),
+        "checkpoint_sha256": initial_hash,
+        "stage": str(extra["stage"]),
+        "iteration": int(checkpoint["iteration"]),
+        "best_iteration": int(checkpoint["best_iteration"]),
+        "best_validation_dice": float(checkpoint["best_validation_dice"]),
+        "lora_tensor_count": len(checkpoint["student_lora_state"]),
+        "source_model_dir": str(producer.get("model", {}).get("model_dir", "")),
+        "source_voxtell_root": str(producer.get("model", {}).get("voxtell_root", "")),
+        "producer_config_hash": producer_hash,
+        "producer_asset_hash": str(producer.get("asset_hash", "")),
+        "historical_E_summary_W_hash_prefix_match": initial_hash.startswith("dd21157fcc37"),
+    }
+    return binding
+
+
+def _save_training_input_manifest(job: dict, config: dict, out: Path, binding: dict) -> None:
+    from cue_sfda.dataset_io import load_split
+
+    train_cases, validation_cases = load_split(config["data"]["image_dir"], config["data"]["split_json"])
+    if len(train_cases) != 101 or len(validation_cases) != 44:
+        raise ValueError("expected exactly Train101 and Validation44")
+    split_hash = _sha256(Path(config["data"]["split_json"]))
+    supervision = Path(config["assets"]["w_supervision_dir"])
+    view_root = Path(config["assets"]["w_view_dir"])
+    view_manifest = json.loads((view_root / "experiment_manifest.json").read_text(encoding="utf-8"))
+    supervision_manifest = json.loads((supervision / "manifest.json").read_text(encoding="utf-8"))
+    training_files = []
+    for case in train_cases:
+        stem = case.name.removesuffix(".nii.gz")
+        cache = supervision / "supervision" / f"{stem}.npz"
+        view = view_root / "probabilities" / f"{stem}.npz"
+        expected_cache = supervision_manifest["cases"][case.name]["cache_sha256"]
+        expected_view = view_manifest["probability_files"][stem]
+        hashes = {"image_sha256": _sha256(case.image_path),
+                  "supervision_sha256": _sha256(cache), "view_sha256": _sha256(view)}
+        if hashes["supervision_sha256"] != expected_cache or hashes["view_sha256"] != expected_view:
+            raise ValueError(f"frozen W cache content mismatch for a Train101 case: {case.name}")
+        training_files.append({"case_id": case.name, **hashes})
+    _atomic_json(out / "input_manifest.json", {
+        "schema": "voxtell-single-dice-input-manifest-v1",
+        "dataset_split_sha256": split_hash,
+        "train_case_ids": [case.name for case in train_cases],
+        "validation_case_ids": [case.name for case in validation_cases],
+        "train_file_hashes": training_files,
+        "validation_images_used_for_fixed_node_inference_only": True,
+        "validation_labels_read_by_training_process": False,
+        "validation_labels_read_only_by_separate_node_scorer": True,
+        "validation_images_or_labels_used_for_training_updates": False,
+        "initialization_sha256": str(job["initialization_hash"]),
+        "cache_binding_manifest": str(params_path(job["params"])),
+        "cache_binding_manifest_sha256": _sha256(Path(params_path(job["params"]))),
+        "cache_dependencies": binding["dependencies"],
+        "w_initialization": binding.get("_initialization_audit"),
+        "pe_dataflow_audit": {
+            "pixel_pe_cache_dir": "",
+            "pixel_pe_weight_loader_called": False,
+            "historical_entropy_masks_or_teacher_used": False,
+            "supervision_source": "frozen W reliable-region and continuous probability caches",
+        },
+    })
+
+
+def params_path(params: dict) -> str:
+    return str(Path(params["cache_binding_manifest"]["path"]).resolve())
+
+
+def _reuse_completed_attempt(job: dict, out: Path) -> bool:
+    """Copy verified artifacts from a completed same-seed attempt for evaluation-only recovery."""
+    resume = job["params"].get("resume_completed_attempt")
+    if resume is None:
+        return False
+    if not isinstance(resume, dict) or not resume.get("path") or not resume.get("done_sha256"):
+        raise ValueError("resume_completed_attempt requires path and done_sha256")
+    supplied_root = Path(str(resume["path"]))
+    if not supplied_root.is_absolute() or supplied_root.is_symlink():
+        raise ValueError("completed-attempt source must be an absolute, non-symlink directory")
+    source = supplied_root.resolve(strict=True)
+    if not source.is_dir() or source == out.resolve():
+        raise ValueError("completed-attempt source is not a separate directory")
+
+    def source_file(relative: str) -> Path:
+        path = source / relative
+        if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(source):
+            raise FileNotFoundError(f"completed-attempt artifact is missing or unsafe: {relative}")
+        return path
+
+    done_path = source_file("done.json")
+    if _sha256(done_path) != str(resume["done_sha256"]):
+        raise ValueError("completed-attempt done.json hash mismatch")
+    source_job = json.loads(source_file("job.json").read_text(encoding="utf-8"))
+    source_params = source_job.get("params")
+    current_params = dict(job["params"])
+    current_params.pop("resume_completed_attempt", None)
+    if (source_params != current_params or source_job.get("method") != job.get("method")
+            or int(source_job.get("seed", -1)) != int(job.get("seed", -2))
+            or source_job.get("dataset_split_hash") != job.get("dataset_split_hash")
+            or source_job.get("initialization_hash") != job.get("initialization_hash")):
+        raise ValueError("completed-attempt identity or parameters differ from this job")
+
+    done = json.loads(done_path.read_text(encoding="utf-8"))
+    resolved = json.loads(source_file("resolved_config.json").read_text(encoding="utf-8"))
+    input_manifest = json.loads(source_file("input_manifest.json").read_text(encoding="utf-8"))
+    if (done.get("status") != "completed" or int(done.get("step", -1)) != 180
+            or int(done.get("successful_optimizer_steps", 0)) <= 0
+            or done.get("group") != job.get("method")
+            or done.get("config_hash") != resolved.get("config_hash")
+            or done.get("asset_hash") != resolved.get("asset_hash")
+            or resolved.get("group") != job.get("method")
+            or int(resolved.get("experiment", {}).get("seed", -1)) != int(job["seed"])
+            or resolved.get("initialization_hash") != job.get("initialization_hash")
+            or input_manifest.get("dataset_split_sha256") != job.get("dataset_split_hash")
+            or input_manifest.get("initialization_sha256") != job.get("initialization_hash")):
+        raise ValueError("completed-attempt budget, config, split, or initialization is incompatible")
+
+    checkpoint_relatives = ("checkpoints/best.ckpt", "checkpoints/latest.ckpt")
+    checkpoint_sources = {relative: source_file(relative) for relative in checkpoint_relatives}
+    if (_sha256(checkpoint_sources["checkpoints/best.ckpt"]) != done.get("best_checkpoint_sha256")
+            or _sha256(checkpoint_sources["checkpoints/latest.ckpt"]) != done.get("latest_checkpoint_sha256")):
+        raise ValueError("completed-attempt best/latest checkpoint hash mismatch")
+
+    validation_relatives = []
+    for step in (0, 30, 60, 90, 120, 150, 180):
+        node_relative = f"validation/nodes/step_{step:04d}.json"
+        node = json.loads(source_file(node_relative).read_text(encoding="utf-8"))
+        if node.get("status") != "committed" or int(node.get("step", -1)) != step:
+            raise ValueError(f"completed-attempt validation node is not committed: step {step}")
+        metric_relative = f"validation/runs/step_{step:04d}/metrics_per_case.csv"
+        metrics_path = source_file(metric_relative)
+        with metrics_path.open("r", newline="", encoding="utf-8") as stream:
+            rows = list(csv.DictReader(stream))
+        if (len(rows) != 44 or len({row.get("case") for row in rows}) != 44
+                or any(len(row.get("prediction_mask_sha256", "")) != 64 for row in rows)):
+            raise ValueError(f"completed-attempt per-case metrics are incomplete: step {step}")
+        validation_relatives.extend((node_relative, metric_relative))
+        for name in ("metrics_summary.csv", "metrics_summary.json", "sealed_predictions.json"):
+            relative = f"validation/runs/step_{step:04d}/{name}"
+            optional = source / relative
+            if optional.exists() and not optional.is_symlink():
+                if not optional.is_file() or not optional.resolve().is_relative_to(source):
+                    raise ValueError(f"completed-attempt validation artifact is unsafe: {relative}")
+                validation_relatives.append(relative)
+
+    artifact_relatives = [
+        "done.json", "resolved_config.json", "training.jsonl",
+        "trainable_parameters.json", "step0_identity.json", "logs/train.log",
+        *checkpoint_relatives, *validation_relatives,
+    ]
+    for relative in ("reference_guard.json", "diagnostics.json"):
+        optional = source / relative
+        if optional.is_symlink():
+            raise ValueError(f"completed-attempt diagnostic is unsafe: {relative}")
+        if optional.exists():
+            artifact_relatives.append(relative)
+    source_files = {relative: source_file(relative) for relative in artifact_relatives}
+    for relative in artifact_relatives:
+        destination = out / relative
+        if destination.exists() or destination.is_symlink():
+            raise FileExistsError(f"refusing to overwrite current LAB_DIR artifact: {relative}")
+    copied = []
+    for relative, path in source_files.items():
+        destination = out / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, destination)
+        copied.append(relative)
+    _atomic_json(out / "resumed_completed_attempt.json", {
+        "source_path": str(source),
+        "source_done_sha256": str(resume["done_sha256"]),
+        "best_checkpoint_sha256": str(done["best_checkpoint_sha256"]),
+        "latest_checkpoint_sha256": str(done["latest_checkpoint_sha256"]),
+        "copied_artifacts": copied,
+        "reason": "reuse same-identity completed training after evaluation serialization failure",
+    })
+    return True
+
+
+def _write_run_config(out: Path, config: dict) -> Path:
+    safe = {key: value for key, value in config.items() if not key.startswith("_")}
+    path = out / "run_config.yaml"
+    temporary = path.with_name(path.name + f".{os.getpid()}.writing")
+    try:
+        temporary.write_text(yaml.safe_dump(safe, sort_keys=False), encoding="utf-8")
+        os.replace(temporary, path)
+    finally:
+        if temporary.is_file() and not temporary.is_symlink():
+            try:
+                temporary.unlink()
+            except OSError:
+                pass
+    return path
+
+
+def _cleanup_prompt_cache(out: Path, cache_name: str) -> None:
+    target = out / cache_name
+    if target.is_symlink() or not target.is_dir():
+        return
+    removed = []
+    freed = 0
+    try:
+        for entry in os.scandir(target):
+            path = Path(entry.path)
+            try:
+                if entry.is_symlink() or not entry.is_file(follow_symlinks=False):
+                    continue
+                size = entry.stat(follow_symlinks=False).st_size
+                path.unlink()
+                removed.append({"path": str(path.relative_to(out)), "bytes": size})
+                freed += size
+            except OSError:
+                continue
+    except OSError:
+        return
+    try:
+        target.rmdir()
+    except OSError:
+        pass
+    if removed:
+        try:
+            with (out / "cleanup.jsonl").open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps({"objects": removed,
+                                         "reason": "rebuildable prompt embedding cache after stage completion",
+                                         "released_bytes": freed,
+                                         "retained_weights": ["checkpoints/best.ckpt", "checkpoints/latest.ckpt"]},
+                                        sort_keys=True) + "\n")
+        except OSError:
+            pass
+
+
+@contextmanager
+def _stage_lock(out: Path):
+    path = out / ".single_dice_stage.lock"
+    with path.open("a+") as handle:
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError("another train/evaluate process owns this LAB_DIR") from exc
+        try:
+            yield
+        finally:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
+def _cleanup_uncommitted_writes(out: Path) -> None:
+    removed = []
+    for parent, directories, files in os.walk(out, topdown=True, followlinks=False):
+        parent_path = Path(parent)
+        directories[:] = [name for name in directories
+                          if not (parent_path / name).is_symlink()]
+        for name in files:
+            if not name.endswith(".writing"):
+                continue
+            path = parent_path / name
+            try:
+                if path.is_symlink() or not path.is_file():
+                    continue
+                size = path.stat(follow_symlinks=False).st_size
+                path.unlink()
+                removed.append({"path": str(path.relative_to(out)), "bytes": size})
+            except OSError:
+                continue
+    if removed:
+        try:
+            with (out / "cleanup.jsonl").open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps({"objects": removed,
+                                         "reason": "uncommitted writes from a prior finished attempt",
+                                         "released_bytes": sum(item["bytes"] for item in removed),
+                                         "retained_weights": ["checkpoints/best.ckpt", "checkpoints/latest.ckpt"]},
+                                        sort_keys=True) + "\n")
+        except OSError:
+            pass
+
+
+def run(stage: str) -> None:
+    if stage not in {"train", "evaluate"}:
+        raise ValueError(f"unsupported stage: {stage}")
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    os.environ["TRANSFORMERS_OFFLINE"] = "1"
+    os.environ["WANDB_MODE"] = "disabled"
+    for name in ("http_proxy", "https_proxy", "all_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
+        os.environ.pop(name, None)
+    _install_data_compat()
+    job = _job()
+    out = _lab_dir()
+    with _stage_lock(out):
+        _cleanup_uncommitted_writes(out)
+        config = _configuration(job, out)
+        config_path = _write_run_config(out, config)
+        group = str(job["method"])
+        if stage == "train":
+            binding = _verify_cache_binding(job, config)
+            _save_training_input_manifest(job, config, out, binding)
+            try:
+                if not _reuse_completed_attempt(job, out):
+                    from scripts.voxtell_dual.train_group import train
+                    train(SimpleNamespace(config=config_path, group=group, pause_after=None))
+            finally:
+                _cleanup_prompt_cache(out, "prompt_cache")
+        else:
+            try:
+                _evaluate_best(out, config)
+            finally:
+                _cleanup_prompt_cache(out, "evaluation_prompt_cache")
+
+
+def _evaluate_best(out: Path, config: dict) -> None:
+    import numpy as np
+    from cue_sfda.dataset_io import CaseRecord
+    from nnunetv2.imageio.nibabel_reader_writer import NibabelIOWithReorient
+    from nnunetv2.preprocessing.normalization.default_normalization_schemes import ZScoreNormalization
+    from scripts.voxtell_dual.assets import sha256
+
+    resolved_path = out / "resolved_config.json"
+    if not resolved_path.is_file():
+        raise FileNotFoundError(f"training config is missing: {resolved_path}")
+    resolved = json.loads(resolved_path.read_text(encoding="utf-8"))
+    best_path = out / "checkpoints/best.ckpt"
+    latest_path = out / "checkpoints/latest.ckpt"
+    done_path = out / "done.json"
+    if not done_path.is_file():
+        raise FileNotFoundError("completed training marker is required before independent evaluation")
+    done = json.loads(done_path.read_text(encoding="utf-8"))
+    if done.get("status") != "completed":
+        raise RuntimeError("independent evaluation requires a completed training stage")
+    best = torch.load(best_path, map_location="cpu", weights_only=False)
+    if done.get("best_checkpoint_sha256") != sha256(best_path):
+        raise RuntimeError("best checkpoint hash differs from the committed training marker")
+    if best.get("extra", {}).get("stage") != str(config["_job"]["method"]):
+        raise ValueError("best checkpoint group identity differs from job.json")
+    split = json.loads(Path(resolved["data"]["split_json"]).read_text(encoding="utf-8"))
+    entries = split.get("validation_cases", split.get("validation", split.get("test_cases", split.get("test"))))
+    if entries is None or len(entries) != 44:
+        raise ValueError("Validation44 list is missing or has the wrong size")
+    validation_cases = [CaseRecord(Path(name).name, Path(resolved["data"]["image_dir"]) / Path(name).name)
+                        for name in entries]
+    if len({case.name for case in validation_cases}) != 44:
+        raise ValueError("Validation44 contains duplicate IDs")
+    metrics_dir = out / "independent_validation"
+    prediction_dir = metrics_dir / "predictions"
+    seal_path = metrics_dir / "sealed_predictions.json"
+    reuse_sealed = False
+    if metrics_dir.exists():
+        expected_cases = {case.name for case in validation_cases}
+        _validate_existing_sealed_predictions(
+            metrics_dir, expected_cases, int(best["iteration"]),
+            str(resolved.get("config_hash", "")), str(resolved.get("asset_hash", "")), sha256,
+        )
+        reuse_sealed = True
+    else:
+        prediction_dir.mkdir(parents=True)
+    if not reuse_sealed:
+        from cue_sfda.evaluation import predict_volume
+        from cue_sfda.modeling import build_runtime
+        from cue_sfda.modeling.lora import load_lora_state_dict
+
+        runtime = build_runtime(resolved, out / "evaluation_prompt_cache")
+        load_lora_state_dict(runtime.model, best["student_lora_state"])
+        reader = NibabelIOWithReorient()
+        normalizer = ZScoreNormalization(intensityproperties={})
+        sealed_cases = []
+        runtime.model.eval()
+        with torch.inference_mode():
+            for case in validation_cases:
+                image, properties = reader.read_images([str(case.image_path)])
+                probability = predict_volume(runtime, image, normalizer, resolved, case=case)
+                prediction = probability >= float(resolved["evaluation"]["threshold"])
+                prediction_path = prediction_dir / case.name
+                reader.write_seg(prediction.astype(np.uint8), str(prediction_path), properties)
+                sealed_cases.append({"case_id": case.name,
+                                     "prediction_path": str(prediction_path.relative_to(metrics_dir)),
+                                     "sha256": sha256(prediction_path)})
+        _atomic_json(seal_path, {"schema": "voxtell-single-dice-sealed-predictions-v1",
+                                 "step": int(best["iteration"]), "case_count": len(sealed_cases),
+                                 "config_hash": str(resolved.get("config_hash", "")),
+                                 "asset_hash": str(resolved.get("asset_hash", "")),
+                                 "cases": sealed_cases})
+    scorer = ROOT / "scripts/voxtell_single_dice/score_node.py"
+    completed = __import__("subprocess").run(
+        [sys.executable, str(scorer), "--node-dir", str(metrics_dir),
+         "--gt-dir", str(resolved["evaluation"]["gt_path"]),
+         "--label-value", str(resolved["evaluation"]["label_value"]),
+         "--image-dir", str(resolved["data"]["image_dir"]),
+         *_w_cache_scorer_args(resolved)],
+        cwd=ROOT, text=True, capture_output=True, check=False,
+    )
+    if completed.returncode != 0:
+        _atomic_json(metrics_dir / "scorer_failure.json", {
+            "return_code": int(completed.returncode), "stdout": completed.stdout[-20000:],
+            "stderr": completed.stderr[-20000:], "sealed_predictions_sha256": sha256(seal_path),
+        })
+        raise RuntimeError(f"Independent Validation44 scorer failed: {completed.stderr[-4000:]}")
+    result = json.loads((metrics_dir / "metrics_summary.json").read_text(encoding="utf-8"))
+    nonfinite_summary_fields = list(result.pop("nonfinite_summary_fields", []))
+    result, additional_nonfinite = _json_safe_metric_summary(result, np)
+    nonfinite_summary_fields.extend(additional_nonfinite)
+    removed, released = [], 0
+    for path in prediction_dir.iterdir():
+        if path.is_symlink() or not path.is_file():
+            continue
+        size = path.stat(follow_symlinks=False).st_size
+        path.unlink()
+        removed.append({"path": str(path.relative_to(out)), "bytes": size})
+        released += size
+    prediction_dir.rmdir()
+    _atomic_json(out / "independent_validation_cleanup.json", {
+        "objects": removed,
+        "reason": "sealed reloaded-best predictions were independently scored",
+        "released_bytes": released,
+        "retained": ["independent_validation/sealed_predictions.json",
+                     "independent_validation/metrics_per_case.csv",
+                     "independent_validation/metrics_summary.json"],
+    })
+    if abs(float(result["mean_dice"]) - float(best["best_validation_dice"])) > 1e-6:
+        raise RuntimeError("reloaded best checkpoint does not reproduce its committed Validation44 Dice")
+    best_node = out / "validation/runs" / f"step_{int(best['iteration']):04d}" / "metrics_per_case.csv"
+    if not best_node.is_file():
+        raise FileNotFoundError(f"best checkpoint validation record is missing: {best_node}")
+    with best_node.open("r", newline="", encoding="utf-8") as stream:
+        expected_hashes = {row["case"]: row["prediction_mask_sha256"] for row in csv.DictReader(stream)}
+    with (metrics_dir / "metrics_per_case.csv").open("r", newline="", encoding="utf-8") as stream:
+        actual_hashes = {row["case"]: row["prediction_mask_sha256"] for row in csv.DictReader(stream)}
+    _assert_prediction_hashes_match(expected_hashes, actual_hashes)
+    _atomic_json(out / "validation.json", _flat_validation_metrics(
+        result, int(best["iteration"]), float(best["best_validation_dice"]), np))
+    curve = []
+    nodes = out / "validation/nodes"
+    if nodes.is_dir():
+        for path in sorted(nodes.glob("step_*.json")):
+            row = json.loads(path.read_text(encoding="utf-8"))
+            if row.get("status") == "committed":
+                curve.append({"step": int(row["step"]), "Dice": float(row["mean_dice"])})
+    sample_path = metrics_dir / "metrics_per_case.csv"
+    sample_metrics = []
+    if sample_path.is_file():
+        with sample_path.open("r", newline="", encoding="utf-8") as stream:
+            sample_metrics = list(csv.DictReader(stream))
+    training_records = []
+    training_log = out / "training.jsonl"
+    if training_log.is_file():
+        for line in training_log.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                training_records.append(json.loads(line))
+    nonzero_gradients = [row for row in training_records
+                         if isinstance(row.get("gradient_norm"), (int, float))
+                         and float(row["gradient_norm"]) > 0.0]
+    no_optimizer_update = [row for row in training_records
+                           if not bool(row.get("optimizer_step_executed"))]
+    no_effective_window_updates = [row for row in no_optimizer_update
+                                   if int(row.get("effective_patches", 0)) == 0]
+    parameter_hashes = [row["parameter_state_sha256"] for row in training_records
+                        if row.get("parameter_state_sha256")]
+    sampled_case_ids = {str(row.get("case_id")) for row in training_records if row.get("case_id")}
+    auxiliary_only_case_ids = {str(row.get("case_id")) for row in training_records
+                               if int(row.get("auxiliary_only_candidate_windows", 0)) > 0}
+    actual_config = dict(resolved)
+    actual_config.update({
+        "method": str(config["_job"]["method"]),
+        "variant": str(_job()["variant"]),
+        "hypothesis_id": str(config["_job"].get("hypothesis_id", "")),
+        "seed": int(config["_job"]["seed"]),
+        "dataset_split_hash": str(_job()["dataset_split_hash"]),
+        "initialization_hash": str(_job()["initialization_hash"]),
+        "learning_rate": float(config["train"]["learning_rate"]),
+        "training_budget": config["_job"].get("training_budget"),
+        "steps": int(config["experiment"]["max_steps"]),
+    })
+    optimizer_steps = int(done.get("successful_optimizer_steps", 0))
+    analysis = {
+        "actual_config": actual_config,
+        "curve": curve,
+        "validation": {"metric": "Dice", "split": "Validation44", "summary": result,
+                       "best_iteration": int(best["iteration"]),
+                       "nonfinite_summary_fields": nonfinite_summary_fields},
+        "checkpoints": [
+            {"path": str(best_path), "sha256": sha256(best_path), "iteration": int(best["iteration"]),
+             "metric": float(best["best_validation_dice"])},
+            {"path": str(latest_path), "sha256": str(done["latest_checkpoint_sha256"]),
+             "iteration": int(done["step"]), "metric": done.get("latest_validation_dice")},
+        ],
+        "sample_metrics": sample_metrics,
+        "actual_budget": _actual_budget_summary(done, training_records),
+        "diagnostics": {"method": config["_job"]["method"], "seed": config["_job"]["seed"],
+                        "initialization_sha256": str(resolved.get("initialization_hash", "")),
+                        "ema_update_count": int(done.get("ema_update_count", 0)),
+                        "nonzero_gradient_case_iterations": len(nonzero_gradients),
+                        "no_optimizer_update_case_iterations": len(no_optimizer_update),
+                        "no_effective_window_skip_case_iterations": len(no_effective_window_updates),
+                        "no_update_with_effective_windows_case_iterations": (
+                            len(no_optimizer_update) - len(no_effective_window_updates)),
+                        "optimizer_steps_with_nonzero_gradient": sum(
+                            int(bool(row.get("optimizer_step_executed"))) for row in nonzero_gradients),
+                        "parameter_state_hash_count": len(parameter_hashes),
+                        "distinct_parameter_state_hashes": len(set(parameter_hashes)),
+                        "reloaded_binary_outputs_match_committed_best": True,
+                        "sampled_train_case_count": len(sampled_case_ids),
+                        "auxiliary_only_candidate_case_count_among_sampled": len(auxiliary_only_case_ids),
+                        "candidate_windows_across_sampled_iterations": sum(
+                            int(row.get("candidate_windows", 0)) for row in training_records),
+                        "auxiliary_only_candidate_windows_across_sampled_iterations": sum(
+                            int(row.get("auxiliary_only_candidate_windows", 0)) for row in training_records),
+                        "guard_trigger_count": sum(int(bool(row.get("guard_triggered")))
+                                                    for row in training_records),
+                        "guard_projection_count": sum(
+                            int(bool((row.get("guard") or {}).get("applied")))
+                            for row in training_records),
+                        "guard_linear_residual_max": max(
+                            [float((row["guard"] or {}).get("residual", 0.0))
+                             for row in training_records if isinstance(row.get("guard"), dict)
+                             and isinstance((row["guard"] or {}).get("residual"), (int, float))]
+                            or [0.0]
+                        ),
+                        "guard_reference_coverage": (
+                            json.loads((out / "reference_guard.json").read_text(encoding="utf-8"))
+                            if (out / "reference_guard.json").is_file() else None),
+                        "resumed_completed_attempt": (
+                            json.loads((out / "resumed_completed_attempt.json").read_text(encoding="utf-8"))
+                            if (out / "resumed_completed_attempt.json").is_file() else None),
+                        "pe_cache_used": False},
+    }
+    _atomic_json(out / "analysis.json", analysis)
