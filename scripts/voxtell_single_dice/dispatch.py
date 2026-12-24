@@ -10,6 +10,8 @@ import logging
 import os
 import shutil
 import sys
+import time
+import traceback
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -22,7 +24,15 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 BASE_CONFIG = ROOT / "configs/voxtell_single_dice/base.yaml"
-SUPPORTED_GROUPS = {"G0", "G1", "G2", "G3"}
+SUPPORTED_GROUPS = {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}
+SOFT_LABEL_LOSSES = {
+    "A": {"voxel_weight": "S", "dice_denominator": "sum_a_times_p_plus_y"},
+    "B": {"voxel_weight": "S_times_H_y", "dice_denominator": "sum_a_times_p_plus_y"},
+    "C": {"voxel_weight": "S", "dice_denominator": "sum_a_times_p_squared_plus_y_squared"},
+    "D": {"voxel_weight": "S_times_H_y", "dice_denominator": "sum_a_times_p_squared_plus_y_squared"},
+    "E": {"voxel_weight": "H_y", "dice_denominator": "sum_a_times_p_plus_y"},
+    "S_BCE": {"voxel_weight": "S", "dice_denominator": "none_bce_only"},
+}
 
 
 def _actual_budget_summary(done: dict, training_records: list[dict]) -> dict:
@@ -203,6 +213,8 @@ def _install_data_compat() -> None:
 
 
 def _supported_variant(value: object) -> bool:
+    if value == "confidence_softlabel_v1":
+        return True
     if value == "single_dice_v1":
         return True
     if not isinstance(value, str) or not value.startswith("single_dice_v1_retry"):
@@ -268,6 +280,13 @@ def _configuration(job: dict, out: Path) -> dict:
     for key, value in expected.items():
         if params.get(key) != value:
             raise ValueError(f"job param {key!r} differs from the fixed protocol")
+    loss_spec = None
+    if group in SOFT_LABEL_LOSSES:
+        loss_spec = params.get("loss")
+        if loss_spec != SOFT_LABEL_LOSSES[group]:
+            raise ValueError(f"job loss specification does not match group {group}")
+        if job.get("variant") != "confidence_softlabel_v1":
+            raise ValueError("A-E groups require confidence_softlabel_v1")
     training_budget = int(params.get("training_budget", params["steps"]))
     if training_budget != int(expected["steps"]):
         raise ValueError("job training_budget differs from the fixed 180-iteration protocol")
@@ -293,7 +312,7 @@ def _configuration(job: dict, out: Path) -> dict:
     config["assets"]["w_view_dir"] = str(Path(config["assets"]["w_view_dir"]).resolve())
     config["_job"] = {"method": group, "variant": job["variant"], "seed": int(job["seed"]),
                       "hypothesis_id": str(job.get("hypothesis_id", "")),
-                      "training_budget": training_budget}
+                      "training_budget": training_budget, "loss": loss_spec}
     return config
 
 
@@ -499,8 +518,10 @@ def _save_training_input_manifest(job: dict, config: dict, out: Path, binding: d
         "validation_case_ids": [case.name for case in validation_cases],
         "train_file_hashes": training_files,
         "validation_images_used_for_fixed_node_inference_only": True,
-        "validation_labels_read_by_training_process": False,
-        "validation_labels_read_only_by_separate_node_scorer": True,
+        "validation_labels_read_by_training_process": bool(job.get("method") in SOFT_LABEL_LOSSES),
+        "validation_labels_read_for_offline_confidence_diagnostics": bool(
+            job.get("method") in SOFT_LABEL_LOSSES),
+        "validation_labels_read_by_separate_node_scorer": True,
         "validation_images_or_labels_used_for_training_updates": False,
         "initialization_sha256": str(job["initialization_hash"]),
         "cache_binding_manifest": str(params_path(job["params"])),
@@ -681,6 +702,81 @@ def _cleanup_prompt_cache(out: Path, cache_name: str) -> None:
             pass
 
 
+def _write_loss_probe(out: Path, group: str) -> dict:
+    """Record a deterministic CPU-only loss/gradient probe without touching training state."""
+    from cue_sfda.engine.single_dice import single_student_loss
+
+    target_values = [0.10, 0.20, 0.35, 0.49, 0.51, 0.65, 0.80, 0.90]
+    probability_values = [0.08, 0.14, 0.24, 0.35, 0.40, 0.60, 0.78, 0.92]
+    target = torch.tensor(target_values, dtype=torch.float32)
+    probability = torch.tensor(probability_values, dtype=torch.float32)
+    logits = torch.logit(probability).detach().requires_grad_(True)
+    uncertainty = torch.tensor([0.05, 0.20, 0.35, 0.50, 0.10, 0.25, 0.40, 0.15])
+    valid = torch.ones_like(target)
+    loss, components = single_student_loss(logits, target, uncertainty, valid, variant=group)
+    bce_grad = torch.autograd.grad(components["bce"], logits, retain_graph=True)[0]
+    dice_grad = torch.autograd.grad(components["dice"], logits)[0]
+    with torch.no_grad():
+        survival = 1.0 - uncertainty
+        entropy_conf = 1.0 - (-(target * target.clamp_min(torch.finfo(target.dtype).tiny).log2() +
+                                (1 - target) * (1 - target).clamp_min(torch.finfo(target.dtype).tiny).log2()))
+        base = (survival if group in {"A", "C", "S_BCE"} else
+                survival * entropy_conf if group in {"B", "D"} else entropy_conf)
+        weight = base * valid
+        normalized = torch.zeros_like(weight)
+        for foreground in (False, True):
+            mask = target >= 0.5 if foreground else target < 0.5
+            class_weight = weight * mask
+            denominator = class_weight.sum()
+            if denominator > 0:
+                normalized[mask] = class_weight[mask] / denominator
+    soft_window = [index for index, value in enumerate(target_values) if 0.2 <= value < 0.5]
+    result = {
+        "schema": "confidence-softlabel-loss-probe-v1",
+        "method": group,
+        "state_changed": False,
+        "target_probability": target_values,
+        "student_probability": probability_values,
+        "voxel_weight_before_class_normalization": weight.tolist(),
+        "voxel_weight_after_class_normalization": normalized.tolist(),
+        "bce": float(components["bce"].detach()),
+        "dice": float(components["dice"].detach()),
+        "total": float(loss.detach()),
+        "bce_gradient_wrt_logits": bce_grad.tolist(),
+        "dice_gradient_wrt_logits": dice_grad.tolist(),
+        "soft_target_window_0_2_to_0_5": [
+            {"index": index, "target": target_values[index],
+             "dice_gradient_wrt_logit": float(dice_grad[index]),
+             "dice_gradient_descent_increases_probability": bool(dice_grad[index] < 0)}
+            for index in soft_window
+        ],
+        "numerical_checks": {},
+    }
+    # p=y, a missing class, and all-zero weights must remain finite and detached.
+    equal_logits = torch.logit(target.clamp(1e-5, 1 - 1e-5)).detach().requires_grad_(True)
+    equal_loss, _ = single_student_loss(equal_logits, target, uncertainty, valid, variant=group)
+    equal_grad = torch.autograd.grad(equal_loss, equal_logits)[0]
+    only_foreground = torch.full_like(target, 0.8)
+    missing_logits = torch.zeros_like(target, requires_grad=True)
+    missing_loss, _ = single_student_loss(missing_logits, only_foreground, uncertainty, valid, variant=group)
+    zero_logits = torch.zeros_like(target, requires_grad=True)
+    zero_loss, zero_components = single_student_loss(zero_logits, target, torch.zeros_like(target),
+                                                       torch.zeros_like(valid), variant=group)
+    zero_grad = torch.autograd.grad(zero_loss, zero_logits)[0]
+    checks = {
+        "p_equals_y_finite": bool(torch.isfinite(equal_loss) and torch.isfinite(equal_grad).all()),
+        "missing_class_finite": bool(torch.isfinite(missing_loss)),
+        "zero_weight_zero_loss": bool(zero_loss.detach() == 0 and zero_components["weight_sum"].detach() == 0),
+        "zero_weight_zero_gradient": bool(torch.equal(zero_grad, torch.zeros_like(zero_grad))),
+        "targets_weights_detached": not target.requires_grad,
+    }
+    if not all(checks.values()) or not torch.isfinite(loss.detach()):
+        raise RuntimeError(f"confidence soft-label loss probe failed: {checks}")
+    result["numerical_checks"] = checks
+    _atomic_json(out / "loss_probe.json", result)
+    return result
+
+
 @contextmanager
 def _stage_lock(out: Path):
     path = out / ".single_dice_stage.lock"
@@ -725,6 +821,38 @@ def _cleanup_uncommitted_writes(out: Path) -> None:
             pass
 
 
+def _record_stage_failure(out: Path, stage: str, group: str, exc: BaseException) -> None:
+    """Preserve a traceback and exit code without replacing an earlier trainer record."""
+    try:
+        failures = out / "failures"
+        failures.mkdir(parents=True, exist_ok=True)
+        trace_path = failures / f"{stage}_{int(time.time())}_{os.getpid()}.traceback.txt"
+        trace_path.write_text(traceback.format_exc(), encoding="utf-8")
+        code = int(exc.code) if isinstance(exc, SystemExit) and isinstance(exc.code, int) else (
+            130 if isinstance(exc, KeyboardInterrupt) else 1
+        )
+        exit_path = out / "exit_code.json"
+        if not exit_path.exists():
+            _atomic_json(exit_path, {"exit_code": code, "stage": stage, "group": group,
+                                     "traceback_file": str(trace_path.relative_to(out))})
+        else:
+            existing = json.loads(exit_path.read_text(encoding="utf-8"))
+            if not existing.get("traceback_file"):
+                existing["traceback_file"] = str(trace_path.relative_to(out))
+                _atomic_json(exit_path, existing)
+        status_path = out / "status.json"
+        if not status_path.exists():
+            _atomic_json(status_path, {"status": "partial" if code in {130, 143} else "failed",
+                                       "stage": stage, "group": group})
+        log_dir = out / "logs"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        with (log_dir / f"{stage}.log").open("a", encoding="utf-8") as stream:
+            stream.write(f"stage failure group={group} exit_code={code} traceback={trace_path.name}\n")
+    except OSError:
+        # Preserve the original stage exception and exit code if failure logging itself fails.
+        pass
+
+
 def run(stage: str) -> None:
     if stage not in {"train", "evaluate"}:
         raise ValueError(f"unsupported stage: {stage}")
@@ -742,17 +870,41 @@ def run(stage: str) -> None:
         config_path = _write_run_config(out, config)
         group = str(job["method"])
         if stage == "train":
-            binding = _verify_cache_binding(job, config)
-            _save_training_input_manifest(job, config, out, binding)
+            phase = "pretrain_diagnostic"
             try:
+                binding = _verify_cache_binding(job, config)
+                _save_training_input_manifest(job, config, out, binding)
+                if group in SOFT_LABEL_LOSSES:
+                    from scripts.voxtell_single_dice.confidence_diagnostics import run_confidence_diagnostics
+
+                    run_confidence_diagnostics(config, out)
+                    _write_loss_probe(out, group)
+                phase = "training"
                 if not _reuse_completed_attempt(job, out):
                     from scripts.voxtell_dual.train_group import train
-                    train(SimpleNamespace(config=config_path, group=group, pause_after=None))
+                    return_code = train(SimpleNamespace(config=config_path, group=group, pause_after=None))
+                    if return_code not in (None, 0):
+                        _atomic_json(out / "exit_code.json", {
+                            "exit_code": int(return_code), "stage": "training", "group": group,
+                            "reason": "trainer returned a nonzero status",
+                        })
+                        raise SystemExit(int(return_code))
+            except BaseException as exc:
+                _record_stage_failure(out, phase, group, exc)
+                raise
             finally:
                 _cleanup_prompt_cache(out, "prompt_cache")
         else:
+            phase = "evaluation"
             try:
                 _evaluate_best(out, config)
+                log_dir = out / "logs"
+                log_dir.mkdir(parents=True, exist_ok=True)
+                with (log_dir / "evaluate.log").open("a", encoding="utf-8") as stream:
+                    stream.write("independent Validation44 evaluation completed\n")
+            except BaseException as exc:
+                _record_stage_failure(out, phase, group, exc)
+                raise
             finally:
                 _cleanup_prompt_cache(out, "evaluation_prompt_cache")
 
@@ -911,6 +1063,7 @@ def _evaluate_best(out: Path, config: dict) -> None:
         "method": str(config["_job"]["method"]),
         "variant": str(_job()["variant"]),
         "hypothesis_id": str(config["_job"].get("hypothesis_id", "")),
+        "loss": config["_job"].get("loss"),
         "seed": int(config["_job"]["seed"]),
         "dataset_split_hash": str(_job()["dataset_split_hash"]),
         "initialization_hash": str(_job()["initialization_hash"]),
@@ -971,4 +1124,12 @@ def _evaluate_best(out: Path, config: dict) -> None:
                             if (out / "resumed_completed_attempt.json").is_file() else None),
                         "pe_cache_used": False},
     }
+    if (out / "diagnostics.json").is_file():
+        analysis["diagnostics"]["confidence_diagnostics"] = json.loads(
+            (out / "diagnostics.json").read_text(encoding="utf-8")
+        )
+    if (out / "loss_probe.json").is_file():
+        analysis["diagnostics"]["loss_probe"] = json.loads(
+            (out / "loss_probe.json").read_text(encoding="utf-8")
+        )
     _atomic_json(out / "analysis.json", analysis)

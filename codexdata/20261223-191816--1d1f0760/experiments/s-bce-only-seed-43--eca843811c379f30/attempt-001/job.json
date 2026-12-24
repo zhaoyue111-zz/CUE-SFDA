@@ -1,0 +1,138 @@
+{
+  "params": {
+    "steps": 180,
+    "validation_steps": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180
+    ],
+    "learning_rate": 1e-05,
+    "weight_decay": 0.0001,
+    "rank": 8,
+    "alpha": 16.0,
+    "dropout": 0.0,
+    "ema_decay": 0.99,
+    "ema_every": 100,
+    "sampling_high_probability": 0.75,
+    "prompt": "liver cancer",
+    "prompts": [
+      "liver cancer",
+      "liver tumor",
+      "HCC",
+      "hepatocellular carcinoma"
+    ],
+    "training_budget": 180,
+    "loss": {
+      "voxel_weight": "S",
+      "dice_denominator": "none_bce_only"
+    },
+    "cache_binding_manifest": {
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_single_dice/cache_binding_manifest.json",
+      "sha256": "b566c72e360a10d732dffecfa690f96837aea2acc7eabe67b5fd723120844c16"
+    }
+  },
+  "experiment_id": "S_BCE_confidence_softlabel_v1_seed43",
+  "identity_hash": "eca843811c379f303cb813db35d2eea1bfbdce984a941449fe90dd93fef8968d",
+  "attempt": 1,
+  "method": "S_BCE",
+  "variant": "confidence_softlabel_v1",
+  "seed": 43,
+  "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+  "spec": {
+    "method": "S_BCE",
+    "variant": "confidence_softlabel_v1",
+    "seed": 43,
+    "hypothesis_id": "H_CONF_SOFTLABEL",
+    "params": {
+      "steps": 180,
+      "validation_steps": [
+        0,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180
+      ],
+      "learning_rate": 1e-05,
+      "weight_decay": 0.0001,
+      "rank": 8,
+      "alpha": 16.0,
+      "dropout": 0.0,
+      "ema_decay": 0.99,
+      "ema_every": 100,
+      "sampling_high_probability": 0.75,
+      "prompt": "liver cancer",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "training_budget": 180,
+      "loss": {
+        "voxel_weight": "S",
+        "dice_denominator": "none_bce_only"
+      },
+      "cache_binding_manifest": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_single_dice/cache_binding_manifest.json",
+        "sha256": "b566c72e360a10d732dffecfa690f96837aea2acc7eabe67b5fd723120844c16"
+      }
+    },
+    "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+    "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+    "cache_dependencies": [
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_single_dice_v1/assets/initialization/W_best.ckpt"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "a00613cd982b02db7f1edfe59baebc45fd02764a07e6a51d48062a84bc2ffef2",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W/manifest.json"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "cb3da4bff900025fa06209b6f5b57e64496cf1177d83106129472971312cdb0c",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W/case_route.csv"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "b88706ce39131311e159775259c22fc4559cbfe3494001fe62a4c333cf75448d",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W_views/experiment_manifest.json"
+      }
+    ],
+    "supplemental": {
+      "question": "在 S 体素权重下去掉 G0 Dice 项，是否消除 y<0.5 区间的异常上推梯度？",
+      "observations": "A 的固定诊断中，y=0.49、p=0.54 时 Dice 梯度约 −0.007197、BCE 梯度约 +0.004310、总梯度约 −0.002887，梯度下降仍提高 p。A–E 所有核心组的 best 都在 step 0；平方和组没有取得更高 best。",
+      "hypothesis": "G0 Dice 项会在部分接近 0.5 的软目标上造成超过目标概率的上推；S+BCE 应移除该 Dice 梯度分量。",
+      "variables": [
+        "损失项：A 的 S+BCE+G0 Dice，对照 S_BCE 的 S+BCE",
+        "seed：42、43"
+      ],
+      "control": "A 组对应 seed；保持 W_rebuilt step 210 初始化、数据划分、采样、增强、优化器和预算一致。",
+      "criterion": "每个 seed 完成 180 次外层尝试、0/30/60/90/120/150/180 验证及 best 独立复评；报告探针梯度与逐例验证指标，不按测试集选择或调参。",
+      "budget": 180,
+      "completion_impact": "完成由原 Dice 上推梯度触发的 S+仅 BCE 条件消融；其结果用于解释核心矩阵的训练曲线。",
+      "round": 5,
+      "selection_split": "validation"
+    },
+    "analyzer": null,
+    "domain_analyzer": null,
+    "display_name": "s-bce-only-seed-43"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "Dice": 0.3405891856216839,
+  "asd_valid_cases": 39.0,
+  "best_iteration": 0,
+  "best_validation_dice": 0.3405891856216839,
+  "empty_ground_truth_cases": 0.0,
+  "empty_prediction_cases": 5.0,
+  "fn": 76150.0,
+  "fp": 71314.0,
+  "hd95_valid_cases": 39.0,
+  "mean_dice": 0.3405891856216839,
+  "mean_iou": 0.2629092888628371,
+  "mean_miou": 0.6301845859073327,
+  "mean_precision": 0.35400266818285553,
+  "mean_recall": 0.4925793830365421,
+  "nonempty_tp_zero_cases": 10.0,
+  "num_cases": 44.0,
+  "tp": 97731.0
+}

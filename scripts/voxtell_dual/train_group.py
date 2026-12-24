@@ -141,7 +141,7 @@ def select_parameters(runtime, group: str):
     names = []
     for name, parameter in runtime.model.named_parameters():
         selected = False
-        if group in {"B0", "W_rebuilt", "G0", "G1", "G2", "G3"}:
+        if group in {"B0", "W_rebuilt", "G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
             selected = ".lora_" in name and ".project_to_decoder_channels.1." not in name and ".project_to_decoder_channels.2." not in name and ".project_to_decoder_channels.3." not in name and ".project_to_decoder_channels.4." not in name
         elif group == "F":
             selected = ".project_to_decoder_channels.0." in name and ".lora_" in name
@@ -249,7 +249,7 @@ def orphan_pending_validation(output: Path, latest_validation_step: int, latest_
 def validation_reference_cache_args(config: dict) -> list[str]:
     """Build optional W-cache arguments for the isolated validation scorer."""
     local = config.get("local_dice", {})
-    if local.get("night_variant") not in {"G0", "G1", "G2", "G3"}:
+    if local.get("night_variant") not in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
         return []
     supervision_dir = local.get("cache_dir")
     view_dir = local.get("view_cache_dir")
@@ -372,7 +372,7 @@ def train(args):
     task = "liver" if group.startswith("Liver_") else "hcc"
     needs_forward_context = group in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ"}
     prompts = list(base["prompts"][task])
-    if group in {"G0", "G1", "G2", "G3"}:
+    if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
         output = Path(os.environ["LAB_DIR"]).resolve()
     else:
         output = (Path(base["experiment"]["run_root"]) / group).resolve()
@@ -388,7 +388,7 @@ def train(args):
     file_handler.setFormatter(fmt); logger.addHandler(file_handler)
 
     train_cases, validation_cases = load_split(base["data"]["image_dir"], base["data"]["split_json"])
-    if group in {"G0", "G1", "G2", "G3"}:
+    if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
         route_dir = Path(base["assets"]["w_supervision_dir"]).resolve()
     else:
         route_dir = Path(base["experiment"]["run_root"]) / "assets" / task / ("raw" if group.startswith("Liver_") or group == "W_rebuilt" else "W")
@@ -398,7 +398,7 @@ def train(args):
     if not cache_manifest.is_file():
         raise FileNotFoundError(f"Supervision manifest missing: {cache_manifest}")
     manifest = json.loads(cache_manifest.read_text(encoding="utf-8"))
-    if group in {"G0", "G1", "G2", "G3"}:
+    if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
         view_dir = Path(base["assets"]["w_view_dir"]).resolve()
     else:
         view_dir = (Path(base["assets"]["raw_train_views"]).resolve() if group == "W_rebuilt"
@@ -448,7 +448,7 @@ def train(args):
                     "patience": int(base["experiment"]["early_stopping_patience"]),
                     "minimum_early_stop_step": int(base["experiment"]["minimum_early_stop_step"])}
     resolved["training_schedule"] = schedule
-    if group in {"G0", "G1", "G2", "G3"}:
+    if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
         resolved["initialization_hash"] = sha256(Path(base["assets"]["reference_checkpoint"]))
     code_files = tuple(sorted((ROOT / "scripts/voxtell_dual").glob("*.py"))) + (
                   tuple(sorted((ROOT / "scripts/voxtell_single_dice").glob("*.py")))) + (
@@ -482,7 +482,7 @@ def train(args):
                               "views": str(view_dir),
                               "view_manifest_sha256": sha256(view_manifest_path) if view_manifest_path.is_file() else None,
                               "reference_checkpoint_sha256": sha256(Path(base["assets"]["reference_checkpoint"]))
-                              if group in {"G0", "G1", "G2", "G3"} else None,
+                              if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"} else None,
                               "source_model": manifest["source_model_identity"],
                               "evidence_manifest": sha256(evidence_manifest) if evidence_manifest else None})
     try:
@@ -723,7 +723,7 @@ def train(args):
                                  "partner_case_id": partner.name,
                                  "elapsed_seconds": elapsed, "sampling_branch": route[case.name],
                                  "sampling_q": quality[case.name]})
-            if group in {"G0", "G1", "G2", "G3"}:
+            if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
                 train_record["loss_single"] = train_record.pop("loss_total", None)
                 train_record.pop("loss_high", None)
                 train_record.pop("loss_low", None)
@@ -843,7 +843,7 @@ def train(args):
                 run_a_cross_analysis(resolved, runtime, validation_cases,
                                      experiment.w_reference_state, diagnostic / "A", step,
                                      progress_callback=progress_callback)
-        if group in {"G0", "G1", "G2", "G3"} and experiment.successful_steps <= 0:
+        if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"} and experiment.successful_steps <= 0:
             raise RuntimeError("single-dice training completed zero successful optimizer updates")
         latest_extra = torch.load(latest_path, map_location="cpu", weights_only=False)["extra"]
         done = {"status": "completed", "group": group, "step": step,
@@ -956,7 +956,7 @@ def main():
     parser.add_argument("--config", type=Path, default=ROOT / "configs/voxtell_dual/base.yaml")
     parser.add_argument("--group", required=True,
                         choices=("W_rebuilt", "B0", "M", "F", "J", "GU", "GQ", "GE", "GE_FN",
-                                 "Liver_J", "Liver_GQ", "G0", "G1", "G2", "G3"))
+                                 "Liver_J", "Liver_GQ", "G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"))
     parser.add_argument("--pause-after", type=int, default=None,
                         help="Persist at a common comparison node and exit partial for a later round")
     args = parser.parse_args()

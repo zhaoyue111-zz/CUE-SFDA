@@ -1,0 +1,1386 @@
+{
+  "ambiguous_target_interval": {
+    "by_map_retained_count": {
+      "BIM": 0,
+      "H": 0,
+      "S": 3945,
+      "S_times_BIM": 0,
+      "S_times_H": 0
+    },
+    "inclusive": true,
+    "range": [
+      0.45,
+      0.55
+    ],
+    "voxel_count": 30876
+  },
+  "case_count": 44,
+  "case_level": {
+    "confidence_scores": {
+      "BIM": {
+        "empty_image_foreground_union_cases": 0,
+        "empty_prompt_foreground_union_cases": 1,
+        "q_times_view_confidence_mean": 0.3912909800329485,
+        "scored_cases": 43,
+        "spearman_q_times_view_confidence_vs_w_dice": 0.7006766499966003,
+        "spearman_q_times_view_confidence_vs_w_to_gt_volume_ratio": 0.20466853191917253,
+        "spearman_q_times_view_confidence_vs_w_volume": 0.4723819429782012,
+        "view_confidence_mean_0_8_image_0_2_prompt": 0.9432733555172766
+      },
+      "H": {
+        "empty_image_foreground_union_cases": 0,
+        "empty_prompt_foreground_union_cases": 1,
+        "q_times_view_confidence_mean": 0.36142597775697644,
+        "scored_cases": 43,
+        "spearman_q_times_view_confidence_vs_w_dice": 0.7023724570702994,
+        "spearman_q_times_view_confidence_vs_w_to_gt_volume_ratio": 0.2119429410506944,
+        "spearman_q_times_view_confidence_vs_w_volume": 0.43206959237435094,
+        "view_confidence_mean_0_8_image_0_2_prompt": 0.8725761582685073
+      }
+    },
+    "spearman_q_vs_w_dice": 0.7209573864872181,
+    "spearman_q_vs_w_to_gt_volume_ratio": 0.24561060504367022,
+    "spearman_q_vs_w_volume": 0.5315897351377707,
+    "w_dice_mean": 0.34059264790375804,
+    "w_to_gt_volume_ratio_mean": 7.19500707869752,
+    "w_volume_mean_voxels": 3846.681818181818
+  },
+  "label_use": "Validation44 labels used only for offline diagnostics; no test split accessed",
+  "maps": {
+    "BIM": {
+      "error_detection": {
+        "AUPRC": 0.1750144294434258,
+        "AUROC": 0.9287275234057973,
+        "error_prevalence": 0.0022870619436428873,
+        "pseudo_background_AUPRC": 0.06735132914415144,
+        "pseudo_background_AUROC": 0.8912768085033552,
+        "pseudo_foreground_AUPRC": 0.6091828430851635,
+        "pseudo_foreground_AUROC": 0.6925644752059845
+      },
+      "otsu": {
+        "coverage": 0.9982083499005464,
+        "near_0_45_0_55_retained_fraction": 0.0,
+        "near_0_45_0_55_voxels_retained": 0,
+        "pseudo_background_coverage": 0.9986588683959956,
+        "pseudo_foreground_coverage": 0.8351055931835574,
+        "threshold_mean": 0.7012606534090909
+      },
+      "pseudo_background": {
+        "base_error_rate": 0.0011370278422517532,
+        "retain_top_confidence": {
+          "25": {
+            "error_rate": 6.334961599343082e-05,
+            "selected_voxels": 15848557
+          },
+          "50": {
+            "error_rate": 0.00024106296368379038,
+            "selected_voxels": 31697113
+          },
+          "75": {
+            "error_rate": 0.00022193398473509786,
+            "selected_voxels": 47545670
+          }
+        },
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.00022142381090684324,
+          "curve": [
+            {
+              "coverage": 0.05,
+              "error_rate": 0.00029024718965003763,
+              "selected_voxels": 3169712
+            },
+            {
+              "coverage": 0.1,
+              "error_rate": 0.00014543910384273143,
+              "selected_voxels": 6339423
+            },
+            {
+              "coverage": 0.15,
+              "error_rate": 0.00011662471051517415,
+              "selected_voxels": 9509134
+            },
+            {
+              "coverage": 0.2,
+              "error_rate": 9.196420557517616e-05,
+              "selected_voxels": 12678846
+            },
+            {
+              "coverage": 0.25,
+              "error_rate": 8.322524252523431e-05,
+              "selected_voxels": 15848557
+            },
+            {
+              "coverage": 0.3,
+              "error_rate": 0.00011420598342604068,
+              "selected_voxels": 19018268
+            },
+            {
+              "coverage": 0.35,
+              "error_rate": 0.0001238057723145595,
+              "selected_voxels": 22187980
+            },
+            {
+              "coverage": 0.39999999999999997,
+              "error_rate": 0.0003142241933620849,
+              "selected_voxels": 25357691
+            },
+            {
+              "coverage": 0.44999999999999996,
+              "error_rate": 0.0002873027133701134,
+              "selected_voxels": 28527402
+            },
+            {
+              "coverage": 0.49999999999999994,
+              "error_rate": 0.00027198060593089347,
+              "selected_voxels": 31697113
+            },
+            {
+              "coverage": 0.5499999999999999,
+              "error_rate": 0.00024854571645109645,
+              "selected_voxels": 34866825
+            },
+            {
+              "coverage": 0.6,
+              "error_rate": 0.0002288326150414959,
+              "selected_voxels": 38036536
+            },
+            {
+              "coverage": 0.65,
+              "error_rate": 0.00021389960604759758,
+              "selected_voxels": 41206247
+            },
+            {
+              "coverage": 0.7,
+              "error_rate": 0.00022014172133158857,
+              "selected_voxels": 44375959
+            },
+            {
+              "coverage": 0.75,
+              "error_rate": 0.0002230276700275756,
+              "selected_voxels": 47545670
+            },
+            {
+              "coverage": 0.7999999999999999,
+              "error_rate": 0.00022740635626891968,
+              "selected_voxels": 50715381
+            },
+            {
+              "coverage": 0.85,
+              "error_rate": 0.00023811780374954536,
+              "selected_voxels": 53885093
+            },
+            {
+              "coverage": 0.9,
+              "error_rate": 0.0002573665838901138,
+              "selected_voxels": 57054804
+            },
+            {
+              "coverage": 0.95,
+              "error_rate": 0.0003087280985160279,
+              "selected_voxels": 60224515
+            },
+            {
+              "coverage": 1.0,
+              "error_rate": 0.0011370278422517532,
+              "selected_voxels": 63394226
+            }
+          ]
+        },
+        "voxel_count": 63394226
+      },
+      "pseudo_foreground": {
+        "base_error_rate": 0.41863785364293626,
+        "retain_top_confidence": {
+          "25": {
+            "error_rate": 0.19396029878703427,
+            "selected_voxels": 43777
+          },
+          "50": {
+            "error_rate": 0.2942217856612566,
+            "selected_voxels": 87553
+          },
+          "75": {
+            "error_rate": 0.34336404477271,
+            "selected_voxels": 131330
+          }
+        },
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.2685978652695514,
+          "curve": [
+            {
+              "coverage": 0.05,
+              "error_rate": 0.11729100045682961,
+              "selected_voxels": 8756
+            },
+            {
+              "coverage": 0.1,
+              "error_rate": 0.14111130146764891,
+              "selected_voxels": 17511
+            },
+            {
+              "coverage": 0.15,
+              "error_rate": 0.15902687885479327,
+              "selected_voxels": 26266
+            },
+            {
+              "coverage": 0.2,
+              "error_rate": 0.17654617097824224,
+              "selected_voxels": 35022
+            },
+            {
+              "coverage": 0.25,
+              "error_rate": 0.19396029878703427,
+              "selected_voxels": 43777
+            },
+            {
+              "coverage": 0.3,
+              "error_rate": 0.21874286149394653,
+              "selected_voxels": 52532
+            },
+            {
+              "coverage": 0.35,
+              "error_rate": 0.24317974154810076,
+              "selected_voxels": 61288
+            },
+            {
+              "coverage": 0.39999999999999997,
+              "error_rate": 0.26369515868823434,
+              "selected_voxels": 70043
+            },
+            {
+              "coverage": 0.44999999999999996,
+              "error_rate": 0.28118733978019744,
+              "selected_voxels": 78798
+            },
+            {
+              "coverage": 0.49999999999999994,
+              "error_rate": 0.2942217856612566,
+              "selected_voxels": 87553
+            },
+            {
+              "coverage": 0.5499999999999999,
+              "error_rate": 0.30450944356186854,
+              "selected_voxels": 96309
+            },
+            {
+              "coverage": 0.6,
+              "error_rate": 0.3148461889895683,
+              "selected_voxels": 105064
+            },
+            {
+              "coverage": 0.65,
+              "error_rate": 0.32559590226587826,
+              "selected_voxels": 113819
+            },
+            {
+              "coverage": 0.7,
+              "error_rate": 0.3346277789108709,
+              "selected_voxels": 122575
+            },
+            {
+              "coverage": 0.75,
+              "error_rate": 0.34336404477271,
+              "selected_voxels": 131330
+            },
+            {
+              "coverage": 0.7999999999999999,
+              "error_rate": 0.3548988114359139,
+              "selected_voxels": 140085
+            },
+            {
+              "coverage": 0.85,
+              "error_rate": 0.3691321611652703,
+              "selected_voxels": 148841
+            },
+            {
+              "coverage": 0.9,
+              "error_rate": 0.38529531206375794,
+              "selected_voxels": 157596
+            },
+            {
+              "coverage": 0.95,
+              "error_rate": 0.4000516979158526,
+              "selected_voxels": 166351
+            },
+            {
+              "coverage": 1.0,
+              "error_rate": 0.41863785364293626,
+              "selected_voxels": 175106
+            }
+          ]
+        },
+        "voxel_count": 175106
+      }
+    },
+    "H": {
+      "error_detection": {
+        "AUPRC": 0.1721923513361395,
+        "AUROC": 0.9287012645333659,
+        "error_prevalence": 0.0022870619436428873,
+        "pseudo_background_AUPRC": 0.0673455339096132,
+        "pseudo_background_AUROC": 0.8930886094399805,
+        "pseudo_foreground_AUPRC": 0.6096154750486734,
+        "pseudo_foreground_AUROC": 0.6925741523260385
+      },
+      "otsu": {
+        "coverage": 0.9969521624043494,
+        "near_0_45_0_55_retained_fraction": 0.0,
+        "near_0_45_0_55_voxels_retained": 0,
+        "pseudo_background_coverage": 0.9977002795175699,
+        "pseudo_foreground_coverage": 0.7261087569814855,
+        "threshold_mean": 0.6259765625
+      },
+      "pseudo_background": {
+        "base_error_rate": 0.0011370278422517532,
+        "retain_top_confidence": {
+          "25": {
+            "error_rate": 5.312786520564617e-05,
+            "selected_voxels": 15848557
+          },
+          "50": {
+            "error_rate": 0.00020503444588155394,
+            "selected_voxels": 31697113
+          },
+          "75": {
+            "error_rate": 0.00022218637364874655,
+            "selected_voxels": 47545670
+          }
+        },
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.0002216532925456878,
+          "curve": [
+            {
+              "coverage": 0.05,
+              "error_rate": 0.00019780976946801477,
+              "selected_voxels": 3169712
+            },
+            {
+              "coverage": 0.1,
+              "error_rate": 9.906264339830297e-05,
+              "selected_voxels": 6339423
+            },
+            {
+              "coverage": 0.15,
+              "error_rate": 8.886193001381619e-05,
+              "selected_voxels": 9509134
+            },
+            {
+              "coverage": 0.2,
+              "error_rate": 8.92825735086616e-05,
+              "selected_voxels": 12678846
+            },
+            {
+              "coverage": 0.25,
+              "error_rate": 0.00010114485501740001,
+              "selected_voxels": 15848557
+            },
+            {
+              "coverage": 0.3,
+              "error_rate": 0.0003179574501736962,
+              "selected_voxels": 19018268
+            },
+            {
+              "coverage": 0.35,
+              "error_rate": 0.00028276571368822216,
+              "selected_voxels": 22187980
+            },
+            {
+              "coverage": 0.39999999999999997,
+              "error_rate": 0.00025503110673601946,
+              "selected_voxels": 25357691
+            },
+            {
+              "coverage": 0.44999999999999996,
+              "error_rate": 0.00022781604858374414,
+              "selected_voxels": 28527402
+            },
+            {
+              "coverage": 0.49999999999999994,
+              "error_rate": 0.00020503444588155394,
+              "selected_voxels": 31697113
+            },
+            {
+              "coverage": 0.5499999999999999,
+              "error_rate": 0.00020497994870482186,
+              "selected_voxels": 34866825
+            },
+            {
+              "coverage": 0.6,
+              "error_rate": 0.00020858892092592238,
+              "selected_voxels": 38036536
+            },
+            {
+              "coverage": 0.65,
+              "error_rate": 0.00021322009742843118,
+              "selected_voxels": 41206247
+            },
+            {
+              "coverage": 0.7,
+              "error_rate": 0.00021842908228755125,
+              "selected_voxels": 44375959
+            },
+            {
+              "coverage": 0.75,
+              "error_rate": 0.00022199708196351004,
+              "selected_voxels": 47545670
+            },
+            {
+              "coverage": 0.7999999999999999,
+              "error_rate": 0.0002279781749051634,
+              "selected_voxels": 50715381
+            },
+            {
+              "coverage": 0.85,
+              "error_rate": 0.00023754250549405195,
+              "selected_voxels": 53885093
+            },
+            {
+              "coverage": 0.9,
+              "error_rate": 0.00025722636782697563,
+              "selected_voxels": 57054804
+            },
+            {
+              "coverage": 0.95,
+              "error_rate": 0.0003087280985160279,
+              "selected_voxels": 60224515
+            },
+            {
+              "coverage": 1.0,
+              "error_rate": 0.0011370278422517532,
+              "selected_voxels": 63394226
+            }
+          ]
+        },
+        "voxel_count": 63394226
+      },
+      "pseudo_foreground": {
+        "base_error_rate": 0.41863785364293626,
+        "retain_top_confidence": {
+          "25": {
+            "error_rate": 0.19396029878703427,
+            "selected_voxels": 43777
+          },
+          "50": {
+            "error_rate": 0.2942217856612566,
+            "selected_voxels": 87553
+          },
+          "75": {
+            "error_rate": 0.34336404477271,
+            "selected_voxels": 131330
+          }
+        },
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.2685978652695514,
+          "curve": [
+            {
+              "coverage": 0.05,
+              "error_rate": 0.11729100045682961,
+              "selected_voxels": 8756
+            },
+            {
+              "coverage": 0.1,
+              "error_rate": 0.14111130146764891,
+              "selected_voxels": 17511
+            },
+            {
+              "coverage": 0.15,
+              "error_rate": 0.15902687885479327,
+              "selected_voxels": 26266
+            },
+            {
+              "coverage": 0.2,
+              "error_rate": 0.17654617097824224,
+              "selected_voxels": 35022
+            },
+            {
+              "coverage": 0.25,
+              "error_rate": 0.19396029878703427,
+              "selected_voxels": 43777
+            },
+            {
+              "coverage": 0.3,
+              "error_rate": 0.21874286149394653,
+              "selected_voxels": 52532
+            },
+            {
+              "coverage": 0.35,
+              "error_rate": 0.24317974154810076,
+              "selected_voxels": 61288
+            },
+            {
+              "coverage": 0.39999999999999997,
+              "error_rate": 0.26369515868823434,
+              "selected_voxels": 70043
+            },
+            {
+              "coverage": 0.44999999999999996,
+              "error_rate": 0.28118733978019744,
+              "selected_voxels": 78798
+            },
+            {
+              "coverage": 0.49999999999999994,
+              "error_rate": 0.2942217856612566,
+              "selected_voxels": 87553
+            },
+            {
+              "coverage": 0.5499999999999999,
+              "error_rate": 0.30450944356186854,
+              "selected_voxels": 96309
+            },
+            {
+              "coverage": 0.6,
+              "error_rate": 0.3148461889895683,
+              "selected_voxels": 105064
+            },
+            {
+              "coverage": 0.65,
+              "error_rate": 0.32559590226587826,
+              "selected_voxels": 113819
+            },
+            {
+              "coverage": 0.7,
+              "error_rate": 0.3346277789108709,
+              "selected_voxels": 122575
+            },
+            {
+              "coverage": 0.75,
+              "error_rate": 0.34336404477271,
+              "selected_voxels": 131330
+            },
+            {
+              "coverage": 0.7999999999999999,
+              "error_rate": 0.3548988114359139,
+              "selected_voxels": 140085
+            },
+            {
+              "coverage": 0.85,
+              "error_rate": 0.3691321611652703,
+              "selected_voxels": 148841
+            },
+            {
+              "coverage": 0.9,
+              "error_rate": 0.38529531206375794,
+              "selected_voxels": 157596
+            },
+            {
+              "coverage": 0.95,
+              "error_rate": 0.4000516979158526,
+              "selected_voxels": 166351
+            },
+            {
+              "coverage": 1.0,
+              "error_rate": 0.41863785364293626,
+              "selected_voxels": 175106
+            }
+          ]
+        },
+        "voxel_count": 175106
+      }
+    },
+    "S": {
+      "error_detection": {
+        "AUPRC": 0.22113337616204157,
+        "AUROC": 0.9597468626787931,
+        "error_prevalence": 0.0022870619436428873,
+        "pseudo_background_AUPRC": 0.08168996183211219,
+        "pseudo_background_AUROC": 0.9453151934508671,
+        "pseudo_foreground_AUPRC": 0.6454246817212066,
+        "pseudo_foreground_AUROC": 0.7240220936921461
+      },
+      "otsu": {
+        "coverage": 0.9966868615199543,
+        "near_0_45_0_55_retained_fraction": 0.12776914108045084,
+        "near_0_45_0_55_voxels_retained": 3945,
+        "pseudo_background_coverage": 0.997885864242589,
+        "pseudo_foreground_coverage": 0.5626077918517927,
+        "threshold_mean": 0.8040660511363636
+      },
+      "pseudo_background": {
+        "base_error_rate": 0.0011370278422517532,
+        "retain_top_confidence": {
+          "25": {
+            "error_rate": 5.615653210573051e-06,
+            "selected_voxels": 15848557
+          },
+          "50": {
+            "error_rate": 0.00019550676429112013,
+            "selected_voxels": 31697113
+          },
+          "75": {
+            "error_rate": 0.0001336819945959327,
+            "selected_voxels": 47545670
+          }
+        },
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.00010965353634520355,
+          "curve": [
+            {
+              "coverage": 0.05,
+              "error_rate": 0.00011357498725436254,
+              "selected_voxels": 3169712
+            },
+            {
+              "coverage": 0.1,
+              "error_rate": 5.678750258501444e-05,
+              "selected_voxels": 6339423
+            },
+            {
+              "coverage": 0.15,
+              "error_rate": 3.7858337047306307e-05,
+              "selected_voxels": 9509134
+            },
+            {
+              "coverage": 0.2,
+              "error_rate": 4.274837000149698e-05,
+              "selected_voxels": 12678846
+            },
+            {
+              "coverage": 0.25,
+              "error_rate": 3.6344002801012104e-05,
+              "selected_voxels": 15848557
+            },
+            {
+              "coverage": 0.3,
+              "error_rate": 3.1075384992997256e-05,
+              "selected_voxels": 19018268
+            },
+            {
+              "coverage": 0.35,
+              "error_rate": 2.6636043479397404e-05,
+              "selected_voxels": 22187980
+            },
+            {
+              "coverage": 0.39999999999999997,
+              "error_rate": 2.3306538438377533e-05,
+              "selected_voxels": 25357691
+            },
+            {
+              "coverage": 0.44999999999999996,
+              "error_rate": 2.4572865064964555e-05,
+              "selected_voxels": 28527402
+            },
+            {
+              "coverage": 0.49999999999999994,
+              "error_rate": 2.4229335965076693e-05,
+              "selected_voxels": 31697113
+            },
+            {
+              "coverage": 0.5499999999999999,
+              "error_rate": 0.00017672959898126659,
+              "selected_voxels": 34866825
+            },
+            {
+              "coverage": 0.6,
+              "error_rate": 0.00016797008013558332,
+              "selected_voxels": 38036536
+            },
+            {
+              "coverage": 0.65,
+              "error_rate": 0.0001559714962636612,
+              "selected_voxels": 41206247
+            },
+            {
+              "coverage": 0.7,
+              "error_rate": 0.00014597994377991923,
+              "selected_voxels": 44375959
+            },
+            {
+              "coverage": 0.75,
+              "error_rate": 0.00013624794855136125,
+              "selected_voxels": 47545670
+            },
+            {
+              "coverage": 0.7999999999999999,
+              "error_rate": 0.00012812681028660713,
+              "selected_voxels": 50715381
+            },
+            {
+              "coverage": 0.85,
+              "error_rate": 0.00012133225788438373,
+              "selected_voxels": 53885093
+            },
+            {
+              "coverage": 0.9,
+              "error_rate": 0.00011459157759967066,
+              "selected_voxels": 57054804
+            },
+            {
+              "coverage": 0.95,
+              "error_rate": 0.00011726121829291609,
+              "selected_voxels": 60224515
+            },
+            {
+              "coverage": 1.0,
+              "error_rate": 0.0011370278422517532,
+              "selected_voxels": 63394226
+            }
+          ]
+        },
+        "voxel_count": 63394226
+      },
+      "pseudo_foreground": {
+        "base_error_rate": 0.41863785364293626,
+        "retain_top_confidence": {
+          "25": {
+            "error_rate": 0.13630445210955525,
+            "selected_voxels": 43777
+          },
+          "50": {
+            "error_rate": 0.2716297556908387,
+            "selected_voxels": 87553
+          },
+          "75": {
+            "error_rate": 0.3315464859514201,
+            "selected_voxels": 131330
+          }
+        },
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.24816677685588273,
+          "curve": [
+            {
+              "coverage": 0.05,
+              "error_rate": 0.1276838739150297,
+              "selected_voxels": 8756
+            },
+            {
+              "coverage": 0.1,
+              "error_rate": 0.1401975900862315,
+              "selected_voxels": 17511
+            },
+            {
+              "coverage": 0.15,
+              "error_rate": 0.11733800350262696,
+              "selected_voxels": 26266
+            },
+            {
+              "coverage": 0.2,
+              "error_rate": 0.12260864599394666,
+              "selected_voxels": 35022
+            },
+            {
+              "coverage": 0.25,
+              "error_rate": 0.13628160906412043,
+              "selected_voxels": 43777
+            },
+            {
+              "coverage": 0.3,
+              "error_rate": 0.16060686819462422,
+              "selected_voxels": 52532
+            },
+            {
+              "coverage": 0.35,
+              "error_rate": 0.19225623286777183,
+              "selected_voxels": 61288
+            },
+            {
+              "coverage": 0.39999999999999997,
+              "error_rate": 0.22758876690033264,
+              "selected_voxels": 70043
+            },
+            {
+              "coverage": 0.44999999999999996,
+              "error_rate": 0.2508820020812711,
+              "selected_voxels": 78798
+            },
+            {
+              "coverage": 0.49999999999999994,
+              "error_rate": 0.2716297556908387,
+              "selected_voxels": 87553
+            },
+            {
+              "coverage": 0.5499999999999999,
+              "error_rate": 0.2916342190241826,
+              "selected_voxels": 96309
+            },
+            {
+              "coverage": 0.6,
+              "error_rate": 0.31606449402269093,
+              "selected_voxels": 105064
+            },
+            {
+              "coverage": 0.65,
+              "error_rate": 0.3216158989272441,
+              "selected_voxels": 113819
+            },
+            {
+              "coverage": 0.7,
+              "error_rate": 0.3254089333061391,
+              "selected_voxels": 122575
+            },
+            {
+              "coverage": 0.75,
+              "error_rate": 0.3315464859514201,
+              "selected_voxels": 131330
+            },
+            {
+              "coverage": 0.7999999999999999,
+              "error_rate": 0.3450833422564871,
+              "selected_voxels": 140085
+            },
+            {
+              "coverage": 0.85,
+              "error_rate": 0.3633273090075987,
+              "selected_voxels": 148841
+            },
+            {
+              "coverage": 0.9,
+              "error_rate": 0.3794131830757126,
+              "selected_voxels": 157596
+            },
+            {
+              "coverage": 0.95,
+              "error_rate": 0.396691333385432,
+              "selected_voxels": 166351
+            },
+            {
+              "coverage": 1.0,
+              "error_rate": 0.41863785364293626,
+              "selected_voxels": 175106
+            }
+          ]
+        },
+        "voxel_count": 175106
+      }
+    },
+    "S_times_BIM": {
+      "error_detection": {
+        "AUPRC": 0.22314951162958063,
+        "AUROC": 0.9577936807084243,
+        "error_prevalence": 0.0022870619436428873,
+        "pseudo_background_AUPRC": 0.08788028097455619,
+        "pseudo_background_AUROC": 0.9341323708132658,
+        "pseudo_foreground_AUPRC": 0.632620853981801,
+        "pseudo_foreground_AUROC": 0.7262455619062587
+      },
+      "otsu": {
+        "coverage": 0.9976670668806147,
+        "near_0_45_0_55_retained_fraction": 0.0,
+        "near_0_45_0_55_voxels_retained": 0,
+        "pseudo_background_coverage": 0.9982319209954547,
+        "pseudo_foreground_coverage": 0.7931709935696093,
+        "threshold_mean": 0.6909623579545454
+      },
+      "pseudo_background": {
+        "base_error_rate": 0.0011370278422517532,
+        "retain_top_confidence": {
+          "25": {
+            "error_rate": 2.2651904523547477e-05,
+            "selected_voxels": 15848557
+          },
+          "50": {
+            "error_rate": 0.0001838653255266497,
+            "selected_voxels": 31697113
+          },
+          "75": {
+            "error_rate": 0.0001310739758215627,
+            "selected_voxels": 47545670
+          }
+        },
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.00014862801794548,
+          "curve": [
+            {
+              "coverage": 0.05,
+              "error_rate": 0.00011325950117865598,
+              "selected_voxels": 3169712
+            },
+            {
+              "coverage": 0.1,
+              "error_rate": 5.662975952227829e-05,
+              "selected_voxels": 6339423
+            },
+            {
+              "coverage": 0.15,
+              "error_rate": 5.689266761831309e-05,
+              "selected_voxels": 9509134
+            },
+            {
+              "coverage": 0.2,
+              "error_rate": 4.385257144065004e-05,
+              "selected_voxels": 12678846
+            },
+            {
+              "coverage": 0.25,
+              "error_rate": 3.508205825931029e-05,
+              "selected_voxels": 15848557
+            },
+            {
+              "coverage": 0.3,
+              "error_rate": 3.291572082168576e-05,
+              "selected_voxels": 19018268
+            },
+            {
+              "coverage": 0.35,
+              "error_rate": 0.0002562648785513598,
+              "selected_voxels": 22187980
+            },
+            {
+              "coverage": 0.39999999999999997,
+              "error_rate": 0.000233183691685493,
+              "selected_voxels": 25357691
+            },
+            {
+              "coverage": 0.44999999999999996,
+              "error_rate": 0.00020727439533400202,
+              "selected_voxels": 28527402
+            },
+            {
+              "coverage": 0.49999999999999994,
+              "error_rate": 0.0001865469577623678,
+              "selected_voxels": 31697113
+            },
+            {
+              "coverage": 0.5499999999999999,
+              "error_rate": 0.00016958814001561656,
+              "selected_voxels": 34866825
+            },
+            {
+              "coverage": 0.6,
+              "error_rate": 0.00015545579650050152,
+              "selected_voxels": 38036536
+            },
+            {
+              "coverage": 0.65,
+              "error_rate": 0.00014369180478872537,
+              "selected_voxels": 41206247
+            },
+            {
+              "coverage": 0.7,
+              "error_rate": 0.0001369435193501959,
+              "selected_voxels": 44375959
+            },
+            {
+              "coverage": 0.75,
+              "error_rate": 0.00013117913786891636,
+              "selected_voxels": 47545670
+            },
+            {
+              "coverage": 0.7999999999999999,
+              "error_rate": 0.0001257015105535735,
+              "selected_voxels": 50715381
+            },
+            {
+              "coverage": 0.85,
+              "error_rate": 0.00012218592626350296,
+              "selected_voxels": 53885093
+            },
+            {
+              "coverage": 0.9,
+              "error_rate": 0.00012137452965397971,
+              "selected_voxels": 57054804
+            },
+            {
+              "coverage": 0.95,
+              "error_rate": 0.00013265362120392336,
+              "selected_voxels": 60224515
+            },
+            {
+              "coverage": 1.0,
+              "error_rate": 0.0011370278422517532,
+              "selected_voxels": 63394226
+            }
+          ]
+        },
+        "voxel_count": 63394226
+      },
+      "pseudo_foreground": {
+        "base_error_rate": 0.41863785364293626,
+        "retain_top_confidence": {
+          "25": {
+            "error_rate": 0.13986796719738676,
+            "selected_voxels": 43777
+          },
+          "50": {
+            "error_rate": 0.2744851689833587,
+            "selected_voxels": 87553
+          },
+          "75": {
+            "error_rate": 0.3409731211452067,
+            "selected_voxels": 131330
+          }
+        },
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.24577088118439125,
+          "curve": [
+            {
+              "coverage": 0.05,
+              "error_rate": 0.12951119232526268,
+              "selected_voxels": 8756
+            },
+            {
+              "coverage": 0.1,
+              "error_rate": 0.1162126663240249,
+              "selected_voxels": 17511
+            },
+            {
+              "coverage": 0.15,
+              "error_rate": 0.11573897814665347,
+              "selected_voxels": 26266
+            },
+            {
+              "coverage": 0.2,
+              "error_rate": 0.12632059848095484,
+              "selected_voxels": 35022
+            },
+            {
+              "coverage": 0.25,
+              "error_rate": 0.13986796719738676,
+              "selected_voxels": 43777
+            },
+            {
+              "coverage": 0.3,
+              "error_rate": 0.15919820300007614,
+              "selected_voxels": 52532
+            },
+            {
+              "coverage": 0.35,
+              "error_rate": 0.18537070878475395,
+              "selected_voxels": 61288
+            },
+            {
+              "coverage": 0.39999999999999997,
+              "error_rate": 0.22123552674785488,
+              "selected_voxels": 70043
+            },
+            {
+              "coverage": 0.44999999999999996,
+              "error_rate": 0.2487626589507348,
+              "selected_voxels": 78798
+            },
+            {
+              "coverage": 0.49999999999999994,
+              "error_rate": 0.2744851689833587,
+              "selected_voxels": 87553
+            },
+            {
+              "coverage": 0.5499999999999999,
+              "error_rate": 0.28335877228504086,
+              "selected_voxels": 96309
+            },
+            {
+              "coverage": 0.6,
+              "error_rate": 0.28889058097921266,
+              "selected_voxels": 105064
+            },
+            {
+              "coverage": 0.65,
+              "error_rate": 0.3058364596420633,
+              "selected_voxels": 113819
+            },
+            {
+              "coverage": 0.7,
+              "error_rate": 0.329847032429125,
+              "selected_voxels": 122575
+            },
+            {
+              "coverage": 0.75,
+              "error_rate": 0.3409731211452067,
+              "selected_voxels": 131330
+            },
+            {
+              "coverage": 0.7999999999999999,
+              "error_rate": 0.353271228182889,
+              "selected_voxels": 140085
+            },
+            {
+              "coverage": 0.85,
+              "error_rate": 0.3687895136420744,
+              "selected_voxels": 148841
+            },
+            {
+              "coverage": 0.9,
+              "error_rate": 0.3839437549176375,
+              "selected_voxels": 157596
+            },
+            {
+              "coverage": 0.95,
+              "error_rate": 0.3992401608646777,
+              "selected_voxels": 166351
+            },
+            {
+              "coverage": 1.0,
+              "error_rate": 0.41863785364293626,
+              "selected_voxels": 175106
+            }
+          ]
+        },
+        "voxel_count": 175106
+      }
+    },
+    "S_times_H": {
+      "error_detection": {
+        "AUPRC": 0.21000203046952082,
+        "AUROC": 0.9550836252343972,
+        "error_prevalence": 0.0022870619436428873,
+        "pseudo_background_AUPRC": 0.08414372323599754,
+        "pseudo_background_AUROC": 0.9299866609835171,
+        "pseudo_foreground_AUPRC": 0.6238442850935342,
+        "pseudo_foreground_AUROC": 0.7179932245821362
+      },
+      "otsu": {
+        "coverage": 0.9968072025674267,
+        "near_0_45_0_55_retained_fraction": 0.0,
+        "near_0_45_0_55_voxels_retained": 0,
+        "pseudo_background_coverage": 0.9976129845011437,
+        "pseudo_foreground_coverage": 0.7050872043219536,
+        "threshold_mean": 0.6173650568181818
+      },
+      "pseudo_background": {
+        "base_error_rate": 0.0011370278422517532,
+        "retain_top_confidence": {
+          "25": {
+            "error_rate": 3.262126640299177e-05,
+            "selected_voxels": 15848557
+          },
+          "50": {
+            "error_rate": 0.00016357956637880555,
+            "selected_voxels": 31697113
+          },
+          "75": {
+            "error_rate": 0.00013403954555693504,
+            "selected_voxels": 47545670
+          }
+        },
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.00015609253625585264,
+          "curve": [
+            {
+              "coverage": 0.05,
+              "error_rate": 0.00010568783536169848,
+              "selected_voxels": 3169712
+            },
+            {
+              "coverage": 0.1,
+              "error_rate": 5.284392601661066e-05,
+              "selected_voxels": 6339423
+            },
+            {
+              "coverage": 0.15,
+              "error_rate": 5.5525561002715915e-05,
+              "selected_voxels": 9509134
+            },
+            {
+              "coverage": 0.2,
+              "error_rate": 4.479902981706695e-05,
+              "selected_voxels": 12678846
+            },
+            {
+              "coverage": 0.25,
+              "error_rate": 3.874169743024554e-05,
+              "selected_voxels": 15848557
+            },
+            {
+              "coverage": 0.3,
+              "error_rate": 0.00026069671538964535,
+              "selected_voxels": 19018268
+            },
+            {
+              "coverage": 0.35,
+              "error_rate": 0.00023368508534801275,
+              "selected_voxels": 22187980
+            },
+            {
+              "coverage": 0.39999999999999997,
+              "error_rate": 0.00020447445313534265,
+              "selected_voxels": 25357691
+            },
+            {
+              "coverage": 0.44999999999999996,
+              "error_rate": 0.00018175507184285482,
+              "selected_voxels": 28527402
+            },
+            {
+              "coverage": 0.49999999999999994,
+              "error_rate": 0.000163926601138722,
+              "selected_voxels": 31697113
+            },
+            {
+              "coverage": 0.5499999999999999,
+              "error_rate": 0.00016086925035474264,
+              "selected_voxels": 34866825
+            },
+            {
+              "coverage": 0.6,
+              "error_rate": 0.0001535102986244594,
+              "selected_voxels": 38036536
+            },
+            {
+              "coverage": 0.65,
+              "error_rate": 0.0001463127666055101,
+              "selected_voxels": 41206247
+            },
+            {
+              "coverage": 0.7,
+              "error_rate": 0.0001395124779162519,
+              "selected_voxels": 44375959
+            },
+            {
+              "coverage": 0.75,
+              "error_rate": 0.00013403954555693504,
+              "selected_voxels": 47545670
+            },
+            {
+              "coverage": 0.7999999999999999,
+              "error_rate": 0.00012996057349938867,
+              "selected_voxels": 50715381
+            },
+            {
+              "coverage": 0.85,
+              "error_rate": 0.00012743784259591052,
+              "selected_voxels": 53885093
+            },
+            {
+              "coverage": 0.9,
+              "error_rate": 0.0001284904948582419,
+              "selected_voxels": 57054804
+            },
+            {
+              "coverage": 0.95,
+              "error_rate": 0.00014391149517766977,
+              "selected_voxels": 60224515
+            },
+            {
+              "coverage": 1.0,
+              "error_rate": 0.0011370278422517532,
+              "selected_voxels": 63394226
+            }
+          ]
+        },
+        "voxel_count": 63394226
+      },
+      "pseudo_foreground": {
+        "base_error_rate": 0.41863785364293626,
+        "retain_top_confidence": {
+          "25": {
+            "error_rate": 0.14053041551499645,
+            "selected_voxels": 43777
+          },
+          "50": {
+            "error_rate": 0.2653706897536349,
+            "selected_voxels": 87553
+          },
+          "75": {
+            "error_rate": 0.3426026041270083,
+            "selected_voxels": 131330
+          }
+        },
+        "risk_coverage": {
+          "area_under_risk_coverage": 0.2489430267234629,
+          "curve": [
+            {
+              "coverage": 0.05,
+              "error_rate": 0.12951119232526268,
+              "selected_voxels": 8756
+            },
+            {
+              "coverage": 0.1,
+              "error_rate": 0.11649820113071784,
+              "selected_voxels": 17511
+            },
+            {
+              "coverage": 0.15,
+              "error_rate": 0.11581512221122363,
+              "selected_voxels": 26266
+            },
+            {
+              "coverage": 0.2,
+              "error_rate": 0.12626349151961624,
+              "selected_voxels": 35022
+            },
+            {
+              "coverage": 0.25,
+              "error_rate": 0.14053041551499645,
+              "selected_voxels": 43777
+            },
+            {
+              "coverage": 0.3,
+              "error_rate": 0.15822736617680652,
+              "selected_voxels": 52532
+            },
+            {
+              "coverage": 0.35,
+              "error_rate": 0.19188095548883957,
+              "selected_voxels": 61288
+            },
+            {
+              "coverage": 0.39999999999999997,
+              "error_rate": 0.2241765772454064,
+              "selected_voxels": 70043
+            },
+            {
+              "coverage": 0.44999999999999996,
+              "error_rate": 0.24816619711160182,
+              "selected_voxels": 78798
+            },
+            {
+              "coverage": 0.49999999999999994,
+              "error_rate": 0.2653706897536349,
+              "selected_voxels": 87553
+            },
+            {
+              "coverage": 0.5499999999999999,
+              "error_rate": 0.2957875172621458,
+              "selected_voxels": 96309
+            },
+            {
+              "coverage": 0.6,
+              "error_rate": 0.31299969542374173,
+              "selected_voxels": 105064
+            },
+            {
+              "coverage": 0.65,
+              "error_rate": 0.32419016157232095,
+              "selected_voxels": 113819
+            },
+            {
+              "coverage": 0.7,
+              "error_rate": 0.3338037935957577,
+              "selected_voxels": 122575
+            },
+            {
+              "coverage": 0.75,
+              "error_rate": 0.3426026041270083,
+              "selected_voxels": 131330
+            },
+            {
+              "coverage": 0.7999999999999999,
+              "error_rate": 0.35445622300745977,
+              "selected_voxels": 140085
+            },
+            {
+              "coverage": 0.85,
+              "error_rate": 0.3698241747905483,
+              "selected_voxels": 148841
+            },
+            {
+              "coverage": 0.9,
+              "error_rate": 0.3844957993857712,
+              "selected_voxels": 157596
+            },
+            {
+              "coverage": 0.95,
+              "error_rate": 0.39969702616756136,
+              "selected_voxels": 166351
+            },
+            {
+              "coverage": 1.0,
+              "error_rate": 0.41863785364293626,
+              "selected_voxels": 175106
+            }
+          ]
+        },
+        "voxel_count": 175106
+      }
+    }
+  },
+  "missed_detection_candidate_coverage": {
+    "candidate_covered_voxels": 43809,
+    "coverage": 0.6077745869230449,
+    "missed_foreground_voxels": 72081
+  },
+  "pseudo_background_voxels": 63394226,
+  "pseudo_foreground_voxels": 175106,
+  "schema": "confidence-softlabel-validation-diagnostics-v1",
+  "source": "frozen W step-210 label-free prompt/image-view and uncertainty caches",
+  "split": "Validation44"
+}

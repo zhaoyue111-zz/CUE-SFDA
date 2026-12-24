@@ -35,8 +35,8 @@ LOCAL_DICE_VARIANTS = {
     "C1_protected_context",
 }
 MLMP_VARIANTS = {"B0", "W_rebuilt", "M", "F", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ",
-                 "G0", "G1", "G2", "G3"}
-SINGLE_DICE_VARIANTS = {"G0", "G1", "G2", "G3"}
+                 "G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}
+SINGLE_DICE_VARIANTS = {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}
 
 
 def backward_patch_losses(scaler, high_loss, low_loss, total_loss, style_loss,
@@ -670,7 +670,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 valid_weight = self._mask_patch(arrays, "valid", slicer).float()
                 total_loss, components = single_student_loss(
                     (log_p - log_1mp).float(),
-                    target, uncertainty, valid_weight,
+                    target, uncertainty, valid_weight, variant=self.night_variant,
                 )
                 if not bool(components["weight_sum"].detach() > 0):
                     skipped += 1

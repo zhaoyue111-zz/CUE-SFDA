@@ -1,0 +1,124 @@
+{
+  "params": {
+    "steps": 180,
+    "validation_steps": [
+      0,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180
+    ],
+    "learning_rate": 1e-05,
+    "weight_decay": 0.0001,
+    "rank": 8,
+    "alpha": 16.0,
+    "dropout": 0.0,
+    "ema_decay": 0.99,
+    "ema_every": 100,
+    "sampling_high_probability": 0.75,
+    "prompt": "liver cancer",
+    "prompts": [
+      "liver cancer",
+      "liver tumor",
+      "HCC",
+      "hepatocellular carcinoma"
+    ],
+    "training_budget": 180,
+    "loss": {
+      "voxel_weight": "S",
+      "dice_denominator": "sum_a_times_p_squared_plus_y_squared"
+    },
+    "cache_binding_manifest": {
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_single_dice/cache_binding_manifest.json",
+      "sha256": "b566c72e360a10d732dffecfa690f96837aea2acc7eabe67b5fd723120844c16"
+    }
+  },
+  "experiment_id": "C_confidence_softlabel_v1_seed43",
+  "identity_hash": "ed92c9e9f0c65698bac42e144b9ce8af0ecf7d2f89475a8517670164969fcb0d",
+  "attempt": 1,
+  "method": "C",
+  "variant": "confidence_softlabel_v1",
+  "seed": 43,
+  "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+  "spec": {
+    "method": "C",
+    "variant": "confidence_softlabel_v1",
+    "seed": 43,
+    "hypothesis_id": "H_CONF_SOFTLABEL",
+    "params": {
+      "steps": 180,
+      "validation_steps": [
+        0,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180
+      ],
+      "learning_rate": 1e-05,
+      "weight_decay": 0.0001,
+      "rank": 8,
+      "alpha": 16.0,
+      "dropout": 0.0,
+      "ema_decay": 0.99,
+      "ema_every": 100,
+      "sampling_high_probability": 0.75,
+      "prompt": "liver cancer",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "training_budget": 180,
+      "loss": {
+        "voxel_weight": "S",
+        "dice_denominator": "sum_a_times_p_squared_plus_y_squared"
+      },
+      "cache_binding_manifest": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_single_dice/cache_binding_manifest.json",
+        "sha256": "b566c72e360a10d732dffecfa690f96837aea2acc7eabe67b5fd723120844c16"
+      }
+    },
+    "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+    "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+    "cache_dependencies": [
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_single_dice_v1/assets/initialization/W_best.ckpt"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "a00613cd982b02db7f1edfe59baebc45fd02764a07e6a51d48062a84bc2ffef2",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W/manifest.json"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "cb3da4bff900025fa06209b6f5b57e64496cf1177d83106129472971312cdb0c",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W/case_route.csv"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "b88706ce39131311e159775259c22fc4559cbfe3494001fe62a4c333cf75448d",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W_views/experiment_manifest.json"
+      }
+    ],
+    "supplemental": null,
+    "analyzer": null,
+    "domain_analyzer": null,
+    "display_name": "c-s-squared-dice-seed-43"
+  }
+}

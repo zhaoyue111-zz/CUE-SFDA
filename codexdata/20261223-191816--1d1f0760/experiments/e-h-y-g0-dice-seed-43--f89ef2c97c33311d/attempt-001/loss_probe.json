@@ -1,0 +1,95 @@
+{
+  "bce": 0.41040682792663574,
+  "bce_gradient_wrt_logits": [
+    -0.006066565401852131,
+    -0.009530661627650261,
+    -0.004142885096371174,
+    -2.307586146343965e-05,
+    -1.8131035176338628e-05,
+    -0.001883127260953188,
+    -0.003176894038915634,
+    0.006066576577723026
+  ],
+  "dice": 0.23552125692367554,
+  "dice_gradient_wrt_logits": [
+    0.012843085452914238,
+    0.007103978656232357,
+    0.00045142145245335996,
+    -8.236306712205987e-06,
+    -1.0301474503648933e-05,
+    -0.00493320357054472,
+    -0.023210136219859123,
+    -0.023560291156172752
+  ],
+  "method": "E",
+  "numerical_checks": {
+    "missing_class_finite": true,
+    "p_equals_y_finite": true,
+    "targets_weights_detached": true,
+    "zero_weight_zero_gradient": true,
+    "zero_weight_zero_loss": true
+  },
+  "schema": "confidence-softlabel-loss-probe-v1",
+  "soft_target_window_0_2_to_0_5": [
+    {
+      "dice_gradient_descent_increases_probability": false,
+      "dice_gradient_wrt_logit": 0.007103978656232357,
+      "index": 1,
+      "target": 0.2
+    },
+    {
+      "dice_gradient_descent_increases_probability": false,
+      "dice_gradient_wrt_logit": 0.00045142145245335996,
+      "index": 2,
+      "target": 0.35
+    },
+    {
+      "dice_gradient_descent_increases_probability": true,
+      "dice_gradient_wrt_logit": -8.236306712205987e-06,
+      "index": 3,
+      "target": 0.49
+    }
+  ],
+  "state_changed": false,
+  "student_probability": [
+    0.08,
+    0.14,
+    0.24,
+    0.35,
+    0.4,
+    0.6,
+    0.78,
+    0.92
+  ],
+  "target_probability": [
+    0.1,
+    0.2,
+    0.35,
+    0.49,
+    0.51,
+    0.65,
+    0.8,
+    0.9
+  ],
+  "total": 0.6459280848503113,
+  "voxel_weight_after_class_normalization": [
+    0.6066563725471497,
+    0.3176887631416321,
+    0.07532521337270737,
+    0.000329655158566311,
+    0.00032965518767014146,
+    0.07532522082328796,
+    0.3176887333393097,
+    0.6066563725471497
+  ],
+  "voxel_weight_before_class_normalization": [
+    0.5310043692588806,
+    0.27807193994522095,
+    0.06593191623687744,
+    0.000288546085357666,
+    0.000288546085357666,
+    0.06593191623687744,
+    0.27807188034057617,
+    0.5310043096542358
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "bce": 0.5403821468353271,
+  "bce_gradient_wrt_logits": [
+    -0.0032758621964603662,
+    -0.008275862783193588,
+    -0.0123275863006711,
+    -0.012068966403603554,
+    -0.01596774160861969,
+    -0.006048381328582764,
+    -0.0019354880787432194,
+    0.0027419414836913347
+  ],
+  "dice": 0.009837687015533447,
+  "dice_gradient_wrt_logits": [
+    -0.0008344476227648556,
+    -0.003394138300791383,
+    -0.007648202124983072,
+    -0.009367779828608036,
+    -0.014129169285297394,
+    -0.005777099169790745,
+    -0.0016358302673324943,
+    0.00039327031117863953
+  ],
+  "method": "C",
+  "numerical_checks": {
+    "missing_class_finite": true,
+    "p_equals_y_finite": true,
+    "targets_weights_detached": true,
+    "zero_weight_zero_gradient": true,
+    "zero_weight_zero_loss": true
+  },
+  "schema": "confidence-softlabel-loss-probe-v1",
+  "soft_target_window_0_2_to_0_5": [
+    {
+      "dice_gradient_descent_increases_probability": true,
+      "dice_gradient_wrt_logit": -0.003394138300791383,
+      "index": 1,
+      "target": 0.2
+    },
+    {
+      "dice_gradient_descent_increases_probability": true,
+      "dice_gradient_wrt_logit": -0.007648202124983072,
+      "index": 2,
+      "target": 0.35
+    },
+    {
+      "dice_gradient_descent_increases_probability": true,
+      "dice_gradient_wrt_logit": -0.009367779828608036,
+      "index": 3,
+      "target": 0.49
+    }
+  ],
+  "state_changed": false,
+  "student_probability": [
+    0.08,
+    0.14,
+    0.24,
+    0.35,
+    0.4,
+    0.6,
+    0.78,
+    0.92
+  ],
+  "target_probability": [
+    0.1,
+    0.2,
+    0.35,
+    0.49,
+    0.51,
+    0.65,
+    0.8,
+    0.9
+  ],
+  "total": 0.5502198338508606,
+  "voxel_weight_after_class_normalization": [
+    0.32758620381355286,
+    0.27586206793785095,
+    0.22413791716098785,
+    0.17241378128528595,
+    0.29032257199287415,
+    0.24193549156188965,
+    0.19354839622974396,
+    0.27419355511665344
+  ],
+  "voxel_weight_before_class_normalization": [
+    0.949999988079071,
+    0.800000011920929,
+    0.6499999761581421,
+    0.5,
+    0.8999999761581421,
+    0.75,
+    0.6000000238418579,
+    0.8500000238418579
+  ]
+}

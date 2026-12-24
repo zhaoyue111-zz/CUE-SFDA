@@ -1,0 +1,98 @@
+experiment:
+  seed: 42
+  run_id: voxtell_single_dice_v1
+  run_root: /home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-single-dice-v1/20261223-191816--1d1f0760/experiments/a-s-g0-dice-seed-42--450230d7949aca81/attempt-001
+  max_steps: 180
+  validation_steps:
+  - 0
+  - 30
+  - 60
+  - 90
+  - 120
+  - 150
+  - 180
+  early_stopping_patience: 10000
+  minimum_early_stop_step: 10000
+  ema_decay: 0.99
+  ema_update_every_successful_steps: 100
+  save_every: 30
+  max_grad_norm: 1.0
+  amp: true
+  amp_init_scale: 128.0
+  gpu_id: 0
+data:
+  image_dir: /data/hilab/datasets/WCH_MRI145/DWI/images
+  split_json: /data/hilab/datasets/WCH_MRI145/DWI/split.json
+  tumor_gt_dir: /data/hilab/datasets/WCH_MRI145/DWI/labels
+  liver_gt_dir: /data/hilab/datasets/WCH_MRI145/DWI/liver
+  patch_size:
+  - 192
+  - 192
+  - 192
+  tile_step_size: 0.5
+  label_value: 1
+model:
+  voxtell_root: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk
+  model_dir: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model
+  text_encoder: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B
+  rank: 8
+  alpha: 16.0
+  dropout: 0.0
+  amp: true
+  amp_init_scale: 128.0
+prompts:
+  hcc:
+  - liver cancer
+  - liver tumor
+  - HCC
+  - hepatocellular carcinoma
+method:
+  image_view_count: 10
+  num_views: 10
+  mixup_alpha: 0.75
+  style_mix_probability: 0.75
+  noise_std: 0.08
+  gamma_range:
+  - 0.7
+  - 1.5
+  brightness_range:
+  - 0.8
+  - 1.2
+  blur_probability: 0.5
+  uncertainty_view_mode: combined
+  probability_threshold: 0.5
+  local_dice_epsilon: 1.0e-06
+  foreground_kernel: 1
+  background_kernel: 5
+  reliability_image_weight: 0.2
+  reliability_prompt_weight: 0.8
+  reliability_cross_weight: 0.0
+  quality_image_weight: 0.8
+  quality_prompt_weight: 0.2
+  high_case_count: 59
+  low_case_count: 42
+  high_sampling_probability: 0.75
+train:
+  tile_step_size: 0.5
+  max_grad_norm: 1.0
+  learning_rate: 1.0e-05
+  weight_decay: 0.0001
+evaluation:
+  tile_step_size: 0.5
+  threshold: 0.5
+  label_value: 1
+  gt_path: /data/hilab/datasets/WCH_MRI145/DWI/labels
+ema_self_training:
+  variant: P1
+  ema_decay: 0.99
+  ema_update_every_successful_steps: 100
+local_dice:
+  max_consecutive_amp_overflows: 8
+  max_iterations: 180
+  evaluation_every: 30
+  patience: 10000
+  pixel_cache_dir: ''
+assets:
+  reference_checkpoint: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_single_dice_v1/assets/initialization/W_best.ckpt
+  w_supervision_dir: /home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W
+  w_view_dir: /home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W_views

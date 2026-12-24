@@ -1,0 +1,10 @@
+{
+  "best": {
+    "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-single-dice-v1/20261223-191816--1d1f0760/experiments/b-s-times-h-y-g0-dice-seed-42--de3d526ddf8f91c1/attempt-001/checkpoints/best.ckpt",
+    "sha256": "d561b9be5adfa8f3aa91086efecf069f3e8a161ab04a8f1337ef9f446bbd97f1"
+  },
+  "latest": {
+    "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-single-dice-v1/20261223-191816--1d1f0760/experiments/b-s-times-h-y-g0-dice-seed-42--de3d526ddf8f91c1/attempt-001/checkpoints/latest.ckpt",
+    "sha256": "972b13f635fafcfa1d98b32568e380cf442d5929783bac029bc12ed02477e989"
+  }
+}

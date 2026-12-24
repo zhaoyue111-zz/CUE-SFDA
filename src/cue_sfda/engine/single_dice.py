@@ -14,11 +14,29 @@ def single_student_loss(
     valid: torch.Tensor,
     *,
     epsilon: float = 1e-6,
+    variant: str = "G0",
 ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
-    """Class-balanced weighted BCE plus weighted soft Dice over all valid voxels."""
+    """Class-balanced weighted BCE and the configured soft Dice denominator.
+
+    ``G0`` and A use S, B uses S*H(y), C uses S with a squared Dice
+    denominator, D combines S*H(y) with the squared denominator, and E uses
+    H(y). ``S_BCE`` uses S with no Dice term. All target-derived weights are
+    detached from the student graph.
+    """
     logits32 = logits.float()
     target32 = target.detach().float().clamp(0.0, 1.0)
-    weight = valid.detach().float() * (1.0 - uncertainty.detach().float().clamp(0.0, 1.0))
+    if variant not in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
+        raise ValueError(f"unsupported confidence soft-label loss variant: {variant}")
+    survival = (1.0 - uncertainty.detach().float().clamp(0.0, 1.0)).clamp(0.0, 1.0)
+    valid_weight = valid.detach().float().clamp(0.0, 1.0)
+    entropy_confidence = binary_entropy_confidence(target32).detach()
+    if variant in {"B", "D"}:
+        voxel_weight = survival * entropy_confidence
+    elif variant == "E":
+        voxel_weight = entropy_confidence
+    else:
+        voxel_weight = survival
+    weight = (valid_weight * voxel_weight).detach()
     elementwise = F.binary_cross_entropy_with_logits(logits32, target32, reduction="none")
     terms = []
     for foreground in (False, True):
@@ -30,9 +48,36 @@ def single_student_loss(
     bce = torch.stack(terms).mean() if terms else logits32.sum() * 0.0
     probability = torch.sigmoid(logits32)
     numerator = 2.0 * (weight * probability * target32).sum() + float(epsilon)
-    denominator = (weight * probability).sum() + (weight * target32).sum() + float(epsilon)
-    dice = 1.0 - numerator / denominator if bool(weight.sum().detach() > 0) else logits32.sum() * 0.0
+    if variant in {"C", "D"}:
+        denominator = (weight * (probability.square() + target32.square())).sum() + float(epsilon)
+    else:
+        denominator = (weight * (probability + target32)).sum() + float(epsilon)
+    if variant == "S_BCE":
+        dice = logits32.sum() * 0.0
+    else:
+        dice = 1.0 - numerator / denominator if bool(weight.sum().detach() > 0) else logits32.sum() * 0.0
     return bce + dice, {"bce": bce, "dice": dice, "weight_sum": weight.sum()}
+
+
+def binary_entropy_confidence(probability: torch.Tensor) -> torch.Tensor:
+    """Return 1 minus binary entropy in bits, with finite endpoint handling."""
+    value = probability.detach().float().clamp(0.0, 1.0)
+    tiny = torch.finfo(value.dtype).tiny
+    p_log = torch.where(value > 0, value * value.clamp_min(tiny).log2(), torch.zeros_like(value))
+    complement = 1.0 - value
+    q_log = torch.where(complement > 0,
+                        complement * complement.clamp_min(tiny).log2(),
+                        torch.zeros_like(complement))
+    return (1.0 + p_log + q_log).clamp(0.0, 1.0)
+
+
+def bim_confidence(probability: torch.Tensor) -> torch.Tensor:
+    """Return 1-min(p,1-p)/max(p,1-p), including exact endpoints."""
+    value = probability.detach().float().clamp(0.0, 1.0)
+    lower = torch.minimum(value, 1.0 - value)
+    upper = torch.maximum(value, 1.0 - value)
+    return torch.where(upper > 0, 1.0 - lower / upper.clamp_min(torch.finfo(value.dtype).tiny),
+                       torch.ones_like(value)).clamp(0.0, 1.0)
 
 
 def logmeanexp(values: torch.Tensor) -> torch.Tensor:

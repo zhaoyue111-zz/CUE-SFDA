@@ -1,0 +1,229 @@
+{
+  "asset_hash": "e2c116afd98e4f6623eca9ec90a6c06a8f58ed2d4dc22e677a3b0df18da86e15",
+  "case_count": 44,
+  "cases": [
+    {
+      "case_id": "0016141725.nii.gz",
+      "prediction_path": "predictions/0016141725.nii.gz",
+      "sha256": "0b3cbc4d977cf7efbafaacc82dccba9f6383b0122c83f0b1275fac22ef1776a2"
+    },
+    {
+      "case_id": "0032500938.nii.gz",
+      "prediction_path": "predictions/0032500938.nii.gz",
+      "sha256": "cf8cfb2497c1dae11dc070f97781b3f436318b1d3aeec0947f7ffc44c11161fa"
+    },
+    {
+      "case_id": "0033185119.nii.gz",
+      "prediction_path": "predictions/0033185119.nii.gz",
+      "sha256": "9f6f8c8a862e3fd38f94de54f41eb140d1fecd0e2172e3a4f77c9cdc66fb1f5c"
+    },
+    {
+      "case_id": "0008836521.nii.gz",
+      "prediction_path": "predictions/0008836521.nii.gz",
+      "sha256": "1800321a3b9dcf335c47c15e6049b6cfde1524026eba41fa3c5cc48a18006860"
+    },
+    {
+      "case_id": "0033330770.nii.gz",
+      "prediction_path": "predictions/0033330770.nii.gz",
+      "sha256": "4fc96e4f964b3b919124ad6b74a3c73068bdc998fd57f1ca7b7e95cca97a0640"
+    },
+    {
+      "case_id": "0033818833.nii.gz",
+      "prediction_path": "predictions/0033818833.nii.gz",
+      "sha256": "8497927b3d9cfaa546843dba546b03259c27277b9396e88e2342469a1fa2e54b"
+    },
+    {
+      "case_id": "0002365751.nii.gz",
+      "prediction_path": "predictions/0002365751.nii.gz",
+      "sha256": "a355c5ff772d8bd7b76f6304fe8e9b3bbbc6994a149fe7f16c043aab90ef13cf"
+    },
+    {
+      "case_id": "0010724905.nii.gz",
+      "prediction_path": "predictions/0010724905.nii.gz",
+      "sha256": "d7a0460be9ef12c9983ddb0c28cd8fd2ab023e0e9eb709150bb50ea9428536b5"
+    },
+    {
+      "case_id": "0002452267.nii.gz",
+      "prediction_path": "predictions/0002452267.nii.gz",
+      "sha256": "3ba8e11e3837a1dd2bb6842725ddcfdcf40be832808d3661fe15a032f663708c"
+    },
+    {
+      "case_id": "0016161882.nii.gz",
+      "prediction_path": "predictions/0016161882.nii.gz",
+      "sha256": "e4d01d56222c20943b58792ada7ee815b96477db14a591f834c383a603a9d5cd"
+    },
+    {
+      "case_id": "0032558055.nii.gz",
+      "prediction_path": "predictions/0032558055.nii.gz",
+      "sha256": "32256c75b5bbda6eaa770938cfedb620ddb7e3ce21589a367ebeda1cec394b92"
+    },
+    {
+      "case_id": "008093816.nii.gz",
+      "prediction_path": "predictions/008093816.nii.gz",
+      "sha256": "9452b8e14d5b3b873671e9692c1026375dd96d4c2d30442afc430ed551b5bf09"
+    },
+    {
+      "case_id": "0021111082.nii.gz",
+      "prediction_path": "predictions/0021111082.nii.gz",
+      "sha256": "b37dfbf2944f5e857e152b521d9fd74703f64c691eb1c5907408b7b9d1216a01"
+    },
+    {
+      "case_id": "0001547059.nii.gz",
+      "prediction_path": "predictions/0001547059.nii.gz",
+      "sha256": "a100b56a524e1794a45df2aff885941a13658a6ddf61ccbb3682da132fad06a8"
+    },
+    {
+      "case_id": "0015575075.nii.gz",
+      "prediction_path": "predictions/0015575075.nii.gz",
+      "sha256": "b23aa77bd9a012ea41bda634033078b18decf6482c1133b9d477cd096bea5b69"
+    },
+    {
+      "case_id": "0015880526.nii.gz",
+      "prediction_path": "predictions/0015880526.nii.gz",
+      "sha256": "5428b80d9cd3c462eea24ff8b7e0f338ded3461d49ae49af455b4f89a7feddd6"
+    },
+    {
+      "case_id": "0017078538.nii.gz",
+      "prediction_path": "predictions/0017078538.nii.gz",
+      "sha256": "47bdb21bc80de9de18653c4aa72e9d8a241a592c7ceb817eddf4e39529e6c126"
+    },
+    {
+      "case_id": "0032098440.nii.gz",
+      "prediction_path": "predictions/0032098440.nii.gz",
+      "sha256": "d9ed5d856aa645e432ebcb5bfa6533fccd856017dedc5a2db8a45fccb65e51f6"
+    },
+    {
+      "case_id": "0009478318.nii.gz",
+      "prediction_path": "predictions/0009478318.nii.gz",
+      "sha256": "189549221237a7467cbbc7295cd369d7044ce5676cc5944ffa8f9fe2bd4c0714"
+    },
+    {
+      "case_id": "0017926194.nii.gz",
+      "prediction_path": "predictions/0017926194.nii.gz",
+      "sha256": "e758ac95a97f805e3406f4a94885b8f47e2ea6d912075fecacbad871079c1ab9"
+    },
+    {
+      "case_id": "0018552274.nii.gz",
+      "prediction_path": "predictions/0018552274.nii.gz",
+      "sha256": "79b92072dc33d0cd7a8e0a1cbe287e339c33413225f764b33d17de6720648d45"
+    },
+    {
+      "case_id": "0017850633.nii.gz",
+      "prediction_path": "predictions/0017850633.nii.gz",
+      "sha256": "66c4bee48520bd96e0c30c84b277c711dd1bc26926dcabfbde16a54679d462ad"
+    },
+    {
+      "case_id": "0011255567.nii.gz",
+      "prediction_path": "predictions/0011255567.nii.gz",
+      "sha256": "e264d31503cea047f3c0271c16ddc985af395d42a513a9cfa58f2c47e4c5d451"
+    },
+    {
+      "case_id": "0000661245.nii.gz",
+      "prediction_path": "predictions/0000661245.nii.gz",
+      "sha256": "96055b3f4d87b2c822e762041aed1e4998bc0a66505f082dd2a980d3d9f2aa5f"
+    },
+    {
+      "case_id": "0018900524.nii.gz",
+      "prediction_path": "predictions/0018900524.nii.gz",
+      "sha256": "ac6154ec7a5d9fa994a66a847398a3ea12e9004759d4edc13baca1d396daef69"
+    },
+    {
+      "case_id": "0016116007.nii.gz",
+      "prediction_path": "predictions/0016116007.nii.gz",
+      "sha256": "f6a68827fc66286d293da84d91b43bc8a185bbc6344759dd32fd576da24917a0"
+    },
+    {
+      "case_id": "0018104483.nii.gz",
+      "prediction_path": "predictions/0018104483.nii.gz",
+      "sha256": "54cabca7e138cbd58ad0d587ec62873a034cae51e3f2784a62d5bff2dfdddee1"
+    },
+    {
+      "case_id": "0015868885.nii.gz",
+      "prediction_path": "predictions/0015868885.nii.gz",
+      "sha256": "5e0be7b50d5c490d05b87b5e9649b21cb52b7d0cfa972315728f402ed1b5b6df"
+    },
+    {
+      "case_id": "0018430796.nii.gz",
+      "prediction_path": "predictions/0018430796.nii.gz",
+      "sha256": "588f7111c0465c8b08fc2557ca3079490af627fa8c378cb1e4f0d1b825f9447a"
+    },
+    {
+      "case_id": "0017078287.nii.gz",
+      "prediction_path": "predictions/0017078287.nii.gz",
+      "sha256": "11d4b533a4346771f8bb1a5ff9f67b8c258eff8978c587e7bc55c7ac79e3fc7e"
+    },
+    {
+      "case_id": "0018624757.nii.gz",
+      "prediction_path": "predictions/0018624757.nii.gz",
+      "sha256": "6fe857bbd2399160c44c45eae9a4b89d6f67bc1a1639b8b71ad3456e65e87cff"
+    },
+    {
+      "case_id": "0033819949.nii.gz",
+      "prediction_path": "predictions/0033819949.nii.gz",
+      "sha256": "84ea2acf342af4a1914c3de109643128ad63298ab5f44f5a7a841a4671ec1802"
+    },
+    {
+      "case_id": "0032340293.nii.gz",
+      "prediction_path": "predictions/0032340293.nii.gz",
+      "sha256": "c9153c5101072cb9dda6419bcbe8caf691a3e462539dfd1776de3cba69b899ac"
+    },
+    {
+      "case_id": "0013586010.nii.gz",
+      "prediction_path": "predictions/0013586010.nii.gz",
+      "sha256": "909f4ab0f024ea4fb51cda334e1f2bde53f3c71918ea983fef9de8bdfa8236a8"
+    },
+    {
+      "case_id": "0015947592.nii.gz",
+      "prediction_path": "predictions/0015947592.nii.gz",
+      "sha256": "2130f31eda3c933ed70ba6dabe79a172e780097bae6f4c31cc0b1055bdb87ea1"
+    },
+    {
+      "case_id": "0019836454.nii.gz",
+      "prediction_path": "predictions/0019836454.nii.gz",
+      "sha256": "2f3f4d67538f018e3c1989f57ee1b2ca5078b16dea34e1a0575ba1de6bec00c7"
+    },
+    {
+      "case_id": "0033973814.nii.gz",
+      "prediction_path": "predictions/0033973814.nii.gz",
+      "sha256": "2993c203f33a580e77893a3a3cfcf5970011c01af4d9a3f236506c111bd47687"
+    },
+    {
+      "case_id": "0013211509.nii.gz",
+      "prediction_path": "predictions/0013211509.nii.gz",
+      "sha256": "0717d6405a7fce707da6b7fccbf7df32205b25bd33519c22381b002f84baa7c5"
+    },
+    {
+      "case_id": "0019368194.nii.gz",
+      "prediction_path": "predictions/0019368194.nii.gz",
+      "sha256": "22fe6f4f8aa757a77e9bbe12567e89d3f429dbf8e96f552d09da92caf1edb1a0"
+    },
+    {
+      "case_id": "0018830835.nii.gz",
+      "prediction_path": "predictions/0018830835.nii.gz",
+      "sha256": "743a5006318b73a2dc86155e6d8e10de7a4176ebc2e9ca2816c3069c9899411f"
+    },
+    {
+      "case_id": "0014578613.nii.gz",
+      "prediction_path": "predictions/0014578613.nii.gz",
+      "sha256": "e0c2c497d355c8ae8a537cbc20cac75d0f808962edf92b366b300304bd503660"
+    },
+    {
+      "case_id": "0032854647.nii.gz",
+      "prediction_path": "predictions/0032854647.nii.gz",
+      "sha256": "d95a0ed28fa5a9228d23ebcefdd06c2b09d0cfef2619bf60a366a2f90fa801b3"
+    },
+    {
+      "case_id": "0017528614.nii.gz",
+      "prediction_path": "predictions/0017528614.nii.gz",
+      "sha256": "223104d1da6c5b36d821e27d85e8d475c633978e39ccedfaf7368bb5cf99d49b"
+    },
+    {
+      "case_id": "0015853256.nii.gz",
+      "prediction_path": "predictions/0015853256.nii.gz",
+      "sha256": "cc5abffd6ba472acaf51a5724ddc80e6fd19cf3c571ce4a420d62a3fec52957f"
+    }
+  ],
+  "config_hash": "3fc8cd49bd59dbe4aacc3361a08fffc000d9fb9489936e591db63c1869e285b2",
+  "schema": "voxtell-single-dice-sealed-predictions-v1",
+  "step": 30
+}

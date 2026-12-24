@@ -1,5 +1,5 @@
 model: gpt-6-luna
-fallback_model: gpt-6-luna
+fallback_model: gpt-6.1-sol
 fallback_after_repairs: 1
 reasoning_effort: xhigh
 session_rollover_rounds: 3
