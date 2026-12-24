@@ -18,14 +18,15 @@ def single_student_loss(
 ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
     """Class-balanced weighted BCE and the configured soft Dice denominator.
 
-    ``G0`` and A use S, B uses S*H(y), C uses S with a squared Dice
+    ``G0``, A and A0--A3 use S, B uses S*H(y), C uses S with a squared Dice
     denominator, D combines S*H(y) with the squared denominator, and E uses
     H(y). ``S_BCE`` uses S with no Dice term. All target-derived weights are
     detached from the student graph.
     """
     logits32 = logits.float()
     target32 = target.detach().float().clamp(0.0, 1.0)
-    if variant not in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
+    if variant not in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
+                       "B", "C", "D", "E", "S_BCE"}:
         raise ValueError(f"unsupported confidence soft-label loss variant: {variant}")
     survival = (1.0 - uncertainty.detach().float().clamp(0.0, 1.0)).clamp(0.0, 1.0)
     valid_weight = valid.detach().float().clamp(0.0, 1.0)

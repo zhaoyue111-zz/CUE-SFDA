@@ -19,7 +19,7 @@ from cue_sfda.method.losses import (
     balanced_masked_binary_cross_entropy,
     masked_soft_dice_loss,
 )
-from cue_sfda.modeling.lora import lora_state_dict
+from cue_sfda.modeling.lora import lora_state_dict, trainable_parameter_state_dict
 from cue_sfda.utils import save_json
 
 
@@ -300,11 +300,17 @@ class EMASelfTrainingExperiment:
 
     def save_checkpoint(self, path: Path, iteration: int, extra: dict | None = None) -> Path:
         path.parent.mkdir(parents=True, exist_ok=True)
+        trainable_parameters = getattr(
+            getattr(self, "runtime", None), "trainable_parameters", None
+        )
         payload = {
             "format_version": 1,
             "experiment": self.variant,
             "iteration": int(iteration),
             "student_lora_state": lora_state_dict(self.model),
+            "student_trainable_state": trainable_parameter_state_dict(
+                self.model, trainable_parameters
+            ),
             "teacher_lora_parameters": self.teacher.state_dict(),
             "optimizer_state": self.optimizer.state_dict(),
             "scheduler_state": (
@@ -349,12 +355,13 @@ class EMASelfTrainingExperiment:
                 handle.flush()
                 os.fsync(handle.fileno())
             checked = torch.load(temporary, map_location="cpu", weights_only=False)
-            required = ("student_lora_state", "teacher_lora_parameters", "optimizer_state", "scheduler_state",
+            required = ("student_lora_state", "student_trainable_state", "teacher_lora_parameters", "optimizer_state", "scheduler_state",
                         "scaler_state", "rng_state", "config", "iteration",
                         "successful_optimizer_steps", "ema_update_count")
             if checked["iteration"] != int(iteration) or any(key not in checked for key in required):
                 raise ValueError("Incomplete EMA checkpoint write")
-            if not checked["student_lora_state"] or not checked["teacher_lora_parameters"]:
+            if (not checked["student_lora_state"] or not checked["student_trainable_state"] or
+                    not checked["teacher_lora_parameters"]):
                 raise ValueError("Checkpoint model or EMA state is empty")
             if not all(key in checked["rng_state"] for key in (
                 "sampler", "view", "view_python", "python", "numpy", "torch", "cuda"

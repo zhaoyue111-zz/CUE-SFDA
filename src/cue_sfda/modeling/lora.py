@@ -216,3 +216,36 @@ def load_lora_state_dict(model: nn.Module, state: dict[str, torch.Tensor]) -> No
         message = f"LoRA state mismatch. Missing={missing}, unexpected={unexpected}"
         raise RuntimeError(message)
     model.load_state_dict(state, strict=False)
+
+
+def trainable_parameter_state_dict(
+    model: nn.Module,
+    parameters: list[nn.Parameter] | None = None,
+) -> dict[str, torch.Tensor]:
+    """Return named trainable tensors, including non-LoRA architecture modules."""
+    selected_ids = None if parameters is None else {id(parameter) for parameter in parameters}
+    return {
+        name: parameter.detach().cpu().clone()
+        for name, parameter in model.named_parameters()
+        if parameter.requires_grad and (selected_ids is None or id(parameter) in selected_ids)
+    }
+
+
+def load_trainable_parameter_state_dict(
+    model: nn.Module,
+    state: dict[str, torch.Tensor],
+) -> None:
+    """Restore a named trainable subset while rejecting unknown or misshaped keys."""
+    named = dict(model.named_parameters())
+    missing = sorted(name for name in state if name not in named)
+    if missing:
+        raise RuntimeError(f"Trainable state contains unknown parameters: {missing[:5]}")
+    with torch.no_grad():
+        for name, value in state.items():
+            parameter = named[name]
+            if tuple(parameter.shape) != tuple(value.shape):
+                raise RuntimeError(
+                    f"Trainable state shape mismatch for {name}: "
+                    f"expected {tuple(parameter.shape)}, got {tuple(value.shape)}"
+                )
+            parameter.copy_(value.to(device=parameter.device, dtype=parameter.dtype))

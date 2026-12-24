@@ -13,9 +13,29 @@ class AugmentedView:
     flipped_axes: tuple[int, ...]
 
     def align(self, tensor: torch.Tensor) -> torch.Tensor:
+        """Map a same-layout spatial tensor back to the unaugmented grid."""
         if not self.flipped_axes:
             return tensor
         return torch.flip(tensor, dims=self.flipped_axes)
+
+    def align_model_output(self, tensor: torch.Tensor) -> torch.Tensor:
+        """Undo this view's flips on VoxTell's native D/H/W output grid.
+
+        VoxTell accepts ``[B,C,D,H,W]`` and emits ``[B,N,D,H,W]``. Its
+        decoder uses H/W/D names in einsum comments, but does not permute the
+        spatial axes. Keeping this conversion explicit prevents a valid mask
+        from being flipped in a different axis convention than the logits.
+        """
+        if tensor.ndim < 5:
+            raise ValueError("model output must include batch, channel and D/H/W axes")
+        spatial_axes = tuple(axis for axis in self.flipped_axes if axis >= 2)
+        if any(axis >= tensor.ndim for axis in spatial_axes):
+            raise ValueError("view flip axis is outside the model output rank")
+        return torch.flip(tensor, dims=spatial_axes) if spatial_axes else tensor
+
+    def valid_mask_for_model(self, valid_mask: torch.Tensor) -> torch.Tensor:
+        """Put an input-grid valid mask into the augmented model-input frame."""
+        return self.align_model_output(valid_mask)
 
 
 class StrongViewGenerator:
@@ -127,6 +147,7 @@ class StrongViewGenerator:
         for axis in range(2, output.ndim):
             if self._rand() < 0.5:
                 output = torch.flip(output, dims=(axis,))
+                valid = torch.flip(valid, dims=(axis,))
                 flipped_axes.append(axis)
         output = torch.where(valid, output, torch.zeros_like(output))
         return AugmentedView(image=output, flipped_axes=tuple(flipped_axes))

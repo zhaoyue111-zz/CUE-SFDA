@@ -245,11 +245,25 @@ def predict_volume(
     data = image.astype(np.float32, copy=True)
     original_shape = data.shape[1:]
     data, _, bounding_box = crop_to_nonzero(data, None)
+    # The frozen supervision cache defines validity as the full nonzero crop
+    # bounding box, including internal zero-intensity voxels. Keep the same
+    # ROI contract for architecture conditioning; only external padding is
+    # invalid. Using ``data != 0`` here changes A2's global coefficient pool.
+    valid_data = np.ones(data.shape, dtype=np.float32)
     data = normalizer.run(data, None)
     data_tensor = torch.from_numpy(np.ascontiguousarray(data)).float()
+    valid_tensor = torch.from_numpy(np.ascontiguousarray(valid_data)).float()
     patch_size = tuple(int(value) for value in config["data"]["patch_size"])
     padded, revert_slicer = pad_nd_image(
         data_tensor,
+        patch_size,
+        "constant",
+        {"value": 0},
+        True,
+        None,
+    )
+    valid_padded, _ = pad_nd_image(
+        valid_tensor,
         patch_size,
         "constant",
         {"value": 0},
@@ -295,6 +309,13 @@ def predict_volume(
                     if case is None:
                         raise ValueError("Forward context callback requires a CaseRecord")
                     forward_context_callback(case, spatial_slice, patch_index)
+                elif getattr(runtime.model, "architecture", None) is not None:
+                    architecture_valid = valid_padded[(slice(None), *spatial_slice)].unsqueeze(0)
+                    runtime.model.set_forward_context(
+                        architecture_valid_mask=architecture_valid.to(
+                            runtime.device, non_blocking=True
+                        )
+                    )
                 context = (
                     amp_context("cuda", dtype=torch.float16)
                     if amp_context

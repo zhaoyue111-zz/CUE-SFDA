@@ -18,6 +18,7 @@ from cue_sfda.modeling.lora import (
     inject_decoder_qkv_lora,
     inject_linear_lora,
 )
+from cue_sfda.modeling.cross_modal_consensus import CrossModalConsensusArchitecture
 
 
 _TORCHVISION_NMS_LIBRARY = None
@@ -30,10 +31,20 @@ class DynamicVoxTell(nn.Module):
         self,
         source_model: nn.Module,
         native_patch_size: tuple[int, int, int],
+        architecture_variant: str | None = None,
+        architecture_rank: int = 8,
     ) -> None:
         super().__init__()
         self.source_model = source_model
         self.native_patch_size = tuple(int(value) for value in native_patch_size)
+        self.architecture_variant = architecture_variant
+        self.architecture = (
+            CrossModalConsensusArchitecture(
+                source_model, architecture_variant, int(architecture_rank)
+            )
+            if architecture_variant is not None
+            else None
+        )
         # The MLMP experiment installs a per-forward context here. Keeping the
         # hooks in the CUE wrapper leaves the external VoxTell checkout read-only.
         self._forward_context: dict[str, object] = {}
@@ -165,6 +176,109 @@ class DynamicVoxTell(nn.Module):
         self._forward_context["gate_stats"] = gate_stats
         return result
 
+    def _call_with_cross_modal_architecture(
+        self,
+        image: torch.Tensor,
+        text_embedding: torch.Tensor,
+        *,
+        return_diagnostics: bool = False,
+        return_features: bool = False,
+    ):
+        if self.architecture is None:
+            raise RuntimeError("cross-modal architecture was not initialized")
+        source = self.source_model
+        captured: dict[str, object] = {}
+
+        def capture_skips(_module, _args, output):
+            captured["skips"] = output
+
+        def adapt_query(_module, args, call_kwargs, output):
+            if not isinstance(output, tuple) or len(output) < 2:
+                raise RuntimeError("VoxTell transformer decoder returned an unknown structure")
+            memory = call_kwargs.get("memory", args[1] if len(args) > 1 else None)
+            position = call_kwargs.get("pos")
+            if memory is None:
+                raise RuntimeError("VoxTell transformer decoder did not expose image memory")
+            if position is not None:
+                memory = memory + position
+            q0_sequence, attention = output[0], output[1]
+            q0 = q0_sequence.transpose(0, 1)
+            q_s = self.architecture.adapted_query(q0, memory.transpose(0, 1))
+            captured["q0"] = q0
+            captured["q_s"] = q_s
+            return (q_s.transpose(0, 1), *output[1:])
+
+        def restore_original_query(_module, args):
+            q0 = captured.get("q0")
+            if q0 is None:
+                raise RuntimeError("W text query was not captured before D5 projection")
+            return (q0, *args[1:])
+
+        def capture_w0(_module, _args, output):
+            captured["w0"] = output
+
+        handles = [
+            source.encoder.register_forward_hook(capture_skips),
+            source.transformer_decoder.register_forward_hook(
+                adapt_query, with_kwargs=True
+            ),
+            source.project_to_decoder_channels[0].register_forward_pre_hook(
+                restore_original_query
+            ),
+            source.project_to_decoder_channels[0].register_forward_hook(capture_w0),
+        ]
+        needs_consensus = self.architecture.reconstruction is not None
+        try:
+            outputs, diagnostics = source(
+                image,
+                text_embedding,
+                return_decoder_outputs=needs_consensus,
+                return_features=True,
+                return_diagnostics=True,
+            )
+        finally:
+            for handle in handles:
+                handle.remove()
+
+        feature = diagnostics["d5_pre_head"][:, 0]
+        w0 = captured.get("w0")
+        q_s = captured.get("q_s")
+        skips = captured.get("skips")
+        if w0 is None or q_s is None or skips is None:
+            raise RuntimeError("cross-modal forward did not capture query, head, or skips")
+        prediction = torch.einsum("bchwd,bnc->bnhwd", feature, w0)
+        if needs_consensus:
+            if not isinstance(outputs, list) or len(outputs) < 3:
+                raise RuntimeError("D3/D4 decoder responses were not returned")
+            valid = self._forward_context.get("architecture_valid_mask")
+            if valid is None:
+                valid = torch.ones(
+                    (image.shape[0], 1, *prediction.shape[-3:]),
+                    device=image.device,
+                    dtype=torch.float32,
+                )
+            else:
+                valid = valid.to(device=image.device, dtype=torch.float32)
+            residual = self.architecture.reconstruction(
+                q_s,
+                feature,
+                outputs[2][:, :1],
+                outputs[1][:, :1],
+                skips[-4],
+                skips[-5],
+                image,
+                valid,
+            )
+            prediction = prediction + residual
+
+        if return_diagnostics:
+            diagnostics = dict(diagnostics)
+            diagnostics.update({"q0": captured["q0"], "q_s": q_s, "w0": w0})
+            return prediction, diagnostics
+        if return_features:
+            return prediction, feature
+        return prediction
+
     def forward(
         self,
         image: torch.Tensor,
@@ -189,6 +303,15 @@ class DynamicVoxTell(nn.Module):
                     raise ValueError("Gate forwards do not combine with feature diagnostics")
                 return self._call_with_decoder_gates(
                     image, text_embedding, gate, reference_state, **call_kwargs
+                )
+            if self.architecture is not None:
+                if attention_bias is not None:
+                    raise ValueError("cross-modal architecture cannot combine with memory attention bias")
+                return self._call_with_cross_modal_architecture(
+                    image,
+                    text_embedding,
+                    return_diagnostics=return_diagnostics,
+                    return_features=return_features,
                 )
             if return_features or return_diagnostics:
                 prediction, diagnostics = self._call_with_attention_bias(
@@ -465,7 +588,15 @@ def build_runtime(config: dict, cache_dir: str | Path) -> VoxTellRuntime:
             "baseline-equivalent inference: "
             f"configured={configured_patch_size}, checkpoint={source_patch_size}"
         )
-    dynamic_model = DynamicVoxTell(source_model, source_patch_size)
+    architecture_variant = model_config.get("architecture_variant")
+    dynamic_model = DynamicVoxTell(
+        source_model,
+        source_patch_size,
+        architecture_variant=architecture_variant,
+        architecture_rank=int(model_config.get(
+            "architecture_rank", model_config.get("lora_rank", model_config.get("rank", 8))
+        )),
+    )
     count = inject_decoder_qkv_lora(
         source_model.transformer_decoder,
         rank=int(model_config["lora_rank"]),
@@ -486,6 +617,11 @@ def build_runtime(config: dict, cache_dir: str | Path) -> VoxTellRuntime:
             alpha=float(model_config["lora_alpha"]),
         )
     parameters = freeze_except_lora(dynamic_model)
+    if dynamic_model.architecture is not None:
+        architecture_parameters = list(dynamic_model.architecture.parameters())
+        for parameter in architecture_parameters:
+            parameter.requires_grad_(True)
+        parameters.extend(architecture_parameters)
     dynamic_model.to(requested_device)
     embedding = embedding.to(requested_device)
     return VoxTellRuntime(

@@ -35,8 +35,10 @@ LOCAL_DICE_VARIANTS = {
     "C1_protected_context",
 }
 MLMP_VARIANTS = {"B0", "W_rebuilt", "M", "F", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ",
-                 "G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}
-SINGLE_DICE_VARIANTS = {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}
+                 "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}
+SINGLE_DICE_VARIANTS = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
+                        "B", "C", "D", "E", "S_BCE"}
+ARCHITECTURE_VARIANTS = {"A1", "A2", "A3"}
 
 
 def backward_patch_losses(scaler, high_loss, low_loss, total_loss, style_loss,
@@ -294,11 +296,14 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self.current_prompt_index = int(zero_based_step) % len(self.prompt_embeddings)
 
     def _set_gate_context(self, arrays, slicer, branch: str, align=None):
-        """Set the exact D1-D4 mask for this teacher/student patch pass."""
-        if self.night_variant not in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ"}:
-            self.model.clear_forward_context()
-            return
+        """Set masks in the same spatial frame as this pass's model input."""
         valid = self._mask_patch(arrays, "valid", slicer).float()
+        context = {}
+        if self.night_variant in ARCHITECTURE_VARIANTS:
+            context["architecture_valid_mask"] = align(valid) if align is not None else valid
+        if self.night_variant not in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ"}:
+            self.model.set_forward_context(**context)
+            return
         reliable = self._mask_patch(arrays, "reliable", slicer).float()
         uncertainty = valid * (1.0 - reliable)
         q = float(self.quality_q_by_case.get(self.cache_case, 0.0))
@@ -318,11 +323,9 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         gate = gate.clamp_(0.0, 1.0)
         if align is not None:
             gate = align(gate)
-        self.model.set_forward_context(
-            gate=gate,
-            w_reference_state=self.w_reference_state,
-            gate_variant=self.night_variant,
-        )
+        context.update({"gate": gate, "w_reference_state": self.w_reference_state,
+                        "gate_variant": self.night_variant})
+        self.model.set_forward_context(**context)
 
     def validation_forward_context(self, case, slicer, _patch_index=0):
         arrays = self._cache(case)
@@ -654,10 +657,12 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             student_view = self._base_view(image, partner_image, case.name, index)
             self._set_gate_context(
                 arrays, slicer, str(arrays.get("assigned_branch", "low")),
-                align=student_view.align,
+                align=student_view.align_model_output,
             )
             self.model.train()
-            probability, log_p, log_1mp = self._student_mix(student_view.image, student_view.align)
+            probability, log_p, log_1mp = self._student_mix(
+                student_view.image, student_view.align_model_output
+            )
             for gate_stat in self.model._forward_context.get("gate_stats", []):
                 stage_name = str(gate_stat["stage"])
                 current = gate_stage_sums.setdefault(stage_name, {"mean": 0.0, "coverage": 0.0, "change": 0.0})

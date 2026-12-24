@@ -22,7 +22,10 @@ from cue_sfda.engine.high_only_fixed import load_pairwise_hard_partition
 from cue_sfda.evaluation import evaluate
 from cue_sfda.high_selection.amp import scaler_will_skip_step
 from cue_sfda.utils import save_json
-from cue_sfda.modeling.lora import load_lora_state_dict
+from cue_sfda.modeling.lora import (
+    load_lora_state_dict,
+    load_trainable_parameter_state_dict,
+)
 
 
 def p3a_high_bce(logits, target, weight, threshold=0.5, balanced=True):
@@ -51,6 +54,10 @@ def _safe_ratio(numerator: int, denominator: int) -> float:
 def _restore_checkpoint(experiment, path: Path) -> int:
     payload = torch.load(path, map_location="cpu", weights_only=False)
     load_lora_state_dict(experiment.model, payload["student_lora_state"])
+    if payload.get("student_trainable_state"):
+        load_trainable_parameter_state_dict(
+            experiment.model, payload["student_trainable_state"]
+        )
     teacher = payload["teacher_lora_parameters"]
     with torch.no_grad():
         for target, source in zip(experiment.teacher.teacher_parameters, teacher, strict=True):

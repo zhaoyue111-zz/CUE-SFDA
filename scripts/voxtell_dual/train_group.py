@@ -31,7 +31,12 @@ from cue_sfda.engine.single_dice_guard import ReferenceResponseGuard, build_refe
 from cue_sfda.engine.otsu_ema_self_training import _restore_checkpoint
 from cue_sfda.evaluation import evaluate, predict_volume
 from cue_sfda.modeling import build_runtime, load_prompt_embedding
-from cue_sfda.modeling.lora import inject_linear_lora, lora_state_dict, load_lora_state_dict
+from cue_sfda.modeling.lora import (
+    inject_linear_lora,
+    lora_state_dict,
+    load_lora_state_dict,
+    trainable_parameter_state_dict,
+)
 from nnunetv2.imageio.nibabel_reader_writer import NibabelIOWithReorient
 from nnunetv2.preprocessing.normalization.default_normalization_schemes import ZScoreNormalization
 from assets import sha256
@@ -141,8 +146,10 @@ def select_parameters(runtime, group: str):
     names = []
     for name, parameter in runtime.model.named_parameters():
         selected = False
-        if group in {"B0", "W_rebuilt", "G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
+        if group in {"B0", "W_rebuilt", "G0", "G1", "G2", "G3", "A", "A0", "B", "C", "D", "E", "S_BCE"}:
             selected = ".lora_" in name and ".project_to_decoder_channels.1." not in name and ".project_to_decoder_channels.2." not in name and ".project_to_decoder_channels.3." not in name and ".project_to_decoder_channels.4." not in name
+        elif group in {"A1", "A2", "A3"}:
+            selected = name.startswith("architecture.")
         elif group == "F":
             selected = ".project_to_decoder_channels.0." in name and ".lora_" in name
         elif group == "M":
@@ -162,10 +169,17 @@ def select_parameters(runtime, group: str):
 
 def atomic_best(path: Path, state: dict, step: int, dice: float, config_hash: str, asset_hash: str,
                 stage: str | None = None):
+    if "student_lora_state" in state:
+        lora_state = state["student_lora_state"]
+        trainable_state = state.get("student_trainable_state", {})
+    else:
+        lora_state = state
+        trainable_state = {}
     payload = {"format_version": 1, "kind": "best_inference_checkpoint",
                "iteration": int(step), "best_iteration": int(step),
                "best_validation_dice": float(dice), "config_hash": config_hash,
-               "asset_hash": asset_hash, "student_lora_state": state,
+               "asset_hash": asset_hash, "student_lora_state": lora_state,
+               "student_trainable_state": trainable_state,
                "extra": {"stage": stage or ("W_rebuilt" if path.parent.parent.name == "W_rebuilt" else path.parent.parent.name)}}
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + f".{os.getpid()}.writing")
@@ -175,10 +189,14 @@ def atomic_best(path: Path, state: dict, step: int, dice: float, config_hash: st
             handle.flush()
             os.fsync(handle.fileno())
         checked = torch.load(temporary, map_location="cpu", weights_only=False)
-        if checked.get("config_hash") != config_hash or checked.get("iteration") != int(step):
+        if (checked.get("config_hash") != config_hash or checked.get("asset_hash") != asset_hash
+                or checked.get("iteration") != int(step)
+                or not np.isclose(float(checked.get("best_validation_dice", -1)), float(dice), atol=0, rtol=0)):
             raise IOError("Best checkpoint verification failed")
-        if set(checked["student_lora_state"]) != set(state):
+        if set(checked["student_lora_state"]) != set(lora_state):
             raise IOError("Best checkpoint LoRA state is incomplete")
+        if set(checked.get("student_trainable_state", {})) != set(trainable_state):
+            raise IOError("Best checkpoint trainable architecture state is incomplete")
         os.replace(temporary, path)
     finally:
         if temporary.is_file() and not temporary.is_symlink():
@@ -207,21 +225,41 @@ def write_latest(experiment, path: Path, step: int, state: dict):
 
 
 def restore_best_from_latest(latest_extra: dict, best_path: Path, config_hash: str, asset_hash: str):
-    state = latest_extra.get("best_lora_state")
+    state = {
+        "student_lora_state": latest_extra.get("best_lora_state"),
+        "student_trainable_state": latest_extra.get("best_trainable_state", {}),
+    }
     iteration = latest_extra.get("best_iteration")
     dice = latest_extra.get("best_validation_dice")
-    if state is None or iteration is None or dice is None:
+    if state["student_lora_state"] is None or iteration is None or dice is None:
         raise ValueError("Latest checkpoint lacks its committed best model reference")
     if latest_extra.get("config_hash") != config_hash or latest_extra.get("asset_hash") != asset_hash:
         raise ValueError("Latest checkpoint configuration or asset identity mismatch")
     existing = None
     if best_path.is_file():
         existing = torch.load(best_path, map_location="cpu", weights_only=False)
+    def same_state(left, right):
+        return (isinstance(left, dict) and isinstance(right, dict) and set(left) == set(right)
+                and all(torch.equal(left[key].cpu(), right[key].cpu()) for key in left))
+
+    state_matches = (existing is not None
+                     and same_state(existing.get("student_lora_state"), state["student_lora_state"])
+                     and same_state(existing.get("student_trainable_state", {}), state["student_trainable_state"]))
     if (existing is None or existing.get("config_hash") != config_hash or
+            existing.get("asset_hash") != asset_hash or not state_matches or
             int(existing.get("iteration", -1)) != int(iteration) or
             not np.isclose(float(existing.get("best_validation_dice", -1)), float(dice), atol=0, rtol=0)):
         atomic_best(best_path, state, int(iteration), float(dice), config_hash, asset_hash,
                     stage=str(latest_extra.get("stage", "unknown")))
+
+
+def inference_model_state(runtime) -> dict:
+    return {
+        "student_lora_state": lora_state_dict(runtime.model),
+        "student_trainable_state": trainable_parameter_state_dict(
+            runtime.model, runtime.trainable_parameters
+        ),
+    }
 
 
 def orphan_pending_validation(output: Path, latest_validation_step: int, latest_dice: float | None):
@@ -249,7 +287,7 @@ def orphan_pending_validation(output: Path, latest_validation_step: int, latest_
 def validation_reference_cache_args(config: dict) -> list[str]:
     """Build optional W-cache arguments for the isolated validation scorer."""
     local = config.get("local_dice", {})
-    if local.get("night_variant") not in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
+    if local.get("night_variant") not in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}:
         return []
     supervision_dir = local.get("cache_dir")
     view_dir = local.get("view_cache_dir")
@@ -370,9 +408,9 @@ def train(args):
     base = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     group = args.group
     task = "liver" if group.startswith("Liver_") else "hcc"
-    needs_forward_context = group in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ"}
+    needs_forward_context = group in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ", "A1", "A2", "A3"}
     prompts = list(base["prompts"][task])
-    if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
+    if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}:
         output = Path(os.environ["LAB_DIR"]).resolve()
     else:
         output = (Path(base["experiment"]["run_root"]) / group).resolve()
@@ -388,7 +426,7 @@ def train(args):
     file_handler.setFormatter(fmt); logger.addHandler(file_handler)
 
     train_cases, validation_cases = load_split(base["data"]["image_dir"], base["data"]["split_json"])
-    if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
+    if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}:
         route_dir = Path(base["assets"]["w_supervision_dir"]).resolve()
     else:
         route_dir = Path(base["experiment"]["run_root"]) / "assets" / task / ("raw" if group.startswith("Liver_") or group == "W_rebuilt" else "W")
@@ -398,7 +436,7 @@ def train(args):
     if not cache_manifest.is_file():
         raise FileNotFoundError(f"Supervision manifest missing: {cache_manifest}")
     manifest = json.loads(cache_manifest.read_text(encoding="utf-8"))
-    if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
+    if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}:
         view_dir = Path(base["assets"]["w_view_dir"]).resolve()
     else:
         view_dir = (Path(base["assets"]["raw_train_views"]).resolve() if group == "W_rebuilt"
@@ -420,6 +458,12 @@ def train(args):
     resolved["model"]["lora_alpha"] = float(base["model"]["alpha"])
     resolved["model"]["lora_dropout"] = float(base["model"]["dropout"])
     resolved["model"]["lora_linear_targets"] = ["text_projection", "final_mask_projection"]
+    if group in {"A1", "A2", "A3"}:
+        resolved["model"]["architecture_variant"] = group
+        resolved["model"]["architecture_rank"] = int(base["model"]["rank"])
+    else:
+        resolved["model"].pop("architecture_variant", None)
+        resolved["model"].pop("architecture_rank", None)
     resolved["local_dice"]["night_variant"] = group
     resolved["local_dice"]["cache_dir"] = str(cache_dir)
     resolved["local_dice"]["view_cache_dir"] = str(view_dir)
@@ -448,12 +492,13 @@ def train(args):
                     "patience": int(base["experiment"]["early_stopping_patience"]),
                     "minimum_early_stop_step": int(base["experiment"]["minimum_early_stop_step"])}
     resolved["training_schedule"] = schedule
-    if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
+    if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}:
         resolved["initialization_hash"] = sha256(Path(base["assets"]["reference_checkpoint"]))
     code_files = tuple(sorted((ROOT / "scripts/voxtell_dual").glob("*.py"))) + (
                   tuple(sorted((ROOT / "scripts/voxtell_single_dice").glob("*.py")))) + (
                   ROOT / "train.py", ROOT / "evaluate.py",
                   ROOT / "src/cue_sfda/modeling/voxtell.py",
+                  ROOT / "src/cue_sfda/modeling/cross_modal_consensus.py",
                   ROOT / "src/cue_sfda/modeling/lora.py",
                   ROOT / "src/cue_sfda/engine/local_dice_training.py",
                   ROOT / "src/cue_sfda/engine/single_dice.py",
@@ -482,7 +527,7 @@ def train(args):
                               "views": str(view_dir),
                               "view_manifest_sha256": sha256(view_manifest_path) if view_manifest_path.is_file() else None,
                               "reference_checkpoint_sha256": sha256(Path(base["assets"]["reference_checkpoint"]))
-                              if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"} else None,
+                              if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"} else None,
                               "source_model": manifest["source_model_identity"],
                               "evidence_manifest": sha256(evidence_manifest) if evidence_manifest else None})
     try:
@@ -670,14 +715,23 @@ def train(args):
                                                   forward_context_callback=(experiment.validation_forward_context
                                                                             if needs_forward_context else None))
             current_dice = float(result["mean_dice"])
-            best_state = lora_state_dict(runtime.model)
+            if group in {"A0", "A1", "A2", "A3"}:
+                expected_w_dice = 0.3405891856216839
+                if not np.isclose(current_dice, expected_w_dice, atol=5e-5, rtol=0):
+                    raise RuntimeError(
+                        f"step-zero W identity failed for {group}: Validation44 Dice "
+                        f"{current_dice:.12f} != {expected_w_dice:.12f}"
+                    )
+            best_state = inference_model_state(runtime)
             best_dice, best_iteration, stale, validation_step = current_dice, 0, 0, 0
             record = {"step": 0, "status": "pending", "mean_dice": current_dice,
                       "summary": json_safe(result), "metrics_dir": str(node.relative_to(output))}
             atomic_json(output / "validation" / "nodes" / "step_0000.json", record)
             state = {"config_hash": config_hash, "asset_hash": asset_hash,
                      "validation_step": 0, "validation_dice": current_dice,
-                     "best_lora_state": best_state, "best_iteration": 0,
+                     "best_lora_state": best_state["student_lora_state"],
+                     "best_trainable_state": best_state["student_trainable_state"],
+                     "best_iteration": 0,
                      "best_validation_dice": current_dice, "stale_validations": 0,
                      "total_elapsed_seconds": total_elapsed,
                      "attempted_case_iterations": attempted_case_iterations,
@@ -723,7 +777,7 @@ def train(args):
                                  "partner_case_id": partner.name,
                                  "elapsed_seconds": elapsed, "sampling_branch": route[case.name],
                                  "sampling_q": quality[case.name]})
-            if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}:
+            if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}:
                 train_record["loss_single"] = train_record.pop("loss_total", None)
                 train_record.pop("loss_high", None)
                 train_record.pop("loss_low", None)
@@ -776,21 +830,28 @@ def train(args):
                                      forward_context_callback=experiment.validation_forward_context,
                                      progress_callback=progress_callback)
                 improved = best_dice is None or current_dice > best_dice
-                stale = 0 if improved else stale + 1
+                regular_patience_check = step > 0 and step % 30 == 0
+                if improved:
+                    stale = 0
+                elif regular_patience_check:
+                    stale += 1
                 if improved:
                     best_dice, best_iteration = current_dice, step
-                    best_state = lora_state_dict(runtime.model)
+                    best_state = inference_model_state(runtime)
                     atomic_best(best_path, best_state, step, current_dice, config_hash, asset_hash, stage=group)
                 record = {"step": step, "status": "pending", "mean_dice": current_dice,
                           "improved": bool(improved), "stale_validations": stale,
+                          "patience_counted": bool(regular_patience_check and not improved),
                           "summary": json_safe(result), "metrics_dir": str(node.relative_to(output))}
                 atomic_json(output / "validation" / "nodes" / f"step_{step:04d}.json", record)
                 validation_step = step
                 state = {"config_hash": config_hash, "asset_hash": asset_hash,
                          "validation_step": validation_step,
                          "validation_dice": current_dice,
-                         "best_lora_state": (best_state if improved else
+                         "best_lora_state": (best_state["student_lora_state"] if improved else
                                              torch.load(latest_path, map_location="cpu", weights_only=False)["extra"]["best_lora_state"]),
+                         "best_trainable_state": (best_state["student_trainable_state"] if improved else
+                                                   torch.load(latest_path, map_location="cpu", weights_only=False)["extra"].get("best_trainable_state", {})),
                          "best_iteration": best_iteration, "best_validation_dice": best_dice,
                          "stale_validations": stale,
                          "total_elapsed_seconds": elapsed,
@@ -798,7 +859,7 @@ def train(args):
                          "stop_reason": None}
             else:
                 latest_extra = torch.load(latest_path, map_location="cpu", weights_only=False)["extra"]
-                state = {**{key: latest_extra[key] for key in ("config_hash", "asset_hash", "validation_step", "validation_dice", "best_lora_state", "best_iteration", "best_validation_dice", "stale_validations")},
+                state = {**{key: latest_extra[key] for key in ("config_hash", "asset_hash", "validation_step", "validation_dice", "best_lora_state", "best_trainable_state", "best_iteration", "best_validation_dice", "stale_validations")},
                          "total_elapsed_seconds": elapsed,
                          "attempted_case_iterations": attempted_case_iterations,
                          "stop_reason": None}
@@ -843,7 +904,7 @@ def train(args):
                 run_a_cross_analysis(resolved, runtime, validation_cases,
                                      experiment.w_reference_state, diagnostic / "A", step,
                                      progress_callback=progress_callback)
-        if group in {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"} and experiment.successful_steps <= 0:
+        if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"} and experiment.successful_steps <= 0:
             raise RuntimeError("single-dice training completed zero successful optimizer updates")
         latest_extra = torch.load(latest_path, map_location="cpu", weights_only=False)["extra"]
         done = {"status": "completed", "group": group, "step": step,
@@ -956,7 +1017,7 @@ def main():
     parser.add_argument("--config", type=Path, default=ROOT / "configs/voxtell_dual/base.yaml")
     parser.add_argument("--group", required=True,
                         choices=("W_rebuilt", "B0", "M", "F", "J", "GU", "GQ", "GE", "GE_FN",
-                                 "Liver_J", "Liver_GQ", "G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"))
+                                 "Liver_J", "Liver_GQ", "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"))
     parser.add_argument("--pause-after", type=int, default=None,
                         help="Persist at a common comparison node and exit partial for a later round")
     args = parser.parse_args()

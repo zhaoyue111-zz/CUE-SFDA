@@ -24,9 +24,22 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 BASE_CONFIG = ROOT / "configs/voxtell_single_dice/base.yaml"
-SUPPORTED_GROUPS = {"G0", "G1", "G2", "G3", "A", "B", "C", "D", "E", "S_BCE"}
+SUPPORTED_GROUPS = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
+                    "B", "C", "D", "E", "S_BCE"}
+ARCHITECTURE_GROUPS = {"A1", "A2", "A3"}
+NEW_EXPERIMENT_GROUPS = {"A0", "A1", "A2", "A3"}
+ARCHITECTURE_VARIANT = "cross_modal_consensus_v1"
+MAX_ITERATIONS = 600
+PATIENCE = 10
+VALIDATION_STEPS = [0, 5, 10, 20, *range(30, MAX_ITERATIONS + 1, 30)]
+LEGACY_MAX_ITERATIONS = 180
+LEGACY_VALIDATION_STEPS = [0, 30, 60, 90, 120, 150, 180]
 SOFT_LABEL_LOSSES = {
     "A": {"voxel_weight": "S", "dice_denominator": "sum_a_times_p_plus_y"},
+    "A0": {"voxel_weight": "S", "dice_denominator": "sum_a_times_p_plus_y"},
+    "A1": {"voxel_weight": "S", "dice_denominator": "sum_a_times_p_plus_y"},
+    "A2": {"voxel_weight": "S", "dice_denominator": "sum_a_times_p_plus_y"},
+    "A3": {"voxel_weight": "S", "dice_denominator": "sum_a_times_p_plus_y"},
     "B": {"voxel_weight": "S_times_H_y", "dice_denominator": "sum_a_times_p_plus_y"},
     "C": {"voxel_weight": "S", "dice_denominator": "sum_a_times_p_squared_plus_y_squared"},
     "D": {"voxel_weight": "S_times_H_y", "dice_denominator": "sum_a_times_p_squared_plus_y_squared"},
@@ -37,12 +50,15 @@ SOFT_LABEL_LOSSES = {
 
 def _actual_budget_summary(done: dict, training_records: list[dict]) -> dict:
     """Report the fixed case-iteration budget separately from successful updates."""
-    planned_iterations = 180
+    is_new_experiment = done.get("group") in NEW_EXPERIMENT_GROUPS
+    planned_iterations = MAX_ITERATIONS if is_new_experiment else LEGACY_MAX_ITERATIONS
     completed_iterations = int(done.get("step", 0))
     attempted_iterations = int(done.get("attempted_case_iterations", len(training_records)))
     no_update = [row for row in training_records if not bool(row.get("optimizer_step_executed"))]
     no_effective_window = [row for row in no_update if int(row.get("effective_patches", 0)) == 0]
     successful_updates = int(done.get("successful_optimizer_steps", 0))
+    legal_early_stop = is_new_experiment and done.get("stop_reason") == "early_stopping_patience_reached"
+    max_budget_reached = done.get("stop_reason") == "max_steps_reached"
     return {
         "planned_iterations": planned_iterations,
         "completed_iterations": completed_iterations,
@@ -52,11 +68,15 @@ def _actual_budget_summary(done: dict, training_records: list[dict]) -> dict:
         "iterations_without_optimizer_update": len(no_update),
         "skipped_for_no_effective_windows": len(no_effective_window),
         "skipped_with_effective_windows": len(no_update) - len(no_effective_window),
-        "iteration_budget_complete": (
-            completed_iterations == planned_iterations and attempted_iterations == planned_iterations
+        "iteration_budget_complete": bool(
+            attempted_iterations == completed_iterations
+            and ((is_new_experiment and max_budget_reached and completed_iterations == planned_iterations)
+                 or (legal_early_stop and 30 <= completed_iterations < planned_iterations)
+                 or (not is_new_experiment and completed_iterations == planned_iterations))
         ),
+        "early_stopped_by_patience": legal_early_stop,
         "optimizer_update_policy": (
-            "The budget counts 180 outer case iterations. An iteration with no legal candidate window "
+            f"The budget counts {planned_iterations} outer case iterations. An iteration with no legal candidate window "
             "or an AMP non-finite skip remains in the fixed iteration count but does not advance the "
             "successful optimizer update count."
         ),
@@ -213,6 +233,8 @@ def _install_data_compat() -> None:
 
 
 def _supported_variant(value: object) -> bool:
+    if value == ARCHITECTURE_VARIANT:
+        return True
     if value == "confidence_softlabel_v1":
         return True
     if value == "single_dice_v1":
@@ -263,9 +285,14 @@ def _configuration(job: dict, out: Path) -> dict:
     group = str(job["method"])
     if not _supported_variant(job.get("variant")) or group not in SUPPORTED_GROUPS:
         raise ValueError("unsupported single-dice job identity")
+    is_new_experiment = group in NEW_EXPERIMENT_GROUPS
+    max_iterations = MAX_ITERATIONS if is_new_experiment else LEGACY_MAX_ITERATIONS
+    validation_steps = VALIDATION_STEPS if is_new_experiment else LEGACY_VALIDATION_STEPS
+    patience = PATIENCE if is_new_experiment else 10000
+    minimum_early_stop_step = 30 if is_new_experiment else 10000
     expected = {
-        "steps": 180,
-        "validation_steps": [0, 30, 60, 90, 120, 150, 180],
+        "steps": max_iterations,
+        "validation_steps": validation_steps,
         "learning_rate": 1e-5,
         "weight_decay": 1e-4,
         "rank": 8,
@@ -281,7 +308,11 @@ def _configuration(job: dict, out: Path) -> dict:
         if params.get(key) != value:
             raise ValueError(f"job param {key!r} differs from the fixed protocol")
     loss_spec = None
-    if group in SOFT_LABEL_LOSSES:
+    if group in {"A0", "A1", "A2", "A3"}:
+        if params.get("loss") != SOFT_LABEL_LOSSES["A"]:
+            raise ValueError("A0-A3 loss must match the original A confidence-weighted soft Dice")
+        loss_spec = SOFT_LABEL_LOSSES["A"]
+    elif group in SOFT_LABEL_LOSSES:
         loss_spec = params.get("loss")
         if loss_spec != SOFT_LABEL_LOSSES[group]:
             raise ValueError(f"job loss specification does not match group {group}")
@@ -289,20 +320,26 @@ def _configuration(job: dict, out: Path) -> dict:
             raise ValueError("A-E groups require confidence_softlabel_v1")
     training_budget = int(params.get("training_budget", params["steps"]))
     if training_budget != int(expected["steps"]):
-        raise ValueError("job training_budget differs from the fixed 180-iteration protocol")
+        raise ValueError(f"job training_budget differs from the fixed {max_iterations}-iteration protocol")
     config["experiment"].update({
-        "seed": int(job["seed"]), "run_root": str(out), "max_steps": 180,
+        "seed": int(job["seed"]), "run_root": str(out), "max_steps": max_iterations,
         "validation_steps": list(expected["validation_steps"]),
-        "early_stopping_patience": 10000, "minimum_early_stop_step": 10000,
+        "early_stopping_patience": patience, "minimum_early_stop_step": minimum_early_stop_step,
         "ema_decay": 0.99, "ema_update_every_successful_steps": 100,
         "gpu_id": 0,
     })
     config["model"].update({"rank": 8, "alpha": 16.0, "dropout": 0.0,
                             "amp": True, "amp_init_scale": 128.0})
+    if group in ARCHITECTURE_GROUPS:
+        config["model"]["architecture_variant"] = group
+        config["model"]["architecture_rank"] = 8
+    else:
+        config["model"].pop("architecture_variant", None)
+        config["model"].pop("architecture_rank", None)
     config["train"].update({"learning_rate": 1e-5, "weight_decay": 1e-4,
                             "max_grad_norm": 1.0, "tile_step_size": 0.5})
-    config["local_dice"].update({"max_iterations": 180, "evaluation_every": 30,
-                                 "patience": 10000})
+    config["local_dice"].update({"max_iterations": max_iterations, "evaluation_every": 30,
+                                 "patience": patience})
     # The old Local Dice config carried this path for unrelated variants. The
     # single-student objective never reads PE or historical E evidence.
     config["local_dice"]["pixel_cache_dir"] = ""
@@ -518,9 +555,11 @@ def _save_training_input_manifest(job: dict, config: dict, out: Path, binding: d
         "validation_case_ids": [case.name for case in validation_cases],
         "train_file_hashes": training_files,
         "validation_images_used_for_fixed_node_inference_only": True,
-        "validation_labels_read_by_training_process": bool(job.get("method") in SOFT_LABEL_LOSSES),
+        "validation_labels_read_by_training_process": bool(
+            job.get("method") in SOFT_LABEL_LOSSES and job.get("method") not in NEW_EXPERIMENT_GROUPS
+        ),
         "validation_labels_read_for_offline_confidence_diagnostics": bool(
-            job.get("method") in SOFT_LABEL_LOSSES),
+            job.get("method") in SOFT_LABEL_LOSSES and job.get("method") not in NEW_EXPERIMENT_GROUPS),
         "validation_labels_read_by_separate_node_scorer": True,
         "validation_images_or_labels_used_for_training_updates": False,
         "initialization_sha256": str(job["initialization_hash"]),
@@ -577,7 +616,15 @@ def _reuse_completed_attempt(job: dict, out: Path) -> bool:
     done = json.loads(done_path.read_text(encoding="utf-8"))
     resolved = json.loads(source_file("resolved_config.json").read_text(encoding="utf-8"))
     input_manifest = json.loads(source_file("input_manifest.json").read_text(encoding="utf-8"))
-    if (done.get("status") != "completed" or int(done.get("step", -1)) != 180
+    is_new_experiment = job.get("method") in NEW_EXPERIMENT_GROUPS
+    step = int(done.get("step", -1))
+    schedule_valid = (
+        30 <= step <= MAX_ITERATIONS
+        and done.get("stop_reason") in {"max_steps_reached", "early_stopping_patience_reached"}
+        and (done.get("stop_reason") != "max_steps_reached" or step == MAX_ITERATIONS)
+        and (done.get("stop_reason") != "early_stopping_patience_reached" or step % 30 == 0)
+    ) if is_new_experiment else step == LEGACY_MAX_ITERATIONS
+    if (done.get("status") != "completed" or not schedule_valid
             or int(done.get("successful_optimizer_steps", 0)) <= 0
             or done.get("group") != job.get("method")
             or done.get("config_hash") != resolved.get("config_hash")
@@ -594,9 +641,18 @@ def _reuse_completed_attempt(job: dict, out: Path) -> bool:
     if (_sha256(checkpoint_sources["checkpoints/best.ckpt"]) != done.get("best_checkpoint_sha256")
             or _sha256(checkpoint_sources["checkpoints/latest.ckpt"]) != done.get("latest_checkpoint_sha256")):
         raise ValueError("completed-attempt best/latest checkpoint hash mismatch")
+    latest_checkpoint = torch.load(checkpoint_sources["checkpoints/latest.ckpt"],
+                                   map_location="cpu", weights_only=False)
+    latest_extra = latest_checkpoint.get("extra", {})
+    if (int(latest_checkpoint.get("iteration", -1)) != int(done["step"])
+            or (is_new_experiment and done.get("stop_reason") == "early_stopping_patience_reached"
+                and int(latest_extra.get("stale_validations", -1)) != PATIENCE)):
+        raise ValueError("completed-attempt scheduler stop reason is not verified by latest.ckpt")
 
     validation_relatives = []
-    for step in (0, 30, 60, 90, 120, 150, 180):
+    validation_nodes = [int(value) for value in resolved.get("experiment", {}).get("validation_steps", [])
+                        if int(value) <= int(done.get("step", -1))]
+    for step in validation_nodes:
         node_relative = f"validation/nodes/step_{step:04d}.json"
         node = json.loads(source_file(node_relative).read_text(encoding="utf-8"))
         if node.get("status") != "committed" or int(node.get("step", -1)) != step:
@@ -874,7 +930,7 @@ def run(stage: str) -> None:
             try:
                 binding = _verify_cache_binding(job, config)
                 _save_training_input_manifest(job, config, out, binding)
-                if group in SOFT_LABEL_LOSSES:
+                if group in SOFT_LABEL_LOSSES and group not in NEW_EXPERIMENT_GROUPS:
                     from scripts.voxtell_single_dice.confidence_diagnostics import run_confidence_diagnostics
 
                     run_confidence_diagnostics(config, out)
@@ -957,10 +1013,15 @@ def _evaluate_best(out: Path, config: dict) -> None:
     if not reuse_sealed:
         from cue_sfda.evaluation import predict_volume
         from cue_sfda.modeling import build_runtime
-        from cue_sfda.modeling.lora import load_lora_state_dict
+        from cue_sfda.modeling.lora import (
+            load_lora_state_dict,
+            load_trainable_parameter_state_dict,
+        )
 
         runtime = build_runtime(resolved, out / "evaluation_prompt_cache")
         load_lora_state_dict(runtime.model, best["student_lora_state"])
+        if best.get("student_trainable_state"):
+            load_trainable_parameter_state_dict(runtime.model, best["student_trainable_state"])
         reader = NibabelIOWithReorient()
         normalizer = ZScoreNormalization(intensityproperties={})
         sealed_cases = []
