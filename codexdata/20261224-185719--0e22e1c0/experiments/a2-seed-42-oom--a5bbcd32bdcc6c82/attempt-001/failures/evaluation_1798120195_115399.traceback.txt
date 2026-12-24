@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/code-versions/b38664b22c23e341d192ef46c1817abf9a1675ab544e4e67c954ac906ae805b5/scripts/voxtell_single_dice/dispatch.py", line 968, in run
+    _evaluate_best(out, config)
+  File "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/code-versions/b38664b22c23e341d192ef46c1817abf9a1675ab544e4e67c954ac906ae805b5/scripts/voxtell_single_dice/dispatch.py", line 1107, in _evaluate_best
+    _assert_prediction_hashes_match(expected_hashes, actual_hashes)
+  File "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/code-versions/b38664b22c23e341d192ef46c1817abf9a1675ab544e4e67c954ac906ae805b5/scripts/voxtell_single_dice/dispatch.py", line 388, in _assert_prediction_hashes_match
+    raise RuntimeError("reloaded best checkpoint binary Validation44 predictions differ from the committed outputs")
+RuntimeError: reloaded best checkpoint binary Validation44 predictions differ from the committed outputs

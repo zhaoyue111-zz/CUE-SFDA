@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/code-versions/6e2e20adb4b235bd3da8619254dc044ca819a60f941f59b7287f7195e46ffbb1/scripts/voxtell_single_dice/dispatch.py", line 941, in run
+    return_code = train(SimpleNamespace(config=config_path, group=group, pause_after=None))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/code-versions/6e2e20adb4b235bd3da8619254dc044ca819a60f941f59b7287f7195e46ffbb1/scripts/voxtell_dual/train_group.py", line 771, in train
+    train_record = experiment.train_iteration(case, partner)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/code-versions/6e2e20adb4b235bd3da8619254dc044ca819a60f941f59b7287f7195e46ffbb1/src/cue_sfda/engine/local_dice_training.py", line 764, in train_iteration
+    backward_patch_losses(
+  File "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/code-versions/6e2e20adb4b235bd3da8619254dc044ca819a60f941f59b7287f7195e46ffbb1/src/cue_sfda/engine/local_dice_training.py", line 52, in backward_patch_losses
+    scaler.scale(total_loss).backward()
+  File "/home/ubuntu/anaconda3/envs/voxtell/lib/python3.12/site-packages/torch/_tensor.py", line 623, in backward
+    torch.autograd.backward(
+  File "/home/ubuntu/anaconda3/envs/voxtell/lib/python3.12/site-packages/torch/autograd/__init__.py", line 395, in backward
+    _engine_run_backward(
+  File "/home/ubuntu/anaconda3/envs/voxtell/lib/python3.12/site-packages/torch/autograd/graph.py", line 1113, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 864.00 MiB. GPU 0 has a total capacity of 10.56 GiB of which 490.19 MiB is free. Including non-PyTorch memory, this process has 9.73 GiB memory in use. Of the allocated memory 7.34 GiB is allocated by PyTorch, and 2.19 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

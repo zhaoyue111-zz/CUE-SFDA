@@ -1,0 +1,187 @@
+{
+  "objects": [
+    {
+      "bytes": 5131,
+      "path": "independent_validation/predictions/0032854647.nii.gz"
+    },
+    {
+      "bytes": 1110,
+      "path": "independent_validation/predictions/0015947592.nii.gz"
+    },
+    {
+      "bytes": 2104,
+      "path": "independent_validation/predictions/0016161882.nii.gz"
+    },
+    {
+      "bytes": 14005,
+      "path": "independent_validation/predictions/0019368194.nii.gz"
+    },
+    {
+      "bytes": 13364,
+      "path": "independent_validation/predictions/0017528614.nii.gz"
+    },
+    {
+      "bytes": 8198,
+      "path": "independent_validation/predictions/0015575075.nii.gz"
+    },
+    {
+      "bytes": 15578,
+      "path": "independent_validation/predictions/0002452267.nii.gz"
+    },
+    {
+      "bytes": 9513,
+      "path": "independent_validation/predictions/0032098440.nii.gz"
+    },
+    {
+      "bytes": 3821,
+      "path": "independent_validation/predictions/0008836521.nii.gz"
+    },
+    {
+      "bytes": 13671,
+      "path": "independent_validation/predictions/0019836454.nii.gz"
+    },
+    {
+      "bytes": 8855,
+      "path": "independent_validation/predictions/0001547059.nii.gz"
+    },
+    {
+      "bytes": 16416,
+      "path": "independent_validation/predictions/0015853256.nii.gz"
+    },
+    {
+      "bytes": 13814,
+      "path": "independent_validation/predictions/0018900524.nii.gz"
+    },
+    {
+      "bytes": 11357,
+      "path": "independent_validation/predictions/0032340293.nii.gz"
+    },
+    {
+      "bytes": 12925,
+      "path": "independent_validation/predictions/0014578613.nii.gz"
+    },
+    {
+      "bytes": 1247,
+      "path": "independent_validation/predictions/0016141725.nii.gz"
+    },
+    {
+      "bytes": 7328,
+      "path": "independent_validation/predictions/0033330770.nii.gz"
+    },
+    {
+      "bytes": 7720,
+      "path": "independent_validation/predictions/0010724905.nii.gz"
+    },
+    {
+      "bytes": 7345,
+      "path": "independent_validation/predictions/0033185119.nii.gz"
+    },
+    {
+      "bytes": 3212,
+      "path": "independent_validation/predictions/0015868885.nii.gz"
+    },
+    {
+      "bytes": 7622,
+      "path": "independent_validation/predictions/0032558055.nii.gz"
+    },
+    {
+      "bytes": 5786,
+      "path": "independent_validation/predictions/0021111082.nii.gz"
+    },
+    {
+      "bytes": 1356,
+      "path": "independent_validation/predictions/0013211509.nii.gz"
+    },
+    {
+      "bytes": 9140,
+      "path": "independent_validation/predictions/0013586010.nii.gz"
+    },
+    {
+      "bytes": 14399,
+      "path": "independent_validation/predictions/0017926194.nii.gz"
+    },
+    {
+      "bytes": 7128,
+      "path": "independent_validation/predictions/0033818833.nii.gz"
+    },
+    {
+      "bytes": 18841,
+      "path": "independent_validation/predictions/0033973814.nii.gz"
+    },
+    {
+      "bytes": 16501,
+      "path": "independent_validation/predictions/008093816.nii.gz"
+    },
+    {
+      "bytes": 7056,
+      "path": "independent_validation/predictions/0018624757.nii.gz"
+    },
+    {
+      "bytes": 22128,
+      "path": "independent_validation/predictions/0017850633.nii.gz"
+    },
+    {
+      "bytes": 1219,
+      "path": "independent_validation/predictions/0015880526.nii.gz"
+    },
+    {
+      "bytes": 7187,
+      "path": "independent_validation/predictions/0018552274.nii.gz"
+    },
+    {
+      "bytes": 8272,
+      "path": "independent_validation/predictions/0018830835.nii.gz"
+    },
+    {
+      "bytes": 9155,
+      "path": "independent_validation/predictions/0032500938.nii.gz"
+    },
+    {
+      "bytes": 7264,
+      "path": "independent_validation/predictions/0033819949.nii.gz"
+    },
+    {
+      "bytes": 7649,
+      "path": "independent_validation/predictions/0000661245.nii.gz"
+    },
+    {
+      "bytes": 2557,
+      "path": "independent_validation/predictions/0017078538.nii.gz"
+    },
+    {
+      "bytes": 7423,
+      "path": "independent_validation/predictions/0002365751.nii.gz"
+    },
+    {
+      "bytes": 13124,
+      "path": "independent_validation/predictions/0018430796.nii.gz"
+    },
+    {
+      "bytes": 6712,
+      "path": "independent_validation/predictions/0017078287.nii.gz"
+    },
+    {
+      "bytes": 1109,
+      "path": "independent_validation/predictions/0016116007.nii.gz"
+    },
+    {
+      "bytes": 12709,
+      "path": "independent_validation/predictions/0018104483.nii.gz"
+    },
+    {
+      "bytes": 6485,
+      "path": "independent_validation/predictions/0009478318.nii.gz"
+    },
+    {
+      "bytes": 1032,
+      "path": "independent_validation/predictions/0011255567.nii.gz"
+    }
+  ],
+  "reason": "sealed reloaded-best predictions were independently scored",
+  "released_bytes": 378568,
+  "retained": [
+    "independent_validation/sealed_predictions.json",
+    "independent_validation/metrics_per_case.csv",
+    "independent_validation/metrics_summary.json"
+  ]
+}

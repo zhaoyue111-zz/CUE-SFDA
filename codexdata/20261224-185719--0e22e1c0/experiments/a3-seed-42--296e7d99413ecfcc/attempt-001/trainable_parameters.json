@@ -1,0 +1,27 @@
+{
+  "group": "A3",
+  "names": [
+    "architecture.adapter.query_norm.weight",
+    "architecture.adapter.query_norm.bias",
+    "architecture.adapter.memory_norm.weight",
+    "architecture.adapter.memory_norm.bias",
+    "architecture.adapter.attention.in_proj_weight",
+    "architecture.adapter.attention.in_proj_bias",
+    "architecture.adapter.attention.out_proj.weight",
+    "architecture.adapter.attention.out_proj.bias",
+    "architecture.adapter.output_projection.weight",
+    "architecture.adapter.output_projection.bias",
+    "architecture.reconstruction.basis_projection.weight",
+    "architecture.reconstruction.basis_projection.bias",
+    "architecture.reconstruction.skip3_projection.weight",
+    "architecture.reconstruction.skip3_projection.bias",
+    "architecture.reconstruction.skip4_projection.weight",
+    "architecture.reconstruction.skip4_projection.bias",
+    "architecture.reconstruction.coefficient_body.0.weight",
+    "architecture.reconstruction.coefficient_body.0.bias",
+    "architecture.reconstruction.coefficient_body.2.weight",
+    "architecture.reconstruction.coefficient_body.2.bias"
+  ],
+  "parameter_count": 21517728,
+  "w_state_sha256": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2"
+}

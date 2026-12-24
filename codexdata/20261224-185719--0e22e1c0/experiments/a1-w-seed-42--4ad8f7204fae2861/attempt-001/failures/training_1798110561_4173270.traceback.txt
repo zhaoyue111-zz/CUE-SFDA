@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/code-versions/1a823448ea50c91f563057eab9df825a2c3ad0639def92195ce2d0a01cafc943/scripts/voxtell_single_dice/dispatch.py", line 941, in run
+    return_code = train(SimpleNamespace(config=config_path, group=group, pause_after=None))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/code-versions/1a823448ea50c91f563057eab9df825a2c3ad0639def92195ce2d0a01cafc943/scripts/voxtell_dual/train_group.py", line 588, in train
+    experiment = LocalDiceExperiment(resolved, runtime, train_cases, logger,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/code-versions/1a823448ea50c91f563057eab9df825a2c3ad0639def92195ce2d0a01cafc943/src/cue_sfda/engine/local_dice_training.py", line 144, in __init__
+    raise ValueError(f"Unknown Local Dice variant: {self.night_variant}")
+ValueError: Unknown Local Dice variant: A1

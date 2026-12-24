@@ -1,0 +1,158 @@
+{
+  "params": {
+    "steps": 600,
+    "validation_steps": [
+      0,
+      5,
+      10,
+      20,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      390,
+      420,
+      450,
+      480,
+      510,
+      540,
+      570,
+      600
+    ],
+    "learning_rate": 1e-05,
+    "weight_decay": 0.0001,
+    "rank": 8,
+    "alpha": 16.0,
+    "dropout": 0.0,
+    "ema_decay": 0.99,
+    "ema_every": 100,
+    "sampling_high_probability": 0.75,
+    "prompt": "liver cancer",
+    "prompts": [
+      "liver cancer",
+      "liver tumor",
+      "HCC",
+      "hepatocellular carcinoma"
+    ],
+    "training_budget": 600,
+    "loss": {
+      "voxel_weight": "S",
+      "dice_denominator": "sum_a_times_p_plus_y"
+    },
+    "cache_binding_manifest": {
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-dwi-arch-scheduler/configs/voxtell_single_dice/cache_binding_manifest.json",
+      "sha256": "b566c72e360a10d732dffecfa690f96837aea2acc7eabe67b5fd723120844c16"
+    }
+  },
+  "experiment_id": "A3_single_dice_v1_retry1_seed42",
+  "identity_hash": "296e7d99413ecfcc59bb53242c6520ab2498013c3f0dcf641b915cf382797716",
+  "attempt": 1,
+  "method": "A3",
+  "variant": "single_dice_v1_retry1",
+  "seed": 42,
+  "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+  "spec": {
+    "method": "A3",
+    "variant": "single_dice_v1_retry1",
+    "seed": 42,
+    "hypothesis_id": "H_ARCHITECTURE_ABLATION",
+    "params": {
+      "steps": 600,
+      "validation_steps": [
+        0,
+        5,
+        10,
+        20,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        270,
+        300,
+        330,
+        360,
+        390,
+        420,
+        450,
+        480,
+        510,
+        540,
+        570,
+        600
+      ],
+      "learning_rate": 1e-05,
+      "weight_decay": 0.0001,
+      "rank": 8,
+      "alpha": 16.0,
+      "dropout": 0.0,
+      "ema_decay": 0.99,
+      "ema_every": 100,
+      "sampling_high_probability": 0.75,
+      "prompt": "liver cancer",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "training_budget": 600,
+      "loss": {
+        "voxel_weight": "S",
+        "dice_denominator": "sum_a_times_p_plus_y"
+      },
+      "cache_binding_manifest": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-dwi-arch-scheduler/configs/voxtell_single_dice/cache_binding_manifest.json",
+        "sha256": "b566c72e360a10d732dffecfa690f96837aea2acc7eabe67b5fd723120844c16"
+      }
+    },
+    "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+    "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+    "cache_dependencies": [
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_single_dice_v1/assets/initialization/W_best.ckpt"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "a00613cd982b02db7f1edfe59baebc45fd02764a07e6a51d48062a84bc2ffef2",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W/manifest.json"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "cb3da4bff900025fa06209b6f5b57e64496cf1177d83106129472971312cdb0c",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W/case_route.csv"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "b88706ce39131311e159775259c22fc4559cbfe3494001fe62a4c333cf75448d",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W_views/experiment_manifest.json"
+      }
+    ],
+    "supplemental": null,
+    "analyzer": null,
+    "domain_analyzer": null,
+    "display_name": "A3 逐体素系数重建 seed 42"
+  }
+}

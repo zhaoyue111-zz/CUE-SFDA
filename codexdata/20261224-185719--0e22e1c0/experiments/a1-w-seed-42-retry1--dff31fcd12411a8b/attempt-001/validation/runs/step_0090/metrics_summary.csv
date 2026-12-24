@@ -1,0 +1,2 @@
+num_cases,mean_dice,mean_iou,mean_miou,mean_precision,mean_recall,mean_hd95,mean_asd,hd95_valid_cases,asd_valid_cases,empty_prediction_cases,empty_ground_truth_cases,nonempty_tp_zero_cases,tp,fp,fn,sealed_predictions_sha256
+44,0.1953379131165234,0.1382319953479795,0.5623439769741085,0.1523762235497404,0.6198562814692639,158.61340427710377,89.60104697517333,44,44,0,0,8,127443,900942,46438,4f2f9fa41a089a18d114ba5d962a0a66d05fb0d2ff3e0b2e12502c7ec3044a51

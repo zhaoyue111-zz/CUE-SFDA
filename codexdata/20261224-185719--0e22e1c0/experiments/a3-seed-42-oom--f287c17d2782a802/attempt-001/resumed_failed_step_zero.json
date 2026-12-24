@@ -1,0 +1,19 @@
+{
+  "source": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/tasks/voxtell-dwi-architecture-v1/20261224-185719--0e22e1c0/experiments/a3-seed-42--296e7d99413ecfcc/attempt-001",
+  "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/tasks/voxtell-dwi-architecture-v1/20261224-185719--0e22e1c0/experiments/a3-seed-42--296e7d99413ecfcc/attempt-001",
+  "job_sha256": "bb2ff0ad082c1b986f19a25ffd03fa5b5918262bd41656a19ce1742599a841ee",
+  "resolved_config_sha256": "98e62309d5de674056693ff68409dfc3245dc8c3180c9371f8c205fe01a300db",
+  "latest_sha256": "696912beaff80b7c99e9030ecc801d269590824ac72f8543ca583bf304ea9b89",
+  "old_config_hash": "355d6bc0be50cec2ee0074119ea2e18b95b8b3dbda7c9238b3fe87cc18fe3626",
+  "new_config_hash": "76cab68a931fe961e9853b85bb3dc5643a3a13e7dac50bc19cfe4666f2d0f350",
+  "changed_code": [
+    "lab_stop.py",
+    "scripts/voxtell_dual/train_group.py",
+    "scripts/voxtell_single_dice/dispatch.py",
+    "scripts/voxtell_single_dice/retry.py",
+    "src/cue_sfda/modeling/cross_modal_consensus.py"
+  ],
+  "restored_step": 0,
+  "restored_optimizer_updates": 0,
+  "reason": "same-formula bounded-workspace contraction after zero-update OOM"
+}

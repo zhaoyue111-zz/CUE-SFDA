@@ -1,0 +1,35 @@
+{
+  "formal_training_completed": true,
+  "optimizer_updates": 294,
+  "optimizer_update_evidenced": true,
+  "independent_evaluation_completed": true,
+  "stage_codes": {
+    "train": 0,
+    "evaluate": 0
+  },
+  "stages": [
+    "train",
+    "evaluate"
+  ],
+  "validation_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/tasks/voxtell-dwi-architecture-v1/20261224-185719--0e22e1c0/experiments/a1-w-seed-42-retry1--dff31fcd12411a8b/attempt-001/validation.json",
+  "validation": {
+    "Dice": 0.3425195281206311,
+    "asd_valid_cases": 43.0,
+    "best_iteration": 10,
+    "best_validation_dice": 0.3425195281206311,
+    "empty_ground_truth_cases": 0.0,
+    "empty_prediction_cases": 1.0,
+    "fn": 61368.0,
+    "fp": 105978.0,
+    "hd95_valid_cases": 43.0,
+    "mean_dice": 0.3425195281206311,
+    "mean_iou": 0.2657960220088545,
+    "mean_miou": 0.6314700733104064,
+    "mean_precision": 0.3304578088646035,
+    "mean_recall": 0.5366730812161196,
+    "nonempty_tp_zero_cases": 12.0,
+    "num_cases": 44.0,
+    "tp": 112513.0
+  },
+  "evidence_file": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/tasks/voxtell-dwi-architecture-v1/20261224-185719--0e22e1c0/experiments/a1-w-seed-42-retry1--dff31fcd12411a8b/attempt-001/execution_evidence.json"
+}

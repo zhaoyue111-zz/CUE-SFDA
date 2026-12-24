@@ -1,0 +1,18 @@
+{
+  "case_id": "0000155006.nii.gz",
+  "max_abs_logit_diff": 0.0,
+  "status": "passed",
+  "trainable_parameter_count": 20989952,
+  "trainable_parameter_names": [
+    "architecture.adapter.query_norm.weight",
+    "architecture.adapter.query_norm.bias",
+    "architecture.adapter.memory_norm.weight",
+    "architecture.adapter.memory_norm.bias",
+    "architecture.adapter.attention.in_proj_weight",
+    "architecture.adapter.attention.in_proj_bias",
+    "architecture.adapter.attention.out_proj.weight",
+    "architecture.adapter.attention.out_proj.bias",
+    "architecture.adapter.output_projection.weight",
+    "architecture.adapter.output_projection.bias"
+  ]
+}

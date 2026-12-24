@@ -1,0 +1,10 @@
+{
+  "best": {
+    "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/tasks/voxtell-dwi-architecture-v1/20261224-185719--0e22e1c0/experiments/a3-seed-42-oom--f287c17d2782a802/attempt-001/checkpoints/best.ckpt",
+    "sha256": "054f27ba8670064b985ebbd556fee1a5d3c843d3e1e9d8bb106d5bedfbb58591"
+  },
+  "latest": {
+    "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/tasks/voxtell-dwi-architecture-v1/20261224-185719--0e22e1c0/experiments/a3-seed-42-oom--f287c17d2782a802/attempt-001/checkpoints/latest.ckpt",
+    "sha256": "12f05ea9289abcba4d2f215e77c5104e1bc67a333c398d30c433d83ba342bfdc"
+  }
+}
