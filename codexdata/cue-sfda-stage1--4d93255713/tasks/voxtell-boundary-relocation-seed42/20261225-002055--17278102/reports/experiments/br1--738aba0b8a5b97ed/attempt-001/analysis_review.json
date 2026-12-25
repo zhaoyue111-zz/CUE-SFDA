@@ -1,0 +1,73 @@
+{
+  "missing": [],
+  "facts": [],
+  "unresolved": [
+    "effective optimizer steps below planned budget"
+  ],
+  "post_initialization_peak": 0.34060304983091333,
+  "evidence": "analysis.json",
+  "causal_claims": [],
+  "hypothesis_status": "unverified",
+  "execution_evidence": {
+    "formal_training_completed": true,
+    "optimizer_updates": 591,
+    "optimizer_update_evidenced": true,
+    "independent_evaluation_completed": true,
+    "stage_codes": {
+      "train": 0,
+      "evaluate": 0
+    },
+    "stages": [
+      "train",
+      "evaluate"
+    ],
+    "validation": {
+      "Dice": 0.34060304983091333,
+      "asd_valid_cases": 39.0,
+      "best_iteration": 180,
+      "best_validation_dice": 0.34060304983091333,
+      "empty_ground_truth_cases": 0.0,
+      "empty_prediction_cases": 5.0,
+      "fn": 76153.0,
+      "fp": 71309.0,
+      "hd95_valid_cases": 39.0,
+      "mean_dice": 0.34060304983091333,
+      "mean_iou": 0.26292235714607737,
+      "mean_miou": 0.6301912494751044,
+      "mean_precision": 0.35402469782044527,
+      "mean_recall": 0.4925779629196337,
+      "nonempty_tp_zero_cases": 10.0,
+      "num_cases": 44.0,
+      "tp": 97728.0
+    }
+  },
+  "summary": {
+    "metric": "Dice",
+    "direction": "max",
+    "evidence": [],
+    "curve_complete": true,
+    "initial": {
+      "Dice": 0.3405891856216839,
+      "step": 0
+    },
+    "best": {
+      "Dice": 0.34060304983091333,
+      "step": 180
+    },
+    "post_initialization_peak": {
+      "Dice": 0.34060304983091333,
+      "step": 180
+    },
+    "final": {
+      "Dice": 0.34059842111655847,
+      "step": 600
+    },
+    "training_delta": 9.235494874582084e-06,
+    "stability_std": 5.613561056678374e-06,
+    "best_at_initialization": false,
+    "early_peak": true,
+    "planned_steps": 600,
+    "actual_steps": 591,
+    "budget_complete": false
+  }
+}

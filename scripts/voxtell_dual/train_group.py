@@ -29,6 +29,12 @@ from cue_sfda.dataset_io import TargetVolumeStore, load_split
 from cue_sfda.engine.local_dice_training import LocalDiceExperiment
 from cue_sfda.engine.single_dice_guard import ReferenceResponseGuard, build_reference_bank
 from cue_sfda.engine.otsu_ema_self_training import _restore_checkpoint
+from cue_sfda.engine.validation_stop import (
+    STRICT_DECLINE_STOP_REASON,
+    make_strict_early_stop,
+    strict_decline_below_threshold,
+    validation_history_from_nodes,
+)
 from cue_sfda.evaluation import evaluate, predict_volume
 from cue_sfda.modeling import build_runtime, load_prompt_embedding
 from cue_sfda.modeling.lora import (
@@ -58,6 +64,8 @@ def on_signal(signum, _frame):
 
 
 def json_safe(value):
+    if isinstance(value, (bool, np.bool_)):
+        return bool(value)
     if isinstance(value, dict):
         return {str(key): json_safe(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
@@ -148,7 +156,7 @@ def select_parameters(runtime, group: str):
         selected = False
         if group in {"B0", "W_rebuilt", "G0", "G1", "G2", "G3", "A", "A0", "B", "C", "D", "E", "S_BCE"}:
             selected = ".lora_" in name and ".project_to_decoder_channels.1." not in name and ".project_to_decoder_channels.2." not in name and ".project_to_decoder_channels.3." not in name and ".project_to_decoder_channels.4." not in name
-        elif group in {"A1", "A2", "A3"}:
+        elif group in {"A1", "A2", "A3", "BR0", "BR1", "BR2"}:
             selected = name.startswith("architecture.")
         elif group == "F":
             selected = ".project_to_decoder_channels.0." in name and ".lora_" in name
@@ -221,6 +229,8 @@ def write_latest(experiment, path: Path, step: int, state: dict):
         "amp_overflow_count": int(experiment.amp_overflow_count),
         "stage": str(experiment.night_variant),
     })
+    if getattr(experiment, "validation_stop", None) is not None:
+        extra["early_stop_state"] = experiment.validation_stop.state_dict()
     experiment.save_checkpoint(path, step, extra=extra)
 
 
@@ -287,7 +297,7 @@ def orphan_pending_validation(output: Path, latest_validation_step: int, latest_
 def validation_reference_cache_args(config: dict) -> list[str]:
     """Build optional W-cache arguments for the isolated validation scorer."""
     local = config.get("local_dice", {})
-    if local.get("night_variant") not in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}:
+    if local.get("night_variant") not in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         return []
     supervision_dir = local.get("cache_dir")
     view_dir = local.get("view_cache_dir")
@@ -339,6 +349,7 @@ def evaluate_node(config, runtime, validation_cases, output: Path, step: int, lo
         probability = predict_volume(
             runtime, image, normalizer, config, case=case,
             forward_context_callback=forward_context_callback,
+            spacing_mm=tuple(float(value) for value in properties.get("spacing", ())),
         )
         prediction = probability >= float(config["evaluation"]["threshold"])
         prediction_path = prediction_dir / case.name
@@ -408,9 +419,10 @@ def train(args):
     base = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     group = args.group
     task = "liver" if group.startswith("Liver_") else "hcc"
-    needs_forward_context = group in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ", "A1", "A2", "A3"}
+    needs_forward_context = group in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ", "A1", "A2", "A3", "BR0", "BR1", "BR2"}
+    strict_decline_stop = group in {"BR0", "BR1", "BR2"}
     prompts = list(base["prompts"][task])
-    if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}:
+    if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         output = Path(os.environ["LAB_DIR"]).resolve()
     else:
         output = (Path(base["experiment"]["run_root"]) / group).resolve()
@@ -426,7 +438,7 @@ def train(args):
     file_handler.setFormatter(fmt); logger.addHandler(file_handler)
 
     train_cases, validation_cases = load_split(base["data"]["image_dir"], base["data"]["split_json"])
-    if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}:
+    if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         route_dir = Path(base["assets"]["w_supervision_dir"]).resolve()
     else:
         route_dir = Path(base["experiment"]["run_root"]) / "assets" / task / ("raw" if group.startswith("Liver_") or group == "W_rebuilt" else "W")
@@ -436,7 +448,7 @@ def train(args):
     if not cache_manifest.is_file():
         raise FileNotFoundError(f"Supervision manifest missing: {cache_manifest}")
     manifest = json.loads(cache_manifest.read_text(encoding="utf-8"))
-    if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}:
+    if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         view_dir = Path(base["assets"]["w_view_dir"]).resolve()
     else:
         view_dir = (Path(base["assets"]["raw_train_views"]).resolve() if group == "W_rebuilt"
@@ -451,6 +463,8 @@ def train(args):
         raise FileNotFoundError(f"Frozen view directory missing: {view_dir}")
 
     resolved = json.loads(json.dumps(base))
+    resolved["environment"] = {"python": sys.version, "executable": sys.executable,
+                               "torch": str(torch.__version__)}
     resolved["experiment"]["output_dir"] = str(output)
     resolved["experiment"]["gpu_id"] = 0
     resolved["model"]["prompt"] = prompts[0]
@@ -458,7 +472,7 @@ def train(args):
     resolved["model"]["lora_alpha"] = float(base["model"]["alpha"])
     resolved["model"]["lora_dropout"] = float(base["model"]["dropout"])
     resolved["model"]["lora_linear_targets"] = ["text_projection", "final_mask_projection"]
-    if group in {"A1", "A2", "A3"}:
+    if group in {"A1", "A2", "A3", "BR0", "BR1", "BR2"}:
         resolved["model"]["architecture_variant"] = group
         resolved["model"]["architecture_rank"] = int(base["model"]["rank"])
     else:
@@ -467,6 +481,7 @@ def train(args):
     resolved["local_dice"]["night_variant"] = group
     resolved["local_dice"]["cache_dir"] = str(cache_dir)
     resolved["local_dice"]["view_cache_dir"] = str(view_dir)
+    resolved["local_dice"]["prompt_cache_dir"] = str(output / "prompt_cache")
     if group in {"GE", "GE_FN"}:
         resolved["local_dice"]["evidence_cache_dir"] = str(
             Path(base["experiment"]["run_root"]) / "assets/hcc/evidence/supervision")
@@ -476,7 +491,15 @@ def train(args):
     resolved["ema_self_training"]["ema_decay"] = float(base["experiment"]["ema_decay"])
     resolved["ema_self_training"]["ema_update_every_successful_steps"] = int(base["experiment"]["ema_update_every_successful_steps"])
     resolved["train"]["tile_step_size"] = float(base["train"]["tile_step_size"])
-    if group == "W_rebuilt":
+    if strict_decline_stop:
+        if len(validation_cases) != 44:
+            raise ValueError(f"BR0/BR1/BR2 require complete Validation44, got {len(validation_cases)} cases")
+        schedule = {
+            "max_steps": int(base["experiment"]["max_steps"]),
+            "validation_steps": [int(x) for x in base["experiment"]["validation_steps"]],
+            "stop_rule": "three_strict_validation_declines_below_0.3",
+        }
+    elif group == "W_rebuilt":
         reference = base["reference_stage"]
         reference_steps = list(range(0, int(reference["max_steps"]) + 1,
                                      int(reference["validation_interval"])))
@@ -492,15 +515,17 @@ def train(args):
                     "patience": int(base["experiment"]["early_stopping_patience"]),
                     "minimum_early_stop_step": int(base["experiment"]["minimum_early_stop_step"])}
     resolved["training_schedule"] = schedule
-    if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}:
+    if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         resolved["initialization_hash"] = sha256(Path(base["assets"]["reference_checkpoint"]))
     code_files = tuple(sorted((ROOT / "scripts/voxtell_dual").glob("*.py"))) + (
                   tuple(sorted((ROOT / "scripts/voxtell_single_dice").glob("*.py")))) + (
                   ROOT / "train.py", ROOT / "evaluate.py",
                   ROOT / "src/cue_sfda/modeling/voxtell.py",
                   ROOT / "src/cue_sfda/modeling/cross_modal_consensus.py",
+                  ROOT / "src/cue_sfda/modeling/boundary_relocation.py",
                   ROOT / "src/cue_sfda/modeling/lora.py",
                   ROOT / "src/cue_sfda/engine/local_dice_training.py",
+                  ROOT / "src/cue_sfda/engine/validation_stop.py",
                   ROOT / "src/cue_sfda/engine/single_dice.py",
                   ROOT / "src/cue_sfda/engine/single_dice_guard.py",
                   ROOT / "src/cue_sfda/engine/ema_self_training.py",
@@ -527,7 +552,7 @@ def train(args):
                               "views": str(view_dir),
                               "view_manifest_sha256": sha256(view_manifest_path) if view_manifest_path.is_file() else None,
                               "reference_checkpoint_sha256": sha256(Path(base["assets"]["reference_checkpoint"]))
-                              if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"} else None,
+                              if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} else None,
                               "source_model": manifest["source_model_identity"],
                               "evidence_manifest": sha256(evidence_manifest) if evidence_manifest else None})
     try:
@@ -633,9 +658,12 @@ def train(args):
     latest_path, best_path = checkpoints / "latest.ckpt", checkpoints / "best.ckpt"
     max_steps = int(schedule["max_steps"])
     validation_steps = set(int(x) for x in schedule["validation_steps"])
-    patience = int(schedule["patience"])
-    minimum_stop_step = int(schedule["minimum_early_stop_step"])
+    patience = int(schedule.get("patience", 0))
+    minimum_stop_step = int(schedule.get("minimum_early_stop_step", 0))
+    if strict_decline_stop and (patience != 0 or "patience" in schedule):
+        raise ValueError("BR0/BR1/BR2 cannot use patience-based early stopping")
     step, validation_step, stale, best_dice, best_iteration = 0, -1, 0, None, None
+    validation_history: list[dict] = []
     attempted_case_iterations = 0
     total_elapsed = 0.0
     last_successful = 0
@@ -658,6 +686,12 @@ def train(args):
         experiment.student_prompt_forwards = int(latest_extra.get("student_prompt_forwards", 0))
         experiment.amp_overflow_count = int(latest_extra.get("amp_overflow_count", 0))
         orphan_pending_validation(output, validation_step, latest_extra.get("validation_dice"))
+        # A crash can occur after latest.ckpt was atomically written but before
+        # its matching node record was marked committed. Promote that matching
+        # record first, then rebuild the complete curve used by strict stopping.
+        validation_history = validation_history_from_nodes(
+            output / "validation" / "nodes", expected_case_count=44
+        )
         if validation_step >= 0:
             restore_best_from_latest(latest_extra, best_path, config_hash, asset_hash)
         elif best_path.is_file():
@@ -673,6 +707,14 @@ def train(args):
                     step, validation_step, best_iteration, best_dice)
     elif best_path.exists():
         raise ValueError("best exists without latest; refusing to guess a training state")
+
+    if strict_decline_stop and validation_step >= 0:
+        expected_history_steps = sorted(node for node in validation_steps if node <= validation_step)
+        if [row["step"] for row in validation_history] != expected_history_steps:
+            raise ValueError("Resume requires every scheduled complete Validation44 node; refusing to skip a missing node")
+    stop = make_strict_early_stop(validation_history) if strict_decline_stop else None
+    experiment.validation_stop = stop
+    stop_triggered = strict_decline_stop and strict_decline_below_threshold(validation_history)
 
     route_high = [case for case in train_cases if route[case.name] == "high"]
     route_low = [case for case in train_cases if route[case.name] == "low"]
@@ -705,6 +747,7 @@ def train(args):
                                  "validation_step": -1, "validation_dice": None,
                                  "best_lora_state": None, "best_iteration": None,
                                  "best_validation_dice": None, "stale_validations": 0,
+                                 "validation_history": [],
                                  "total_elapsed_seconds": total_elapsed,
                                  "attempted_case_iterations": attempted_case_iterations,
                                  "stop_reason": None}
@@ -715,7 +758,7 @@ def train(args):
                                                   forward_context_callback=(experiment.validation_forward_context
                                                                             if needs_forward_context else None))
             current_dice = float(result["mean_dice"])
-            if group in {"A0", "A1", "A2", "A3"}:
+            if group in {"A0", "A1", "A2", "A3", "BR0", "BR1", "BR2"}:
                 expected_w_dice = 0.3405891856216839
                 if not np.isclose(current_dice, expected_w_dice, atol=5e-5, rtol=0):
                     raise RuntimeError(
@@ -724,7 +767,10 @@ def train(args):
                     )
             best_state = inference_model_state(runtime)
             best_dice, best_iteration, stale, validation_step = current_dice, 0, 0, 0
+            validation_history = [{"step": 0, "mean_dice": current_dice, "case_count": len(validation_cases),
+                                   "validation_complete": True}]
             record = {"step": 0, "status": "pending", "mean_dice": current_dice,
+                      "case_count": len(validation_cases), "validation_complete": True,
                       "summary": json_safe(result), "metrics_dir": str(node.relative_to(output))}
             atomic_json(output / "validation" / "nodes" / "step_0000.json", record)
             state = {"config_hash": config_hash, "asset_hash": asset_hash,
@@ -733,9 +779,13 @@ def train(args):
                      "best_trainable_state": best_state["student_trainable_state"],
                      "best_iteration": 0,
                      "best_validation_dice": current_dice, "stale_validations": 0,
+                     "validation_history": validation_history,
                      "total_elapsed_seconds": total_elapsed,
                      "attempted_case_iterations": attempted_case_iterations,
                      "stop_reason": None}
+            if stop is not None:
+                stop.set_validation(0, len(validation_cases))
+                stop_triggered = stop.update(current_dice, lambda _path: None)
             write_latest(experiment, latest_path, 0, state)
             # latest carries the committed best state. Writing it first makes
             # a crash between these files recoverable even at step zero, when
@@ -750,9 +800,12 @@ def train(args):
                 experiment, runtime, train_cases, route, output, seed, 0, logger
             )
 
-        if step >= max_steps or (step >= minimum_stop_step and stale >= patience):
-            stop_reason = ("max_steps_reached" if step >= max_steps
-                           else "early_stopping_patience_reached")
+        if step >= max_steps:
+            stop_reason = "max_steps_reached"
+        elif strict_decline_stop and stop_triggered:
+            stop_reason = STRICT_DECLINE_STOP_REASON
+        elif not strict_decline_stop and step >= minimum_stop_step and stale >= patience:
+            stop_reason = "early_stopping_patience_reached"
         elif pause_after is not None and attempted_case_iterations >= pause_after:
             stop_reason = "round_pause"
         while stop_reason is None:
@@ -777,7 +830,8 @@ def train(args):
                                  "partner_case_id": partner.name,
                                  "elapsed_seconds": elapsed, "sampling_branch": route[case.name],
                                  "sampling_q": quality[case.name]})
-            if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}:
+            if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
+                         "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
                 train_record["loss_single"] = train_record.pop("loss_total", None)
                 train_record.pop("loss_high", None)
                 train_record.pop("loss_low", None)
@@ -808,6 +862,10 @@ def train(args):
                         experiment, runtime, train_cases, route, output, seed, step, logger
                     )
                 current_dice = float(result["mean_dice"])
+                if not np.isfinite(current_dice):
+                    raise FloatingPointError(f"Non-finite Validation44 mean Dice at step {step}")
+                if strict_decline_stop and len(validation_cases) != 44:
+                    raise ValueError("strict-decline stopping requires all 44 validation cases")
                 if task == "hcc" and group == "B0" and step in {30, 60}:
                     diagnostic = output / "analysis" / f"step_{step:04d}"
                     run_b_protection(resolved, runtime, validation_cases, experiment.w_reference_state,
@@ -830,7 +888,7 @@ def train(args):
                                      forward_context_callback=experiment.validation_forward_context,
                                      progress_callback=progress_callback)
                 improved = best_dice is None or current_dice > best_dice
-                regular_patience_check = step > 0 and step % 30 == 0
+                regular_patience_check = (not strict_decline_stop) and step > 0 and step % 30 == 0
                 if improved:
                     stale = 0
                 elif regular_patience_check:
@@ -838,8 +896,21 @@ def train(args):
                 if improved:
                     best_dice, best_iteration = current_dice, step
                     best_state = inference_model_state(runtime)
-                    atomic_best(best_path, best_state, step, current_dice, config_hash, asset_hash, stage=group)
+                    if stop is None:
+                        atomic_best(best_path, best_state, step, current_dice, config_hash, asset_hash, stage=group)
+                if stop is not None:
+                    stop.set_validation(step, len(validation_cases))
+                    stop_triggered = stop.update(current_dice, lambda _path: atomic_best(
+                        best_path, best_state, step, current_dice, config_hash, asset_hash, stage=group
+                    ))
+                if strict_decline_stop:
+                    validation_history = [row for row in validation_history if int(row["step"]) != step]
+                    validation_history.append({"step": int(step), "mean_dice": current_dice,
+                                               "case_count": len(validation_cases),
+                                               "validation_complete": True})
+                    validation_history.sort(key=lambda row: int(row["step"]))
                 record = {"step": step, "status": "pending", "mean_dice": current_dice,
+                          "case_count": len(validation_cases), "validation_complete": True,
                           "improved": bool(improved), "stale_validations": stale,
                           "patience_counted": bool(regular_patience_check and not improved),
                           "summary": json_safe(result), "metrics_dir": str(node.relative_to(output))}
@@ -854,12 +925,14 @@ def train(args):
                                                    torch.load(latest_path, map_location="cpu", weights_only=False)["extra"].get("best_trainable_state", {})),
                          "best_iteration": best_iteration, "best_validation_dice": best_dice,
                          "stale_validations": stale,
+                         "validation_history": validation_history,
                          "total_elapsed_seconds": elapsed,
                          "attempted_case_iterations": attempted_case_iterations,
                          "stop_reason": None}
             else:
                 latest_extra = torch.load(latest_path, map_location="cpu", weights_only=False)["extra"]
                 state = {**{key: latest_extra[key] for key in ("config_hash", "asset_hash", "validation_step", "validation_dice", "best_lora_state", "best_trainable_state", "best_iteration", "best_validation_dice", "stale_validations")},
+                         "validation_history": validation_history,
                          "total_elapsed_seconds": elapsed,
                          "attempted_case_iterations": attempted_case_iterations,
                          "stop_reason": None}
@@ -870,10 +943,12 @@ def train(args):
             if experiment.successful_steps != last_successful:
                 last_successful = experiment.successful_steps
             total_elapsed = elapsed
-            if step >= minimum_stop_step and stale >= patience:
-                stop_reason = "early_stopping_patience_reached"
-            elif step >= max_steps:
+            if step >= max_steps:
                 stop_reason = "max_steps_reached"
+            elif strict_decline_stop and stop_triggered:
+                stop_reason = STRICT_DECLINE_STOP_REASON
+            elif not strict_decline_stop and step >= minimum_stop_step and stale >= patience:
+                stop_reason = "early_stopping_patience_reached"
             elif STOP_REQUESTED:
                 stop_reason = "interrupted"
             elif pause_after is not None and attempted_case_iterations >= pause_after:
@@ -904,9 +979,13 @@ def train(args):
                 run_a_cross_analysis(resolved, runtime, validation_cases,
                                      experiment.w_reference_state, diagnostic / "A", step,
                                      progress_callback=progress_callback)
-        if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"} and experiment.successful_steps <= 0:
+        if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} and experiment.successful_steps <= 0:
             raise RuntimeError("single-dice training completed zero successful optimizer updates")
         latest_extra = torch.load(latest_path, map_location="cpu", weights_only=False)["extra"]
+        if latest_extra.get("stop_reason") != stop_reason:
+            latest_extra["stop_reason"] = stop_reason
+            latest_extra["total_elapsed_seconds"] = total_elapsed
+            write_latest(experiment, latest_path, step, latest_extra)
         done = {"status": "completed", "group": group, "step": step,
                 "stop_reason": stop_reason, "best_iteration": best_iteration,
                 "latest_iteration": step,
@@ -914,6 +993,7 @@ def train(args):
                 "latest_validation_dice": latest_extra.get("validation_dice"),
                 "best_checkpoint_path": str(best_path), "latest_checkpoint_path": str(latest_path),
                 "best_validation_dice": best_dice, "successful_optimizer_steps": experiment.successful_steps,
+                "validation_history": validation_history,
                 "ema_update_count": experiment.teacher.update_count,
                 "teacher_prompt_forwards": experiment.teacher_prompt_forwards,
                 "student_prompt_forwards": experiment.student_prompt_forwards,
@@ -993,6 +1073,7 @@ def verify_step0_identity(experiment, train_cases, output: Path, group: str):
     reference_state = current_state if group.startswith("Liver_") else experiment.w_reference_state
     experiment.model.eval()
     experiment.model._replace_lora_subset(experiment.model.source_model, reference_state)
+    experiment._set_gate_context(arrays, slicers[0], str(arrays.get("assigned_branch", "low")))
     with torch.inference_mode(), experiment._autocast():
         reference_logits = experiment.model(patch, experiment.prompt_embeddings[0]).float()
     experiment.model._replace_lora_subset(experiment.model.source_model, current_state)
@@ -1017,7 +1098,8 @@ def main():
     parser.add_argument("--config", type=Path, default=ROOT / "configs/voxtell_dual/base.yaml")
     parser.add_argument("--group", required=True,
                         choices=("W_rebuilt", "B0", "M", "F", "J", "GU", "GQ", "GE", "GE_FN",
-                                 "Liver_J", "Liver_GQ", "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"))
+                                 "Liver_J", "Liver_GQ", "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
+                                 "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"))
     parser.add_argument("--pause-after", type=int, default=None,
                         help="Persist at a common comparison node and exit partial for a later round")
     args = parser.parse_args()

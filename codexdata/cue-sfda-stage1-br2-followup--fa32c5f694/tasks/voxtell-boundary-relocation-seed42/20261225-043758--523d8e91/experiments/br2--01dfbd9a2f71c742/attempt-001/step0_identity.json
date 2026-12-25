@@ -1,0 +1,22 @@
+{
+  "case_id": "0000155006.nii.gz",
+  "max_abs_logit_diff": 0.0,
+  "status": "passed",
+  "trainable_parameter_count": 40132,
+  "trainable_parameter_names": [
+    "architecture.d3_projection.0.weight",
+    "architecture.d3_projection.0.bias",
+    "architecture.d4_projection.0.weight",
+    "architecture.d4_projection.0.bias",
+    "architecture.d5_projection.0.weight",
+    "architecture.d5_projection.0.bias",
+    "architecture.body.0.weight",
+    "architecture.body.1.weight",
+    "architecture.body.1.bias",
+    "architecture.body.3.weight",
+    "architecture.body.4.weight",
+    "architecture.body.4.bias",
+    "architecture.output.weight",
+    "architecture.output.bias"
+  ]
+}

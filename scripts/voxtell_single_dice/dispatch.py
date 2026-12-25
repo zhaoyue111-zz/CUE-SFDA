@@ -23,12 +23,26 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
+
 BASE_CONFIG = ROOT / "configs/voxtell_single_dice/base.yaml"
-SUPPORTED_GROUPS = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
+SUPPORTED_GROUPS = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2",
                     "B", "C", "D", "E", "S_BCE"}
-ARCHITECTURE_GROUPS = {"A1", "A2", "A3"}
-NEW_EXPERIMENT_GROUPS = {"A0", "A1", "A2", "A3"}
+ARCHITECTURE_GROUPS = {"A1", "A2", "A3", "BR0", "BR1", "BR2"}
+BOUNDARY_RELOCATION_GROUPS = {"BR0", "BR1", "BR2"}
+NEW_EXPERIMENT_GROUPS = {"A0", "A1", "A2", "A3", "BR0", "BR1", "BR2"}
 ARCHITECTURE_VARIANT = "cross_modal_consensus_v1"
+BOUNDARY_RELOCATION_VARIANT = "boundary_relocation_v1"
+BOUNDARY_RELOCATION_RETRY_VARIANT = "boundary_relocation_v1_retry1"
+BOUNDARY_RELOCATION_OVERLAP_VARIANT = "boundary_relocation_v2_overlap"
+BOUNDARY_RELOCATION_OVERLAP_RETRY_VARIANT = "boundary_relocation_v2_overlap_retry1"
+BOUNDARY_RELOCATION_CONDITIONED_VARIANT = "boundary_relocation_v3_perturbation_conditioned"
+BOUNDARY_RELOCATION_VARIANTS = {
+    BOUNDARY_RELOCATION_VARIANT,
+    BOUNDARY_RELOCATION_RETRY_VARIANT,
+    BOUNDARY_RELOCATION_OVERLAP_VARIANT,
+    BOUNDARY_RELOCATION_OVERLAP_RETRY_VARIANT,
+    BOUNDARY_RELOCATION_CONDITIONED_VARIANT,
+}
 MAX_ITERATIONS = 600
 PATIENCE = 10
 VALIDATION_STEPS = [0, 5, 10, 20, *range(30, MAX_ITERATIONS + 1, 30)]
@@ -57,7 +71,9 @@ def _actual_budget_summary(done: dict, training_records: list[dict]) -> dict:
     no_update = [row for row in training_records if not bool(row.get("optimizer_step_executed"))]
     no_effective_window = [row for row in no_update if int(row.get("effective_patches", 0)) == 0]
     successful_updates = int(done.get("successful_optimizer_steps", 0))
-    legal_early_stop = is_new_experiment and done.get("stop_reason") == "early_stopping_patience_reached"
+    strict_decline_stop = done.get("stop_reason") == "three_strict_validation_declines_below_0.3"
+    legal_early_stop = (is_new_experiment and done.get("group") not in BOUNDARY_RELOCATION_GROUPS
+                        and done.get("stop_reason") == "early_stopping_patience_reached")
     max_budget_reached = done.get("stop_reason") == "max_steps_reached"
     return {
         "planned_iterations": planned_iterations,
@@ -72,9 +88,14 @@ def _actual_budget_summary(done: dict, training_records: list[dict]) -> dict:
             attempted_iterations == completed_iterations
             and ((is_new_experiment and max_budget_reached and completed_iterations == planned_iterations)
                  or (legal_early_stop and 30 <= completed_iterations < planned_iterations)
+                 or (done.get("group") in BOUNDARY_RELOCATION_GROUPS and strict_decline_stop
+                     and 10 <= completed_iterations < planned_iterations)
                  or (not is_new_experiment and completed_iterations == planned_iterations))
         ),
         "early_stopped_by_patience": legal_early_stop,
+        "early_stopped_by_three_strict_validation_declines": bool(
+            done.get("group") in BOUNDARY_RELOCATION_GROUPS and strict_decline_stop
+        ),
         "optimizer_update_policy": (
             f"The budget counts {planned_iterations} outer case iterations. An iteration with no legal candidate window "
             "or an AMP non-finite skip remains in the fixed iteration count but does not advance the "
@@ -83,6 +104,53 @@ def _actual_budget_summary(done: dict, training_records: list[dict]) -> dict:
         "ema_update_count": int(done.get("ema_update_count", 0)),
         "elapsed_seconds": float(done.get("total_elapsed_seconds", 0.0)),
     }
+
+
+def _completed_schedule_valid(group: str, step: int, stop_reason: str,
+                              validation_history: list[dict] | None = None) -> bool:
+    if group in BOUNDARY_RELOCATION_GROUPS:
+        step = int(step)
+        if step not in VALIDATION_STEPS:
+            return False
+        history = validation_history or []
+        history = [{**row, "validation_complete": (
+            row.get("validation_complete") is True
+            or (type(row.get("validation_complete")) is int and row["validation_complete"] == 1)
+        )} for row in history]
+        if [int(row.get("step", -1)) for row in history] != [node for node in VALIDATION_STEPS if node <= step]:
+            return False
+        import math
+        if any(row.get("validation_complete") is not True or int(row.get("case_count", -1)) != 44
+               or not math.isfinite(float(row.get("mean_dice", float("nan")))) for row in history):
+            return False
+        latest_is_complete = (
+            bool(history)
+            and int(history[-1].get("step", -1)) == step
+            and int(history[-1].get("case_count", -1)) == 44
+            and history[-1].get("validation_complete") is True
+        )
+        if stop_reason == "max_steps_reached":
+            return step == MAX_ITERATIONS and latest_is_complete
+        return (10 <= step < MAX_ITERATIONS
+                and stop_reason == "three_strict_validation_declines_below_0.3"
+                and latest_is_complete
+                and _strict_decline_below_threshold(history))
+    if group in NEW_EXPERIMENT_GROUPS:
+        return (
+            30 <= int(step) <= MAX_ITERATIONS
+            and stop_reason in {"max_steps_reached", "early_stopping_patience_reached"}
+            and (stop_reason != "max_steps_reached" or int(step) == MAX_ITERATIONS)
+            and (stop_reason != "early_stopping_patience_reached" or int(step) % 30 == 0)
+        )
+    return int(step) == LEGACY_MAX_ITERATIONS
+
+
+def _strict_decline_below_threshold(history: list[dict]) -> bool:
+    """Import the engine helper only after the frozen-snapshot data shim is ready."""
+    _install_data_compat()
+    from cue_sfda.engine.validation_stop import strict_decline_below_threshold
+
+    return strict_decline_below_threshold(history)
 
 
 def _compat_data_module():
@@ -235,6 +303,8 @@ def _install_data_compat() -> None:
 def _supported_variant(value: object) -> bool:
     if value == ARCHITECTURE_VARIANT:
         return True
+    if value in BOUNDARY_RELOCATION_VARIANTS:
+        return True
     if value == "confidence_softlabel_v1":
         return True
     if value == "single_dice_v1":
@@ -285,11 +355,17 @@ def _configuration(job: dict, out: Path) -> dict:
     group = str(job["method"])
     if not _supported_variant(job.get("variant")) or group not in SUPPORTED_GROUPS:
         raise ValueError("unsupported single-dice job identity")
+    if group in BOUNDARY_RELOCATION_GROUPS and job.get("variant") not in BOUNDARY_RELOCATION_VARIANTS:
+        raise ValueError("BR0/BR1/BR2 jobs must use a supported boundary-relocation variant")
+    if group not in BOUNDARY_RELOCATION_GROUPS and job.get("variant") in BOUNDARY_RELOCATION_VARIANTS:
+        raise ValueError("boundary-relocation variants are reserved for BR0/BR1/BR2")
+    if int(job.get("seed", -1)) != 42:
+        raise ValueError("this task permits seed=42 only")
     is_new_experiment = group in NEW_EXPERIMENT_GROUPS
     max_iterations = MAX_ITERATIONS if is_new_experiment else LEGACY_MAX_ITERATIONS
     validation_steps = VALIDATION_STEPS if is_new_experiment else LEGACY_VALIDATION_STEPS
-    patience = PATIENCE if is_new_experiment else 10000
-    minimum_early_stop_step = 30 if is_new_experiment else 10000
+    patience = 0 if group in BOUNDARY_RELOCATION_GROUPS else (PATIENCE if is_new_experiment else 10000)
+    minimum_early_stop_step = 0 if group in BOUNDARY_RELOCATION_GROUPS else (30 if is_new_experiment else 10000)
     expected = {
         "steps": max_iterations,
         "validation_steps": validation_steps,
@@ -324,12 +400,44 @@ def _configuration(job: dict, out: Path) -> dict:
     config["experiment"].update({
         "seed": int(job["seed"]), "run_root": str(out), "max_steps": max_iterations,
         "validation_steps": list(expected["validation_steps"]),
-        "early_stopping_patience": patience, "minimum_early_stop_step": minimum_early_stop_step,
         "ema_decay": 0.99, "ema_update_every_successful_steps": 100,
         "gpu_id": 0,
     })
+    if group in BOUNDARY_RELOCATION_GROUPS:
+        config["experiment"].pop("early_stopping_patience", None)
+        config["experiment"].pop("minimum_early_stop_step", None)
+    else:
+        config["experiment"].update({
+            "early_stopping_patience": patience,
+            "minimum_early_stop_step": minimum_early_stop_step,
+        })
     config["model"].update({"rank": 8, "alpha": 16.0, "dropout": 0.0,
                             "amp": True, "amp_init_scale": 128.0})
+    if group in BOUNDARY_RELOCATION_GROUPS:
+        expected_boundary = {
+            "max_displacement_mm": 5.0,
+            "synthetic_displacement_mm": 4.0,
+            "feature_channels": {"D3": 32, "D4": 32},
+            "image_unchanged": True,
+            "trainable_component": "boundary_head_only",
+        }
+        if job.get("variant") in {BOUNDARY_RELOCATION_OVERLAP_VARIANT,
+                                  BOUNDARY_RELOCATION_OVERLAP_RETRY_VARIANT}:
+            expected_boundary.update({
+                "natural_overlap_supervision": True,
+                "overlap_loss_weight": 0.25,
+            })
+        if job.get("variant") == BOUNDARY_RELOCATION_CONDITIONED_VARIANT:
+            expected_boundary.update({
+                "perturbation_conditioning": True,
+            })
+        if params.get("boundary_relocation") != expected_boundary:
+            raise ValueError("boundary-relocation settings differ from the fixed protocol")
+        config["boundary_relocation"] = expected_boundary
+        config["experiment"]["early_stopping_rule"] = "three_strict_validation_declines_below_0.3"
+    else:
+        config.pop("boundary_relocation", None)
+        config["experiment"].pop("early_stopping_rule", None)
     if group in ARCHITECTURE_GROUPS:
         config["model"]["architecture_variant"] = group
         config["model"]["architecture_rank"] = 8
@@ -338,8 +446,11 @@ def _configuration(job: dict, out: Path) -> dict:
         config["model"].pop("architecture_rank", None)
     config["train"].update({"learning_rate": 1e-5, "weight_decay": 1e-4,
                             "max_grad_norm": 1.0, "tile_step_size": 0.5})
-    config["local_dice"].update({"max_iterations": max_iterations, "evaluation_every": 30,
-                                 "patience": patience})
+    config["local_dice"].update({"max_iterations": max_iterations, "evaluation_every": 30})
+    if group in BOUNDARY_RELOCATION_GROUPS:
+        config["local_dice"].pop("patience", None)
+    else:
+        config["local_dice"]["patience"] = patience
     # The old Local Dice config carried this path for unrelated variants. The
     # single-student objective never reads PE or historical E evidence.
     config["local_dice"]["pixel_cache_dir"] = ""
@@ -350,6 +461,17 @@ def _configuration(job: dict, out: Path) -> dict:
     config["_job"] = {"method": group, "variant": job["variant"], "seed": int(job["seed"]),
                       "hypothesis_id": str(job.get("hypothesis_id", "")),
                       "training_budget": training_budget, "loss": loss_spec}
+    if "scheduler_diagnostics" in params:
+        expected_diagnostics = {"a1_paired_probe": True, "volume_matched_w_topk": True}
+        if group not in BOUNDARY_RELOCATION_GROUPS or params["scheduler_diagnostics"] != expected_diagnostics:
+            raise ValueError("scheduler diagnostics differ from the fixed paired-probe/Top-K contract")
+        config["scheduler_diagnostics"] = expected_diagnostics
+    if params.get("comparison_analyses"):
+        for item in params["comparison_analyses"]:
+            if (item["dataset_split_hash"] != job["dataset_split_hash"]
+                    or item["initialization_hash"] != job["initialization_hash"]):
+                raise ValueError("comparison evidence split/initialization differs from this job")
+        config["comparison_analyses"] = params["comparison_analyses"]
     return config
 
 
@@ -618,12 +740,10 @@ def _reuse_completed_attempt(job: dict, out: Path) -> bool:
     input_manifest = json.loads(source_file("input_manifest.json").read_text(encoding="utf-8"))
     is_new_experiment = job.get("method") in NEW_EXPERIMENT_GROUPS
     step = int(done.get("step", -1))
-    schedule_valid = (
-        30 <= step <= MAX_ITERATIONS
-        and done.get("stop_reason") in {"max_steps_reached", "early_stopping_patience_reached"}
-        and (done.get("stop_reason") != "max_steps_reached" or step == MAX_ITERATIONS)
-        and (done.get("stop_reason") != "early_stopping_patience_reached" or step % 30 == 0)
-    ) if is_new_experiment else step == LEGACY_MAX_ITERATIONS
+    schedule_valid = _completed_schedule_valid(
+        str(job.get("method")), step, str(done.get("stop_reason")),
+        done.get("validation_history", []),
+    )
     if (done.get("status") != "completed" or not schedule_valid
             or int(done.get("successful_optimizer_steps", 0)) <= 0
             or done.get("group") != job.get("method")
@@ -645,6 +765,9 @@ def _reuse_completed_attempt(job: dict, out: Path) -> bool:
                                    map_location="cpu", weights_only=False)
     latest_extra = latest_checkpoint.get("extra", {})
     if (int(latest_checkpoint.get("iteration", -1)) != int(done["step"])
+            or latest_extra.get("stop_reason") != done.get("stop_reason")
+            or (job.get("method") in BOUNDARY_RELOCATION_GROUPS
+                and latest_extra.get("validation_history") != done.get("validation_history"))
             or (is_new_experiment and done.get("stop_reason") == "early_stopping_patience_reached"
                 and int(latest_extra.get("stale_validations", -1)) != PATIENCE)):
         raise ValueError("completed-attempt scheduler stop reason is not verified by latest.ckpt")
@@ -954,6 +1077,8 @@ def run(stage: str) -> None:
             phase = "evaluation"
             try:
                 _evaluate_best(out, config)
+                if config.get("scheduler_diagnostics", {}).get("a1_paired_probe"):
+                    _run_paired_probe_after_evaluation(out)
                 log_dir = out / "logs"
                 log_dir.mkdir(parents=True, exist_ok=True)
                 with (log_dir / "evaluate.log").open("a", encoding="utf-8") as stream:
@@ -963,6 +1088,34 @@ def run(stage: str) -> None:
                 raise
             finally:
                 _cleanup_prompt_cache(out, "evaluation_prompt_cache")
+                _cleanup_prompt_cache(out, "paired_probe/prompt_cache")
+
+
+def _run_paired_probe_after_evaluation(out: Path) -> None:
+    """A diagnostic failure is recorded separately after formal train/evaluate succeeded."""
+    import gc
+    from scripts.voxtell_single_dice.paired_probe import run_a1_paired_probe
+
+    paths = [out / "checkpoints" / name for name in ("best.ckpt", "latest.ckpt")]
+    before = {str(path): _sha256(path) for path in paths}
+    gc.collect()
+    torch.cuda.empty_cache()
+    try:
+        resolved = json.loads((out / "resolved_config.json").read_text(encoding="utf-8"))
+        result = run_a1_paired_probe(resolved, out)
+        diagnostic = {"status": result["status"], "path": "paired_probe/paired_probe.json",
+                      "state_restored": result["state_restored"]}
+    except Exception:
+        diagnostic = {"status": "failed", "traceback": traceback.format_exc(),
+                      "formal_train_and_validation_preserved": True}
+        _atomic_json(out / "paired_probe_failure.json", diagnostic)
+        with (out / "logs" / "evaluate.log").open("a", encoding="utf-8") as stream:
+            stream.write("A1 paired diagnostic failed; see paired_probe_failure.json\n")
+    if {str(path): _sha256(path) for path in paths} != before:
+        raise RuntimeError("A1 paired diagnostic changed a formal checkpoint")
+    analysis = json.loads((out / "analysis.json").read_text(encoding="utf-8"))
+    analysis["diagnostics"]["a1_paired_probe"] = diagnostic
+    _atomic_json(out / "analysis.json", analysis)
 
 
 def _evaluate_best(out: Path, config: dict) -> None:
@@ -984,6 +1137,15 @@ def _evaluate_best(out: Path, config: dict) -> None:
     done = json.loads(done_path.read_text(encoding="utf-8"))
     if done.get("status") != "completed":
         raise RuntimeError("independent evaluation requires a completed training stage")
+    group = str(config["_job"]["method"])
+    if group in BOUNDARY_RELOCATION_GROUPS and not _completed_schedule_valid(
+        group, int(done["step"]), str(done.get("stop_reason", "")), done.get("validation_history")
+    ):
+        raise RuntimeError("BR evaluation requires the complete scheduled Validation44 curve and a legal stop reason")
+    if int(done.get("successful_optimizer_steps", 0)) <= 0:
+        raise RuntimeError("A diagnostic with zero optimizer updates cannot satisfy formal training")
+    if done.get("latest_checkpoint_sha256") != sha256(latest_path):
+        raise RuntimeError("latest checkpoint hash differs from the committed training marker")
     best = torch.load(best_path, map_location="cpu", weights_only=False)
     if done.get("best_checkpoint_sha256") != sha256(best_path):
         raise RuntimeError("best checkpoint hash differs from the committed training marker")
@@ -1029,7 +1191,14 @@ def _evaluate_best(out: Path, config: dict) -> None:
         with torch.inference_mode():
             for case in validation_cases:
                 image, properties = reader.read_images([str(case.image_path)])
-                probability = predict_volume(runtime, image, normalizer, resolved, case=case)
+                probability = predict_volume(
+                    runtime,
+                    image,
+                    normalizer,
+                    resolved,
+                    case=case,
+                    spacing_mm=tuple(float(value) for value in properties.get("spacing", ())),
+                )
                 prediction = probability >= float(resolved["evaluation"]["threshold"])
                 prediction_path = prediction_dir / case.name
                 reader.write_seg(prediction.astype(np.uint8), str(prediction_path), properties)
@@ -1047,6 +1216,8 @@ def _evaluate_best(out: Path, config: dict) -> None:
          "--gt-dir", str(resolved["evaluation"]["gt_path"]),
          "--label-value", str(resolved["evaluation"]["label_value"]),
          "--image-dir", str(resolved["data"]["image_dir"]),
+         "--volume-matched-w-topk",
+         "--comparison-analyses", json.dumps(config.get("comparison_analyses", [])),
          *_w_cache_scorer_args(resolved)],
         cwd=ROOT, text=True, capture_output=True, check=False,
     )
@@ -1060,6 +1231,16 @@ def _evaluate_best(out: Path, config: dict) -> None:
     nonfinite_summary_fields = list(result.pop("nonfinite_summary_fields", []))
     result, additional_nonfinite = _json_safe_metric_summary(result, np)
     nonfinite_summary_fields.extend(additional_nonfinite)
+    if abs(float(result["mean_dice"]) - float(best["best_validation_dice"])) > 1e-6:
+        raise RuntimeError("reloaded best checkpoint does not reproduce its committed Validation44 Dice")
+    best_node = out / "validation/runs" / f"step_{int(best['iteration']):04d}" / "metrics_per_case.csv"
+    if not best_node.is_file():
+        raise FileNotFoundError(f"best checkpoint validation record is missing: {best_node}")
+    with best_node.open("r", newline="", encoding="utf-8") as stream:
+        expected_hashes = {row["case"]: row["prediction_mask_sha256"] for row in csv.DictReader(stream)}
+    with (metrics_dir / "metrics_per_case.csv").open("r", newline="", encoding="utf-8") as stream:
+        actual_hashes = {row["case"]: row["prediction_mask_sha256"] for row in csv.DictReader(stream)}
+    _assert_prediction_hashes_match(expected_hashes, actual_hashes)
     removed, released = [], 0
     for path in prediction_dir.iterdir():
         if path.is_symlink() or not path.is_file():
@@ -1071,22 +1252,12 @@ def _evaluate_best(out: Path, config: dict) -> None:
     prediction_dir.rmdir()
     _atomic_json(out / "independent_validation_cleanup.json", {
         "objects": removed,
-        "reason": "sealed reloaded-best predictions were independently scored",
+        "reason": "reloaded-best Dice and binary prediction hashes passed independent validation",
         "released_bytes": released,
         "retained": ["independent_validation/sealed_predictions.json",
                      "independent_validation/metrics_per_case.csv",
                      "independent_validation/metrics_summary.json"],
     })
-    if abs(float(result["mean_dice"]) - float(best["best_validation_dice"])) > 1e-6:
-        raise RuntimeError("reloaded best checkpoint does not reproduce its committed Validation44 Dice")
-    best_node = out / "validation/runs" / f"step_{int(best['iteration']):04d}" / "metrics_per_case.csv"
-    if not best_node.is_file():
-        raise FileNotFoundError(f"best checkpoint validation record is missing: {best_node}")
-    with best_node.open("r", newline="", encoding="utf-8") as stream:
-        expected_hashes = {row["case"]: row["prediction_mask_sha256"] for row in csv.DictReader(stream)}
-    with (metrics_dir / "metrics_per_case.csv").open("r", newline="", encoding="utf-8") as stream:
-        actual_hashes = {row["case"]: row["prediction_mask_sha256"] for row in csv.DictReader(stream)}
-    _assert_prediction_hashes_match(expected_hashes, actual_hashes)
     _atomic_json(out / "validation.json", _flat_validation_metrics(
         result, int(best["iteration"]), float(best["best_validation_dice"]), np))
     curve = []
@@ -1185,6 +1356,56 @@ def _evaluate_best(out: Path, config: dict) -> None:
                             if (out / "resumed_completed_attempt.json").is_file() else None),
                         "pe_cache_used": False},
     }
+    if config["_job"]["method"] in BOUNDARY_RELOCATION_GROUPS:
+        mode_counts = {"none": 0, "inward": 0, "outward": 0, "nonuniform": 0}
+        for row in training_records:
+            for mode, count in (row.get("synthetic_relocation_mode_counts") or {}).items():
+                mode_counts[str(mode)] = mode_counts.get(str(mode), 0) + int(count)
+        relocation_rows = [row for row in training_records
+                           if int(sum((row.get("synthetic_relocation_mode_counts") or {}).values())) > 0]
+        analysis["diagnostics"].update({
+            "synthetic_relocation_mode_counts": mode_counts,
+            "synthetic_relocation_contour_voxels": sum(
+                int(row.get("synthetic_relocation_contour_voxels", 0)) for row in training_records),
+            "training_iterations_with_relocation": len(relocation_rows),
+            "mean_relocation_gate": (
+                float(np.mean([float(row["mean_relocation_gate"]) for row in relocation_rows]))
+                if relocation_rows else None),
+            "mean_predicted_displacement_mm": (
+                float(np.mean([float(row["mean_predicted_displacement_mm"]) for row in relocation_rows]))
+                if relocation_rows else None),
+            "natural_overlap_supervision": bool(
+                config.get("boundary_relocation", {}).get("natural_overlap_supervision", False)
+            ),
+            "natural_overlap_loss_weight": float(
+                config.get("boundary_relocation", {}).get("overlap_loss_weight", 0.0)
+            ),
+            "natural_overlap_pairs": sum(
+                int(row.get("natural_overlap_pairs", 0)) for row in training_records
+            ),
+            "natural_overlap_voxels": sum(
+                int(row.get("natural_overlap_voxels", 0)) for row in training_records
+            ),
+            "mean_natural_overlap_loss": (
+                float(np.mean([
+                    float(row["mean_natural_overlap_loss"]) for row in training_records
+                    if int(row.get("natural_overlap_pairs", 0)) > 0
+                ]))
+                if any(int(row.get("natural_overlap_pairs", 0)) > 0 for row in training_records)
+                else None
+            ),
+        })
+        for name, count_name in [("mean_valid_relocation_gate", "relocation_safe_voxels"),
+                                 ("mean_contour_relocation_gate", "relocation_contour_safe_voxels"),
+                                 ("mean_contour_displacement_mm", "relocation_contour_safe_voxels")]:
+            count = sum(int(row.get(count_name, 0)) for row in training_records)
+            analysis["diagnostics"][name] = (
+                sum(float(row.get(name, 0)) * int(row.get(count_name, 0)) for row in training_records) / count
+                if count else None
+            )
+        analysis["diagnostics"]["gate_averaging_note"] = (
+            "mean_relocation_gate includes padded/unsafe zero gates; valid and contour means exclude them"
+        )
     if (out / "diagnostics.json").is_file():
         analysis["diagnostics"]["confidence_diagnostics"] = json.loads(
             (out / "diagnostics.json").read_text(encoding="utf-8")
@@ -1194,3 +1415,30 @@ def _evaluate_best(out: Path, config: dict) -> None:
             (out / "loss_probe.json").read_text(encoding="utf-8")
         )
     _atomic_json(out / "analysis.json", analysis)
+    group = str(config["_job"]["method"])
+    best_dice = float(best["best_validation_dice"])
+    strongest_reference = 0.342520
+    difference = best_dice - strongest_reference
+    signed_difference = f"{difference:+.6f}"
+    update_count = int(done.get("successful_optimizer_steps", 0))
+    stop_reason = str(done.get("stop_reason", "unknown"))
+    summary = (
+        f"# {group} 组中文小结\n\n"
+        f"- 最佳 Validation44 Dice：{best_dice:.6f}，step {int(best['iteration'])}。\n"
+        f"- 最新完整验证 Dice：{float(done.get('latest_validation_dice') or 0.0):.6f}，step {int(done['step'])}。\n"
+        f"- 训练：{int(done['step'])} 次病例迭代，{update_count} 次成功优化更新；停止原因为 `{stop_reason}`。\n"
+        f"- 历史强对照 A1：0.342520；本组差值 {signed_difference}。W 为 0.340589，A0 为 0.341619。\n"
+        f"- 独立 Validation44 已重载 best.ckpt 复评，并通过逐例二值预测哈希核验。\n"
+        f"- best：`{best_path}`；latest：`{latest_path}`；验证指标：`{out / 'validation.json'}`；分析：`{out / 'analysis.json'}`。\n"
+    )
+    summary_path = out / "summary_zh.md"
+    temporary = summary_path.with_name(summary_path.name + f".{os.getpid()}.writing")
+    try:
+        with temporary.open("w", encoding="utf-8") as stream:
+            stream.write(summary)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, summary_path)
+    finally:
+        if temporary.is_file() and not temporary.is_symlink():
+            temporary.unlink()

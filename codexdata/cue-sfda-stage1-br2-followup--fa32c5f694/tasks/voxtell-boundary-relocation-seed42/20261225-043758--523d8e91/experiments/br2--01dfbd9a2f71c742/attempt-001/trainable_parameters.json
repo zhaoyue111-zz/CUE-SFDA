@@ -1,0 +1,21 @@
+{
+  "group": "BR2",
+  "names": [
+    "architecture.d3_projection.0.weight",
+    "architecture.d3_projection.0.bias",
+    "architecture.d4_projection.0.weight",
+    "architecture.d4_projection.0.bias",
+    "architecture.d5_projection.0.weight",
+    "architecture.d5_projection.0.bias",
+    "architecture.body.0.weight",
+    "architecture.body.1.weight",
+    "architecture.body.1.bias",
+    "architecture.body.3.weight",
+    "architecture.body.4.weight",
+    "architecture.body.4.bias",
+    "architecture.output.weight",
+    "architecture.output.bias"
+  ],
+  "parameter_count": 40132,
+  "w_state_sha256": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2"
+}

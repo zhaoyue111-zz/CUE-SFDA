@@ -19,6 +19,7 @@ from cue_sfda.modeling.lora import (
     inject_linear_lora,
 )
 from cue_sfda.modeling.cross_modal_consensus import CrossModalConsensusArchitecture
+from cue_sfda.modeling.boundary_relocation import BoundaryRelocationHead
 
 
 _TORCHVISION_NMS_LIBRARY = None
@@ -39,7 +40,18 @@ class DynamicVoxTell(nn.Module):
         self.native_patch_size = tuple(int(value) for value in native_patch_size)
         self.architecture_variant = architecture_variant
         self.architecture = (
-            CrossModalConsensusArchitecture(
+            BoundaryRelocationHead(
+                int(source_model.project_to_decoder_channels[0][-1].out_features)
+                if hasattr(source_model.project_to_decoder_channels[0][-1], "out_features")
+                else next(
+                    module.out_features
+                    for module in reversed(list(source_model.project_to_decoder_channels[0].modules()))
+                    if isinstance(module, nn.Linear)
+                ),
+                architecture_variant,
+            )
+            if architecture_variant in {"BR0", "BR1", "BR2"}
+            else CrossModalConsensusArchitecture(
                 source_model, architecture_variant, int(architecture_rank)
             )
             if architecture_variant is not None
@@ -48,6 +60,14 @@ class DynamicVoxTell(nn.Module):
         # The MLMP experiment installs a per-forward context here. Keeping the
         # hooks in the CUE wrapper leaves the external VoxTell checkout read-only.
         self._forward_context: dict[str, object] = {}
+
+    def train(self, mode: bool = True):
+        super().train(mode)
+        if isinstance(self.architecture, BoundaryRelocationHead):
+            # BR0/BR1/BR2 train a small post-head only. Keep every stochastic or
+            # stateful layer in the shared W path in inference mode as well.
+            self.source_model.eval()
+        return self
 
     def set_forward_context(self, **context: object) -> None:
         """Set input-local attention and decoder-gate context for the next forward.
@@ -279,6 +299,98 @@ class DynamicVoxTell(nn.Module):
             return prediction, feature
         return prediction
 
+    def _call_with_boundary_relocation(
+        self,
+        image: torch.Tensor,
+        text_embedding: torch.Tensor,
+        *,
+        return_diagnostics: bool = False,
+        return_features: bool = False,
+    ):
+        """Run the frozen W path and relocate only its final logit field."""
+        if not isinstance(self.architecture, BoundaryRelocationHead):
+            raise RuntimeError("boundary relocation head was not initialized")
+        decoder = self.source_model.decoder
+        if len(decoder.transpconvs) < 5 or int(decoder.num_heads) != 32:
+            raise ValueError("boundary relocation requires five decoder stages and 32 fusion channels")
+        captured: dict[str, torch.Tensor] = {}
+
+        def capture(name: str):
+            def hook(_module, args):
+                if not args or args[0].ndim != 5 or args[0].shape[1] < 32:
+                    raise RuntimeError(f"VoxTell {name} fusion channels were not found")
+                captured[name] = args[0][:, -32:].detach().float()
+            return hook
+
+        # The next stage's transposed convolution receives the preceding
+        # decoder feature concatenated with the 32-channel text fusion.
+        handles = [
+            decoder.transpconvs[3].register_forward_pre_hook(capture("d3_fusion")),
+            decoder.transpconvs[4].register_forward_pre_hook(capture("d4_fusion")),
+        ]
+        try:
+            with torch.no_grad():
+                base_logits, diagnostics = self.source_model(
+                    image,
+                    text_embedding,
+                    return_features=True,
+                    return_diagnostics=True,
+                )
+        finally:
+            for handle in handles:
+                handle.remove()
+        if isinstance(base_logits, list):
+            if not base_logits:
+                raise RuntimeError("frozen VoxTell returned no logits")
+            base_logits = base_logits[0]
+        if set(captured) != {"d3_fusion", "d4_fusion"}:
+            raise RuntimeError(f"incomplete D3/D4 feature capture: {sorted(captured)}")
+        d5_feature = diagnostics.get("d5_pre_head")
+        if not torch.is_tensor(d5_feature) or d5_feature.ndim != 6 or d5_feature.shape[1] != 1:
+            raise RuntimeError("frozen VoxTell did not return a single-prompt D5 pre-head feature")
+        d5_feature = d5_feature[:, 0].detach().float()
+        spacing = self._forward_context.get("architecture_spacing_mm")
+        if spacing is None:
+            raise ValueError("boundary relocation requires physical D/H/W voxel spacing")
+        valid = self._forward_context.get("architecture_valid_mask")
+        if valid is not None:
+            valid = valid.to(device=image.device, dtype=torch.float32)
+        perturbation = self._forward_context.get("boundary_perturbation_mm")
+        if perturbation is not None:
+            perturbation = perturbation.to(device=image.device, dtype=torch.float32)
+        candidate_logits = base_logits.float()
+        if perturbation is not None:
+            from cue_sfda.modeling.boundary_relocation import warp_logits_locally
+
+            candidate_logits, _ = warp_logits_locally(candidate_logits, perturbation, spacing, valid)
+        prediction, head_diagnostics = self.architecture(
+            captured["d3_fusion"],
+            captured["d4_fusion"],
+            d5_feature,
+            candidate_logits,
+            spacing,
+            valid,
+            perturbation,
+        )
+        self._forward_context["boundary_diagnostics"] = {
+            "base_logits": base_logits.detach(),
+            "candidate_logits": candidate_logits.detach(),
+            "output_logits": prediction,
+            "displacement_mm": head_diagnostics["displacement_mm"],
+            "gate": head_diagnostics["gate"],
+            "safe_sampling_mask": head_diagnostics["safe_sampling_mask"],
+            "conditioned_perturbation_mm": head_diagnostics.get("conditioned_perturbation_mm"),
+            "synthetic_perturbation_applied": perturbation is not None,
+        }
+        if return_diagnostics:
+            result = dict(diagnostics)
+            result.update(head_diagnostics)
+            result["base_logits"] = base_logits
+            return prediction, result
+        if return_features:
+            return prediction, d5_feature
+        return prediction
+
     def forward(
         self,
         image: torch.Tensor,
@@ -307,6 +419,13 @@ class DynamicVoxTell(nn.Module):
             if self.architecture is not None:
                 if attention_bias is not None:
                     raise ValueError("cross-modal architecture cannot combine with memory attention bias")
+                if isinstance(self.architecture, BoundaryRelocationHead):
+                    return self._call_with_boundary_relocation(
+                        image,
+                        text_embedding,
+                        return_diagnostics=return_diagnostics,
+                        return_features=return_features,
+                    )
                 return self._call_with_cross_modal_architecture(
                     image,
                     text_embedding,
@@ -618,10 +737,14 @@ def build_runtime(config: dict, cache_dir: str | Path) -> VoxTellRuntime:
         )
     parameters = freeze_except_lora(dynamic_model)
     if dynamic_model.architecture is not None:
+        boundary_frozen = architecture_variant in {"BR0", "BR1", "BR2"}
+        if boundary_frozen:
+            for parameter in source_model.parameters():
+                parameter.requires_grad_(False)
         architecture_parameters = list(dynamic_model.architecture.parameters())
         for parameter in architecture_parameters:
             parameter.requires_grad_(True)
-        parameters.extend(architecture_parameters)
+        parameters = architecture_parameters if boundary_frozen else parameters + architecture_parameters
     dynamic_model.to(requested_device)
     embedding = embedding.to(requested_device)
     return VoxTellRuntime(

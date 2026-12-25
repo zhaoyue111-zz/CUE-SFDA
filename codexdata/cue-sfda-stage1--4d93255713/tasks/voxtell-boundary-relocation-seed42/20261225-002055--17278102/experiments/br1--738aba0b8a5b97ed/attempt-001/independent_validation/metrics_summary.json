@@ -1,0 +1,119 @@
+{
+  "asd_valid_cases": 39,
+  "empty_ground_truth_cases": 0,
+  "empty_prediction_cases": 5,
+  "fn": 76153,
+  "fp": 71309,
+  "hd95_valid_cases": 39,
+  "historical_volume_matched_w_topk": {
+    "br0": {
+      "case_count": 44,
+      "evidence": {
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "label": "br0",
+        "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br0-d3-d4-d5--889fb92da5296d80/attempt-001/analysis.json",
+        "sha256": "bfac8af364ae02da6c4ec1f295f935a77a6622b4ca7327a052017474bf1f6a65"
+      },
+      "student_losses": 5,
+      "student_mean_dice": 0.34065737068790064,
+      "student_wins": 0,
+      "w_topk_mean_dice": 0.3406877242479141
+    },
+    "br1": {
+      "case_count": 44,
+      "evidence": {
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "label": "br1",
+        "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br1-d3-d4--0153e20216daf985/attempt-001/analysis.json",
+        "sha256": "3cfbf52051a86198f6fd5a34627b6420e8f10fa9190838b23a242d9416850c90"
+      },
+      "student_losses": 5,
+      "student_mean_dice": 0.34060334221914973,
+      "student_wins": 0,
+      "w_topk_mean_dice": 0.3406336980675644
+    }
+  },
+  "mean_asd": null,
+  "mean_dice": 0.34060304983091333,
+  "mean_hd95": null,
+  "mean_iou": 0.26292235714607737,
+  "mean_miou": 0.6301912494751044,
+  "mean_precision": 0.35402469782044527,
+  "mean_recall": 0.4925779629196337,
+  "nonempty_tp_zero_cases": 10,
+  "nonfinite_summary_fields": [
+    "mean_hd95",
+    "mean_asd"
+  ],
+  "num_cases": 44,
+  "region_analysis": {
+    "R": {
+      "eliminated_fp": 32,
+      "lost_tp": 38,
+      "net_prediction_delta": -65,
+      "new_fp": 5,
+      "recovered_tp": 0,
+      "student_fn": 41113,
+      "student_fp": 44239,
+      "student_fp_per_10000_true_background": 7.005356717058553,
+      "student_tp": 69226,
+      "true_background_voxels": 63150246,
+      "voxels": 63260585,
+      "w_fn": 41075,
+      "w_fp": 44266,
+      "w_fp_per_10000_true_background": 7.009632234845134,
+      "w_tp": 69264
+    },
+    "RB": {
+      "eliminated_fp": 0,
+      "lost_tp": 0,
+      "net_prediction_delta": 5,
+      "new_fp": 5,
+      "recovered_tp": 0,
+      "student_fn": 41075,
+      "student_fp": 5,
+      "student_fp_per_10000_true_background": 0.0007923179388070671,
+      "student_tp": 0,
+      "true_background_voxels": 63105980,
+      "voxels": 63147055,
+      "w_fn": 41075,
+      "w_fp": 0,
+      "w_fp_per_10000_true_background": 0.0,
+      "w_tp": 0
+    },
+    "non_reliable": {
+      "eliminated_fp": 108,
+      "lost_tp": 56,
+      "net_prediction_delta": -152,
+      "new_fp": 10,
+      "recovered_tp": 2,
+      "student_fn": 35040,
+      "student_fp": 27070,
+      "student_fp_per_10000_true_background": 1103.9742256479271,
+      "student_tp": 28502,
+      "true_background_voxels": 245205,
+      "voxels": 308747,
+      "w_fn": 34986,
+      "w_fp": 27168,
+      "w_fp_per_10000_true_background": 1107.9708815073102,
+      "w_tp": 28556
+    }
+  },
+  "sealed_predictions_sha256": "0ba874502e99b101939e73d46cd91a7a08a78d43ef20e39fcccfe0a5defb8e53",
+  "tp": 97728,
+  "volume_matched_w_topk": {
+    "case_count": 44,
+    "cutoff_tie_cases": 0,
+    "equal_volume_verified": true,
+    "interpretation": "cached W ranking control; ties use fixed index order; no prediction threshold changed",
+    "mean_cached_w_dice": 0.34059264797801564,
+    "mean_dice": 0.3406338457806561,
+    "student_losses": 5,
+    "student_wins": 0,
+    "w_empty_cases": 5,
+    "w_hit_cases": 29,
+    "w_zero_overlap_cases": 15
+  }
+}

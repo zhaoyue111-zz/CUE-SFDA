@@ -1,0 +1,35 @@
+{
+  "formal_training_completed": true,
+  "optimizer_updates": 591,
+  "optimizer_update_evidenced": true,
+  "independent_evaluation_completed": true,
+  "stage_codes": {
+    "train": 0,
+    "evaluate": 0
+  },
+  "stages": [
+    "train",
+    "evaluate"
+  ],
+  "validation_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-br2-followup--fa32c5f694/tasks/voxtell-boundary-relocation-seed42/20261225-043758--523d8e91/experiments/br2--01dfbd9a2f71c742/attempt-001/validation.json",
+  "validation": {
+    "Dice": 0.3406511735585162,
+    "asd_valid_cases": 39.0,
+    "best_iteration": 480,
+    "best_validation_dice": 0.3406511735585162,
+    "empty_ground_truth_cases": 0.0,
+    "empty_prediction_cases": 5.0,
+    "fn": 76154.0,
+    "fp": 71308.0,
+    "hd95_valid_cases": 39.0,
+    "mean_dice": 0.3406511735585162,
+    "mean_iou": 0.2629976849576468,
+    "mean_miou": 0.6302288520236677,
+    "mean_precision": 0.3540974700666572,
+    "mean_recall": 0.4925779579504669,
+    "nonempty_tp_zero_cases": 10.0,
+    "num_cases": 44.0,
+    "tp": 97727.0
+  },
+  "evidence_file": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-br2-followup--fa32c5f694/tasks/voxtell-boundary-relocation-seed42/20261225-043758--523d8e91/experiments/br2--01dfbd9a2f71c742/attempt-001/execution_evidence.json"
+}

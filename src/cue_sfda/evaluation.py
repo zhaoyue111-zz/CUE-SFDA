@@ -90,8 +90,15 @@ def evaluate(
                 source_tile_step,
                 logger,
             )
-        probability = predict_volume(runtime, image, normalizer, config, case=case,
-                                     forward_context_callback=forward_context_callback)
+        probability = predict_volume(
+            runtime,
+            image,
+            normalizer,
+            config,
+            case=case,
+            forward_context_callback=forward_context_callback,
+            spacing_mm=tuple(float(value) for value in properties.get("spacing", ())),
+        )
         threshold = float(config["evaluation"]["threshold"])
         prediction = probability >= threshold
         label_value = int(config["evaluation"]["label_value"])
@@ -241,6 +248,7 @@ def predict_volume(
     config: dict,
     case: CaseRecord | None = None,
     forward_context_callback=None,
+    spacing_mm: tuple[float, float, float] | None = None,
 ) -> np.ndarray:
     data = image.astype(np.float32, copy=True)
     original_shape = data.shape[1:]
@@ -311,11 +319,18 @@ def predict_volume(
                     forward_context_callback(case, spatial_slice, patch_index)
                 elif getattr(runtime.model, "architecture", None) is not None:
                     architecture_valid = valid_padded[(slice(None), *spatial_slice)].unsqueeze(0)
-                    runtime.model.set_forward_context(
-                        architecture_valid_mask=architecture_valid.to(
+                    context = {
+                        "architecture_valid_mask": architecture_valid.to(
                             runtime.device, non_blocking=True
                         )
-                    )
+                    }
+                    if getattr(runtime.model.architecture, "variant", None) in {"BR0", "BR1", "BR2"}:
+                        if spacing_mm is None:
+                            raise ValueError("boundary relocation inference requires voxel spacing in mm")
+                        context["architecture_spacing_mm"] = torch.as_tensor(
+                            spacing_mm, dtype=torch.float32, device=runtime.device
+                        ).reshape(1, 3)
+                    runtime.model.set_forward_context(**context)
                 context = (
                     amp_context("cuda", dtype=torch.float16)
                     if amp_context

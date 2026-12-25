@@ -1,0 +1,893 @@
+{
+  "environment": {
+    "executable": "/home/ubuntu/anaconda3/envs/voxtell/bin/python",
+    "python": "3.12.15 | packaged by Anaconda, Inc. | (main, Oct  1 2026, 20:20:25) [GCC 14.3.0]",
+    "torch": "2.15.0+cu132"
+  },
+  "gt_used": false,
+  "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+  "method": "A1",
+  "norm_reference": "P3 single AdamW update; no learning-rate search",
+  "other_case_windows": 2,
+  "probability_ambiguity": "0.4 <= fixed four-prompt soft teacher target <= 0.6",
+  "regions": {
+    "P1": {
+      "actual_equal_update_l2": 0.02047540232838943,
+      "effective_windows": 2,
+      "equal_norm_status": "measured",
+      "gradient_l2_before_clipping": 8.668970108032227,
+      "initialization_sha256": "27dd96f7f4c5b707a840a10303215db4178b0acdc7996a1fc682bcea6d85822a",
+      "logit_drift": [
+        {
+          "case_id": "0000155006.nii.gz",
+          "regions": {
+            "P1": {
+              "max_absolute": 0.46875,
+              "mean_absolute": 0.07962395995855331,
+              "mean_signed": 0.0792246013879776,
+              "voxel_count": 904089
+            },
+            "P2": {
+              "max_absolute": 0.140625,
+              "mean_absolute": 0.10813210159540176,
+              "mean_signed": 0.10813210159540176,
+              "voxel_count": 22
+            },
+            "P3": {
+              "max_absolute": 0.57421875,
+              "mean_absolute": 0.07979807257652283,
+              "mean_signed": 0.0794035866856575,
+              "voxel_count": 921600
+            },
+            "ambiguous_at_edge": {
+              "max_absolute": 0.140625,
+              "mean_absolute": 0.10813210159540176,
+              "mean_signed": 0.10813210159540176,
+              "voxel_count": 22
+            },
+            "ambiguous_away_from_edge": {
+              "max_absolute": null,
+              "mean_absolute": null,
+              "mean_signed": null,
+              "voxel_count": 0
+            },
+            "confident_at_edge": {
+              "max_absolute": 0.57421875,
+              "mean_absolute": 0.07874797284603119,
+              "mean_signed": 0.07842185348272324,
+              "voxel_count": 8738
+            },
+            "contour_inside": {
+              "max_absolute": 0.40625,
+              "mean_absolute": 0.0807182565331459,
+              "mean_signed": 0.08043459057807922,
+              "voxel_count": 3360
+            },
+            "contour_outside": {
+              "max_absolute": 0.57421875,
+              "mean_absolute": 0.07764171808958054,
+              "mean_signed": 0.07729052007198334,
+              "voxel_count": 5400
+            },
+            "reliable_background": {
+              "max_absolute": 0.46875,
+              "mean_absolute": 0.07961403578519821,
+              "mean_signed": 0.07921427488327026,
+              "voxel_count": 900097
+            }
+          },
+          "role": "update_window"
+        },
+        {
+          "case_id": "0000321625.nii.gz",
+          "regions": {
+            "P1": {
+              "max_absolute": 1.125,
+              "mean_absolute": 0.23704089224338531,
+              "mean_signed": 0.2363947629928589,
+              "voxel_count": 873965
+            },
+            "P2": {
+              "max_absolute": 0.421875,
+              "mean_absolute": 0.3066146671772003,
+              "mean_signed": 0.3066146671772003,
+              "voxel_count": 677
+            },
+            "P3": {
+              "max_absolute": 1.125,
+              "mean_absolute": 0.23747766017913818,
+              "mean_signed": 0.23683606088161469,
+              "voxel_count": 880128
+            },
+            "ambiguous_at_edge": {
+              "max_absolute": 0.421875,
+              "mean_absolute": 0.3123355209827423,
+              "mean_signed": 0.3123355209827423,
+              "voxel_count": 95
+            },
+            "ambiguous_away_from_edge": {
+              "max_absolute": 0.390625,
+              "mean_absolute": 0.3056808412075043,
+              "mean_signed": 0.3056808412075043,
+              "voxel_count": 582
+            },
+            "confident_at_edge": {
+              "max_absolute": 0.46875,
+              "mean_absolute": 0.2957349717617035,
+              "mean_signed": 0.2957349717617035,
+              "voxel_count": 4660
+            },
+            "contour_inside": {
+              "max_absolute": 0.4375,
+              "mean_absolute": 0.2943873107433319,
+              "mean_signed": 0.2943873107433319,
+              "voxel_count": 1878
+            },
+            "contour_outside": {
+              "max_absolute": 0.46875,
+              "mean_absolute": 0.29716283082962036,
+              "mean_signed": 0.29716283082962036,
+              "voxel_count": 2877
+            },
+            "reliable_background": {
+              "max_absolute": 1.125,
+              "mean_absolute": 0.23694299161434174,
+              "mean_signed": 0.2362959384918213,
+              "voxel_count": 872708
+            }
+          },
+          "role": "update_window"
+        },
+        {
+          "case_id": "0000480919.nii.gz",
+          "regions": {
+            "P1": {
+              "max_absolute": 2.96875,
+              "mean_absolute": 0.201832577586174,
+              "mean_signed": 0.20123305916786194,
+              "voxel_count": 659070
+            },
+            "P2": {
+              "max_absolute": 2.876953125,
+              "mean_absolute": 0.6036854386329651,
+              "mean_signed": 0.6004456877708435,
+              "voxel_count": 463
+            },
+            "P3": {
+              "max_absolute": 2.96875,
+              "mean_absolute": 0.20497728884220123,
+              "mean_signed": 0.20433953404426575,
+              "voxel_count": 663552
+            },
+            "ambiguous_at_edge": {
+              "max_absolute": 2.876953125,
+              "mean_absolute": 0.5831751823425293,
+              "mean_signed": 0.5793092250823975,
+              "voxel_count": 388
+            },
+            "ambiguous_away_from_edge": {
+              "max_absolute": 2.390625,
+              "mean_absolute": 0.7097916603088379,
+              "mean_signed": 0.7097916603088379,
+              "voxel_count": 75
+            },
+            "confident_at_edge": {
+              "max_absolute": 2.87890625,
+              "mean_absolute": 0.47823429107666016,
+              "mean_signed": 0.47019335627555847,
+              "voxel_count": 6156
+            },
+            "contour_inside": {
+              "max_absolute": 2.87890625,
+              "mean_absolute": 0.5164857506752014,
+              "mean_signed": 0.5105398297309875,
+              "voxel_count": 2302
+            },
+            "contour_outside": {
+              "max_absolute": 2.876953125,
+              "mean_absolute": 0.4670749008655548,
+              "mean_signed": 0.45827895402908325,
+              "voxel_count": 4242
+            },
+            "reliable_background": {
+              "max_absolute": 2.640625,
+              "mean_absolute": 0.2005227506160736,
+              "mean_signed": 0.19993025064468384,
+              "voxel_count": 656423
+            }
+          },
+          "role": "other_case"
+        },
+        {
+          "case_id": "0001439686.nii.gz",
+          "regions": {
+            "P1": {
+              "max_absolute": 0.4677734375,
+              "mean_absolute": 0.08469777554273605,
+              "mean_signed": 0.08469009399414062,
+              "voxel_count": 876078
+            },
+            "P2": {
+              "max_absolute": 0.38153076171875,
+              "mean_absolute": 0.12247242778539658,
+              "mean_signed": 0.12247242778539658,
+              "voxel_count": 524
+            },
+            "P3": {
+              "max_absolute": 0.4677734375,
+              "mean_absolute": 0.0848100334405899,
+              "mean_signed": 0.08480238169431686,
+              "voxel_count": 880128
+            },
+            "ambiguous_at_edge": {
+              "max_absolute": 0.3813018798828125,
+              "mean_absolute": 0.12199166417121887,
+              "mean_signed": 0.12199166417121887,
+              "voxel_count": 415
+            },
+            "ambiguous_away_from_edge": {
+              "max_absolute": 0.38153076171875,
+              "mean_absolute": 0.12430285662412643,
+              "mean_signed": 0.12430285662412643,
+              "voxel_count": 109
+            },
+            "confident_at_edge": {
+              "max_absolute": 0.39404296875,
+              "mean_absolute": 0.10795808583498001,
+              "mean_signed": 0.10795808583498001,
+              "voxel_count": 3838
+            },
+            "contour_inside": {
+              "max_absolute": 0.39404296875,
+              "mean_absolute": 0.11560696363449097,
+              "mean_signed": 0.11560696363449097,
+              "voxel_count": 1699
+            },
+            "contour_outside": {
+              "max_absolute": 0.38427734375,
+              "mean_absolute": 0.10515014082193375,
+              "mean_signed": 0.10515014082193375,
+              "voxel_count": 2554
+            },
+            "reliable_background": {
+              "max_absolute": 0.4677734375,
+              "mean_absolute": 0.08466940373182297,
+              "mean_signed": 0.08466170728206635,
+              "voxel_count": 875480
+            }
+          },
+          "role": "other_case"
+        }
+      ],
+      "losses": [
+        6.23939847946167,
+        12.803141593933105
+      ],
+      "optimizer_initial_sha256": "aacbc300cdb90246188dd61c1c803b9408c324ea763b3702d9050dcd8858c436",
+      "optimizer_updates": 1,
+      "raw_update_l2": 0.020475182552808963,
+      "relative_norm_error": 1.190462264404408e-08,
+      "supervised_voxels": 1778054,
+      "target_update_l2": 0.020475402084637495
+    },
+    "P2": {
+      "actual_equal_update_l2": 0.020475401036959835,
+      "effective_windows": 2,
+      "equal_norm_status": "measured",
+      "gradient_l2_before_clipping": 9.350910186767578,
+      "initialization_sha256": "27dd96f7f4c5b707a840a10303215db4178b0acdc7996a1fc682bcea6d85822a",
+      "logit_drift": [
+        {
+          "case_id": "0000155006.nii.gz",
+          "regions": {
+            "P1": {
+              "max_absolute": 0.44287109375,
+              "mean_absolute": 0.08499373495578766,
+              "mean_signed": 0.08470043540000916,
+              "voxel_count": 904089
+            },
+            "P2": {
+              "max_absolute": 0.12890625,
+              "mean_absolute": 0.10671164840459824,
+              "mean_signed": 0.10671164840459824,
+              "voxel_count": 22
+            },
+            "P3": {
+              "max_absolute": 0.44287109375,
+              "mean_absolute": 0.08492963761091232,
+              "mean_signed": 0.08462464064359665,
+              "voxel_count": 921600
+            },
+            "ambiguous_at_edge": {
+              "max_absolute": 0.12890625,
+              "mean_absolute": 0.10671164840459824,
+              "mean_signed": 0.10671164840459824,
+              "voxel_count": 22
+            },
+            "ambiguous_away_from_edge": {
+              "max_absolute": null,
+              "mean_absolute": null,
+              "mean_signed": null,
+              "voxel_count": 0
+            },
+            "confident_at_edge": {
+              "max_absolute": 0.4375,
+              "mean_absolute": 0.0740705132484436,
+              "mean_signed": 0.07138156145811081,
+              "voxel_count": 8738
+            },
+            "contour_inside": {
+              "max_absolute": 0.19921875,
+              "mean_absolute": 0.0712614431977272,
+              "mean_signed": 0.06675297766923904,
+              "voxel_count": 3360
+            },
+            "contour_outside": {
+              "max_absolute": 0.4375,
+              "mean_absolute": 0.07595136016607285,
+              "mean_signed": 0.0744054988026619,
+              "voxel_count": 5400
+            },
+            "reliable_background": {
+              "max_absolute": 0.44287109375,
+              "mean_absolute": 0.0850512683391571,
+              "mean_signed": 0.08478087186813354,
+              "voxel_count": 900097
+            }
+          },
+          "role": "update_window"
+        },
+        {
+          "case_id": "0000321625.nii.gz",
+          "regions": {
+            "P1": {
+              "max_absolute": 1.0,
+              "mean_absolute": 0.25572413206100464,
+              "mean_signed": 0.2552473545074463,
+              "voxel_count": 873965
+            },
+            "P2": {
+              "max_absolute": 0.421875,
+              "mean_absolute": 0.3179699182510376,
+              "mean_signed": 0.3179699182510376,
+              "voxel_count": 677
+            },
+            "P3": {
+              "max_absolute": 1.0,
+              "mean_absolute": 0.2561306655406952,
+              "mean_signed": 0.25565722584724426,
+              "voxel_count": 880128
+            },
+            "ambiguous_at_edge": {
+              "max_absolute": 0.40625,
+              "mean_absolute": 0.3277960419654846,
+              "mean_signed": 0.3277960419654846,
+              "voxel_count": 95
+            },
+            "ambiguous_away_from_edge": {
+              "max_absolute": 0.421875,
+              "mean_absolute": 0.3163659870624542,
+              "mean_signed": 0.3163659870624542,
+              "voxel_count": 582
+            },
+            "confident_at_edge": {
+              "max_absolute": 0.4375,
+              "mean_absolute": 0.3124563992023468,
+              "mean_signed": 0.3124563992023468,
+              "voxel_count": 4660
+            },
+            "contour_inside": {
+              "max_absolute": 0.4375,
+              "mean_absolute": 0.3116014301776886,
+              "mean_signed": 0.3116014301776886,
+              "voxel_count": 1878
+            },
+            "contour_outside": {
+              "max_absolute": 0.4375,
+              "mean_absolute": 0.31352102756500244,
+              "mean_signed": 0.31352102756500244,
+              "voxel_count": 2877
+            },
+            "reliable_background": {
+              "max_absolute": 1.0,
+              "mean_absolute": 0.2556333541870117,
+              "mean_signed": 0.25515589118003845,
+              "voxel_count": 872708
+            }
+          },
+          "role": "update_window"
+        },
+        {
+          "case_id": "0000480919.nii.gz",
+          "regions": {
+            "P1": {
+              "max_absolute": 2.39453125,
+              "mean_absolute": 0.21953411400318146,
+              "mean_signed": 0.21921785175800323,
+              "voxel_count": 659070
+            },
+            "P2": {
+              "max_absolute": 2.359375,
+              "mean_absolute": 0.567470371723175,
+              "mean_signed": 0.5658504962921143,
+              "voxel_count": 463
+            },
+            "P3": {
+              "max_absolute": 2.39453125,
+              "mean_absolute": 0.22226592898368835,
+              "mean_signed": 0.22194163501262665,
+              "voxel_count": 663552
+            },
+            "ambiguous_at_edge": {
+              "max_absolute": 2.359375,
+              "mean_absolute": 0.5503495931625366,
+              "mean_signed": 0.5484166145324707,
+              "voxel_count": 388
+            },
+            "ambiguous_away_from_edge": {
+              "max_absolute": 2.09375,
+              "mean_absolute": 0.65604168176651,
+              "mean_signed": 0.65604168176651,
+              "voxel_count": 75
+            },
+            "confident_at_edge": {
+              "max_absolute": 2.3046875,
+              "mean_absolute": 0.4621148705482483,
+              "mean_signed": 0.4601553976535797,
+              "voxel_count": 6156
+            },
+            "contour_inside": {
+              "max_absolute": 2.3046875,
+              "mean_absolute": 0.4818173050880432,
+              "mean_signed": 0.48029688000679016,
+              "voxel_count": 2302
+            },
+            "contour_outside": {
+              "max_absolute": 2.359375,
+              "mean_absolute": 0.4594934284687042,
+              "mean_signed": 0.4572981297969818,
+              "voxel_count": 4242
+            },
+            "reliable_background": {
+              "max_absolute": 2.265625,
+              "mean_absolute": 0.21845148503780365,
+              "mean_signed": 0.21813547611236572,
+              "voxel_count": 656423
+            }
+          },
+          "role": "other_case"
+        },
+        {
+          "case_id": "0001439686.nii.gz",
+          "regions": {
+            "P1": {
+              "max_absolute": 0.4384765625,
+              "mean_absolute": 0.08895288407802582,
+              "mean_signed": 0.08894995599985123,
+              "voxel_count": 876078
+            },
+            "P2": {
+              "max_absolute": 0.39617919921875,
+              "mean_absolute": 0.12706607580184937,
+              "mean_signed": 0.12706607580184937,
+              "voxel_count": 524
+            },
+            "P3": {
+              "max_absolute": 0.4384765625,
+              "mean_absolute": 0.08907171338796616,
+              "mean_signed": 0.08906880021095276,
+              "voxel_count": 880128
+            },
+            "ambiguous_at_edge": {
+              "max_absolute": 0.3912811279296875,
+              "mean_absolute": 0.12639877200126648,
+              "mean_signed": 0.12639877200126648,
+              "voxel_count": 415
+            },
+            "ambiguous_away_from_edge": {
+              "max_absolute": 0.39617919921875,
+              "mean_absolute": 0.12960675358772278,
+              "mean_signed": 0.12960675358772278,
+              "voxel_count": 109
+            },
+            "confident_at_edge": {
+              "max_absolute": 0.39697265625,
+              "mean_absolute": 0.11391860991716385,
+              "mean_signed": 0.11391860991716385,
+              "voxel_count": 3838
+            },
+            "contour_inside": {
+              "max_absolute": 0.39697265625,
+              "mean_absolute": 0.12096648663282394,
+              "mean_signed": 0.12096648663282394,
+              "voxel_count": 1699
+            },
+            "contour_outside": {
+              "max_absolute": 0.388671875,
+              "mean_absolute": 0.11125805974006653,
+              "mean_signed": 0.11125805974006653,
+              "voxel_count": 2554
+            },
+            "reliable_background": {
+              "max_absolute": 0.4384765625,
+              "mean_absolute": 0.08892645686864853,
+              "mean_signed": 0.08892352879047394,
+              "voxel_count": 875480
+            }
+          },
+          "role": "other_case"
+        }
+      ],
+      "losses": [
+        7.641654014587402,
+        15.16537094116211
+      ],
+      "optimizer_initial_sha256": "aacbc300cdb90246188dd61c1c803b9408c324ea763b3702d9050dcd8858c436",
+      "optimizer_updates": 1,
+      "raw_update_l2": 0.020475414065941975,
+      "relative_norm_error": 5.1167623257103035e-08,
+      "supervised_voxels": 699,
+      "target_update_l2": 0.020475402084637495
+    },
+    "P3": {
+      "actual_equal_update_l2": 0.020475402084637495,
+      "effective_windows": 2,
+      "equal_norm_status": "measured",
+      "gradient_l2_before_clipping": 8.653286933898926,
+      "initialization_sha256": "27dd96f7f4c5b707a840a10303215db4178b0acdc7996a1fc682bcea6d85822a",
+      "logit_drift": [
+        {
+          "case_id": "0000155006.nii.gz",
+          "regions": {
+            "P1": {
+              "max_absolute": 0.453125,
+              "mean_absolute": 0.07967464625835419,
+              "mean_signed": 0.07923418283462524,
+              "voxel_count": 904089
+            },
+            "P2": {
+              "max_absolute": 0.13671875,
+              "mean_absolute": 0.10830965638160706,
+              "mean_signed": 0.10830965638160706,
+              "voxel_count": 22
+            },
+            "P3": {
+              "max_absolute": 0.5703125,
+              "mean_absolute": 0.0798410177230835,
+              "mean_signed": 0.07940583676099777,
+              "voxel_count": 921600
+            },
+            "ambiguous_at_edge": {
+              "max_absolute": 0.13671875,
+              "mean_absolute": 0.10830965638160706,
+              "mean_signed": 0.10830965638160706,
+              "voxel_count": 22
+            },
+            "ambiguous_away_from_edge": {
+              "max_absolute": null,
+              "mean_absolute": null,
+              "mean_signed": null,
+              "voxel_count": 0
+            },
+            "confident_at_edge": {
+              "max_absolute": 0.5703125,
+              "mean_absolute": 0.07795565575361252,
+              "mean_signed": 0.07759511470794678,
+              "voxel_count": 8738
+            },
+            "contour_inside": {
+              "max_absolute": 0.4375,
+              "mean_absolute": 0.07971503585577011,
+              "mean_signed": 0.07943601906299591,
+              "voxel_count": 3360
+            },
+            "contour_outside": {
+              "max_absolute": 0.5703125,
+              "mean_absolute": 0.07698460668325424,
+              "mean_signed": 0.07657480984926224,
+              "voxel_count": 5400
+            },
+            "reliable_background": {
+              "max_absolute": 0.453125,
+              "mean_absolute": 0.07966934144496918,
+              "mean_signed": 0.07922828942537308,
+              "voxel_count": 900097
+            }
+          },
+          "role": "update_window"
+        },
+        {
+          "case_id": "0000321625.nii.gz",
+          "regions": {
+            "P1": {
+              "max_absolute": 1.1875,
+              "mean_absolute": 0.23745794594287872,
+              "mean_signed": 0.23679517209529877,
+              "voxel_count": 873965
+            },
+            "P2": {
+              "max_absolute": 0.421875,
+              "mean_absolute": 0.3056222200393677,
+              "mean_signed": 0.3056222200393677,
+              "voxel_count": 677
+            },
+            "P3": {
+              "max_absolute": 1.1875,
+              "mean_absolute": 0.23789341747760773,
+              "mean_signed": 0.23723527789115906,
+              "voxel_count": 880128
+            },
+            "ambiguous_at_edge": {
+              "max_absolute": 0.421875,
+              "mean_absolute": 0.3128289580345154,
+              "mean_signed": 0.3128289580345154,
+              "voxel_count": 95
+            },
+            "ambiguous_away_from_edge": {
+              "max_absolute": 0.390625,
+              "mean_absolute": 0.30444586277008057,
+              "mean_signed": 0.30444586277008057,
+              "voxel_count": 582
+            },
+            "confident_at_edge": {
+              "max_absolute": 0.46875,
+              "mean_absolute": 0.2958489954471588,
+              "mean_signed": 0.2958489954471588,
+              "voxel_count": 4660
+            },
+            "contour_inside": {
+              "max_absolute": 0.4375,
+              "mean_absolute": 0.2942957878112793,
+              "mean_signed": 0.2942957878112793,
+              "voxel_count": 1878
+            },
+            "contour_outside": {
+              "max_absolute": 0.46875,
+              "mean_absolute": 0.2974235415458679,
+              "mean_signed": 0.2974235415458679,
+              "voxel_count": 2877
+            },
+            "reliable_background": {
+              "max_absolute": 1.1875,
+              "mean_absolute": 0.23736083507537842,
+              "mean_signed": 0.23669710755348206,
+              "voxel_count": 872708
+            }
+          },
+          "role": "update_window"
+        },
+        {
+          "case_id": "0000480919.nii.gz",
+          "regions": {
+            "P1": {
+              "max_absolute": 3.015625,
+              "mean_absolute": 0.20072095096111298,
+              "mean_signed": 0.20010767877101898,
+              "voxel_count": 659070
+            },
+            "P2": {
+              "max_absolute": 2.8828125,
+              "mean_absolute": 0.6006924510002136,
+              "mean_signed": 0.596642792224884,
+              "voxel_count": 463
+            },
+            "P3": {
+              "max_absolute": 3.015625,
+              "mean_absolute": 0.20384415984153748,
+              "mean_signed": 0.20319123566150665,
+              "voxel_count": 663552
+            },
+            "ambiguous_at_edge": {
+              "max_absolute": 2.8828125,
+              "mean_absolute": 0.5802479982376099,
+              "mean_signed": 0.5754155516624451,
+              "voxel_count": 388
+            },
+            "ambiguous_away_from_edge": {
+              "max_absolute": 2.359375,
+              "mean_absolute": 0.706458330154419,
+              "mean_signed": 0.706458330154419,
+              "voxel_count": 75
+            },
+            "confident_at_edge": {
+              "max_absolute": 2.875,
+              "mean_absolute": 0.4752238094806671,
+              "mean_signed": 0.46710166335105896,
+              "voxel_count": 6156
+            },
+            "contour_inside": {
+              "max_absolute": 2.875,
+              "mean_absolute": 0.5141751170158386,
+              "mean_signed": 0.5081477165222168,
+              "voxel_count": 2302
+            },
+            "contour_outside": {
+              "max_absolute": 2.8828125,
+              "mean_absolute": 0.4636923372745514,
+              "mean_signed": 0.45473429560661316,
+              "voxel_count": 4242
+            },
+            "reliable_background": {
+              "max_absolute": 2.640625,
+              "mean_absolute": 0.1994135081768036,
+              "mean_signed": 0.19880729913711548,
+              "voxel_count": 656423
+            }
+          },
+          "role": "other_case"
+        },
+        {
+          "case_id": "0001439686.nii.gz",
+          "regions": {
+            "P1": {
+              "max_absolute": 0.46484375,
+              "mean_absolute": 0.08516886085271835,
+              "mean_signed": 0.08516082912683487,
+              "voxel_count": 876078
+            },
+            "P2": {
+              "max_absolute": 0.3826904296875,
+              "mean_absolute": 0.12514658272266388,
+              "mean_signed": 0.12514658272266388,
+              "voxel_count": 524
+            },
+            "P3": {
+              "max_absolute": 0.46484375,
+              "mean_absolute": 0.08528748154640198,
+              "mean_signed": 0.08527948707342148,
+              "voxel_count": 880128
+            },
+            "ambiguous_at_edge": {
+              "max_absolute": 0.3826904296875,
+              "mean_absolute": 0.12432824820280075,
+              "mean_signed": 0.12432824820280075,
+              "voxel_count": 415
+            },
+            "ambiguous_away_from_edge": {
+              "max_absolute": 0.3824462890625,
+              "mean_absolute": 0.12826229631900787,
+              "mean_signed": 0.12826229631900787,
+              "voxel_count": 109
+            },
+            "confident_at_edge": {
+              "max_absolute": 0.3974609375,
+              "mean_absolute": 0.10968036949634552,
+              "mean_signed": 0.10968036949634552,
+              "voxel_count": 3838
+            },
+            "contour_inside": {
+              "max_absolute": 0.3974609375,
+              "mean_absolute": 0.11774074286222458,
+              "mean_signed": 0.11774074286222458,
+              "voxel_count": 1699
+            },
+            "contour_outside": {
+              "max_absolute": 0.388671875,
+              "mean_absolute": 0.10669848322868347,
+              "mean_signed": 0.10669848322868347,
+              "voxel_count": 2554
+            },
+            "reliable_background": {
+              "max_absolute": 0.46484375,
+              "mean_absolute": 0.08513960987329483,
+              "mean_signed": 0.08513157814741135,
+              "voxel_count": 875480
+            }
+          },
+          "role": "other_case"
+        }
+      ],
+      "losses": [
+        6.243542671203613,
+        12.794363975524902
+      ],
+      "optimizer_initial_sha256": "aacbc300cdb90246188dd61c1c803b9408c324ea763b3702d9050dcd8858c436",
+      "optimizer_updates": 1,
+      "raw_update_l2": 0.020475402084637495,
+      "relative_norm_error": 0.0,
+      "supervised_voxels": 1801728,
+      "target_update_l2": 0.020475402084637495
+    }
+  },
+  "schema": "a1-paired-reliable-ambiguous-valid-v1",
+  "seed": 42,
+  "selection_split": "Train101_unlabeled",
+  "spatial_edge": "one-voxel inner/outer band of frozen single-prompt W at 0.5",
+  "state_restored": true,
+  "status": "completed",
+  "update_windows": 2,
+  "windows": [
+    {
+      "case_id": "0000155006.nii.gz",
+      "image_sha256": "87c23489491488638ec5f97c541725bf2621c9c9abe13fba970385fba2385566",
+      "region_voxels": {
+        "P1": 904089,
+        "P2": 22,
+        "P3": 921600,
+        "ambiguous_at_edge": 22,
+        "ambiguous_away_from_edge": 0,
+        "confident_at_edge": 8738,
+        "contour_inside": 3360,
+        "contour_outside": 5400,
+        "reliable_background": 900097
+      },
+      "selection": {
+        "candidate_window_count": 4758,
+        "case_id": "0000155006.nii.gz",
+        "status": "candidate",
+        "window_count": 9,
+        "window_index": 4
+      },
+      "target_sha256": "7bcaea57520c0b5dbd1e4d28041ef86735f146d40a61f069115e4faa3481d0ce"
+    },
+    {
+      "case_id": "0000321625.nii.gz",
+      "image_sha256": "7f693a012eb0c2d75c4fc18b12df069bce392259b60a82711002e0ae24dbc10d",
+      "region_voxels": {
+        "P1": 873965,
+        "P2": 677,
+        "P3": 880128,
+        "ambiguous_at_edge": 95,
+        "ambiguous_away_from_edge": 582,
+        "confident_at_edge": 4660,
+        "contour_inside": 1878,
+        "contour_outside": 2877,
+        "reliable_background": 872708
+      },
+      "selection": {
+        "candidate_window_count": 2712,
+        "case_id": "0000321625.nii.gz",
+        "status": "candidate",
+        "window_count": 2,
+        "window_index": 0
+      },
+      "target_sha256": "e85333e57bb554cbc5842a136058de63237124d59038ac2dbf53abd8b31451e9"
+    },
+    {
+      "case_id": "0000480919.nii.gz",
+      "image_sha256": "31f6290e576d0056f849f2707cdb27643ee5d499fa7c5b377c83da19685af35f",
+      "region_voxels": {
+        "P1": 659070,
+        "P2": 463,
+        "P3": 663552,
+        "ambiguous_at_edge": 388,
+        "ambiguous_away_from_edge": 75,
+        "confident_at_edge": 6156,
+        "contour_inside": 2302,
+        "contour_outside": 4242,
+        "reliable_background": 656423
+      },
+      "selection": {
+        "candidate_window_count": 3650,
+        "case_id": "0000480919.nii.gz",
+        "status": "candidate",
+        "window_count": 4,
+        "window_index": 1
+      },
+      "target_sha256": "8b3752a3b6be0d31d46c3a20717b716a90c1f12c3a13fbdfc566c4f24d23baa8"
+    },
+    {
+      "case_id": "0001439686.nii.gz",
+      "image_sha256": "cc9decd78852b505919c85b633507f93b08332cef980dc5ad781584141aeacfa",
+      "region_voxels": {
+        "P1": 876078,
+        "P2": 524,
+        "P3": 880128,
+        "ambiguous_at_edge": 415,
+        "ambiguous_away_from_edge": 109,
+        "confident_at_edge": 3838,
+        "contour_inside": 1699,
+        "contour_outside": 2554,
+        "reliable_background": 875480
+      },
+      "selection": {
+        "candidate_window_count": 2245,
+        "case_id": "0001439686.nii.gz",
+        "status": "candidate",
+        "window_count": 2,
+        "window_index": 1
+      },
+      "target_sha256": "3639a569dd24174aad4697ed23a3c37eb0f116260c77681f5af39ce9e9819799"
+    }
+  ]
+}

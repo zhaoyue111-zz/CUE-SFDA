@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/code-versions/caa910dee141afeb06e6088c0c7139ee6b27234fd119923d13dc2038b68f1fba/scripts/voxtell_dual/train_group.py", line 805, in train
+    train_record = experiment.train_iteration(case, partner)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/code-versions/caa910dee141afeb06e6088c0c7139ee6b27234fd119923d13dc2038b68f1fba/src/cue_sfda/engine/local_dice_training.py", line 891, in train_iteration
+    sums[key] += float(val.detach())
+    ~~~~^^^^^
+KeyError: 'natural_overlap'

@@ -1,0 +1,249 @@
+{
+  "asd_valid_cases": 39,
+  "empty_ground_truth_cases": 0,
+  "empty_prediction_cases": 5,
+  "fn": 76154,
+  "fp": 71308,
+  "hd95_valid_cases": 39,
+  "historical_volume_matched_w_topk": {
+    "a1": {
+      "case_count": 44,
+      "evidence": {
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "label": "a1",
+        "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/tasks/voxtell-dwi-architecture-v1/20261224-185719--0e22e1c0/experiments/a1-w-seed-42-retry1--dff31fcd12411a8b/attempt-001/analysis.json",
+        "sha256": "8295cfadadb2d7be893fdba3146b87a0f5734139acca758be95791c05badc924"
+      },
+      "student_losses": 8,
+      "student_mean_dice": 0.3425195281206311,
+      "student_wins": 18,
+      "w_topk_mean_dice": 0.33528264790916623
+    },
+    "br0": {
+      "case_count": 44,
+      "evidence": {
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "label": "br0",
+        "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br0-d3-d4-d5--889fb92da5296d80/attempt-001/analysis.json",
+        "sha256": "bfac8af364ae02da6c4ec1f295f935a77a6622b4ca7327a052017474bf1f6a65"
+      },
+      "student_losses": 5,
+      "student_mean_dice": 0.34065737068790064,
+      "student_wins": 0,
+      "w_topk_mean_dice": 0.3406877242479141
+    },
+    "br1": {
+      "case_count": 44,
+      "evidence": {
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "label": "br1",
+        "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br1-d3-d4--0153e20216daf985/attempt-001/analysis.json",
+        "sha256": "3cfbf52051a86198f6fd5a34627b6420e8f10fa9190838b23a242d9416850c90"
+      },
+      "student_losses": 5,
+      "student_mean_dice": 0.34060334221914973,
+      "student_wins": 0,
+      "w_topk_mean_dice": 0.3406336980675644
+    },
+    "br1_overlap": {
+      "case_count": 44,
+      "evidence": {
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "label": "br1_overlap",
+        "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br1--738aba0b8a5b97ed/attempt-001/analysis.json",
+        "sha256": "2b349a4e7a080ecbb93a39d2a2f384c35959983f12eb532dd8786333531bba22"
+      },
+      "student_losses": 5,
+      "student_mean_dice": 0.34060304983091333,
+      "student_wins": 0,
+      "w_topk_mean_dice": 0.3406338457806561
+    }
+  },
+  "mean_asd": null,
+  "mean_dice": 0.3406511735585162,
+  "mean_hd95": null,
+  "mean_iou": 0.2629976849576468,
+  "mean_miou": 0.6302288520236677,
+  "mean_precision": 0.3540974700666572,
+  "mean_recall": 0.4925779579504669,
+  "nonempty_tp_zero_cases": 10,
+  "nonfinite_summary_fields": [
+    "mean_hd95",
+    "mean_asd"
+  ],
+  "num_cases": 44,
+  "paired_validation_comparisons": {
+    "a1": {
+      "asd_valid_cases": 43,
+      "case_count": 44,
+      "empty_prediction_cases": 1,
+      "evidence": {
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "label": "a1",
+        "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-dwi-arch-scheduler--93559886d9/tasks/voxtell-dwi-architecture-v1/20261224-185719--0e22e1c0/experiments/a1-w-seed-42-retry1--dff31fcd12411a8b/attempt-001/analysis.json",
+        "sha256": "8295cfadadb2d7be893fdba3146b87a0f5734139acca758be95791c05badc924"
+      },
+      "fn": 61368,
+      "fp": 105978,
+      "hd95_valid_cases": 43,
+      "mean_asd": 48.400798039191436,
+      "mean_dice": 0.3425195281206311,
+      "mean_hd95": 78.17356336574149,
+      "mean_paired_dice_delta": -0.0018683545621148566,
+      "mean_precision": 0.3304578088646035,
+      "mean_recall": 0.5366730812161196,
+      "nonempty_tp_zero_cases": 12,
+      "student_losses": 12,
+      "student_wins": 31,
+      "ties": 1
+    },
+    "br0": {
+      "asd_valid_cases": 39,
+      "case_count": 44,
+      "empty_prediction_cases": 5,
+      "evidence": {
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "label": "br0",
+        "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br0-d3-d4-d5--889fb92da5296d80/attempt-001/analysis.json",
+        "sha256": "bfac8af364ae02da6c4ec1f295f935a77a6622b4ca7327a052017474bf1f6a65"
+      },
+      "fn": 76151,
+      "fp": 71310,
+      "hd95_valid_cases": 39,
+      "mean_asd": 40.00541963189535,
+      "mean_dice": 0.34065737068790064,
+      "mean_hd95": 67.38959783803145,
+      "mean_paired_dice_delta": -6.1971293844862005e-06,
+      "mean_precision": 0.35409835259525085,
+      "mean_recall": 0.49257902676502324,
+      "nonempty_tp_zero_cases": 10,
+      "student_losses": 4,
+      "student_wins": 4,
+      "ties": 36
+    },
+    "br1": {
+      "asd_valid_cases": 39,
+      "case_count": 44,
+      "empty_prediction_cases": 5,
+      "evidence": {
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "label": "br1",
+        "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br1-d3-d4--0153e20216daf985/attempt-001/analysis.json",
+        "sha256": "3cfbf52051a86198f6fd5a34627b6420e8f10fa9190838b23a242d9416850c90"
+      },
+      "fn": 76152,
+      "fp": 71309,
+      "hd95_valid_cases": 39,
+      "mean_asd": 40.0057924413138,
+      "mean_dice": 0.34060334221914973,
+      "mean_hd95": 67.38963370522765,
+      "mean_paired_dice_delta": 4.7831339366472454e-05,
+      "mean_precision": 0.35402476821047046,
+      "mean_recall": 0.4925783191911525,
+      "nonempty_tp_zero_cases": 10,
+      "student_losses": 5,
+      "student_wins": 5,
+      "ties": 34
+    },
+    "br1_overlap": {
+      "asd_valid_cases": 39,
+      "case_count": 44,
+      "empty_prediction_cases": 5,
+      "evidence": {
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "label": "br1_overlap",
+        "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br1--738aba0b8a5b97ed/attempt-001/analysis.json",
+        "sha256": "2b349a4e7a080ecbb93a39d2a2f384c35959983f12eb532dd8786333531bba22"
+      },
+      "fn": 76153,
+      "fp": 71309,
+      "hd95_valid_cases": 39,
+      "mean_asd": 40.0055375529781,
+      "mean_dice": 0.34060304983091333,
+      "mean_hd95": 67.38961674961855,
+      "mean_paired_dice_delta": 4.812372760289072e-05,
+      "mean_precision": 0.35402469782044527,
+      "mean_recall": 0.4925779629196337,
+      "nonempty_tp_zero_cases": 10,
+      "student_losses": 4,
+      "student_wins": 4,
+      "ties": 36
+    }
+  },
+  "region_analysis": {
+    "R": {
+      "eliminated_fp": 31,
+      "lost_tp": 37,
+      "net_prediction_delta": -63,
+      "new_fp": 5,
+      "recovered_tp": 0,
+      "student_fn": 41112,
+      "student_fp": 44240,
+      "student_fp_per_10000_true_background": 7.005515069569167,
+      "student_tp": 69227,
+      "true_background_voxels": 63150246,
+      "voxels": 63260585,
+      "w_fn": 41075,
+      "w_fp": 44266,
+      "w_fp_per_10000_true_background": 7.009632234845134,
+      "w_tp": 69264
+    },
+    "RB": {
+      "eliminated_fp": 0,
+      "lost_tp": 0,
+      "net_prediction_delta": 5,
+      "new_fp": 5,
+      "recovered_tp": 0,
+      "student_fn": 41075,
+      "student_fp": 5,
+      "student_fp_per_10000_true_background": 0.0007923179388070671,
+      "student_tp": 0,
+      "true_background_voxels": 63105980,
+      "voxels": 63147055,
+      "w_fn": 41075,
+      "w_fp": 0,
+      "w_fp_per_10000_true_background": 0.0,
+      "w_tp": 0
+    },
+    "non_reliable": {
+      "eliminated_fp": 110,
+      "lost_tp": 58,
+      "net_prediction_delta": -156,
+      "new_fp": 10,
+      "recovered_tp": 2,
+      "student_fn": 35042,
+      "student_fp": 27068,
+      "student_fp_per_10000_true_background": 1103.8926612426337,
+      "student_tp": 28500,
+      "true_background_voxels": 245205,
+      "voxels": 308747,
+      "w_fn": 34986,
+      "w_fp": 27168,
+      "w_fp_per_10000_true_background": 1107.9708815073102,
+      "w_tp": 28556
+    }
+  },
+  "sealed_predictions_sha256": "a0da93e5991cd0fe373f1095c844f3b962a312b4c89e4dac67db55831f88f6b5",
+  "tp": 97727,
+  "volume_matched_w_topk": {
+    "case_count": 44,
+    "cutoff_tie_cases": 1,
+    "equal_volume_verified": true,
+    "interpretation": "cached W ranking control; ties use fixed index order; no prediction threshold changed",
+    "mean_cached_w_dice": 0.34059264797801564,
+    "mean_dice": 0.34068240828171553,
+    "student_losses": 5,
+    "student_wins": 0,
+    "w_empty_cases": 5,
+    "w_hit_cases": 29,
+    "w_zero_overlap_cases": 15
+  }
+}

@@ -5,6 +5,7 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import torch
@@ -24,6 +25,12 @@ from cue_sfda.engine.local_dice_mechanisms import (
 from cue_sfda.method.losses import masked_soft_dice_loss
 from cue_sfda.engine.single_dice import single_student_loss
 from cue_sfda.engine.single_dice_guard import ReferenceResponseGuard
+from cue_sfda.modeling.boundary_relocation import (
+    boundary_relocation_loss,
+    boundary_support_from_views,
+    overlap_window_consistency_loss,
+    synthetic_boundary_displacement_mm,
+)
 from cue_sfda.high_selection.amp import scaler_will_skip_step
 from cue_sfda.modeling.voxtell import load_prompt_embedding
 
@@ -35,10 +42,12 @@ LOCAL_DICE_VARIANTS = {
     "C1_protected_context",
 }
 MLMP_VARIANTS = {"B0", "W_rebuilt", "M", "F", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ",
-                 "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "B", "C", "D", "E", "S_BCE"}
+                 "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2",
+                 "B", "C", "D", "E", "S_BCE"}
 SINGLE_DICE_VARIANTS = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
-                        "B", "C", "D", "E", "S_BCE"}
-ARCHITECTURE_VARIANTS = {"A1", "A2", "A3"}
+                        "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}
+ARCHITECTURE_VARIANTS = {"A1", "A2", "A3", "BR0", "BR1", "BR2"}
+BOUNDARY_RELOCATION_VARIANTS = {"BR0", "BR1", "BR2"}
 
 
 def backward_patch_losses(scaler, high_loss, low_loss, total_loss, style_loss,
@@ -135,13 +144,24 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self.prompt_embeddings = [runtime.embedding]
         for prompt in self.prompts[1:]:
             self.prompt_embeddings.append(
-                load_prompt_embedding(config, prompt, Path(config["experiment"]["output_dir"]), runtime.device)
+                load_prompt_embedding(
+                    config, prompt,
+                    Path(config.get("local_dice", {}).get("prompt_cache_dir", config["experiment"]["output_dir"])),
+                    runtime.device,
+                )
             )
         self.stage = stage
         self.variant = f"local-dice-{stage}"
         self.night_variant = str(config.get("local_dice", {}).get("night_variant", "B0_control"))
         if self.night_variant not in LOCAL_DICE_VARIANTS | MLMP_VARIANTS:
             raise ValueError(f"Unknown Local Dice variant: {self.night_variant}")
+        boundary_config = config.get("boundary_relocation", {})
+        self.natural_overlap_supervision = bool(
+            boundary_config.get("natural_overlap_supervision", False)
+        )
+        self.natural_overlap_loss_weight = float(boundary_config.get("overlap_loss_weight", 0.0))
+        if self.natural_overlap_supervision and not 0.0 < self.natural_overlap_loss_weight <= 1.0:
+            raise ValueError("boundary overlap loss weight must be in (0, 1]")
         self.quality_q_by_case = dict(config.get("local_dice", {}).get("quality_q_by_case", {}))
         # The established protocol uses a fixed learning rate. Persist a
         # constant scheduler so resumable state still records its full schedule.
@@ -295,12 +315,18 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self.current_training_step = int(zero_based_step)
         self.current_prompt_index = int(zero_based_step) % len(self.prompt_embeddings)
 
-    def _set_gate_context(self, arrays, slicer, branch: str, align=None):
+    def _set_gate_context(self, arrays, slicer, branch: str, align=None,
+                          relocation_perturbation_mm=None):
         """Set masks in the same spatial frame as this pass's model input."""
         valid = self._mask_patch(arrays, "valid", slicer).float()
         context = {}
         if self.night_variant in ARCHITECTURE_VARIANTS:
             context["architecture_valid_mask"] = align(valid) if align is not None else valid
+        if self.night_variant in BOUNDARY_RELOCATION_VARIANTS:
+            spacing = torch.as_tensor(arrays["spacing"], dtype=torch.float32, device=self.device).reshape(1, 3)
+            context["architecture_spacing_mm"] = spacing
+            if relocation_perturbation_mm is not None:
+                context["boundary_perturbation_mm"] = relocation_perturbation_mm
         if self.night_variant not in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ"}:
             self.model.set_forward_context(**context)
             return
@@ -326,6 +352,17 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         context.update({"gate": gate, "w_reference_state": self.w_reference_state,
                         "gate_variant": self.night_variant})
         self.model.set_forward_context(**context)
+
+    def _boundary_training_targets(self, arrays, slicer):
+        prompt_views = self._prompt_patch(arrays, slicer).float()
+        image_views = self._roi_view_patch(arrays, "image_views", slicer).float()
+        valid = self._mask_patch(arrays, "valid", slicer).float()
+        target, stable, contour, stable_fg = boundary_support_from_views(
+            prompt_views, image_views, valid,
+            threshold=float(self.config["method"].get("probability_threshold", 0.5)),
+        )
+        stable_bg = stable & ~stable_fg
+        return target.detach(), stable, contour, stable_fg, stable_bg, valid
 
     def validation_forward_context(self, case, slicer, _patch_index=0):
         arrays = self._cache(case)
@@ -583,7 +620,17 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         candidate_windows = standard_candidate_windows = auxiliary_only_candidate_windows = 0
         region_supervision_calls = style_forward_count = 0
         cross_prompt_supported_voxels = 0
-        sums = {k: 0.0 for k in ("total", "high", "low", "style")}
+        relocation_mode_counts = {"none": 0, "inward": 0, "outward": 0, "nonuniform": 0}
+        relocation_contour_voxels = 0
+        relocation_gate_sum = 0.0
+        relocation_displacement_sum_mm = 0.0
+        relocation_valid_gate_sum = relocation_contour_gate_sum = relocation_contour_displacement_sum = 0.0
+        relocation_valid_voxels = relocation_safe_voxels = relocation_contour_safe_voxels = 0
+        natural_overlap_references = []
+        natural_overlap_pairs = 0
+        natural_overlap_voxels = 0
+        natural_overlap_loss_sum = 0.0
+        sums = {k: 0.0 for k in ("total", "high", "low", "style", "natural_overlap")}
         gate_stage_sums = {}
         gate_stage_counts = {}
         last_grad_scale = None
@@ -603,7 +650,15 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                                         "successful_updates": self.successful_steps})
             image = self._patch(volume, slicer)
             self._set_gate_context(arrays, slicer, str(arrays.get("assigned_branch", "low")))
-            target = self._teacher_target(image)
+            if self.night_variant in BOUNDARY_RELOCATION_VARIANTS:
+                target, stable_support, contour_support, stable_fg_support, stable_bg_support, valid_support = (
+                    self._boundary_training_targets(arrays, slicer)
+                )
+                if not bool(stable_support.any()):
+                    skipped += 1
+                    continue
+            else:
+                target = self._teacher_target(image)
             reliable = self._mask_patch(arrays, "reliable", slicer)
             reliable_fg = self._mask_patch(arrays, "reliable_fg", slicer)
             reliable_bg = self._mask_patch(arrays, "reliable_bg", slicer)
@@ -654,11 +709,26 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 skipped += 1; continue
             partner_slicer = partner_slicers[index % len(partner_slicers)]
             partner_image = self._patch(partner_volume, partner_slicer)
-            student_view = self._base_view(image, partner_image, case.name, index)
-            self._set_gate_context(
-                arrays, slicer, str(arrays.get("assigned_branch", "low")),
-                align=student_view.align_model_output,
-            )
+            relocation_mode = None
+            if self.night_variant in BOUNDARY_RELOCATION_VARIANTS:
+                relocation_mode = ("none", "inward", "outward", "nonuniform")[(self.current_training_step + index) % 4]
+                spacing_tensor = torch.as_tensor(arrays["spacing"], dtype=torch.float32,
+                                                 device=self.device).reshape(1, 3)
+                perturbation = synthetic_boundary_displacement_mm(
+                    target, stable_fg_support, stable_bg_support, spacing_tensor,
+                    relocation_mode,
+                )
+                student_view = SimpleNamespace(image=image, align_model_output=lambda value: value)
+                self._set_gate_context(
+                    arrays, slicer, str(arrays.get("assigned_branch", "low")),
+                    relocation_perturbation_mm=perturbation,
+                )
+            else:
+                student_view = self._base_view(image, partner_image, case.name, index)
+                self._set_gate_context(
+                    arrays, slicer, str(arrays.get("assigned_branch", "low")),
+                    align=student_view.align_model_output,
+                )
             self.model.train()
             probability, log_p, log_1mp = self._student_mix(
                 student_view.image, student_view.align_model_output
@@ -670,7 +740,51 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     current[metric_name] += float(gate_stat[metric_name])
                 gate_stage_counts[stage_name] = gate_stage_counts.get(stage_name, 0) + 1
             bce_element = -target * log_p - (1 - target) * log_1mp
-            if self.night_variant in SINGLE_DICE_VARIANTS:
+            if self.night_variant in BOUNDARY_RELOCATION_VARIANTS:
+                boundary_diagnostics = self.model._forward_context.get("boundary_diagnostics")
+                if not isinstance(boundary_diagnostics, dict):
+                    raise RuntimeError("boundary relocation forward omitted its diagnostics")
+                total_loss, components = boundary_relocation_loss(
+                    boundary_diagnostics["output_logits"],
+                    boundary_diagnostics["base_logits"],
+                    target,
+                    stable_support,
+                    contour_support,
+                    valid_support,
+                    relocation_mode,
+                )
+                high_loss = total_loss
+                low_loss = probability.sum() * 0.0
+                relocation_mode_counts[relocation_mode] += 1
+                relocation_contour_voxels += int(contour_support.sum())
+                relocation_gate_sum += float(boundary_diagnostics["gate"].detach().mean())
+                relocation_displacement_sum_mm += float(
+                    torch.linalg.vector_norm(
+                        boundary_diagnostics["displacement_mm"].detach().float(), dim=1
+                    ).mean()
+                )
+                if boundary_diagnostics.get("conditioned_perturbation_mm") is not None:
+                    sums["conditioning_mm"] = sums.get("conditioning_mm", 0.0) + float(
+                        torch.linalg.vector_norm(
+                            boundary_diagnostics["conditioned_perturbation_mm"].detach().float(), dim=1
+                        ).mean()
+                    )
+                safe_support = (valid_support > 0) & boundary_diagnostics["safe_sampling_mask"].bool()
+                contour_safe = contour_support.bool() & safe_support
+                relocation_valid_voxels += int((valid_support > 0).sum())
+                relocation_safe_voxels += int(safe_support.sum())
+                relocation_contour_safe_voxels += int(contour_safe.sum())
+                gate_value = boundary_diagnostics["gate"].detach().float()
+                displacement_value = torch.linalg.vector_norm(
+                    boundary_diagnostics["displacement_mm"].detach().float(), dim=1, keepdim=True
+                )
+                relocation_valid_gate_sum += float(gate_value[safe_support].sum())
+                relocation_contour_gate_sum += float(gate_value[contour_safe].sum())
+                relocation_contour_displacement_sum += float(displacement_value[contour_safe].sum())
+                sums["supervised"] = sums.get("supervised", 0.0) + float(components["supervised"])
+                sums["preserve"] = sums.get("preserve", 0.0) + float(components["preserve"])
+                sums["neutral"] = sums.get("neutral", 0.0) + float(components["neutral"])
+            elif self.night_variant in SINGLE_DICE_VARIANTS:
                 uncertainty = self._float_patch(arrays, "uncertainty", slicer)
                 valid_weight = self._mask_patch(arrays, "valid", slicer).float()
                 total_loss, components = single_student_loss(
@@ -748,7 +862,40 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 style_loss = style_bce + style_dice
                 style_graph_built = True
             style_scale = 0.1 if style_variant else 0.0
-            total = high_loss + low_loss + style_scale * style_loss
+            natural_overlap_loss = probability.sum() * 0.0
+            if self.natural_overlap_supervision:
+                boundary_diagnostics = self.model._forward_context.get("boundary_diagnostics")
+                if not isinstance(boundary_diagnostics, dict):
+                    raise RuntimeError("overlap supervision requires boundary relocation diagnostics")
+                current_slices = tuple(
+                    slice(int(axis.start), int(axis.stop)) for axis in slicer
+                )
+                overlap_terms = []
+                for reference_slices, reference_logits, reference_contour, reference_valid in natural_overlap_references[-4:]:
+                    overlap_term, overlap_voxels = overlap_window_consistency_loss(
+                        boundary_diagnostics["output_logits"], reference_logits,
+                        current_slices, reference_slices, contour_support, valid_support,
+                        reference_contour, reference_valid,
+                    )
+                    if overlap_voxels:
+                        overlap_terms.append(overlap_term)
+                        natural_overlap_pairs += 1
+                        natural_overlap_voxels += overlap_voxels
+                if overlap_terms:
+                    natural_overlap_loss = torch.stack(overlap_terms).mean()
+                    natural_overlap_loss_sum += float(torch.stack(overlap_terms).sum().detach())
+                base_logits = boundary_diagnostics["base_logits"].detach().to(
+                    device="cpu", dtype=torch.float16
+                )
+                natural_overlap_references.append((
+                    current_slices, base_logits,
+                    contour_support.detach().to(device="cpu", dtype=torch.bool),
+                    valid_support.detach().to(device="cpu", dtype=torch.bool),
+                ))
+                if len(natural_overlap_references) > 4:
+                    natural_overlap_references.pop(0)
+            total = (high_loss + low_loss + style_scale * style_loss
+                     + self.natural_overlap_loss_weight * natural_overlap_loss)
             if not torch.isfinite(total):
                 raise FloatingPointError(f"Non-finite {self.night_variant} loss at {case.name} patch {index}")
             if not torch.isfinite(high_loss) or not torch.isfinite(low_loss) or not torch.isfinite(style_loss):
@@ -768,7 +915,8 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 )
             effective += 1; low_voxels += int((fn | fp).sum())
             candidate_only_patches += int(not high_valid and candidate_valid)
-            for key, val in (("total", total), ("high", high_loss), ("low", low_loss), ("style", style_loss)):
+            for key, val in (("total", total), ("high", high_loss), ("low", low_loss),
+                             ("style", style_loss), ("natural_overlap", natural_overlap_loss)):
                 sums[key] += float(val.detach())
         stepped = False
         adapter_gradient_norms = {}
@@ -869,6 +1017,22 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 "variant": self.night_variant,
                 "region_supervision_calls": region_supervision_calls,
                 "cross_prompt_supported_voxels": cross_prompt_supported_voxels,
+                "synthetic_relocation_mode_counts": relocation_mode_counts,
+                "synthetic_relocation_contour_voxels": relocation_contour_voxels,
+                "mean_relocation_gate": relocation_gate_sum / max(sum(relocation_mode_counts.values()), 1),
+                "mean_predicted_displacement_mm": relocation_displacement_sum_mm / max(sum(relocation_mode_counts.values()), 1),
+                "relocation_valid_voxels": relocation_valid_voxels,
+                "relocation_safe_voxels": relocation_safe_voxels,
+                "relocation_contour_safe_voxels": relocation_contour_safe_voxels,
+                "mean_valid_relocation_gate": relocation_valid_gate_sum / max(relocation_safe_voxels, 1),
+                "mean_contour_relocation_gate": relocation_contour_gate_sum / max(relocation_contour_safe_voxels, 1),
+                "mean_contour_displacement_mm": relocation_contour_displacement_sum / max(relocation_contour_safe_voxels, 1),
+                "natural_overlap_pairs": natural_overlap_pairs,
+                "natural_overlap_voxels": natural_overlap_voxels,
+                "mean_natural_overlap_loss": natural_overlap_loss_sum / max(natural_overlap_pairs, 1),
+                "mean_conditioning_displacement_mm": sums.get("conditioning_mm", 0.0) / max(
+                    sum(relocation_mode_counts.values()), 1
+                ),
                 "style_forward_count": style_forward_count,
                 "style_intervention_voxels": int(style_voxels),
                 "teacher_prompt_forwards": self.teacher_prompt_forwards,

@@ -1,0 +1,227 @@
+{
+  "params": {
+    "steps": 600,
+    "validation_steps": [
+      0,
+      5,
+      10,
+      20,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      390,
+      420,
+      450,
+      480,
+      510,
+      540,
+      570,
+      600
+    ],
+    "learning_rate": 1e-05,
+    "weight_decay": 0.0001,
+    "rank": 8,
+    "alpha": 16.0,
+    "dropout": 0.0,
+    "ema_decay": 0.99,
+    "ema_every": 100,
+    "sampling_high_probability": 0.75,
+    "prompt": "liver cancer",
+    "prompts": [
+      "liver cancer",
+      "liver tumor",
+      "HCC",
+      "hepatocellular carcinoma"
+    ],
+    "training_budget": 600,
+    "boundary_relocation": {
+      "max_displacement_mm": 5.0,
+      "synthetic_displacement_mm": 4.0,
+      "feature_channels": {
+        "D3": 32,
+        "D4": 32
+      },
+      "image_unchanged": true,
+      "trainable_component": "boundary_head_only",
+      "natural_overlap_supervision": true,
+      "overlap_loss_weight": 0.25
+    },
+    "cache_binding_manifest": {
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_single_dice/cache_binding_manifest.json",
+      "sha256": "b566c72e360a10d732dffecfa690f96837aea2acc7eabe67b5fd723120844c16"
+    },
+    "scheduler_diagnostics": {
+      "a1_paired_probe": true,
+      "volume_matched_w_topk": true
+    },
+    "comparison_analyses": [
+      {
+        "label": "br0",
+        "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br0-d3-d4-d5--889fb92da5296d80/attempt-001/analysis.json",
+        "sha256": "bfac8af364ae02da6c4ec1f295f935a77a6622b4ca7327a052017474bf1f6a65",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2"
+      },
+      {
+        "label": "br1",
+        "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br1-d3-d4--0153e20216daf985/attempt-001/analysis.json",
+        "sha256": "3cfbf52051a86198f6fd5a34627b6420e8f10fa9190838b23a242d9416850c90",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2"
+      }
+    ]
+  },
+  "experiment_id": "BR1_boundary_relocation_v2_overlap_retry1_seed42",
+  "identity_hash": "738aba0b8a5b97ed53afd4bf39aa47632deaec78f917196adb3ca4bdc2823afa",
+  "attempt": 1,
+  "method": "BR1",
+  "variant": "boundary_relocation_v2_overlap_retry1",
+  "seed": 42,
+  "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+  "spec": {
+    "method": "BR1",
+    "variant": "boundary_relocation_v2_overlap_retry1",
+    "seed": 42,
+    "hypothesis_id": "H_BR1_OVERLAP_NATURAL_MISALIGNMENT",
+    "params": {
+      "steps": 600,
+      "validation_steps": [
+        0,
+        5,
+        10,
+        20,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        270,
+        300,
+        330,
+        360,
+        390,
+        420,
+        450,
+        480,
+        510,
+        540,
+        570,
+        600
+      ],
+      "learning_rate": 1e-05,
+      "weight_decay": 0.0001,
+      "rank": 8,
+      "alpha": 16.0,
+      "dropout": 0.0,
+      "ema_decay": 0.99,
+      "ema_every": 100,
+      "sampling_high_probability": 0.75,
+      "prompt": "liver cancer",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "training_budget": 600,
+      "boundary_relocation": {
+        "max_displacement_mm": 5.0,
+        "synthetic_displacement_mm": 4.0,
+        "feature_channels": {
+          "D3": 32,
+          "D4": 32
+        },
+        "image_unchanged": true,
+        "trainable_component": "boundary_head_only",
+        "natural_overlap_supervision": true,
+        "overlap_loss_weight": 0.25
+      },
+      "cache_binding_manifest": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_single_dice/cache_binding_manifest.json",
+        "sha256": "b566c72e360a10d732dffecfa690f96837aea2acc7eabe67b5fd723120844c16"
+      },
+      "scheduler_diagnostics": {
+        "a1_paired_probe": true,
+        "volume_matched_w_topk": true
+      },
+      "comparison_analyses": [
+        {
+          "label": "br0",
+          "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br0-d3-d4-d5--889fb92da5296d80/attempt-001/analysis.json",
+          "sha256": "bfac8af364ae02da6c4ec1f295f935a77a6622b4ca7327a052017474bf1f6a65",
+          "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+          "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2"
+        },
+        {
+          "label": "br1",
+          "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br1-d3-d4--0153e20216daf985/attempt-001/analysis.json",
+          "sha256": "3cfbf52051a86198f6fd5a34627b6420e8f10fa9190838b23a242d9416850c90",
+          "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+          "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2"
+        }
+      ]
+    },
+    "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+    "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+    "cache_dependencies": [
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_single_dice_v1/assets/initialization/W_best.ckpt"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "a00613cd982b02db7f1edfe59baebc45fd02764a07e6a51d48062a84bc2ffef2",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W/manifest.json"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "cb3da4bff900025fa06209b6f5b57e64496cf1177d83106129472971312cdb0c",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W/case_route.csv"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "b88706ce39131311e159775259c22fc4559cbfe3494001fe62a4c333cf75448d",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W_views/experiment_manifest.json"
+      }
+    ],
+    "supplemental": {
+      "question": "真实重叠滑窗的可靠轮廓一致性能否改善近乎恒等的BR1？",
+      "observations": "BR1 retry1最佳Dice为0.3406033422，平均位移约0.000417 mm，未超过A1。原重叠补组因natural_overlap统计KeyError退出，零optimizer更新，尚无该机制的性能证据。",
+      "hypothesis": "另一真实窗口的冻结W输出能在可靠轮廓交集提供额外几何监督，增强有证据区域的局部纠正。",
+      "variables": [
+        "增加可靠轮廓交集上的真实重叠窗口一致性损失，权重固定0.25"
+      ],
+      "control": "沿用BR1 retry1的W初始化、缓存、seed42、采样、合成形变、其余损失、学习率、验证节点和600次病例迭代预算；重试不新增训练机制。",
+      "criterion": "独立重载最佳权重完成Validation44，比较BR1 retry1及A1，报告逐例、FP/FN、空预测、边界与同体积W Top-K；核实非零重叠支持、有限损失和实际参数更新，无提升如实记录。",
+      "budget": 600,
+      "completion_impact": "补齐失败补组的正式训练与独立评估，并在调度阶段生成A1配对探针和Top-K证据。",
+      "round": 3,
+      "selection_split": "validation"
+    },
+    "analyzer": null,
+    "domain_analyzer": null,
+    "display_name": "BR1 重叠窗口补组：修复后正式训练与独立复评"
+  }
+}

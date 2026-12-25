@@ -1,0 +1,10 @@
+{
+  "best": {
+    "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br0-d3-d4-d5--889fb92da5296d80/attempt-001/checkpoints/best.ckpt",
+    "sha256": "db341c0ccb97e1b0d0b08fb701c67b16831007eeefd46717b1600aefd40ca5dc"
+  },
+  "latest": {
+    "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br0-d3-d4-d5--889fb92da5296d80/attempt-001/checkpoints/latest.ckpt",
+    "sha256": "88a2fa10f045b02c520c3a68a8c5f4d93e5d502a2ee476fed93abfe866bae00e"
+  }
+}

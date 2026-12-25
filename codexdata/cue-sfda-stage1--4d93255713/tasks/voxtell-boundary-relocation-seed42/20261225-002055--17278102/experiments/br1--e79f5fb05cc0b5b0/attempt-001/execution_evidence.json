@@ -1,0 +1,16 @@
+{
+  "formal_training_completed": false,
+  "optimizer_updates": 0,
+  "optimizer_update_evidenced": false,
+  "independent_evaluation_completed": false,
+  "stage_codes": {
+    "train": 1
+  },
+  "stages": [
+    "train",
+    "evaluate"
+  ],
+  "validation_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br1--e79f5fb05cc0b5b0/attempt-001/validation.json",
+  "validation": null,
+  "evidence_file": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1--4d93255713/tasks/voxtell-boundary-relocation-seed42/20261225-002055--17278102/experiments/br1--e79f5fb05cc0b5b0/attempt-001/execution_evidence.json"
+}

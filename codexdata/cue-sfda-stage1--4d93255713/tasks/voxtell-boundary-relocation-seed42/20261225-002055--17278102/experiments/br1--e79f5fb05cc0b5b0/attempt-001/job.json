@@ -1,0 +1,188 @@
+{
+  "params": {
+    "steps": 600,
+    "validation_steps": [
+      0,
+      5,
+      10,
+      20,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      390,
+      420,
+      450,
+      480,
+      510,
+      540,
+      570,
+      600
+    ],
+    "learning_rate": 1e-05,
+    "weight_decay": 0.0001,
+    "rank": 8,
+    "alpha": 16.0,
+    "dropout": 0.0,
+    "ema_decay": 0.99,
+    "ema_every": 100,
+    "sampling_high_probability": 0.75,
+    "prompt": "liver cancer",
+    "prompts": [
+      "liver cancer",
+      "liver tumor",
+      "HCC",
+      "hepatocellular carcinoma"
+    ],
+    "training_budget": 600,
+    "boundary_relocation": {
+      "max_displacement_mm": 5.0,
+      "synthetic_displacement_mm": 4.0,
+      "feature_channels": {
+        "D3": 32,
+        "D4": 32
+      },
+      "image_unchanged": true,
+      "trainable_component": "boundary_head_only",
+      "natural_overlap_supervision": true,
+      "overlap_loss_weight": 0.25
+    },
+    "cache_binding_manifest": {
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_single_dice/cache_binding_manifest.json",
+      "sha256": "b566c72e360a10d732dffecfa690f96837aea2acc7eabe67b5fd723120844c16"
+    }
+  },
+  "experiment_id": "BR1_boundary_relocation_v2_overlap_seed42",
+  "identity_hash": "e79f5fb05cc0b5b0fe015705c7acebaa777bf6b3070df85cf359b68704402f45",
+  "attempt": 1,
+  "method": "BR1",
+  "variant": "boundary_relocation_v2_overlap",
+  "seed": 42,
+  "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+  "spec": {
+    "method": "BR1",
+    "variant": "boundary_relocation_v2_overlap",
+    "seed": 42,
+    "hypothesis_id": "H_BR1_OVERLAP_NATURAL_MISALIGNMENT",
+    "params": {
+      "steps": 600,
+      "validation_steps": [
+        0,
+        5,
+        10,
+        20,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        270,
+        300,
+        330,
+        360,
+        390,
+        420,
+        450,
+        480,
+        510,
+        540,
+        570,
+        600
+      ],
+      "learning_rate": 1e-05,
+      "weight_decay": 0.0001,
+      "rank": 8,
+      "alpha": 16.0,
+      "dropout": 0.0,
+      "ema_decay": 0.99,
+      "ema_every": 100,
+      "sampling_high_probability": 0.75,
+      "prompt": "liver cancer",
+      "prompts": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "training_budget": 600,
+      "boundary_relocation": {
+        "max_displacement_mm": 5.0,
+        "synthetic_displacement_mm": 4.0,
+        "feature_channels": {
+          "D3": 32,
+          "D4": 32
+        },
+        "image_unchanged": true,
+        "trainable_component": "boundary_head_only",
+        "natural_overlap_supervision": true,
+        "overlap_loss_weight": 0.25
+      },
+      "cache_binding_manifest": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_single_dice/cache_binding_manifest.json",
+        "sha256": "b566c72e360a10d732dffecfa690f96837aea2acc7eabe67b5fd723120844c16"
+      }
+    },
+    "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+    "initialization_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+    "cache_dependencies": [
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_single_dice_v1/assets/initialization/W_best.ckpt"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "a00613cd982b02db7f1edfe59baebc45fd02764a07e6a51d48062a84bc2ffef2",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W/manifest.json"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "cb3da4bff900025fa06209b6f5b57e64496cf1177d83106129472971312cdb0c",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W/case_route.csv"
+      },
+      {
+        "checkpoint_hash": "dd21157fcc376fe2417549829f9c406fd8de21bd536dd19aceffbe28cb7117c2",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "167b99c649e473730900f4bd758bd371282bb88d134b60e99bf23ffa91aba035",
+        "sha256": "b88706ce39131311e159775259c22fc4559cbfe3494001fe62a4c333cf75448d",
+        "path": "/home/ubuntu/.local/share/Trash/files/voxtell_mlmp_20261221/assets/hcc/W_views/experiment_manifest.json"
+      }
+    ],
+    "supplemental": {
+      "question": "真实重叠滑窗之间的冻结 W 边界差异，能否为近乎恒等的 BR1 提供有效纠正信号？",
+      "observations": "BR0/BR1 平均位移为 0.000336/0.000417 mm、门控约 0.053；最佳 Dice 为 0.340657/0.340603，低于 A1 的 0.342520。W 命中 29 例的收益很小，15 例零重叠病例仍约为零。",
+      "hypothesis": "合成形变监督与真实窗口上下文差异之间存在差距；让当前纠正输出在可靠轮廓的重叠区域与另一真实窗口的冻结 W 输出一致，可增强有证据区域的局部调整，同时保留原有稳定区约束。",
+      "variables": [
+        "新增可靠轮廓交集上的重叠窗口一致性项",
+        "一致性权重固定为 0.25"
+      ],
+      "control": "BR1 retry1 的初始化、缓存、采样、合成向内/向外/非均匀形变、其他损失、学习率、验证节点和 600 次预算均保持相同；只增加重叠窗口一致性机制。",
+      "criterion": "完整 Validation44 的 Dice 严格高于 BR1 retry1 的 0.3406033422；同时 diagnostics 中有非零重叠支持体素数及有限重叠损失。报告与 A1 的差距、空预测数和逐例胜负，不改预测阈值。",
+      "budget": 600,
+      "completion_impact": "完成 BR1 近恒等诊断后的单机制补充检验，为边界重定位假设提供验证集证据。",
+      "round": 2,
+      "selection_split": "validation"
+    },
+    "analyzer": null,
+    "domain_analyzer": null,
+    "display_name": "BR1 补充：真实重叠滑窗可靠轮廓一致性"
+  }
+}

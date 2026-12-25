@@ -87,7 +87,7 @@ def _rng_state(experiment) -> dict[str, Any]:
         "reference": experiment.reference_generator.get_state().clone(),
         "style": experiment.style_generator.get_state().clone(),
     }
-    if torch.cuda.is_available():
+    if experiment.device.type == "cuda":
         state["cuda"] = [value.clone() for value in torch.cuda.get_rng_state_all()]
     return state
 
