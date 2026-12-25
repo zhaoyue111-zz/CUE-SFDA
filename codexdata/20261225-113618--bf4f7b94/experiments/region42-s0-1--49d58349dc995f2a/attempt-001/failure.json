@@ -1,0 +1,7 @@
+{
+  "exception": "IndexError",
+  "message": "index 251 is out of bounds for dimension 2 with size 251",
+  "phase": "post_seal_scoring",
+  "stage": "evaluate",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/code-versions/e500a2790145cc5054362cff07c8cb11ec405b5801ae18e584fe7f572a64e317/scripts/voxtell_region42/dispatch.py\", line 575, in run\n    _evaluate_preflight(out, job)\n  File \"/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/code-versions/e500a2790145cc5054362cff07c8cb11ec405b5801ae18e584fe7f572a64e317/scripts/voxtell_region42/dispatch.py\", line 468, in _evaluate_preflight\n    gt = _load_gt(case, metadata)\n         ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/code-versions/e500a2790145cc5054362cff07c8cb11ec405b5801ae18e584fe7f572a64e317/scripts/voxtell_region42/dispatch.py\", line 423, in _load_gt\n    gt = padded[0][tuple(geometry[\"roi_slicer\"])].numpy() == 1\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nIndexError: index 251 is out of bounds for dimension 2 with size 251\n"
+}

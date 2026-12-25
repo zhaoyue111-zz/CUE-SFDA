@@ -1,0 +1,168 @@
+{
+  "params": {
+    "phase": "s2_train",
+    "seed": 42,
+    "early_step": 420,
+    "late_step": 480,
+    "prompt": "liver cancer",
+    "fixed_flip_axis": 3,
+    "training_budget": 600,
+    "max_case_iterations": 600,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "optimizer": "AdamW",
+    "scheduler": "CosineAnnealingLR/T_max=600",
+    "sampling": "uniform_Train101",
+    "block_size": 64,
+    "use_cross_modal": true,
+    "validation_steps": [
+      0,
+      5,
+      10,
+      20,
+      30,
+      60,
+      90,
+      120,
+      150,
+      180,
+      210,
+      240,
+      270,
+      300,
+      330,
+      360,
+      390,
+      420,
+      450,
+      480,
+      510,
+      540,
+      570,
+      600
+    ],
+    "early_stop_rule": "0.3 > a > b > c",
+    "patience": null,
+    "selection_split": "validation",
+    "cache_binding_manifest": {
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/configs/voxtell_region42/cache_binding_manifest.json",
+      "sha256": "a319004e86284fdef20534b8d2c1dc3a41d0bf96b94955ba9a9a14b586b81650"
+    },
+    "w_route_binding": {
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/outputs/voxtell_peak_20261222/routes/validation_routes.csv",
+      "sha256": "f7660d5fa249d80db65f109140d3286d7d422c73880477bb663e8dd0115a4448"
+    },
+    "s0_gate_evidence": {
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/configs/voxtell_region42/s0_gate.json",
+      "sha256": "614cdb0898979ce6ead538a84ab45c36df71dd7d49e3ed0bba44e3b8fd085603"
+    },
+    "input_integrity_manifest": {
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/configs/voxtell_region42/input_integrity.json",
+      "sha256": "42d592ecdd0dd2d02e98887829be8983bd8509bbcf9f5fe6833210fa7d493345"
+    }
+  },
+  "experiment_id": "cross-modal-consensus-reconstruction_region42_s2_cross_modal_switch_seed42",
+  "identity_hash": "000c53baa6d4edc266450b99e7a17d6165f261752c86f2f984b11911435a461d",
+  "attempt": 1,
+  "method": "cross-modal-consensus-reconstruction",
+  "variant": "region42_s2_cross_modal_switch",
+  "seed": 42,
+  "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "initialization_hash": "f40c2ade8baaf4a529137cbe3387b751567635624b0169b4cee50811535b2c24",
+  "spec": {
+    "method": "cross-modal-consensus-reconstruction",
+    "variant": "region42_s2_cross_modal_switch",
+    "seed": 42,
+    "hypothesis_id": "H_REGION42_S0_LOCAL_SWITCH",
+    "params": {
+      "phase": "s2_train",
+      "seed": 42,
+      "early_step": 420,
+      "late_step": 480,
+      "prompt": "liver cancer",
+      "fixed_flip_axis": 3,
+      "training_budget": 600,
+      "max_case_iterations": 600,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001,
+      "optimizer": "AdamW",
+      "scheduler": "CosineAnnealingLR/T_max=600",
+      "sampling": "uniform_Train101",
+      "block_size": 64,
+      "use_cross_modal": true,
+      "validation_steps": [
+        0,
+        5,
+        10,
+        20,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        270,
+        300,
+        330,
+        360,
+        390,
+        420,
+        450,
+        480,
+        510,
+        540,
+        570,
+        600
+      ],
+      "early_stop_rule": "0.3 > a > b > c",
+      "patience": null,
+      "selection_split": "validation",
+      "cache_binding_manifest": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/configs/voxtell_region42/cache_binding_manifest.json",
+        "sha256": "a319004e86284fdef20534b8d2c1dc3a41d0bf96b94955ba9a9a14b586b81650"
+      },
+      "w_route_binding": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/outputs/voxtell_peak_20261222/routes/validation_routes.csv",
+        "sha256": "f7660d5fa249d80db65f109140d3286d7d422c73880477bb663e8dd0115a4448"
+      },
+      "s0_gate_evidence": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/configs/voxtell_region42/s0_gate.json",
+        "sha256": "614cdb0898979ce6ead538a84ab45c36df71dd7d49e3ed0bba44e3b8fd085603"
+      },
+      "input_integrity_manifest": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/configs/voxtell_region42/input_integrity.json",
+        "sha256": "42d592ecdd0dd2d02e98887829be8983bd8509bbcf9f5fe6833210fa7d493345"
+      }
+    },
+    "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+    "initialization_hash": "f40c2ade8baaf4a529137cbe3387b751567635624b0169b4cee50811535b2c24",
+    "cache_dependencies": [
+      {
+        "checkpoint_hash": "f40c2ade8baaf4a529137cbe3387b751567635624b0169b4cee50811535b2c24",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "0fd9f83b3136b737fee9df100f6c4e6d39ed3d4e722d139099656f5cb1f19607",
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/outputs/voxtell_peak_20261222/C0/seed42/pair_420_480/sealed_predictions.json",
+        "sha256": "10cf8d85f45b50a52cbbdd06bd7a65e1e5f9e4a2a3b34047ee807c5bbf89cfa8"
+      }
+    ],
+    "supplemental": {
+      "question": "以LE、EL替换S1两张零图，能否带来交叉特征增量和相对T2_W的收益？",
+      "observations": "固定S0聚合门控证据允许进入双组比较。前次提交仅因研究记录JSON结构被拒，本次保持原定参数与预算。",
+      "hypothesis": "相同初始化、采样、优化器和预算下，LE、EL提供超出DWI、EE、LL的信息。",
+      "variables": [
+        "以LE、EL替换S1的两张全零占位图"
+      ],
+      "control": "匹配S1，冻结同一E420/L480并使用相同seed42；High21逐体素保持EE。",
+      "criterion": "横向比较各自最佳点。S2−S1检验交叉增量，未超过S1不宣称交叉有效；相对T2_W还须满足去最大正例增益后均值为正。",
+      "budget": 600,
+      "completion_impact": "执行第二组正式训练及独立best评估，形成匹配消融矩阵；结论等待实际结果。",
+      "round": 3,
+      "selection_split": "validation"
+    },
+    "analyzer": null,
+    "domain_analyzer": null,
+    "display_name": "Region42 S2 交叉特征区域头 seed42"
+  }
+}

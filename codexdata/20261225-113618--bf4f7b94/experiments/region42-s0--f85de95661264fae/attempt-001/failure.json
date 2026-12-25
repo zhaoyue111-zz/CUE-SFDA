@@ -1,0 +1,7 @@
+{
+  "exception": "ModuleNotFoundError",
+  "message": "No module named 'cue_sfda.data'",
+  "phase": "prediction_sealing",
+  "stage": "train",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/code-versions/51956dc276d58a4718b9d3ca18c28b3aa22817229382e6832ec7bc461983c61d/scripts/voxtell_region42/dispatch.py\", line 573, in run\n    _train_preflight(out, job)\n  File \"/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/code-versions/51956dc276d58a4718b9d3ca18c28b3aa22817229382e6832ec7bc461983c61d/scripts/voxtell_region42/dispatch.py\", line 315, in _train_preflight\n    from cue_sfda.data import TargetVolumeStore, load_split\nModuleNotFoundError: No module named 'cue_sfda.data'\n"
+}

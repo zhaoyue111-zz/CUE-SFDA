@@ -1,0 +1,37 @@
+{
+  "evidence_file": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/tasks/voxtell-region42-seed42/20261225-113618--bf4f7b94/experiments/region42-s0-2--6f06f38cf5923472/attempt-001/execution_evidence.json",
+  "formal_training_completed": false,
+  "independent_evaluation_completed": true,
+  "optimizer_update_evidenced": false,
+  "optimizer_updates": 0,
+  "prediction_seal_sha256": "07e38fb6077f9b0160500b803062ab2472fa57c801b289833fdc5976d763c305",
+  "scored_after_prediction_seal": true,
+  "stage_codes": {
+    "evaluate": 0,
+    "train": 0
+  },
+  "stages": [
+    "train",
+    "evaluate"
+  ],
+  "validation": {
+    "Dice": 0.4009196386907911,
+    "FN": 76038,
+    "FP": 148870,
+    "Precision": 0.3965863168945293,
+    "Recall": 0.5627009276459187,
+    "T2_W_Dice": 0.4057513981304881,
+    "TP": 97843,
+    "actual_switches": 46464,
+    "audit_ceiling_Dice": 0.4357603325714335,
+    "audit_ceiling_gain_after_removing_largest": 0.023705654789213826,
+    "audit_ceiling_gain_sum": 1.3203931154015915,
+    "audit_ceiling_mean_gain": 0.030008934440945264,
+    "candidate_regions": 10615,
+    "case_count": 44,
+    "empty_prediction_cases": 0,
+    "nonempty_zero_overlap_cases": 12,
+    "s0_case_equal_weight_region_direction_correlation": 0.25939121672922383
+  },
+  "validation_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/tasks/voxtell-region42-seed42/20261225-113618--bf4f7b94/experiments/region42-s0-2--6f06f38cf5923472/attempt-001/validation.json"
+}

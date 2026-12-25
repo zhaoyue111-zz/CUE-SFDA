@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/home/ubuntu/anaconda3/envs/voxtell/bin/python",
+    "-B",
+    "-m",
+    "scripts.voxtell_region42.score_switch",
+    "--predictions",
+    "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/tasks/voxtell-region42-seed42/20261225-113618--bf4f7b94/experiments/region42-s2-seed42--000c53baa6d4edc2/attempt-001/validation_predictions/step-0060",
+    "--result",
+    "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/tasks/voxtell-region42-seed42/20261225-113618--bf4f7b94/experiments/region42-s2-seed42--000c53baa6d4edc2/attempt-001/scores/step-0060.json"
+  ],
+  "exit_code": 0
+}

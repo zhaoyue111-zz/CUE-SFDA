@@ -1,0 +1,8 @@
+{
+  "failure": "code_bug",
+  "detail": "invalid validation metrics",
+  "codes": {
+    "train": 0,
+    "evaluate": 0
+  }
+}

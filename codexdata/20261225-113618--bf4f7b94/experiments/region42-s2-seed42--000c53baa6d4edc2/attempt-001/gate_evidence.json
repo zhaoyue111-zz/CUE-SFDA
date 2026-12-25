@@ -1,0 +1,11 @@
+{
+  "S0_Dice": 0.4009196386907911,
+  "T2_W_Dice": 0.4057513981304881,
+  "gate": {
+    "cancel_training": false,
+    "s1_s2_permitted": true,
+    "stop_pseudo_supervision": false
+  },
+  "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/configs/voxtell_region42/s0_gate.json",
+  "sha256": "614cdb0898979ce6ead538a84ab45c36df71dd7d49e3ed0bba44e3b8fd085603"
+}

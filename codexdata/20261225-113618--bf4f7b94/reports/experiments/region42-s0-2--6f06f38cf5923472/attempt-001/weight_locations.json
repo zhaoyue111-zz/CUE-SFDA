@@ -1,0 +1,10 @@
+{
+  "checkpoint_0": {
+    "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/outputs/voxtell_peak_20261222/C0/seed42/pair_420_480/contract.json",
+    "sha256": "b26ca8b93b379d0921fa95077433fa344982434d6c3facf0e88acec5f98e90fd"
+  },
+  "checkpoint_1": {
+    "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/outputs/voxtell_peak_20261222/C0/seed42/pair_420_480/sealed_predictions.json",
+    "sha256": "10cf8d85f45b50a52cbbdd06bd7a65e1e5f9e4a2a3b34047ee807c5bbf89cfa8"
+  }
+}

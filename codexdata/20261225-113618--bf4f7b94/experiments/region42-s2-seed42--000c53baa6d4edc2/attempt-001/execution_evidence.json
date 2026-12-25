@@ -1,0 +1,38 @@
+{
+  "formal_training_completed": true,
+  "optimizer_updates": 600,
+  "optimizer_update_evidenced": true,
+  "independent_evaluation_completed": true,
+  "stage_codes": {
+    "train": 0,
+    "evaluate": 0
+  },
+  "stages": [
+    "train",
+    "evaluate"
+  ],
+  "validation_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/tasks/voxtell-region42-seed42/20261225-113618--bf4f7b94/experiments/region42-s2-seed42--000c53baa6d4edc2/attempt-001/validation.json",
+  "validation": {
+    "Dice": 0.4057513981304881,
+    "FN": 75093,
+    "FP": 193643,
+    "Precision": 0.39124690519667277,
+    "Recall": 0.6161131398722275,
+    "T2_W_Dice": 0.4057513981304881,
+    "T2_topk_Dice": 0.4057513981304881,
+    "TP": 98788,
+    "actual_switches": 0,
+    "candidate_regions": 10615,
+    "case_count": 44,
+    "changed_voxels": 0,
+    "eligible_candidate_regions": 5826,
+    "empty_prediction": 0,
+    "micro_Precision": 0.3378164421692639,
+    "micro_Recall": 0.5681356789988555,
+    "nonempty_zero_overlap": 7,
+    "switched_regions_negative_gain": 0,
+    "switched_regions_positive_gain": 0,
+    "switched_regions_zero_gain": 0
+  },
+  "evidence_file": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/tasks/voxtell-region42-seed42/20261225-113618--bf4f7b94/experiments/region42-s2-seed42--000c53baa6d4edc2/attempt-001/execution_evidence.json"
+}

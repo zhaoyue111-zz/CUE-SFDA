@@ -1,0 +1,30 @@
+{
+  "schema": "region42-s0-validation-schema-reconciliation-v1",
+  "reason": "post-seal scorer produced finite numeric summary plus details; scheduler rejected mixed validation.json schema",
+  "original_validation_sha256": "93f95bfe0c0d36783abd0d8c01d07fbf4f1df42ed63d9cb19d9950c46b16ca60",
+  "normalized_validation_sha256": "c66d7d54a9effb55b657ba95fac0c78cfb2e755acd63ea918f2c496645b9c8cf",
+  "details_sha256": "93f95bfe0c0d36783abd0d8c01d07fbf4f1df42ed63d9cb19d9950c46b16ca60",
+  "metrics_source": "analysis.json:validation",
+  "metrics": {
+    "Dice": 0.4009196386907911,
+    "FN": 76038,
+    "FP": 148870,
+    "Precision": 0.3965863168945293,
+    "Recall": 0.5627009276459187,
+    "T2_W_Dice": 0.4057513981304881,
+    "TP": 97843,
+    "actual_switches": 46464,
+    "audit_ceiling_Dice": 0.4357603325714335,
+    "audit_ceiling_gain_after_removing_largest": 0.023705654789213826,
+    "audit_ceiling_gain_sum": 1.3203931154015915,
+    "audit_ceiling_mean_gain": 0.030008934440945264,
+    "candidate_regions": 10615,
+    "case_count": 44,
+    "empty_prediction_cases": 0,
+    "nonempty_zero_overlap_cases": 12,
+    "s0_case_equal_weight_region_direction_correlation": 0.25939121672922383
+  },
+  "label_read_after_prediction_seal": true,
+  "independent_evaluation_completed": true,
+  "registry_status_preserved": "failed (scheduler parser/schema rejection)"
+}

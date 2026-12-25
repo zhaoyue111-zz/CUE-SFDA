@@ -1,0 +1,87 @@
+{
+  "params": {
+    "phase": "s0_preflight",
+    "seed": 42,
+    "early_step": 420,
+    "late_step": 480,
+    "prompt": "liver cancer",
+    "fixed_flip_axis": 3,
+    "training_budget": 0,
+    "optimizer_updates": 0,
+    "cache_binding_manifest": {
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/configs/voxtell_region42/cache_binding_manifest.json",
+      "sha256": "a319004e86284fdef20534b8d2c1dc3a41d0bf96b94955ba9a9a14b586b81650"
+    },
+    "w_route_binding": {
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/outputs/voxtell_peak_20261222/routes/validation_routes.csv",
+      "sha256": "f7660d5fa249d80db65f109140d3286d7d422c73880477bb663e8dd0115a4448"
+    },
+    "sealed_prediction_source": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/tasks/voxtell-region42-seed42/20261225-113618--bf4f7b94/experiments/region42-s0-1--49d58349dc995f2a/attempt-001",
+    "sealed_prediction_manifest_sha256": "07e38fb6077f9b0160500b803062ab2472fa57c801b289833fdc5976d763c305"
+  },
+  "experiment_id": "cross-modal-consensus-reconstruction_region42_s0_preflight_retry2_seed42",
+  "identity_hash": "6f06f38cf59234722019a5abd6387fc647d0857c9e832cbaf9698821e77dff87",
+  "attempt": 1,
+  "method": "cross-modal-consensus-reconstruction",
+  "variant": "region42_s0_preflight_retry2",
+  "seed": 42,
+  "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "initialization_hash": "f40c2ade8baaf4a529137cbe3387b751567635624b0169b4cee50811535b2c24",
+  "spec": {
+    "method": "cross-modal-consensus-reconstruction",
+    "variant": "region42_s0_preflight_retry2",
+    "seed": 42,
+    "hypothesis_id": "H_REGION42_S0_LOCAL_SWITCH",
+    "params": {
+      "phase": "s0_preflight",
+      "seed": 42,
+      "early_step": 420,
+      "late_step": 480,
+      "prompt": "liver cancer",
+      "fixed_flip_axis": 3,
+      "training_budget": 0,
+      "optimizer_updates": 0,
+      "cache_binding_manifest": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/configs/voxtell_region42/cache_binding_manifest.json",
+        "sha256": "a319004e86284fdef20534b8d2c1dc3a41d0bf96b94955ba9a9a14b586b81650"
+      },
+      "w_route_binding": {
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/outputs/voxtell_peak_20261222/routes/validation_routes.csv",
+        "sha256": "f7660d5fa249d80db65f109140d3286d7d422c73880477bb663e8dd0115a4448"
+      },
+      "sealed_prediction_source": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/tasks/voxtell-region42-seed42/20261225-113618--bf4f7b94/experiments/region42-s0-1--49d58349dc995f2a/attempt-001",
+      "sealed_prediction_manifest_sha256": "07e38fb6077f9b0160500b803062ab2472fa57c801b289833fdc5976d763c305"
+    },
+    "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+    "initialization_hash": "f40c2ade8baaf4a529137cbe3387b751567635624b0169b4cee50811535b2c24",
+    "cache_dependencies": [
+      {
+        "checkpoint_hash": "f40c2ade8baaf4a529137cbe3387b751567635624b0169b4cee50811535b2c24",
+        "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+        "method_config_hash": "0fd9f83b3136b737fee9df100f6c4e6d39ed3d4e722d139099656f5cb1f19607",
+        "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1-region42/outputs/voxtell_peak_20261222/C0/seed42/pair_420_480/sealed_predictions.json",
+        "sha256": "10cf8d85f45b50a52cbbdd06bd7a65e1e5f9e4a2a3b34047ee807c5bbf89cfa8"
+      }
+    ],
+    "supplemental": {
+      "question": "固定 E420/L480 与 W 路由下，S0 的区域替换方向能否预测真实单区软 Dice 收益，并达到 T2_W 对照？",
+      "observations": "attempt-001 因代码快照导入名错误在预测封存前退出，未更新参数；源码已修复为该快照实际提供的 cue_sfda.dataset_io 接口。此重试仍仅执行固定 S0。",
+      "hypothesis": "病例等权统计下，预测的区域替换收益与真实单区收益呈正关联；若关联不为正且 S0 不及 T2_W，则停止该伪监督路线。",
+      "variables": [
+        "按 E 与 L 生成的八张固定提示视图",
+        "各视图逆变换后的区域软 Dice 差",
+        "select_low 的区域选择",
+        "T2_W 固定对照"
+      ],
+      "control": "T2_W：W 高质 21 例使用 EE，低质 23 例使用 LL；固定 E420/L480。",
+      "criterion": "仅在预测封存后计算 audit_ceiling；去掉最大单例增益后的聚合余量必须为正，且 S0 的病例等权单区收益方向关联为正并达到 T2_W，才考虑后续训练组。否则按任务规定停止伪监督或转免训练备选。",
+      "budget": 1,
+      "completion_impact": "提交一次 Validation44 S0 诊断；零 optimizer 更新，不计训练完成，用于决定是否进入 S1/S2。",
+      "round": 2,
+      "selection_split": "validation"
+    },
+    "analyzer": null,
+    "domain_analyzer": null,
+    "display_name": "Region42 S0 封存预测独立复评恢复2"
+  }
+}

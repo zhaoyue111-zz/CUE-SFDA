@@ -1,0 +1,732 @@
+{
+  "cases": {
+    "0000155006.nii.gz": {
+      "path": "switch_cache/train/0000155006.npz",
+      "sha256": "064407abcf23cbbf0e64e578509f6808638d64cd4e3a195b08bed7e21740fbb2",
+      "split": "train"
+    },
+    "0000321625.nii.gz": {
+      "path": "switch_cache/train/0000321625.npz",
+      "sha256": "7071841459237b4e0cf6d7a2925ae0d7546897def7a20a69efa4dface5827e81",
+      "split": "train"
+    },
+    "0000480919.nii.gz": {
+      "path": "switch_cache/train/0000480919.npz",
+      "sha256": "7e6d7b14fd3a6804fa1b59f47d6a8f0e3916fbadaec246bd70b0852e955887bc",
+      "split": "train"
+    },
+    "0000503556.nii.gz": {
+      "path": "switch_cache/train/0000503556.npz",
+      "sha256": "077486f0aa73615c25ba21e56d557658426db9a9ff5de0b786e4f1c5c9952b58",
+      "split": "train"
+    },
+    "0000661245.nii.gz": {
+      "path": "switch_cache/validation/0000661245.npz",
+      "sha256": "02f3560eee7fe9103e0e78707fec94f607a64d7ed58c9a41f172558d55cceea5",
+      "split": "validation"
+    },
+    "0000801631.nii.gz": {
+      "path": "switch_cache/train/0000801631.npz",
+      "sha256": "25b27f7858afa13dc90dee02745dbe1c384b4c39e5f128ee36aca8659adf48d9",
+      "split": "train"
+    },
+    "0001439686.nii.gz": {
+      "path": "switch_cache/train/0001439686.npz",
+      "sha256": "ea96478aaf5567e8c4f7c5586e8c70015241b031d7170362193a6868e89dc496",
+      "split": "train"
+    },
+    "0001491294.nii.gz": {
+      "path": "switch_cache/train/0001491294.npz",
+      "sha256": "39fe2efdaf4303bfdcb2f377639a6be7065d3b33d4039f94943fa56bfe58ea10",
+      "split": "train"
+    },
+    "0001547059.nii.gz": {
+      "path": "switch_cache/validation/0001547059.npz",
+      "sha256": "fc437c6875eeca4451b0d0111c5c009eb3bbc8d988565633707f9017d53c72e7",
+      "split": "validation"
+    },
+    "0001679853.nii.gz": {
+      "path": "switch_cache/train/0001679853.npz",
+      "sha256": "66d2fb50dd9b11e22c2341d7e082f00ed4ed5f0c9ed2c93858f9f10a077f9d63",
+      "split": "train"
+    },
+    "0002088892.nii.gz": {
+      "path": "switch_cache/train/0002088892.npz",
+      "sha256": "01605e0e8a3782bbbdd52614c6c0e204cb0009b2e62eb609f993dfb90cc79b6a",
+      "split": "train"
+    },
+    "0002265234.nii.gz": {
+      "path": "switch_cache/train/0002265234.npz",
+      "sha256": "fc3ad38daf7407c859662e1b4b209f0544a13bd891779f698a6d27425874673a",
+      "split": "train"
+    },
+    "0002365751.nii.gz": {
+      "path": "switch_cache/validation/0002365751.npz",
+      "sha256": "78a9b13b43c67d752db3dc1709a636ee67b42db04e3d5056d47e8ad5cb896957",
+      "split": "validation"
+    },
+    "0002452267.nii.gz": {
+      "path": "switch_cache/validation/0002452267.npz",
+      "sha256": "59ffb2123ab5c13a060599d6868d982b3c59879efc281b02151a68a6b5f503d7",
+      "split": "validation"
+    },
+    "0002453066.nii.gz": {
+      "path": "switch_cache/train/0002453066.npz",
+      "sha256": "92fe04ce840f601873f248289ab43148d85abbd04508a176cdd5faa9509730be",
+      "split": "train"
+    },
+    "0002855133.nii.gz": {
+      "path": "switch_cache/train/0002855133.npz",
+      "sha256": "390e31c7f5a9b5ea7fbbfc4795dae81e6aee288a01fa59d30b5cbdf618455e90",
+      "split": "train"
+    },
+    "0003081296.nii.gz": {
+      "path": "switch_cache/train/0003081296.npz",
+      "sha256": "a3798d230acbe3182d928ef0f26d58f20a7dbd6aa434f6b3837a12a586f1880c",
+      "split": "train"
+    },
+    "0004918328.nii.gz": {
+      "path": "switch_cache/train/0004918328.npz",
+      "sha256": "6642861bf07221683c100579134dbf5259a9b1c7ec66491ead21805c6ebf73ed",
+      "split": "train"
+    },
+    "0006150559.nii.gz": {
+      "path": "switch_cache/train/0006150559.npz",
+      "sha256": "6938aa189701f9c8213a7faf87778f37789e62f3bc8cb5960b2fab7d1d4a19ba",
+      "split": "train"
+    },
+    "0006317240.nii.gz": {
+      "path": "switch_cache/train/0006317240.npz",
+      "sha256": "bc0ca8c56fd21dfcf6a6bbe7905a21779c0a6da5d583ee30a5c57449799b7d4f",
+      "split": "train"
+    },
+    "0006410698.nii.gz": {
+      "path": "switch_cache/train/0006410698.npz",
+      "sha256": "f2402f6cba08ff82130747cf67ee48dda4233576c369bf71bae96d1414e718dc",
+      "split": "train"
+    },
+    "0007059954.nii.gz": {
+      "path": "switch_cache/train/0007059954.npz",
+      "sha256": "0127d815dc41878071e0ee9fb2c913fc39f4c55eab5a4adb73f23a13adb7fea2",
+      "split": "train"
+    },
+    "0007994390.nii.gz": {
+      "path": "switch_cache/train/0007994390.npz",
+      "sha256": "677846d98ac673d5c2ec8c89943f0cc5bd7d9c1bf9b9c6a14b85bdf159bc5125",
+      "split": "train"
+    },
+    "0008006851.nii.gz": {
+      "path": "switch_cache/train/0008006851.npz",
+      "sha256": "73435e61ab5af11b75dfdad07798ea64d4e14bbeb61cd591d226a45fac91ccc4",
+      "split": "train"
+    },
+    "0008266836.nii.gz": {
+      "path": "switch_cache/train/0008266836.npz",
+      "sha256": "2c8172a944b480824d4fbf7126adba9334ad0c480da47dd6282f762261cfa17e",
+      "split": "train"
+    },
+    "0008386298.nii.gz": {
+      "path": "switch_cache/train/0008386298.npz",
+      "sha256": "d61da8ae6f21fd3430be2626ffdde3604aa534a3903cf9c99290eca95d8aa5f3",
+      "split": "train"
+    },
+    "0008446207.nii.gz": {
+      "path": "switch_cache/train/0008446207.npz",
+      "sha256": "54b3dd72671695a29ebaca4142ea2294922c207993481834c4d8aab0ebaa6ddf",
+      "split": "train"
+    },
+    "0008836521.nii.gz": {
+      "path": "switch_cache/validation/0008836521.npz",
+      "sha256": "4249b3c95768da14167ce82e7d76ac53476e396e1f061a8616cc1ff342b21c19",
+      "split": "validation"
+    },
+    "0008877866.nii.gz": {
+      "path": "switch_cache/train/0008877866.npz",
+      "sha256": "a050845431323dbdcacc13fed3caf74e3588c6d55628c4c4e0461d12486b910e",
+      "split": "train"
+    },
+    "0009011272.nii.gz": {
+      "path": "switch_cache/train/0009011272.npz",
+      "sha256": "b8e288be3a32d0997ed18e4fa71bf48af89c1feeb7f558b10571b9aac48f50c9",
+      "split": "train"
+    },
+    "0009478318.nii.gz": {
+      "path": "switch_cache/validation/0009478318.npz",
+      "sha256": "a4a3deda95e447c499005e3cb1986b1d8cb60a6f3aba878f2b9988167e9bfb57",
+      "split": "validation"
+    },
+    "0009699253.nii.gz": {
+      "path": "switch_cache/train/0009699253.npz",
+      "sha256": "eb892e59311852c4fc2968b6c0726ec78f3cb62df493c4c878c6b4431ea1ab04",
+      "split": "train"
+    },
+    "0009772348.nii.gz": {
+      "path": "switch_cache/train/0009772348.npz",
+      "sha256": "02e1f45ede6d5000732bf3c030cf2cfb5f9290ee45ae1f201d5b0e2e4a41e86b",
+      "split": "train"
+    },
+    "0009808605.nii.gz": {
+      "path": "switch_cache/train/0009808605.npz",
+      "sha256": "b57512cdbd0cc290b5c60e37add4521cd46d7cd2bf928414550e620a71acbb03",
+      "split": "train"
+    },
+    "0009818705.nii.gz": {
+      "path": "switch_cache/train/0009818705.npz",
+      "sha256": "98e75a07c66fb432bded7da756052497b1669bfb89a0082b5dca82bd23e36260",
+      "split": "train"
+    },
+    "0010325750.nii.gz": {
+      "path": "switch_cache/train/0010325750.npz",
+      "sha256": "23431258ea4ff6b7bcf35c55ed1e2993a4da6ea81dfb6f8d7449fbaec2949057",
+      "split": "train"
+    },
+    "0010392655.nii.gz": {
+      "path": "switch_cache/train/0010392655.npz",
+      "sha256": "739c99464ac8c1a186ecf87621c2565c5a22e71755ecd12d125b2948e4d07424",
+      "split": "train"
+    },
+    "0010724905.nii.gz": {
+      "path": "switch_cache/validation/0010724905.npz",
+      "sha256": "d8ba0b09e6438e0d3b8472b1c41ed3812d01637572a6ad6082ca29ff450963c6",
+      "split": "validation"
+    },
+    "0010909045.nii.gz": {
+      "path": "switch_cache/train/0010909045.npz",
+      "sha256": "042af4e7874e841231d598cf2b43cb1ccf53e146474ab62e865cee64a16b7af1",
+      "split": "train"
+    },
+    "0011024068.nii.gz": {
+      "path": "switch_cache/train/0011024068.npz",
+      "sha256": "fc118ed41a8867af9949212c258e079d2ae199b3b6d2747178e3acb5878c3125",
+      "split": "train"
+    },
+    "0011255567.nii.gz": {
+      "path": "switch_cache/validation/0011255567.npz",
+      "sha256": "3ad440ce7e2c9983098740f9cea3736e43a7a6449874aff4077319fb749e8cac",
+      "split": "validation"
+    },
+    "0011295982.nii.gz": {
+      "path": "switch_cache/train/0011295982.npz",
+      "sha256": "4d122b8526047d293d1b9a19dd5483cbffaee9a1b1265794c0c25edfbeb42f46",
+      "split": "train"
+    },
+    "0011880319.nii.gz": {
+      "path": "switch_cache/train/0011880319.npz",
+      "sha256": "81db50cd36a51bc0f9981f0a632a8c4a975bce5edfe2fc3ad8c370457a488272",
+      "split": "train"
+    },
+    "0013211509.nii.gz": {
+      "path": "switch_cache/validation/0013211509.npz",
+      "sha256": "4e8e72c551356355540f85a6cd0a30079382ec7e6e2aa168cc940cf42ffb696f",
+      "split": "validation"
+    },
+    "0013263151.nii.gz": {
+      "path": "switch_cache/train/0013263151.npz",
+      "sha256": "1cbd1b7a1b286edefbd00611b13f76bdc86493e603fe48669c52393951fbebb0",
+      "split": "train"
+    },
+    "0013482554.nii.gz": {
+      "path": "switch_cache/train/0013482554.npz",
+      "sha256": "e4911a787672505f115c60f1523e4391ea47e05067a87472b58b9bc1f5ef61d1",
+      "split": "train"
+    },
+    "0013586010.nii.gz": {
+      "path": "switch_cache/validation/0013586010.npz",
+      "sha256": "5066835eb20a3d0d1357cd84bb08df11ef757c4616390682acef3cb836e07e8d",
+      "split": "validation"
+    },
+    "0013837968.nii.gz": {
+      "path": "switch_cache/train/0013837968.npz",
+      "sha256": "f70caa2067c3305f6cbf9908fe12a3c548e28add313a155f90bb8c7e30ffcd04",
+      "split": "train"
+    },
+    "0014186880.nii.gz": {
+      "path": "switch_cache/train/0014186880.npz",
+      "sha256": "112e8e8db3a2bf58fc7d0b8280b90fef095364b24178057669e4148c21cb75d3",
+      "split": "train"
+    },
+    "0014578613.nii.gz": {
+      "path": "switch_cache/validation/0014578613.npz",
+      "sha256": "357acd674180527f52e79f3fda073b993df290b911f3cba2cc1811e85db29afe",
+      "split": "validation"
+    },
+    "0015026134.nii.gz": {
+      "path": "switch_cache/train/0015026134.npz",
+      "sha256": "3b0a6d170b2b354e45a3952ab91b9b633eeccb5c099208ee29f4de035f9c980e",
+      "split": "train"
+    },
+    "0015474563.nii.gz": {
+      "path": "switch_cache/train/0015474563.npz",
+      "sha256": "92744cdcb6a32b675f3f560f4f5aaa629373675988b892317100decf370d6605",
+      "split": "train"
+    },
+    "0015575075.nii.gz": {
+      "path": "switch_cache/validation/0015575075.npz",
+      "sha256": "763843f8509899b7ceb11dd25c8effabb30b85cc7f7c456adf2aecbabbda16c5",
+      "split": "validation"
+    },
+    "0015743530.nii.gz": {
+      "path": "switch_cache/train/0015743530.npz",
+      "sha256": "1c5031e08936be1de0e5659927cdcaefc6d144b2c021298a330a042c5a660d6b",
+      "split": "train"
+    },
+    "0015853256.nii.gz": {
+      "path": "switch_cache/validation/0015853256.npz",
+      "sha256": "dd62181c61e332bf59512cb6a906667460f3c70a4e5fc0b4226e02170b98cd6e",
+      "split": "validation"
+    },
+    "0015855177.nii.gz": {
+      "path": "switch_cache/train/0015855177.npz",
+      "sha256": "9612a8befe2a329469ea07f4157c5fd9d0178d767edab3cfb8f41ed85e69062b",
+      "split": "train"
+    },
+    "0015868885.nii.gz": {
+      "path": "switch_cache/validation/0015868885.npz",
+      "sha256": "aa9dc49c73a10edd9174511c9fb87d3143b2a5e60442e2dc66c8916c11b96dcd",
+      "split": "validation"
+    },
+    "0015880526.nii.gz": {
+      "path": "switch_cache/validation/0015880526.npz",
+      "sha256": "3c6a34963b910ce071fe807eb6cfc3e5adafd7bc06c2d26430f65a36a0664e5d",
+      "split": "validation"
+    },
+    "0015947592.nii.gz": {
+      "path": "switch_cache/validation/0015947592.npz",
+      "sha256": "06e040e7b5f47fb2fe8d7ef85e20164330436dd033cd8b18e0ac970cb59a18eb",
+      "split": "validation"
+    },
+    "0015953398.nii.gz": {
+      "path": "switch_cache/train/0015953398.npz",
+      "sha256": "c8464771cf1ea8aa377198dd9d227f97f8f92ca44a67a5fb8cb502537ab89a43",
+      "split": "train"
+    },
+    "0015978449.nii.gz": {
+      "path": "switch_cache/train/0015978449.npz",
+      "sha256": "a1f57d25462fb9784cd64e88fd7fc7adab1f018270f33e1e1bfb67bf5c9fbe4d",
+      "split": "train"
+    },
+    "0015988711.nii.gz": {
+      "path": "switch_cache/train/0015988711.npz",
+      "sha256": "7dd58bc527f6f2fcef89a813e2087df28bc7566553b4e1dfa8c178b7a2544721",
+      "split": "train"
+    },
+    "0016011685.nii.gz": {
+      "path": "switch_cache/train/0016011685.npz",
+      "sha256": "a786c0707841f446e153a270c850059f12ff4c87958c1b7bdf85e45dc66816fd",
+      "split": "train"
+    },
+    "0016116007.nii.gz": {
+      "path": "switch_cache/validation/0016116007.npz",
+      "sha256": "efe171e626b8730a5ff663cf2a7cdf1c02ca63613c23e5db86ccfde3c1acc57b",
+      "split": "validation"
+    },
+    "0016141725.nii.gz": {
+      "path": "switch_cache/validation/0016141725.npz",
+      "sha256": "46cf21bfbd641848ece79aead56f544bd4019e70a75a59efd1cb2784084c9758",
+      "split": "validation"
+    },
+    "0016161882.nii.gz": {
+      "path": "switch_cache/validation/0016161882.npz",
+      "sha256": "1c0727158e2c740cec8c056f9f14edf2b9b40ba8d87b1fa03c07e0c9dd6f6d69",
+      "split": "validation"
+    },
+    "0016167739.nii.gz": {
+      "path": "switch_cache/train/0016167739.npz",
+      "sha256": "bb5d6fc389ce7d948feb930873fa26a125f62a2f56c195bd0e466046e0fe105c",
+      "split": "train"
+    },
+    "0016224160.nii.gz": {
+      "path": "switch_cache/train/0016224160.npz",
+      "sha256": "8a6aa3612a5096d014cb5dd728c6d812c4c09674a57c107d5e39cc859f95743c",
+      "split": "train"
+    },
+    "0016377191.nii.gz": {
+      "path": "switch_cache/train/0016377191.npz",
+      "sha256": "5aefe2c3303e8479f710f9e7e45fc395803c07acd2797c7c8835d6de3f26ce4a",
+      "split": "train"
+    },
+    "0016804070.nii.gz": {
+      "path": "switch_cache/train/0016804070.npz",
+      "sha256": "4a3a93d3408369b6c050908381cdccaabe482de8e27b66d6b713b10f3361f0c0",
+      "split": "train"
+    },
+    "0016980775.nii.gz": {
+      "path": "switch_cache/train/0016980775.npz",
+      "sha256": "35fad54ba24edf39269fae870f4526500f545a1084c708840ddda836562e053a",
+      "split": "train"
+    },
+    "0017078287.nii.gz": {
+      "path": "switch_cache/validation/0017078287.npz",
+      "sha256": "16def9552f35d8930b2a8e73753ddceb12fef819c7768617faed42fe65e64e64",
+      "split": "validation"
+    },
+    "0017078538.nii.gz": {
+      "path": "switch_cache/validation/0017078538.npz",
+      "sha256": "3fe8f9334fab64bdd1f55e3552f5115825921ce4e1509ef583c68ef15a1f23df",
+      "split": "validation"
+    },
+    "0017174204.nii.gz": {
+      "path": "switch_cache/train/0017174204.npz",
+      "sha256": "84dc6876abc82ffc6d55a9254102c9909717a43431d9fab91a2b8827645abd8d",
+      "split": "train"
+    },
+    "0017224470.nii.gz": {
+      "path": "switch_cache/train/0017224470.npz",
+      "sha256": "9359d0c403d32f00b45671d461d067903f7f21b0a9e4e4f0942a6af3ed3923ba",
+      "split": "train"
+    },
+    "0017351674.nii.gz": {
+      "path": "switch_cache/train/0017351674.npz",
+      "sha256": "6fda93605d6d5de728c06e8c3d289ec51f1e905756b6bb5c068d6b15b4c33e7c",
+      "split": "train"
+    },
+    "0017354579.nii.gz": {
+      "path": "switch_cache/train/0017354579.npz",
+      "sha256": "8c83da77587dc5ccbabeec502b35567397eb6a7ac47d45869af77c87c549be0d",
+      "split": "train"
+    },
+    "0017405680.nii.gz": {
+      "path": "switch_cache/train/0017405680.npz",
+      "sha256": "e445feaf19589a37a7234e7985e6be9a5cade1b5089ac9de1d18b551d87a2760",
+      "split": "train"
+    },
+    "0017452826.nii.gz": {
+      "path": "switch_cache/train/0017452826.npz",
+      "sha256": "9bf558b7f0bc85b93f73ae227e05f30e438c7db12ffa8fef0c3eb246e84e4f63",
+      "split": "train"
+    },
+    "0017484860.nii.gz": {
+      "path": "switch_cache/train/0017484860.npz",
+      "sha256": "7c21ccfef9345b79b1ebf152e5e0a89bb86d9367092dfda9c950bd3a0c856cdc",
+      "split": "train"
+    },
+    "0017528614.nii.gz": {
+      "path": "switch_cache/validation/0017528614.npz",
+      "sha256": "69c2b4cc0ccae6ae7f0919d6be0afb4efcec44113438ad332e9d78e792600762",
+      "split": "validation"
+    },
+    "0017554294.nii.gz": {
+      "path": "switch_cache/train/0017554294.npz",
+      "sha256": "1b8da96d1df3424f5ffdf18c7dafe9d64ce0d51b86ba22500dd04e3ccfe766a2",
+      "split": "train"
+    },
+    "0017686511.nii.gz": {
+      "path": "switch_cache/train/0017686511.npz",
+      "sha256": "bed175ef83cf4d3a02e49a27063399ac8a2b986eade3ba3c73cef1bdad0c4862",
+      "split": "train"
+    },
+    "0017805624.nii.gz": {
+      "path": "switch_cache/train/0017805624.npz",
+      "sha256": "3e7500910b2eb0bb113c93ce8e95828c662f056227404d10464e01d0bd5627ee",
+      "split": "train"
+    },
+    "0017811498.nii.gz": {
+      "path": "switch_cache/train/0017811498.npz",
+      "sha256": "b51c1599f5f99624b44c08171406675e3d0c871b8cd04af65b2a5670bea27f56",
+      "split": "train"
+    },
+    "0017815612.nii.gz": {
+      "path": "switch_cache/train/0017815612.npz",
+      "sha256": "b05eb859469a86131176ba1d386f0df959e0de7069dcb5c7da90addc77f3bd94",
+      "split": "train"
+    },
+    "0017850633.nii.gz": {
+      "path": "switch_cache/validation/0017850633.npz",
+      "sha256": "14740932c3eb5418fa6d0eea00fc18a44f81f00215a3946d748cc860d49a5676",
+      "split": "validation"
+    },
+    "0017926194.nii.gz": {
+      "path": "switch_cache/validation/0017926194.npz",
+      "sha256": "537c4aa219d0ff874bcf43561da28d362507efa0539342d17b47356a2510ac39",
+      "split": "validation"
+    },
+    "0018022330.nii.gz": {
+      "path": "switch_cache/train/0018022330.npz",
+      "sha256": "b4cba7beede0728139326c7c91ff9d15fd304325d93671d8cb36f37368be379d",
+      "split": "train"
+    },
+    "0018104483.nii.gz": {
+      "path": "switch_cache/validation/0018104483.npz",
+      "sha256": "aca9788ac1edddf8bcd41ce246a0bf36efbc344b400d8697ddb2d3f60350d17c",
+      "split": "validation"
+    },
+    "0018122332.nii.gz": {
+      "path": "switch_cache/train/0018122332.npz",
+      "sha256": "a47dbf59a4c6d6dc0ba4bc7b223e0d10afa9bbd4428e2f72b322122ee10db762",
+      "split": "train"
+    },
+    "0018128083.nii.gz": {
+      "path": "switch_cache/train/0018128083.npz",
+      "sha256": "f9fda783d7947f0110e6b872ccc93ef78b7c33538bfb553b793819a35a54092e",
+      "split": "train"
+    },
+    "0018199637.nii.gz": {
+      "path": "switch_cache/train/0018199637.npz",
+      "sha256": "3ef4c4f58d736e26b8d299ac60d5020b71dd366ed165095b9162714e2ce91ad2",
+      "split": "train"
+    },
+    "0018289026.nii.gz": {
+      "path": "switch_cache/train/0018289026.npz",
+      "sha256": "513f8b0902d7f02bb63269ecd773f4945bca5277731a780976ff4e5ca310c991",
+      "split": "train"
+    },
+    "0018290394.nii.gz": {
+      "path": "switch_cache/train/0018290394.npz",
+      "sha256": "5615fc0fdd25d8c6b1bee85e1518e3f820b62a1aa14ffe54a4b289a28cf03507",
+      "split": "train"
+    },
+    "0018411622.nii.gz": {
+      "path": "switch_cache/train/0018411622.npz",
+      "sha256": "670e7335aaeab18c0737037d6ada151b992ee35811a058faa1909456a08ec40d",
+      "split": "train"
+    },
+    "0018430796.nii.gz": {
+      "path": "switch_cache/validation/0018430796.npz",
+      "sha256": "d332cc4c938221cb1baf5643a0e653433297f264b9bbcede6b7adf981ab09cce",
+      "split": "validation"
+    },
+    "0018552274.nii.gz": {
+      "path": "switch_cache/validation/0018552274.npz",
+      "sha256": "21b16eac80dccb0b788bdd46fc18eaae81ccd8bc3d0f77d9af6fb748465e8a65",
+      "split": "validation"
+    },
+    "0018624757.nii.gz": {
+      "path": "switch_cache/validation/0018624757.npz",
+      "sha256": "c3e7ad780111f6f44f6ca067c51de7915c5fa6d1fa2272c9a31877aeed4c8848",
+      "split": "validation"
+    },
+    "0018689853.nii.gz": {
+      "path": "switch_cache/train/0018689853.npz",
+      "sha256": "09558140aea7e3691ea4de69692618f0313d320b004b51c90352fad72f8d692b",
+      "split": "train"
+    },
+    "0018806748.nii.gz": {
+      "path": "switch_cache/train/0018806748.npz",
+      "sha256": "d3c00f23e8688530dc64d8a79aeddcae61d523fd015d85d410ae37df6924d6b8",
+      "split": "train"
+    },
+    "0018830835.nii.gz": {
+      "path": "switch_cache/validation/0018830835.npz",
+      "sha256": "42571dac73ca8bd322a9837aeab9e3075df0b95c07ba19aeaeecea0f7e2a09cd",
+      "split": "validation"
+    },
+    "0018900524.nii.gz": {
+      "path": "switch_cache/validation/0018900524.npz",
+      "sha256": "ea21393eee60f1a7f719d9e6e89b13ba34fde53b62281c66270b43357953d7d4",
+      "split": "validation"
+    },
+    "0019209571.nii.gz": {
+      "path": "switch_cache/train/0019209571.npz",
+      "sha256": "d16bcbb5854244b68b05b060869a0c51a4f0966c05c51f385f1d40df2707beba",
+      "split": "train"
+    },
+    "0019218185.nii.gz": {
+      "path": "switch_cache/train/0019218185.npz",
+      "sha256": "563ecb709ce7cb0c3c8c50b7931c2ab60e1120bca6a12bfd2f9c9d04f97c7940",
+      "split": "train"
+    },
+    "0019227930.nii.gz": {
+      "path": "switch_cache/train/0019227930.npz",
+      "sha256": "6acfe07abae9feaccc8022c4606e8f6c8788af5d215161dd1f9406a659481886",
+      "split": "train"
+    },
+    "0019368194.nii.gz": {
+      "path": "switch_cache/validation/0019368194.npz",
+      "sha256": "4ae00b30d9e6ac23ca97564ad4eb1ce4d1f6885365a6313c74d826e8079978f3",
+      "split": "validation"
+    },
+    "0019836454.nii.gz": {
+      "path": "switch_cache/validation/0019836454.npz",
+      "sha256": "709be14fa990c12ebedc234cc0fe54f5a47989d1ce72b8945cc77e3f514477a5",
+      "split": "validation"
+    },
+    "0019873347.nii.gz": {
+      "path": "switch_cache/train/0019873347.npz",
+      "sha256": "1cae58e3cbf71db7ebc5b45165a15cc7dc1db9d19a4283ac923e218dadf0f722",
+      "split": "train"
+    },
+    "0019971803.nii.gz": {
+      "path": "switch_cache/train/0019971803.npz",
+      "sha256": "1891140f1014224474da52181d251f8fc011bbab9c5893a19d69dc982c5e394c",
+      "split": "train"
+    },
+    "0020946113.nii.gz": {
+      "path": "switch_cache/train/0020946113.npz",
+      "sha256": "1509f1eafc334a5cdfdc141c4570057f63c35c732a1a7ecf9b43821ba7990799",
+      "split": "train"
+    },
+    "0021111082.nii.gz": {
+      "path": "switch_cache/validation/0021111082.npz",
+      "sha256": "00c62687ddbc892cfa86044560d27f636015d759dc2e5c7114454094818e0e02",
+      "split": "validation"
+    },
+    "0021127910.nii.gz": {
+      "path": "switch_cache/train/0021127910.npz",
+      "sha256": "54baec5ef8d3f188861ed2b457dd1b8868c2b3149c452376dcfd8658bb6b20b9",
+      "split": "train"
+    },
+    "0032098440.nii.gz": {
+      "path": "switch_cache/validation/0032098440.npz",
+      "sha256": "61cea2b555fd1f62f95dc8172e5a3607efebae9203b96b5c533cdde5f53e12a5",
+      "split": "validation"
+    },
+    "0032174364.nii.gz": {
+      "path": "switch_cache/train/0032174364.npz",
+      "sha256": "9fa73db0cb77e2ac1d36f451993b54af74f399fa68066e528e5a6df16c4c2d6f",
+      "split": "train"
+    },
+    "0032182222.nii.gz": {
+      "path": "switch_cache/train/0032182222.npz",
+      "sha256": "d7ffb1a93f73729e0581118864c62428e9c149d2f0c1c9f394c4d83d8fe1db0f",
+      "split": "train"
+    },
+    "0032229283.nii.gz": {
+      "path": "switch_cache/train/0032229283.npz",
+      "sha256": "2c6e3ea1836b04ebe16409f57e82199b2463d864796426638dd09ad58e800fb0",
+      "split": "train"
+    },
+    "0032257210.nii.gz": {
+      "path": "switch_cache/train/0032257210.npz",
+      "sha256": "e0cd93d41e9966a8047ca742f40277d08183457dcfd9a917df4bdd6b36213d6a",
+      "split": "train"
+    },
+    "0032340293.nii.gz": {
+      "path": "switch_cache/validation/0032340293.npz",
+      "sha256": "bb7ec82a72eacdda742124e483a4debe8eba0337c2bdbba688956b2109299ff8",
+      "split": "validation"
+    },
+    "0032500938.nii.gz": {
+      "path": "switch_cache/validation/0032500938.npz",
+      "sha256": "1c0746969a89d9e8732655e2fb5f1ae11570f64aac0d14defd473ab7b4256943",
+      "split": "validation"
+    },
+    "0032540537.nii.gz": {
+      "path": "switch_cache/train/0032540537.npz",
+      "sha256": "71208e62f6650932af3893db5c98006eb15939f93b97aabd0242d7b83f4c19e3",
+      "split": "train"
+    },
+    "0032558055.nii.gz": {
+      "path": "switch_cache/validation/0032558055.npz",
+      "sha256": "496e45c65c981186a9b30e76791f0a30991d8cbd4aeefa4e493f125bf46532a7",
+      "split": "validation"
+    },
+    "0032677922.nii.gz": {
+      "path": "switch_cache/train/0032677922.npz",
+      "sha256": "e3408f58cd4dcd2f5f0ec39a7614fbe73dfb0c9c3b72053a644d8aeb21f0c213",
+      "split": "train"
+    },
+    "0032710370.nii.gz": {
+      "path": "switch_cache/train/0032710370.npz",
+      "sha256": "dfd2a01bbb034c289ed9350fe1bdfdbd398c57faf4f2f447355769c95416b79f",
+      "split": "train"
+    },
+    "0032812091.nii.gz": {
+      "path": "switch_cache/train/0032812091.npz",
+      "sha256": "a2c5a06a478f8b3e91006797178a23236c451eae4d9a8ed0ae6d509d82bf66c5",
+      "split": "train"
+    },
+    "0032834064.nii.gz": {
+      "path": "switch_cache/train/0032834064.npz",
+      "sha256": "9aa96230c00f172f381092ba76a46863a6a8ebdfcdd2b9342ba4aa922a8bef81",
+      "split": "train"
+    },
+    "0032854647.nii.gz": {
+      "path": "switch_cache/validation/0032854647.npz",
+      "sha256": "c8097ddade12ba74fc223c4d25e039c04b1f4507890c15aabede4de77cc3a654",
+      "split": "validation"
+    },
+    "0032929968.nii.gz": {
+      "path": "switch_cache/train/0032929968.npz",
+      "sha256": "eb0e090e9c6920a0d45d9e579cc5e05654d974772ecca091be41c0b03ee967cd",
+      "split": "train"
+    },
+    "0032961497.nii.gz": {
+      "path": "switch_cache/train/0032961497.npz",
+      "sha256": "b7648e76cd78b4f92c8ae4e55fb1efafa5c3ab6b5801a8e567bbe1e65e701bdb",
+      "split": "train"
+    },
+    "0033052451.nii.gz": {
+      "path": "switch_cache/train/0033052451.npz",
+      "sha256": "a1350a6c4f1c180ca5c22c379f34d7ac7021278b783b25431aa7e8cc727cd0bb",
+      "split": "train"
+    },
+    "0033102538.nii.gz": {
+      "path": "switch_cache/train/0033102538.npz",
+      "sha256": "3bbc0420faa95ca74a022a6001444b6a4b08fb0bfee71d410b51f1bae540a036",
+      "split": "train"
+    },
+    "0033164178.nii.gz": {
+      "path": "switch_cache/train/0033164178.npz",
+      "sha256": "cd38bf49921d1867025c8a398caaa26e4195710669112de22195bb77fcaabde2",
+      "split": "train"
+    },
+    "0033185119.nii.gz": {
+      "path": "switch_cache/validation/0033185119.npz",
+      "sha256": "f57bd9f7fadb83a3e852c7f6f8819f16a3f2741ce1eb3b6b694a2e45c87d5df9",
+      "split": "validation"
+    },
+    "0033235247.nii.gz": {
+      "path": "switch_cache/train/0033235247.npz",
+      "sha256": "32ab9c8c79a57e18e141ef0a65fcec99d3c97dd88dd509e1b71096cdabfcf958",
+      "split": "train"
+    },
+    "0033315871.nii.gz": {
+      "path": "switch_cache/train/0033315871.npz",
+      "sha256": "d22ecb08279f4377498bdaf489c4f0eeba4282a8fef8d4faa08491b09a159525",
+      "split": "train"
+    },
+    "0033330770.nii.gz": {
+      "path": "switch_cache/validation/0033330770.npz",
+      "sha256": "cb7b2aa88c29e7fe0bf607e599e17d8599c6c2fbed44b49476ed6d2d0180a776",
+      "split": "validation"
+    },
+    "0033498429.nii.gz": {
+      "path": "switch_cache/train/0033498429.npz",
+      "sha256": "d0ff59f4fc02e5ca78abc07a02fc2a34fc3e9148260f5286dae35fa8391844e4",
+      "split": "train"
+    },
+    "0033655986.nii.gz": {
+      "path": "switch_cache/train/0033655986.npz",
+      "sha256": "24e74a8d14d1524d2331596f3a9cf25fa93304b0f8c976ee91e660a7c46dabd6",
+      "split": "train"
+    },
+    "0033818833.nii.gz": {
+      "path": "switch_cache/validation/0033818833.npz",
+      "sha256": "5c424f06d2f081c4a795c17981aa454c0d8bc7a217a1e42b1f9075ad750be8c3",
+      "split": "validation"
+    },
+    "0033819949.nii.gz": {
+      "path": "switch_cache/validation/0033819949.npz",
+      "sha256": "667f07e9ae2a00bb9085c45e7b3725aa76e48be59358a6adacc28054f4d925b3",
+      "split": "validation"
+    },
+    "0033923781.nii.gz": {
+      "path": "switch_cache/train/0033923781.npz",
+      "sha256": "2d758555e6911e7ce509ad04379f7cfcb5ed3e97dc3e38e7572315cb104c283f",
+      "split": "train"
+    },
+    "0033973814.nii.gz": {
+      "path": "switch_cache/validation/0033973814.npz",
+      "sha256": "cd5b6ddbf35c5ff039017f051cad4c1f7242f02650a884f9492f4061af3842ff",
+      "split": "validation"
+    },
+    "0034092512.nii.gz": {
+      "path": "switch_cache/train/0034092512.npz",
+      "sha256": "f091da96e8aba9a42b753e5f263c2a81b820a5fa78a60ec9bdf8c05f0e2a7cb7",
+      "split": "train"
+    },
+    "0034131385.nii.gz": {
+      "path": "switch_cache/train/0034131385.npz",
+      "sha256": "361aeca2de83f16f04bb9b92fcc228524b4d33c5738255eea7e83e07ae83fb7b",
+      "split": "train"
+    },
+    "008093816.nii.gz": {
+      "path": "switch_cache/validation/008093816.npz",
+      "sha256": "4ca4f00185af152d4e5e15bdc8d39fb3045564b20a1daac5a9a985a3df0923bf",
+      "split": "validation"
+    }
+  },
+  "config_hash": "fdd70cd558339c8e971d2580518fb951f8f77322cf861c5fd66c8f5704161f5d",
+  "label_read": false,
+  "schema": "region42-cache-v2"
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "region42-frozen-w-hit-evidence-audit-v1",
+  "expected_group_counts": [
+    29,
+    8,
+    7
+  ],
+  "status": "blocked_missing_raw_per_case_tp",
+  "sources": [
+    {
+      "name": "voxtell_mlmp_20261221/assets/hcc/W/case_route.csv",
+      "sha256": "cb3da4bff900025fa06209b6f5b57e64496cf1177d83106129472971312cdb0c",
+      "has_raw_tp": false,
+      "contents": "route/quality/candidate fields"
+    },
+    {
+      "name": "historical_b0_m_w_composite_per_case.csv",
+      "sha256": "c5cf0fa1226ef432bea85360b38331f4e6477a2c5ad79da239ccf7aaa0da02a4",
+      "has_raw_tp": false,
+      "contents": "smoothed w_native_best_i210 Dice; no TP column"
+    }
+  ],
+  "rule": "do not infer TP from smoothed Dice or route quality; score_switch requires exact historical W TP per Validation44 case",
+  "impact": "cannot recover group identities, group baseline means, or S0 subgroup summaries; for S1/S2 best all per-case Dice deltas to T2 are exactly 0"
+}

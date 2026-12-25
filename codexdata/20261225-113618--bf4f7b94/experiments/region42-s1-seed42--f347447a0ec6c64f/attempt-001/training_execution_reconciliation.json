@@ -1,0 +1,22 @@
+{
+  "schema": "region42-execution-evidence-reconciliation-v1",
+  "experiment_id": "cross-modal-consensus-reconstruction_region42_s1_local_switch_seed42",
+  "reason": "training writer records optimizer_updates; scheduler analyzer expected optimizer_steps",
+  "authoritative_values": {
+    "planned_iterations": 600,
+    "completed_iterations": 600,
+    "optimizer_updates": 600,
+    "positive_gradient_records": 600,
+    "best_step": 0,
+    "latest_step": 600
+  },
+  "source_hashes": {
+    "training_summary.json": "53bcc287e149dc78e495142ce8fdb6431ee7db7d0dc0c333f46e1faef48d35cb",
+    "training_curve.jsonl": "e13f8ec48868180a47a128561da00a955a52cf532d3a64cc1977c01d0b7df82a"
+  },
+  "review_status": {
+    "missing": [],
+    "unresolved": [],
+    "optimizer_update_evidenced": true
+  }
+}

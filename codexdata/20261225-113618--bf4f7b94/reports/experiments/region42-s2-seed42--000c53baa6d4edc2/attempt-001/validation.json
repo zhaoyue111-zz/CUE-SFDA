@@ -1,0 +1,22 @@
+{
+  "Dice": 0.4057513981304881,
+  "FN": 75093,
+  "FP": 193643,
+  "Precision": 0.39124690519667277,
+  "Recall": 0.6161131398722275,
+  "T2_W_Dice": 0.4057513981304881,
+  "T2_topk_Dice": 0.4057513981304881,
+  "TP": 98788,
+  "actual_switches": 0,
+  "candidate_regions": 10615,
+  "case_count": 44,
+  "changed_voxels": 0,
+  "eligible_candidate_regions": 5826,
+  "empty_prediction": 0,
+  "micro_Precision": 0.3378164421692639,
+  "micro_Recall": 0.5681356789988555,
+  "nonempty_zero_overlap": 7,
+  "switched_regions_negative_gain": 0,
+  "switched_regions_positive_gain": 0,
+  "switched_regions_zero_gain": 0
+}

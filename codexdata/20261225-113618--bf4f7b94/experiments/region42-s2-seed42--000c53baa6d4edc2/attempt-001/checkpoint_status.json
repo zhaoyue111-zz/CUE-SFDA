@@ -1,0 +1,12 @@
+{
+  "best": {
+    "Dice": 0.4057513981304881,
+    "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/tasks/voxtell-region42-seed42/20261225-113618--bf4f7b94/experiments/region42-s2-seed42--000c53baa6d4edc2/attempt-001/best.ckpt",
+    "step": 0
+  },
+  "latest": {
+    "Dice": 0.36193055824581605,
+    "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-region42--e5af5db140/tasks/voxtell-region42-seed42/20261225-113618--bf4f7b94/experiments/region42-s2-seed42--000c53baa6d4edc2/attempt-001/latest.ckpt",
+    "step": 600
+  }
+}
