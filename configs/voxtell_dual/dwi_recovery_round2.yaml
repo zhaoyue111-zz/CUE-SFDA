@@ -1,0 +1,122 @@
+experiment:
+  seed: 42
+  run_id: voxtell_dwi_recovery_round2_20261227
+  run_root: outputs/voxtell_dwi_recovery_round2_20261227
+  max_steps: 600
+  validation_steps: [0, 5, 10, 20, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600]
+  ema_decay: 0.99
+  ema_update_every_successful_steps: 100
+  save_every: 1
+  max_grad_norm: 1.0
+  amp: true
+  amp_init_scale: 128.0
+
+queue:
+  stall_timeout_seconds: 7200
+  cache_timeout_seconds: 21600
+  terminate_grace_seconds: 300
+
+data:
+  image_dir: /data/hilab/datasets/WCH_MRI145/DWI/images
+  split_json: /data/hilab/datasets/WCH_MRI145/DWI/split.json
+  tumor_gt_dir: /data/hilab/datasets/WCH_MRI145/DWI/labels
+  liver_gt_dir: /data/hilab/datasets/WCH_MRI145/DWI/liver
+  patch_size: [192, 192, 192]
+  tile_step_size: 0.5
+  label_value: 1
+
+model:
+  voxtell_root: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk
+  model_dir: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model
+  text_encoder: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B
+  rank: 8
+  alpha: 16.0
+  dropout: 0.0
+  amp: true
+  amp_init_scale: 128.0
+
+prompts:
+  hcc: [liver cancer, liver tumor, HCC, hepatocellular carcinoma]
+
+method:
+  image_view_count: 10
+  num_views: 10
+  mixup_alpha: 0.75
+  style_mix_probability: 0.75
+  noise_std: 0.08
+  gamma_range: [0.7, 1.5]
+  brightness_range: [0.8, 1.2]
+  blur_probability: 0.5
+  uncertainty_view_mode: combined
+  probability_threshold: 0.5
+  local_dice_epsilon: 1.0e-6
+  foreground_kernel: 1
+  background_kernel: 5
+  reliability_image_weight: 0.2
+  reliability_prompt_weight: 0.8
+  reliability_cross_weight: 0.0
+  quality_image_weight: 0.8
+  quality_prompt_weight: 0.2
+  high_case_count: 59
+  low_case_count: 42
+  high_sampling_probability: 0.5
+  gate_new_evidence_votes: 2
+  organ_prior_radius_mm: 12.0
+  shifted_grid_fraction: 0.5
+
+train:
+  tile_step_size: 0.5
+  max_grad_norm: 1.0
+  learning_rate: 1.0e-5
+  weight_decay: 1.0e-4
+  high_bce_weight: 1.0
+  high_dice_weight: 1.0
+  low_bce_weight: 1.0
+  low_dice_weight: 1.0
+  minimum_pseudo_foreground_voxels: 8
+
+evaluation:
+  tile_step_size: 0.5
+  threshold: 0.5
+  label_value: 1
+  gt_path: /data/hilab/datasets/WCH_MRI145/DWI/labels
+
+ema_self_training:
+  variant: P1
+  ema_decay: 0.99
+  ema_update_every_successful_steps: 100
+  pixel_pe_cache_dir: outputs/voxtell_dwi_recovery_round2_20261227/assets/hcc/shared
+
+local_dice:
+  night_variant: DWI_J
+  max_consecutive_amp_overflows: 8
+  max_iterations: 600
+  evaluation_every: 30
+  cache_dir: outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw/supervision
+  view_cache_dir: outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw_views/probabilities
+
+paired_training:
+  cache_dir: outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw_pairs
+  alpha_candidates: [0.75, 0.5, 0.25]
+  background_radius_mm: 12.0
+  feather_width_mm: 3.0
+  minimum_background_voxels: 64
+  placebo_equivalent_ratio: 0.8
+  placebo_widespread_fraction: 0.5
+
+near_weak_cache:
+  cache_dir: outputs/voxtell_dwi_recovery_round2_20261227/assets/hcc/raw_pairs_near
+
+baseline:
+  report: outputs/voxtell_dwi_same_location_20261226/report/same_location_results.json
+
+assets:
+  raw_train_views: outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw_views
+  raw_train_manifest: outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw_views/experiment_manifest.json
+  raw_supervision_dir: outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw
+  raw_prompt_cache: /home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/analysis/hierarchical_uncertainty/stage1_image_level/prompt_cache_fp16
+
+analysis:
+  target_prompts: [liver cancer, liver tumor, HCC, hepatocellular carcinoma]
+  fixed_local_dice_case_rule: lexicographically-first-four-validation-case-ids-resolved-before-step0
+  report_region_changes: [R_bg, U, R_fg]
