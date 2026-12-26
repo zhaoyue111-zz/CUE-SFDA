@@ -23,6 +23,12 @@ from cue_sfda.dataset_io import TargetVolumeStore, load_split
 from cue_sfda.engine.local_dice_mechanisms import midrank_quality
 from cue_sfda.engine.otsu_ema_self_training import otsu_threshold
 from cue_sfda.engine.p3a_stage2 import _directional_consensus
+from cue_sfda.engine.paired_training import (
+    PAIR_CACHE_SCHEMA,
+    case_cache_id as pair_case_cache_id,
+    eligible_prompt_indices,
+    local_background_replacement,
+)
 from cue_sfda.benchmark.hcdc import global_pairwise_square_dice, pairwise_uncertainty
 from cue_sfda.method.augmentations import StrongViewGenerator
 from cue_sfda.modeling import build_runtime, load_prompt_embedding
@@ -45,28 +51,73 @@ def keyed_seed(seed: int, task: str, source: str, case: str, patch: int) -> int:
 
 def atomic_json(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + f".{os.getpid()}.tmp")
-    with temporary.open("w", encoding="utf-8") as stream:
-        json.dump(payload, stream, sort_keys=True, indent=2, allow_nan=False)
-        stream.write("\n")
-        stream.flush()
-        os.fsync(stream.fileno())
-    os.replace(temporary, path)
+    temporary = path.with_name(path.name + f".{os.getpid()}.writing")
+    try:
+        with temporary.open("w", encoding="utf-8") as stream:
+            json.dump(payload, stream, sort_keys=True, indent=2, allow_nan=False)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        remove_uncommitted_temp(temporary, "failed atomic JSON write")
 
 
 def atomic_npz(path: Path, **arrays) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + f".{os.getpid()}.tmp")
-    with temporary.open("wb") as stream:
-        np.savez_compressed(stream, **arrays)
+    temporary = path.with_name(path.name + f".{os.getpid()}.writing")
+    try:
+        with temporary.open("wb") as stream:
+            np.savez_compressed(stream, **arrays)
+            stream.flush()
+            os.fsync(stream.fileno())
+        # Verify the archive before it becomes visible to another worker.
+        with np.load(temporary, allow_pickle=False) as check:
+            for key in arrays:
+                if key not in check:
+                    raise IOError(f"Incomplete NPZ write, missing {key}: {temporary}")
+        os.replace(temporary, path)
+    finally:
+        remove_uncommitted_temp(temporary, "failed atomic NPZ write")
+
+
+def remove_uncommitted_temp(path: Path, reason: str) -> None:
+    if path.is_symlink() or not path.is_file():
+        return
+    try:
+        released = path.stat(follow_symlinks=False).st_size
+        path.unlink()
+        with (path.parent / "cleanup.jsonl").open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps({"file": path.name, "reason": reason,
+                                     "released_bytes": released}, sort_keys=True) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+    except OSError:
+        pass
+
+
+def cleanup_uncommitted_writes(output: Path, reason: str) -> dict:
+    if output.is_symlink() or not output.is_dir():
+        raise ValueError(f"Refusing asset cleanup outside a real output directory: {output}")
+    removed = []
+    released = 0
+    for parent, dirs, files in os.walk(output, topdown=True, followlinks=False):
+        parent_path = Path(parent)
+        dirs[:] = [name for name in dirs if not (parent_path / name).is_symlink()]
+        for name in files:
+            path = parent_path / name
+            if not name.endswith(".writing") or path.is_symlink() or not path.is_file():
+                continue
+            size = path.stat(follow_symlinks=False).st_size
+            path.unlink()
+            released += size
+            removed.append({"path": str(path.relative_to(output)), "bytes": size})
+    with (output / "cleanup.jsonl").open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps({"objects": removed, "reason": reason,
+                                 "released_bytes": released}, sort_keys=True) + "\n")
         stream.flush()
         os.fsync(stream.fileno())
-    # Verify the archive before it becomes visible to another worker.
-    with np.load(temporary, allow_pickle=False) as check:
-        for key in arrays:
-            if key not in check:
-                raise IOError(f"Incomplete NPZ write, missing {key}: {temporary}")
-    os.replace(temporary, path)
+    return {"objects": removed, "released_bytes": released}
 
 
 def load_config(path: Path) -> dict:
@@ -357,7 +408,344 @@ def build_training_assets(config: dict, task: str, source: str, view_dir: Path, 
     lock_path = output / ".assets_prepare.lock"
     with lock_path.open("a+") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        cleanup_uncommitted_writes(
+            output, "raw-supervision retry startup after prior asset process released its lock"
+        )
         return _build_training_assets_locked(config, task, source, view_dir, output, subset)
+
+
+def _pair_scores(runtime, embeddings, patch: torch.Tensor, core: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Evaluate frozen raw prompt logits and probabilities in one exact window."""
+    if patch.ndim != 5 or patch.shape[0] != 1:
+        raise ValueError("Paired inference expects a single [1,1,D,H,W] window")
+    with torch.inference_mode():
+        logits = []
+        with lora_disabled(runtime.model):
+            for embedding in embeddings:
+                with torch.autocast("cuda", dtype=torch.float16, enabled=runtime.device.type == "cuda"):
+                    value = runtime.model(patch, embedding).float()[0, 0]
+                logits.append(value.detach().cpu().numpy().astype(np.float32, copy=False))
+    stacked = np.stack(logits)
+    if stacked.shape != (4, *core.shape) or not np.isfinite(stacked).all():
+        raise FloatingPointError("Frozen raw pair inference returned invalid logits")
+    scores = stacked[:, core].mean(axis=1, dtype=np.float64).astype(np.float64)
+    probabilities = 1.0 / (1.0 + np.exp(-np.clip(stacked[:, core], -80.0, 80.0)))
+    return scores, probabilities.astype(np.float32, copy=False)
+
+
+def _paired_placebo_domain(stable_background: np.ndarray, shape_mask: np.ndarray,
+                           rng: np.random.Generator) -> np.ndarray | None:
+    """Translate the lesion-domain shape to an equally sized stable R_bg control."""
+    stable = np.asarray(stable_background, dtype=bool)
+    source = np.asarray(shape_mask, dtype=bool)
+    source_coords = np.argwhere(source)
+    candidates = np.argwhere(stable)
+    if candidates.size == 0 or source_coords.size == 0:
+        return None
+    origin = source_coords.min(axis=0)
+    offsets = source_coords - origin
+    extent = offsets.max(axis=0) + 1
+    order = rng.permutation(len(candidates))[:min(512, len(candidates))]
+    shape = np.asarray(stable.shape, dtype=np.int64)
+    for index in order:
+        start = candidates[index] - extent // 2
+        stop = start + extent
+        if np.any(start < 0) or np.any(stop > shape):
+            continue
+        target_coords = offsets + start
+        target_values = stable[tuple(target_coords[:, axis] for axis in range(3))]
+        if float(target_values.mean()) < 0.95:
+            continue
+        result = np.zeros(stable.shape, dtype=bool)
+        result[tuple(target_coords[:, axis] for axis in range(3))] = target_values
+        if int(result.sum()) >= max(1, int(0.95 * len(offsets))):
+            return result
+    return None
+
+
+def _build_paired_assets_locked(config: dict, output: Path, view_dir: Path, supervision_dir: Path,
+                                *, gpu: int = 0) -> dict:
+    """Build one immutable raw-reference intervention cache for DWI R and P."""
+    task = "hcc"
+    source = "raw"
+    torch.cuda.set_device(int(gpu))
+    train_cases, validation_cases = load_split(config["data"]["image_dir"], config["data"]["split_json"])
+    if len(train_cases) != 101 or len(validation_cases) != 44:
+        raise ValueError(f"Same-location pair protocol requires Train101/Validation44; got {len(train_cases)}/{len(validation_cases)}")
+    view_dir = view_dir.resolve()
+    probability_dir = view_dir if list(view_dir.glob("*.npz")) else view_dir / "probabilities"
+    view_manifest_path = (view_dir.parent / "experiment_manifest.json"
+                          if probability_dir == view_dir else view_dir / "experiment_manifest.json")
+    view_manifest = json.loads(view_manifest_path.read_text(encoding="utf-8"))
+    route_path = supervision_dir / "case_route.csv"
+    supervision_manifest_path = supervision_dir / "manifest.json"
+    supervision_manifest = json.loads(supervision_manifest_path.read_text(encoding="utf-8"))
+    if (view_manifest.get("status") != "complete" or view_manifest.get("task") != task or
+            view_manifest.get("source") != source or view_manifest.get("label_free") is not True or
+            supervision_manifest.get("status") != "complete" or supervision_manifest.get("task") != task or
+            supervision_manifest.get("source") != source or supervision_manifest.get("gt_used") is not False or
+            supervision_manifest.get("source_model_identity") != view_manifest.get("model_identity") or
+            supervision_manifest.get("split_sha256") != sha256(Path(config["data"]["split_json"]))):
+        raise ValueError("Raw view and R/U cache are not bound to the same model and split")
+    if list(view_manifest.get("prompts", [])) != list(config["prompts"][task]):
+        raise ValueError("Raw pair-cache prompt order differs from the requested four prompts")
+    if sha256(route_path) != supervision_manifest.get("route_csv_sha256"):
+        raise ValueError("Raw route CSV differs from its manifest")
+    with route_path.open("r", newline="", encoding="utf-8") as handle:
+        routes = {row["case_id"]: row for row in __import__("csv").DictReader(handle)
+                  if row.get("split") == "train"}
+    high_cases = sorted(case.name for case in train_cases if routes.get(case.name, {}).get("assigned_branch") == "high")
+    if len(high_cases) != int(config["method"]["high_case_count"]):
+        raise ValueError(f"Frozen high-quality Train101 count differs: expected {config['method']['high_case_count']}, got {len(high_cases)}")
+
+    local = dict(config.get("paired_training", {}))
+    radius_mm = float(local.get("background_radius_mm", 12.0))
+    feather_mm = float(local.get("feather_width_mm", 3.0))
+    minimum_bg = int(local.get("minimum_background_voxels", 64))
+    alphas = tuple(float(value) for value in local.get("alpha_candidates", (0.75, 0.5, 0.25)))
+    if alphas != (0.75, 0.5, 0.25) or radius_mm <= 0 or feather_mm <= 0 or minimum_bg <= 0:
+        raise ValueError("Pair intervention constants differ from the fixed task protocol")
+    pair_root = output / "cases"
+    pair_root.mkdir(parents=True, exist_ok=True)
+    prompt_cache = output / "prompt_cache"
+    runtime, embeddings, model_identity, _ = _runtime(config, task, prompt_cache, source, None)
+    if model_identity != view_manifest.get("model_identity"):
+        raise ValueError("Pair model identity differs from raw view cache")
+    store = TargetVolumeStore(tuple(config["data"]["patch_size"]), cache_size=1)
+    train_by_name = {case.name: case for case in train_cases}
+    cases_manifest = {}
+    diagnostics = {"high_cases": len(high_cases), "usable_regions": 0, "skipped_regions": {},
+                   "prompt_coverage": {prompt: 0 for prompt in config["prompts"][task]},
+                   "alpha_counts": {str(alpha): 0 for alpha in alphas},
+                   "placebo_available": 0, "placebo_equivalent": 0, "placebo_checked": 0,
+                   "nonfinite_pair_values": 0,
+                   "raw_core_scores": [], "placebo_score_deltas": []}
+    cache_specs = []
+    for case_index, case_name in enumerate(high_cases, start=1):
+        case = train_by_name[case_name]
+        view_path = probability_dir / f"{case_cache_id(case.name)}.npz"
+        supervision_path = supervision_dir / "supervision" / f"{case_cache_id(case.name)}.npz"
+        if any(path.is_symlink() or not path.is_file() for path in (view_path, supervision_path)):
+            raise FileNotFoundError(f"Pair-cache dependency missing or unsafe for {case.name}")
+        with np.load(view_path, allow_pickle=False) as archive:
+            original = archive["original"].astype(np.float32, copy=False).squeeze()
+            image_views = archive["image_views"].astype(np.float32, copy=False)
+            prompt_views = archive["prompt_views"].astype(np.float32, copy=False)
+            view_meta = json.loads(str(archive["metadata"].item()))
+        with np.load(supervision_path, allow_pickle=False) as archive:
+            reliable_fg = archive["reliable_fg"].astype(bool, copy=False)
+            reliable_bg = archive["reliable_bg"].astype(bool, copy=False)
+            valid = archive["valid"].astype(bool, copy=False)
+            supervision_meta = json.loads(str(archive["metadata"].item()))
+        if (view_meta.get("source") != "raw" or view_meta.get("model_identity") != model_identity or
+                view_meta.get("case_id") not in {case.name, case_cache_id(case.name)} or
+                view_meta.get("prompts") != config["prompts"][task] or view_meta.get("lora_enabled") is not False or
+                supervision_meta.get("case_id") != case.name or supervision_meta.get("gt_used") is not False or
+                supervision_meta.get("checkpoint_sha256") != model_identity or
+                reliable_fg.shape != valid.shape or reliable_bg.shape != valid.shape or
+                original.shape != tuple(int(v) for v in view_meta["roi_shape"]) or
+                prompt_views.shape != (4, *original.shape) or image_views.shape != (10, *original.shape)):
+            raise ValueError(f"Raw view/R_fg binding or geometry is invalid for {case.name}")
+        roi = tuple(slice(int(a), int(b)) for a, b in supervision_meta["roi_slicer"])
+        if tuple(int(axis.stop - axis.start) for axis in roi) != original.shape:
+            raise ValueError(f"Raw view ROI and padded R_fg geometry differ for {case.name}")
+        components = __import__("cue_sfda.engine.paired_training", fromlist=["supported_core"]).supported_core(
+            original, prompt_views, image_views, reliable_fg[roi],
+            threshold=float(config["method"]["probability_threshold"]),
+        )
+        volume, slicers, geometry = store.sliding_window_with_geometry(case, float(config["data"]["tile_step_size"]))
+        if tuple(geometry["padded_shape"]) != tuple(valid.shape) or tuple(geometry["roi_slicer"]) != roi:
+            raise ValueError(f"Training and frozen raw window geometry differ for {case.name}")
+        padded_prediction = np.zeros(valid.shape, dtype=bool)
+        padded_prediction[roi] = original >= float(config["method"]["probability_threshold"])
+        samples, array_payloads = [], {}
+        for region_index, (component_roi, core_roi) in enumerate(components):
+            full_domain = np.zeros(valid.shape, dtype=bool)
+            full_core = np.zeros(valid.shape, dtype=bool)
+            full_domain[roi], full_core[roi] = component_roi, core_roi
+            ranked = [(int(full_core[slicer].sum()), index, slicer)
+                      for index, slicer in enumerate(slicers)]
+            core_count, window_index, slicer = max(ranked, default=(0, -1, None), key=lambda row: (row[0], -row[1]))
+            if core_count <= 0:
+                diagnostics["skipped_regions"]["no_core_window"] = diagnostics["skipped_regions"].get("no_core_window", 0) + 1
+                continue
+            core_patch = full_core[slicer]
+            domain_patch = full_domain[slicer]
+            stable_patch = reliable_bg[slicer] & valid[slicer]
+            all_domains_patch = padded_prediction[slicer]
+            x1 = volume[(0, *slicer)].detach().cpu().numpy().astype(np.float32, copy=False)
+            try:
+                edit = local_background_replacement(
+                    x1, domain_patch, stable_patch, all_domains_patch, tuple(geometry["spacing"]),
+                    background_radius_mm=radius_mm, feather_width_mm=feather_mm,
+                    minimum_background_voxels=minimum_bg,
+                )
+            except FloatingPointError:
+                diagnostics["nonfinite_pair_values"] += 1
+                diagnostics["skipped_regions"]["nonfinite_edit"] = diagnostics["skipped_regions"].get("nonfinite_edit", 0) + 1
+                continue
+            if edit is None:
+                diagnostics["skipped_regions"]["insufficient_stable_neighborhood"] = diagnostics["skipped_regions"].get("insufficient_stable_neighborhood", 0) + 1
+                continue
+            x0, _feather, edit_meta = edit
+            patch_tensor = torch.from_numpy(np.ascontiguousarray(x1)).to(runtime.device)[None, None]
+            x0_tensor = torch.from_numpy(np.ascontiguousarray(x0)).to(runtime.device)[None, None]
+            try:
+                s1, p1 = _pair_scores(runtime, embeddings, patch_tensor, core_patch)
+                s0, _p0 = _pair_scores(runtime, embeddings, x0_tensor, core_patch)
+            except FloatingPointError:
+                diagnostics["nonfinite_pair_values"] += 1
+                diagnostics["skipped_regions"]["nonfinite_raw_logits"] = diagnostics["skipped_regions"].get("nonfinite_raw_logits", 0) + 1
+                continue
+            selected_alpha = None
+            selected_sa = None
+            selected_target = None
+            selected_weak = None
+            selected_prompts = None
+            for alpha in alphas:
+                xa = x0 + alpha * (x1 - x0)
+                xa_tensor = torch.from_numpy(np.ascontiguousarray(xa)).to(runtime.device)[None, None]
+                try:
+                    sa, pa = _pair_scores(runtime, embeddings, xa_tensor, core_patch)
+                except FloatingPointError:
+                    diagnostics["nonfinite_pair_values"] += 1
+                    diagnostics["skipped_regions"]["nonfinite_raw_logits"] = diagnostics["skipped_regions"].get("nonfinite_raw_logits", 0) + 1
+                    selected_alpha = None
+                    break
+                prompt_ids = eligible_prompt_indices(s1, s0, sa)
+                if 0 in prompt_ids:
+                    selected_alpha, selected_sa = alpha, sa
+                    selected_target = p1[prompt_ids]
+                    selected_weak = pa[prompt_ids]
+                    selected_prompts = prompt_ids
+                    break
+            if selected_alpha is None:
+                diagnostics["skipped_regions"]["no_ordered_miss_alpha"] = diagnostics["skipped_regions"].get("no_ordered_miss_alpha", 0) + 1
+                continue
+            if not np.isfinite(selected_target).all() or not np.isfinite(selected_weak).all():
+                raise FloatingPointError(f"Non-finite raw pair target in {case.name} region {region_index}")
+            sample_id = len(samples)
+            pair_record = {
+                "sample_id": sample_id,
+                "region_id": int(region_index + 1),
+                "window_index": int(window_index),
+                "window": [[int(axis.start), int(axis.stop)] for axis in slicer],
+                "core_voxels": int(core_patch.sum()),
+                "component_voxels_in_window": int(domain_patch.sum()),
+                "core_window_fraction": float(core_patch.sum() / max(int(full_core.sum()), 1)),
+                "prompt_indices": [int(index) for index in selected_prompts],
+                "prompt_names": [config["prompts"][task][index] for index in selected_prompts],
+                "alpha": float(selected_alpha),
+                "raw_s1": [float(value) for value in s1],
+                "raw_s0": [float(value) for value in s0],
+                "raw_sa": [float(value) for value in selected_sa],
+                "edit": edit_meta,
+            }
+            samples.append(pair_record)
+            array_payloads[f"x0_{sample_id:03d}"] = np.asarray(x0, dtype=np.float32)
+            array_payloads[f"core_{sample_id:03d}"] = core_patch.astype(np.uint8)
+            array_payloads[f"target_{sample_id:03d}"] = selected_target.astype(np.float32)
+            diagnostics["usable_regions"] += 1
+            diagnostics["alpha_counts"][str(selected_alpha)] += 1
+            diagnostics["raw_core_scores"].append({"case_id": case.name, **pair_record})
+            for prompt_index in selected_prompts:
+                diagnostics["prompt_coverage"][config["prompts"][task][prompt_index]] += 1
+
+            rng = np.random.default_rng(keyed_seed(int(config["experiment"]["seed"]), task, "raw_pair_placebo", case.name, region_index))
+            placebo = _paired_placebo_domain(stable_patch & ~all_domains_patch, domain_patch, rng)
+            if placebo is not None:
+                placebo_edit = local_background_replacement(
+                    x1, placebo, stable_patch, all_domains_patch, tuple(geometry["spacing"]),
+                    background_radius_mm=radius_mm, feather_width_mm=feather_mm,
+                    minimum_background_voxels=minimum_bg,
+                )
+                if placebo_edit is not None:
+                    px0, _, _ = placebo_edit
+                    try:
+                        p0_scores, _ = _pair_scores(runtime, embeddings,
+                            torch.from_numpy(np.ascontiguousarray(x1)).to(runtime.device)[None, None], placebo)
+                        pa_scores, _ = _pair_scores(runtime, embeddings,
+                            torch.from_numpy(np.ascontiguousarray(px0 + selected_alpha * (x1 - px0))).to(runtime.device)[None, None], placebo)
+                    except FloatingPointError:
+                        diagnostics["nonfinite_pair_values"] += 1
+                        diagnostics["skipped_regions"]["nonfinite_placebo_logits"] = diagnostics["skipped_regions"].get("nonfinite_placebo_logits", 0) + 1
+                        continue
+                    lesion_delta = float(s1[0] - selected_sa[0])
+                    placebo_delta = float(p0_scores[0] - pa_scores[0])
+                    equivalent = abs(placebo_delta) >= 0.8 * abs(lesion_delta)
+                    diagnostics["placebo_available"] += 1
+                    diagnostics["placebo_checked"] += 1
+                    diagnostics["placebo_equivalent"] += int(equivalent)
+                    diagnostics["placebo_score_deltas"].append({
+                        "case_id": case.name, "region_id": int(region_index + 1),
+                        "main_prompt_lesion_delta": lesion_delta,
+                        "main_prompt_placebo_delta": placebo_delta,
+                        "equivalent_at_0_8_ratio": bool(equivalent),
+                    })
+        case_path = pair_root / f"{case_cache_id(case.name)}.npz"
+        case_metadata = {"case_id": case.name, "source_model_identity": model_identity,
+                         "prompts": list(config["prompts"][task]), "gt_used": False,
+                         "samples": samples, "sample_count": len(samples)}
+        atomic_npz(case_path, **array_payloads,
+                   metadata=np.asarray(json.dumps(case_metadata, sort_keys=True, allow_nan=False)))
+        cases_manifest[case.name] = {"sample_count": len(samples), "sha256": sha256(case_path)}
+        cache_specs.append({"case_id": case.name, **cases_manifest[case.name]})
+        print(json.dumps({"phase": "paired_assets", "case_index": case_index,
+                          "case_count": len(high_cases), "case_id": case.name,
+                          "sample_count": len(samples)}, sort_keys=True), flush=True)
+
+    placebo_fraction = (diagnostics["placebo_equivalent"] / diagnostics["placebo_checked"]
+                        if diagnostics["placebo_checked"] else None)
+    if diagnostics["nonfinite_pair_values"]:
+        status = "diagnostic_only_nonfinite_pair_values"
+    elif diagnostics["usable_regions"] <= 0:
+        status = "diagnostic_only_no_usable_pairs"
+    elif placebo_fraction is None:
+        status = "diagnostic_only_no_placebo_checks"
+    elif placebo_fraction >= 0.5:
+        status = "diagnostic_only_placebo_edge_failure"
+    else:
+        status = "ready"
+    diagnostics["placebo_equivalent_fraction"] = placebo_fraction
+    diagnostics["interpretation_threshold"] = {
+        "equivalent_ratio": 0.8,
+        "widespread_fraction": 0.5,
+        "formal_use_allowed": status == "ready",
+    }
+    atomic_json(output / "diagnostics.json", diagnostics)
+    manifest = {
+        "schema": PAIR_CACHE_SCHEMA, "status": status, "task": task, "source": source,
+        "builder_code_hashes": {
+            "scripts/voxtell_dual/assets.py": sha256(Path(__file__).resolve()),
+            "src/cue_sfda/engine/paired_training.py": sha256(ROOT / "src/cue_sfda/engine/paired_training.py"),
+        },
+        "source_model_identity": model_identity, "prompts": list(config["prompts"][task]),
+        "split_sha256": sha256(Path(config["data"]["split_json"])),
+        "raw_view_manifest_sha256": sha256(view_manifest_path),
+        "raw_supervision_manifest_sha256": sha256(supervision_manifest_path),
+        "raw_route_sha256": sha256(route_path), "high_train_cases": high_cases,
+        "high_case_count": len(high_cases), "train_case_count": len(train_cases),
+        "validation_case_count": len(validation_cases), "gt_used": False,
+        "intervention": {"background_radius_mm": radius_mm, "feather_width_mm": feather_mm,
+                         "minimum_background_voxels": minimum_bg, "alpha_order": list(alphas),
+                         "core_rule": "raw main connected component & R_fg & >=3/4 prompt views & >=6/10 image views"},
+        "diagnostics_sha256": sha256(output / "diagnostics.json"),
+        "cases": cases_manifest,
+    }
+    atomic_json(output / "manifest.json", manifest)
+    return manifest
+
+
+def build_paired_assets(config: dict, output: Path, view_dir: Path, supervision_dir: Path,
+                        *, gpu: int = 0) -> dict:
+    output.mkdir(parents=True, exist_ok=True)
+    lock_path = output / ".assets_prepare.lock"
+    with lock_path.open("a+") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        cleanup_uncommitted_writes(
+            output, "pair-cache retry startup after prior asset process released its lock"
+        )
+        return _build_paired_assets_locked(config, output, view_dir, supervision_dir, gpu=gpu)
 
 
 def _build_training_assets_locked(config: dict, task: str, source: str, view_dir: Path,
@@ -489,12 +877,13 @@ def _build_training_assets_locked(config: dict, task: str, source: str, view_dir
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=ROOT / "configs/voxtell_dual/base.yaml")
-    parser.add_argument("--mode", choices=("views", "assets", "finalize"), required=True)
+    parser.add_argument("--mode", choices=("views", "assets", "pairs", "finalize"), required=True)
     parser.add_argument("--task", choices=("hcc", "liver"), required=True)
     parser.add_argument("--source", choices=("raw", "W"), required=True)
     parser.add_argument("--subset", choices=("train", "validation", "all"), default="all")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--view-dir", type=Path)
+    parser.add_argument("--supervision-dir", type=Path)
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--gpu", type=int, default=0)
     parser.add_argument("--shard", type=int, default=0)
@@ -508,6 +897,13 @@ def main() -> int:
     elif args.mode == "assets":
         view_dir = args.view_dir.resolve() if args.view_dir else Path(config["assets"]["raw_train_views"]).resolve()
         result = build_training_assets(config, args.task, args.source, view_dir, output, args.subset)
+    elif args.mode == "pairs":
+        if args.task != "hcc" or args.source != "raw" or args.subset != "train":
+            parser.error("--mode pairs requires --task hcc --source raw --subset train")
+        if args.view_dir is None or args.supervision_dir is None:
+            parser.error("--mode pairs requires --view-dir and --supervision-dir")
+        result = build_paired_assets(config, output, args.view_dir.resolve(),
+                                     args.supervision_dir.resolve(), gpu=args.gpu)
     else:
         train, validation = load_split(config["data"]["image_dir"], config["data"]["split_json"])
         cases = train if args.subset == "train" else validation if args.subset == "validation" else [*train, *validation]

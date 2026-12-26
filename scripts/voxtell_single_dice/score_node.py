@@ -91,6 +91,30 @@ def _region_delta_counts(
                 float(10000.0 * w_fp / true_background) if true_background else None
             ),
         })
+    # Project the existing frozen reliability partition onto the task's named
+    # R_bg/U/R_fg regions. R_fg is R minus its stable-background subset.
+    region_fields = (
+        "voxels", "true_background_voxels", "student_tp", "student_fp", "student_fn",
+        "w_tp", "w_fp", "w_fn", "net_prediction_delta", "new_fp", "eliminated_fp",
+        "recovered_tp", "lost_tp",
+    )
+    for alias, source_name in (("R_bg", "RB"), ("U", "non_reliable")):
+        for field in region_fields:
+            result[f"region_{alias}_{field}"] = result[f"region_{source_name}_{field}"]
+    for field in region_fields:
+        result[f"region_R_fg_{field}"] = (
+            int(result[f"region_R_{field}"]) - int(result[f"region_RB_{field}"])
+        )
+    for alias in ("R_bg", "U", "R_fg"):
+        true_background = result[f"region_{alias}_true_background_voxels"]
+        student_fp = result[f"region_{alias}_student_fp"]
+        w_fp = result[f"region_{alias}_w_fp"]
+        result[f"region_{alias}_student_fp_per_10000_true_background"] = (
+            float(10000.0 * student_fp / true_background) if true_background else None
+        )
+        result[f"region_{alias}_w_fp_per_10000_true_background"] = (
+            float(10000.0 * w_fp / true_background) if true_background else None
+        )
     return result
 
 
@@ -335,6 +359,15 @@ def score_sealed_node(node_dir: Path, gt_dir: Path, label_value: int,
             padded_w_prediction[roi] = w_prediction
             row["frozen_quality_group"] = str(w_metadata.get("assigned_branch", "unknown"))
             row["w_initial_empty_prediction"] = int(not w_prediction.any())
+            raw_tp = int((padded_w_prediction & padded_ground_truth).sum())
+            raw_fp = int((padded_w_prediction & ~padded_ground_truth).sum())
+            raw_fn = int((~padded_w_prediction & padded_ground_truth).sum())
+            row["w_initial_tp"] = raw_tp
+            row["w_initial_fp"] = raw_fp
+            row["w_initial_fn"] = raw_fn
+            row["w_initial_hit"] = int(raw_tp > 0)
+            row["w_initial_zero_hit"] = int(raw_tp == 0)
+            row["w_initial_nonempty_zero_hit"] = int(bool(padded_w_prediction.any()) and raw_tp == 0)
             row.update(_region_delta_counts(
                 padded_prediction, padded_ground_truth, padded_w_prediction,
                 valid, reliable, reliable_bg,

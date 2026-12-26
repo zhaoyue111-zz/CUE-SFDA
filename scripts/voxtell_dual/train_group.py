@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import csv
+import fcntl
 import hashlib
 import json
 import logging
 import os
 import random
 import signal
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
 from pathlib import Path
@@ -27,11 +31,16 @@ sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
 
 from cue_sfda.dataset_io import TargetVolumeStore, load_split
 from cue_sfda.engine.local_dice_training import LocalDiceExperiment
+from cue_sfda.engine.otsu_ema_self_training import otsu_threshold
+from cue_sfda.benchmark.hcdc import pairwise_uncertainty
+from cue_sfda.engine.paired_training import PAIR_GROUPS
 from cue_sfda.engine.single_dice_guard import ReferenceResponseGuard, build_reference_bank
 from cue_sfda.engine.otsu_ema_self_training import _restore_checkpoint
 from cue_sfda.engine.validation_stop import (
+    PAIRED_COLLAPSE_STOP_REASON,
     STRICT_DECLINE_STOP_REASON,
     make_strict_early_stop,
+    paired_collapse_record,
     strict_decline_below_threshold,
     validation_history_from_nodes,
 )
@@ -51,6 +60,7 @@ from ab_analysis import run_a_cross_analysis, run_b_protection
 
 STOP_REQUESTED = False
 STOP_SIGNAL = signal.SIGINT
+LAB_LOCK_HANDLE = None
 
 
 class StopRequested(Exception):
@@ -104,10 +114,160 @@ def atomic_json(path: Path, payload: dict):
                 pass
 
 
+def cleanup_uncommitted_writes(output: Path, reason: str) -> dict:
+    """Remove only this LAB_DIR's abandoned atomic-write temporaries."""
+    if output.is_symlink() or not output.is_dir():
+        raise ValueError(f"Refusing cleanup outside a real LAB_DIR directory: {output}")
+    removed = []
+    released = 0
+    for parent, dirs, files in os.walk(output, topdown=True, followlinks=False):
+        parent_path = Path(parent)
+        dirs[:] = [name for name in dirs if not (parent_path / name).is_symlink()]
+        for name in files:
+            path = parent_path / name
+            if not name.endswith(".writing") or path.is_symlink() or not path.is_file():
+                continue
+            size = path.stat(follow_symlinks=False).st_size
+            path.unlink()
+            released += size
+            removed.append({"path": str(path.relative_to(output)), "bytes": size})
+    with (output / "cleanup.jsonl").open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps({"objects": removed, "reason": reason,
+                                 "released_bytes": released,
+                                 "retained_weights": ["checkpoints/best.ckpt", "checkpoints/latest.ckpt"]},
+                                sort_keys=True) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    return {"objects": removed, "released_bytes": released}
+
+
+def acquire_lab_lock(output: Path):
+    """Prevent concurrent writers before inspecting or cleaning a LAB_DIR."""
+    global LAB_LOCK_HANDLE
+    lock_path = output / ".training.lock"
+    handle = lock_path.open("a+")
+    try:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError as exc:
+        handle.close()
+        raise RuntimeError(f"Another process is using this LAB_DIR: {output}") from exc
+    LAB_LOCK_HANDLE = handle
+    atexit.register(handle.close)
+
+
+def validate_pair_lab_dir(selected: Path, run_root: Path, group: str) -> Path:
+    """Require a DWI group's output to stay in its own run-root subtree."""
+    run_root = Path(os.path.abspath(run_root.expanduser()))
+    selected = Path(os.path.abspath(selected.expanduser()))
+    expected = run_root / "experiments" / group
+    if selected == expected or expected not in selected.parents:
+        raise ValueError(f"{group} LAB_DIR must be a child of {expected}; got {selected}")
+    current = Path(selected.anchor)
+    for part in selected.parts[1:]:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"Refusing a symlink in the {group} LAB_DIR path: {current}")
+    return selected
+
+
 def stable_hash(payload: dict) -> str:
     raw = json.dumps(json_safe(payload), sort_keys=True, ensure_ascii=False,
                      separators=(",", ":"), allow_nan=False, default=str).encode()
     return hashlib.sha256(raw).hexdigest()
+
+
+def _archive_code_snapshot_locked(root: Path, code_files: tuple[Path, ...], code_hashes: dict[str, str],
+                                  run_root: Path) -> Path:
+    """Create or verify one shared, content-addressed source snapshot."""
+    identity = stable_hash({"code_hashes": code_hashes})
+    destination = run_root / "provenance" / "source_snapshots" / identity
+    manifest_path = destination / "source_manifest.json"
+    if destination.exists():
+        if destination.is_symlink() or manifest_path.is_symlink() or not manifest_path.is_file():
+            raise ValueError(f"Existing source snapshot is unsafe or incomplete: {destination}")
+        existing = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if existing.get("code_hashes") != code_hashes:
+            raise ValueError(f"Existing source snapshot identity differs: {destination}")
+        for record in existing.get("files", {}).values():
+            copied = destination / record["snapshot_path"]
+            if copied.is_symlink() or not copied.is_file() or sha256(copied) != record["sha256"]:
+                raise ValueError(f"Archived source file failed hash validation: {copied}")
+        return destination
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = Path(tempfile.mkdtemp(prefix=f".{identity}.", dir=destination.parent))
+    try:
+        files = {}
+        for source in code_files:
+            if source.is_symlink() or not source.is_file():
+                raise FileNotFoundError(f"Source snapshot input is missing or unsafe: {source}")
+            recorded_key = str(source.relative_to(root) if source.is_relative_to(root) else source)
+            relative = (Path("source") / source.relative_to(root) if source.is_relative_to(root)
+                        else Path("external") / hashlib.sha256(str(source).encode()).hexdigest()[:16] / source.name)
+            copied = temporary / relative
+            copied.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, copied)
+            digest = sha256(copied)
+            if digest != code_hashes.get(recorded_key):
+                raise IOError(f"Archived source hash changed while copying: {source}")
+            files[recorded_key] = {"source_path": str(source), "snapshot_path": str(relative), "sha256": digest}
+        snapshot_manifest = {
+            "schema": "cue-sfda-source-snapshot-v1", "identity": identity,
+            "code_hashes": code_hashes, "files": files,
+            "source_reconstruction": {
+                "status": "reconstructed_from_task_and_archived_run_records",
+                "original_snapshot_available": False,
+                "recorded_snapshot": "snapshot-f5f107b80ae9c2252a100f6d277ce8887ed5cbc249bbe86e977a6dd50b5f0cd9",
+                "uses_current_code_as_original": False,
+            },
+        }
+        atomic_json(temporary / "source_manifest.json", snapshot_manifest)
+        os.replace(temporary, destination)
+    except BaseException:
+        if temporary.exists() and not temporary.is_symlink():
+            shutil.rmtree(temporary)
+        raise
+    return destination
+
+
+def archive_code_snapshot(root: Path, code_files: tuple[Path, ...], code_hashes: dict[str, str],
+                          run_root: Path) -> Path:
+    """Serialize shared snapshot creation when independent groups start together."""
+    identity = stable_hash({"code_hashes": code_hashes})
+    parent = run_root / "provenance" / "source_snapshots"
+    parent.mkdir(parents=True, exist_ok=True)
+    lock_path = parent / f".{identity}.lock"
+    with lock_path.open("a+") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        return _archive_code_snapshot_locked(root, code_files, code_hashes, run_root)
+
+
+def source_snapshot_files(config_path: Path, external_root: Path) -> tuple[Path, ...]:
+    """List the complete runtime, task, config, and external model sources."""
+    external_root = Path(external_root).expanduser().resolve()
+    external_code_files = tuple(
+        external_root / relative for relative in
+        ("voxtell/model/voxtell_model.py", "voxtell/model/transformer.py")
+    )
+    return (tuple(sorted((ROOT / "scripts/voxtell_dual").glob("*.py"))) +
+            tuple(sorted((ROOT / "scripts/voxtell_single_dice").glob("*.py"))) +
+            (ROOT / "train.py", ROOT / "evaluate.py",
+             ROOT / "src/cue_sfda/modeling/voxtell.py",
+             ROOT / "src/cue_sfda/modeling/cross_modal_consensus.py",
+             ROOT / "src/cue_sfda/modeling/boundary_relocation.py",
+             ROOT / "src/cue_sfda/modeling/lora.py",
+             ROOT / "src/cue_sfda/engine/local_dice_training.py",
+             ROOT / "src/cue_sfda/engine/paired_training.py",
+             ROOT / "src/cue_sfda/engine/validation_stop.py",
+             ROOT / "src/cue_sfda/engine/single_dice.py",
+             ROOT / "src/cue_sfda/engine/single_dice_guard.py",
+             ROOT / "src/cue_sfda/engine/ema_self_training.py",
+             ROOT / "src/cue_sfda/engine/local_dice_mechanisms.py",
+             ROOT / "src/cue_sfda/engine/p3a_refreshed_supervision.py",
+             ROOT / "src/cue_sfda/engine/p3a_stage2.py",
+             ROOT / "src/cue_sfda/method/augmentations.py",
+             ROOT / "src/cue_sfda/evaluation.py",
+             Path(config_path).resolve(), ROOT / "task.md", ROOT / "AGENTS.md") +
+            external_code_files)
 
 
 def parameter_state_hash(parameters) -> str:
@@ -118,6 +278,49 @@ def parameter_state_hash(parameters) -> str:
         digest.update(str(tuple(tensor.shape)).encode("ascii"))
         digest.update(tensor.numpy().tobytes())
     return digest.hexdigest()
+
+
+def fixed_local_dice_diagnostics(view_dir: Path, cases, *, threshold: float = 0.5) -> dict:
+    """Freeze four deterministic raw Local Dice/Otsu controls before training."""
+    rows = []
+    for case in sorted(cases, key=lambda item: item.name)[:4]:
+        path = view_dir / f"{case.name.removesuffix('.nii.gz')}.npz"
+        if path.is_symlink() or not path.is_file():
+            raise FileNotFoundError(f"Fixed Local Dice diagnostic cache missing or unsafe: {path}")
+        with np.load(path, allow_pickle=False) as archive:
+            original = archive["original"].astype(np.float32, copy=False).squeeze()
+            image_views = archive["image_views"].astype(np.float32, copy=False)
+            prompt_views = archive["prompt_views"].astype(np.float32, copy=False)
+            metadata = json.loads(str(archive["metadata"].item()))
+        if metadata.get("case_id") not in {case.name, case.name.removesuffix(".nii.gz")}:
+            raise ValueError(f"Fixed Local Dice cache case identity mismatch: {case.name}")
+        image_fg = pairwise_uncertainty(image_views, "classaware", original=original, kernel_size=1)
+        image_bg = pairwise_uncertainty(image_views, "classaware", original=original, kernel_size=5)
+        prompt_fg = pairwise_uncertainty(prompt_views, "classaware", original=original, kernel_size=1)
+        prompt_bg = pairwise_uncertainty(prompt_views, "classaware", original=original, kernel_size=5)
+        uncertainty = np.where(
+            original >= float(threshold), 0.2 * image_fg + 0.8 * prompt_fg,
+            0.2 * image_bg + 0.8 * prompt_bg,
+        )
+        foreground = original >= float(threshold)
+        class_rows = {}
+        for label, mask in (("foreground", foreground), ("background", ~foreground)):
+            otsu, status = otsu_threshold(uncertainty[mask])
+            class_rows[label] = {
+                "otsu_threshold": otsu, "otsu_status": status,
+                "voxels": int(mask.sum()),
+                "reliable_fraction": (float(np.mean(uncertainty[mask] <= otsu)) if otsu is not None and mask.any() else None),
+                "mean_uncertainty": float(np.mean(uncertainty[mask])) if mask.any() else None,
+            }
+        rows.append({"case_id": case.name, "raw_view_sha256": sha256(path),
+                     "reliability_weights": {"image": 0.2, "prompt": 0.8},
+                     "foreground_kernel": 1, "background_kernel": 5,
+                     "classes": class_rows})
+    if len(rows) != 4:
+        raise ValueError("The fixed Local Dice diagnostic requires four validation cases")
+    return {"selection_rule": "lexicographically first four Validation44 case IDs; fixed before step 0",
+            "source": "frozen raw Train101/Validation44 view cache; no ground truth read",
+            "cases": rows}
 
 
 def read_route(path: Path, train_cases) -> tuple[dict[str, str], dict[str, float]]:
@@ -142,7 +345,7 @@ def read_route(path: Path, train_cases) -> tuple[dict[str, str], dict[str, float
 
 def select_parameters(runtime, group: str):
     source = runtime.model.source_model
-    if group in {"M", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"}:
+    if group in {"M", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"} | PAIR_GROUPS:
         for index in range(1, 5):
             count = inject_linear_lora(source.project_to_decoder_channels[index],
                                        int(runtime._rank), float(runtime._alpha))
@@ -162,7 +365,7 @@ def select_parameters(runtime, group: str):
             selected = ".project_to_decoder_channels.0." in name and ".lora_" in name
         elif group == "M":
             selected = any(f".project_to_decoder_channels.{index}." in name for index in range(1, 5)) and ".lora_" in name
-        elif group in {"J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"}:
+        elif group in {"J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"} | PAIR_GROUPS:
             selected = (".project_to_decoder_channels.0." in name or
                         any(f".project_to_decoder_channels.{index}." in name for index in range(1, 5))) and ".lora_" in name
         if selected:
@@ -228,6 +431,7 @@ def write_latest(experiment, path: Path, step: int, state: dict):
         "student_prompt_forwards": int(experiment.student_prompt_forwards),
         "amp_overflow_count": int(experiment.amp_overflow_count),
         "stage": str(experiment.night_variant),
+        "paired_visit_counts": dict(getattr(experiment, "paired_visit_counts", {})),
     })
     if getattr(experiment, "validation_stop", None) is not None:
         extra["early_stop_state"] = experiment.validation_stop.state_dict()
@@ -297,15 +501,18 @@ def orphan_pending_validation(output: Path, latest_validation_step: int, latest_
 def validation_reference_cache_args(config: dict) -> list[str]:
     """Build optional W-cache arguments for the isolated validation scorer."""
     local = config.get("local_dice", {})
-    if local.get("night_variant") not in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
+    if local.get("night_variant") not in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} | PAIR_GROUPS:
         return []
     supervision_dir = local.get("cache_dir")
     view_dir = local.get("view_cache_dir")
     if not supervision_dir or not view_dir:
         raise ValueError("single-dice validation needs both frozen W cache paths")
-    return ["--w-supervision-dir", str(supervision_dir),
-            "--w-view-dir", str(view_dir),
-            "--image-dir", str(config["data"]["image_dir"])]
+    result = ["--w-supervision-dir", str(supervision_dir),
+              "--w-view-dir", str(view_dir),
+              "--image-dir", str(config["data"]["image_dir"])]
+    if local.get("night_variant") in PAIR_GROUPS:
+        result.append("--volume-matched-w-topk")
+    return result
 
 
 def run_g0_gradient_conflict_probe(experiment, runtime, train_cases, route, output: Path,
@@ -324,8 +531,10 @@ def run_g0_gradient_conflict_probe(experiment, runtime, train_cases, route, outp
 
 
 def evaluate_node(config, runtime, validation_cases, output: Path, step: int, logger,
-                  config_hash: str, asset_hash: str, forward_context_callback=None):
-    node = output / "validation" / "runs" / f"step_{step:04d}"
+                  config_hash: str, asset_hash: str, forward_context_callback=None,
+                  node_name: str | None = None):
+    node = (output / "validation" / node_name if node_name else
+            output / "validation" / "runs" / f"step_{step:04d}")
     if node.exists():
         import shutil
         quarantine = output / "validation" / "uncommitted" / "runs"
@@ -390,14 +599,30 @@ def evaluate_node(config, runtime, validation_cases, output: Path, step: int, lo
             f"{completed.stderr[-4000:]}"
         )
     result = json.loads(completed.stdout.strip().splitlines()[-1])
-    with (node / "metrics_summary.csv").open("r", newline="", encoding="utf-8") as handle:
+    summary_path = node / "metrics_summary.csv"
+    per_case_path = node / "metrics_per_case.csv"
+    if any(path.is_symlink() or not path.is_file() for path in (summary_path, per_case_path)):
+        raise FileNotFoundError(f"Independent scorer did not commit both metric records for {node}")
+    with summary_path.open("r", newline="", encoding="utf-8") as handle:
         summary = next(csv.DictReader(handle))
     # Keep the immutable seal and per-case hash/metric record, and remove only
     # the predictions created for this node after the independent score passed.
+    seal_path = node / "sealed_predictions.json"
+    if seal_path.is_symlink() or not seal_path.is_file():
+        raise FileNotFoundError(f"Sealed prediction manifest missing after scoring: {seal_path}")
+    seal = json.loads(seal_path.read_text(encoding="utf-8"))
+    if (seal.get("case_count") != len(validation_cases) or
+            seal.get("config_hash") != config_hash or seal.get("asset_hash") != asset_hash or
+            len(seal.get("cases", [])) != len(validation_cases)):
+        raise ValueError(f"Sealed prediction manifest does not match scored Validation44: {seal_path}")
     removed, released = [], 0
-    for path in prediction_dir.iterdir():
-        if path.is_symlink() or not path.is_file():
-            continue
+    for record in seal["cases"]:
+        path = node / record["prediction_path"]
+        resolved_prediction = path.resolve(strict=False)
+        if (path.is_symlink() or not path.is_file() or
+                resolved_prediction.parent != prediction_dir.resolve() or
+                sha256(path) != record.get("sha256")):
+            raise ValueError(f"Scored prediction does not match its sealed hash: {path}")
         size = path.stat(follow_symlinks=False).st_size
         path.unlink()
         removed.append({"path": str(path.relative_to(output)), "bytes": size})
@@ -408,7 +633,6 @@ def evaluate_node(config, runtime, validation_cases, output: Path, step: int, lo
                                  "released_bytes": released,
                                  "retained_weights": ["checkpoints/best.ckpt", "checkpoints/latest.ckpt"]},
                                 sort_keys=True) + "\n")
-    summary_path = node / "metrics_summary.csv"
     return result, summary, node
 
 
@@ -421,14 +645,34 @@ def train(args):
     task = "liver" if group.startswith("Liver_") else "hcc"
     needs_forward_context = group in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ", "A1", "A2", "A3", "BR0", "BR1", "BR2"}
     strict_decline_stop = group in {"BR0", "BR1", "BR2"}
+    paired_collapse_stop = group in PAIR_GROUPS
     prompts = list(base["prompts"][task])
-    if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
-        output = Path(os.environ["LAB_DIR"]).resolve()
+    lab_dir_groups = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} | PAIR_GROUPS
+    if group in lab_dir_groups:
+        selected_lab_dir = args.lab_dir or (Path(os.environ["LAB_DIR"]) if os.environ.get("LAB_DIR") else None)
+        if selected_lab_dir is None:
+            raise ValueError(f"{group} requires an explicit --lab-dir or LAB_DIR")
+        if group in PAIR_GROUPS:
+            configured_run_root = Path(base["experiment"]["run_root"]).expanduser()
+            if not configured_run_root.is_absolute():
+                configured_run_root = ROOT / configured_run_root
+            output = validate_pair_lab_dir(
+                selected_lab_dir, configured_run_root, group
+            )
+        else:
+            output = selected_lab_dir.resolve()
     else:
         output = (Path(base["experiment"]["run_root"]) / group).resolve()
     output.mkdir(parents=True, exist_ok=True)
     for subdir in ("checkpoints", "validation", "logs"):
         (output / subdir).mkdir(parents=True, exist_ok=True)
+    if group in PAIR_GROUPS:
+        acquire_lab_lock(output)
+        cleanup_result = cleanup_uncommitted_writes(
+            output, "retry startup after previous process has released the LAB_DIR lock"
+        )
+    else:
+        cleanup_result = {"objects": [], "released_bytes": 0}
     logger = logging.getLogger("voxtell_mlmp")
     logger.setLevel(logging.INFO)
     logger.handlers.clear()
@@ -436,12 +680,16 @@ def train(args):
     stream = logging.StreamHandler(sys.stdout); stream.setFormatter(fmt); logger.addHandler(stream)
     file_handler = logging.FileHandler(output / "logs" / "train.log", encoding="utf-8")
     file_handler.setFormatter(fmt); logger.addHandler(file_handler)
+    if cleanup_result["objects"]:
+        logger.info("removed abandoned atomic-write temporaries=%s released_bytes=%d",
+                    cleanup_result["objects"], cleanup_result["released_bytes"])
 
     train_cases, validation_cases = load_split(base["data"]["image_dir"], base["data"]["split_json"])
     if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         route_dir = Path(base["assets"]["w_supervision_dir"]).resolve()
     else:
-        route_dir = Path(base["experiment"]["run_root"]) / "assets" / task / ("raw" if group.startswith("Liver_") or group == "W_rebuilt" else "W")
+        source_kind = "raw" if group.startswith("Liver_") or group in PAIR_GROUPS or group == "W_rebuilt" else "W"
+        route_dir = Path(base["experiment"]["run_root"]) / "assets" / task / source_kind
     cache_dir = route_dir / "supervision"
     route, quality = read_route(route_dir / "case_route.csv", train_cases)
     cache_manifest = route_dir / "manifest.json"
@@ -451,8 +699,9 @@ def train(args):
     if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         view_dir = Path(base["assets"]["w_view_dir"]).resolve()
     else:
+        view_kind = "raw_views" if group.startswith("Liver_") or group in PAIR_GROUPS else "W_views"
         view_dir = (Path(base["assets"]["raw_train_views"]).resolve() if group == "W_rebuilt"
-                    else Path(base["experiment"]["run_root"]) / "assets" / task / ("raw_views" if group.startswith("Liver_") else "W_views"))
+                    else Path(base["experiment"]["run_root"]) / "assets" / task / view_kind)
     # Staged view directories contain complete Train101 + Validation44 entries.
     if task == "hcc" and group == "W_rebuilt":
         view_dir = Path(base["assets"]["raw_train_views"]).resolve()
@@ -486,6 +735,11 @@ def train(args):
         resolved["local_dice"]["evidence_cache_dir"] = str(
             Path(base["experiment"]["run_root"]) / "assets/hcc/evidence/supervision")
     resolved["local_dice"]["quality_q_by_case"] = quality
+    fixed_local_dice = fixed_local_dice_diagnostics(view_dir, validation_cases) if paired_collapse_stop else None
+    if paired_collapse_stop:
+        resolved.setdefault("analysis", {})["fixed_local_dice_case_ids"] = [row["case_id"] for row in fixed_local_dice["cases"]]
+        resolved["analysis"]["fixed_local_dice_selection_rule"] = fixed_local_dice["selection_rule"]
+        atomic_json(output / "fixed_local_dice.json", fixed_local_dice)
     resolved["evaluation"]["gt_path"] = base["data"]["liver_gt_dir"] if task == "liver" else base["data"]["tumor_gt_dir"]
     resolved["evaluation"]["label_value"] = int(base["data"]["label_value"])
     resolved["ema_self_training"]["ema_decay"] = float(base["experiment"]["ema_decay"])
@@ -499,6 +753,10 @@ def train(args):
             "validation_steps": [int(x) for x in base["experiment"]["validation_steps"]],
             "stop_rule": "three_strict_validation_declines_below_0.3",
         }
+    elif paired_collapse_stop:
+        schedule = {"max_steps": 600,
+                    "validation_steps": [0, 5, 10, 20, 30, *range(60, 601, 30)],
+                    "stop_rule": PAIRED_COLLAPSE_STOP_REASON}
     elif group == "W_rebuilt":
         reference = base["reference_stage"]
         reference_steps = list(range(0, int(reference["max_steps"]) + 1,
@@ -515,33 +773,44 @@ def train(args):
                     "patience": int(base["experiment"]["early_stopping_patience"]),
                     "minimum_early_stop_step": int(base["experiment"]["minimum_early_stop_step"])}
     resolved["training_schedule"] = schedule
+    if paired_collapse_stop:
+        pair_cfg = base.get("paired_training", {})
+        pair_cache = Path(pair_cfg["cache_dir"]).resolve()
+        pair_manifest_path = pair_cache / "manifest.json"
+        if pair_manifest_path.is_symlink() or not pair_manifest_path.is_file():
+            raise FileNotFoundError(f"Shared raw paired cache missing or unsafe: {pair_manifest_path}")
+        pair_manifest = json.loads(pair_manifest_path.read_text(encoding="utf-8"))
+        expected_high_cases = {case.name for case in train_cases if route[case.name] == "high"}
+        expected_pair_builder = {
+            "scripts/voxtell_dual/assets.py": sha256(ROOT / "scripts/voxtell_dual/assets.py"),
+            "src/cue_sfda/engine/paired_training.py": sha256(
+                ROOT / "src/cue_sfda/engine/paired_training.py"
+            ),
+        }
+        if (pair_manifest.get("status") != "ready" or pair_manifest.get("gt_used") is not False or
+                pair_manifest.get("source_model_identity") != manifest.get("source_model_identity") or
+                pair_manifest.get("builder_code_hashes") != expected_pair_builder or
+                pair_manifest.get("split_sha256") != sha256(Path(base["data"]["split_json"])) or
+                set(pair_manifest.get("high_train_cases", [])) != expected_high_cases or
+                int(pair_manifest.get("high_case_count", -1)) != len(expected_high_cases)):
+            raise ValueError("Paired cache failed its raw-model/split/placebo preflight")
+        resolved["paired_training"]["cache_dir"] = str(pair_cache)
+        resolved["paired_training_manifest_sha256"] = sha256(pair_manifest_path)
+        resolved["local_dice"]["raw_model_identity"] = manifest["source_model_identity"]
+        resolved["local_dice"]["split_sha256"] = sha256(Path(base["data"]["split_json"]))
     if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         resolved["initialization_hash"] = sha256(Path(base["assets"]["reference_checkpoint"]))
-    code_files = tuple(sorted((ROOT / "scripts/voxtell_dual").glob("*.py"))) + (
-                  tuple(sorted((ROOT / "scripts/voxtell_single_dice").glob("*.py")))) + (
-                  ROOT / "train.py", ROOT / "evaluate.py",
-                  ROOT / "src/cue_sfda/modeling/voxtell.py",
-                  ROOT / "src/cue_sfda/modeling/cross_modal_consensus.py",
-                  ROOT / "src/cue_sfda/modeling/boundary_relocation.py",
-                  ROOT / "src/cue_sfda/modeling/lora.py",
-                  ROOT / "src/cue_sfda/engine/local_dice_training.py",
-                  ROOT / "src/cue_sfda/engine/validation_stop.py",
-                  ROOT / "src/cue_sfda/engine/single_dice.py",
-                  ROOT / "src/cue_sfda/engine/single_dice_guard.py",
-                  ROOT / "src/cue_sfda/engine/ema_self_training.py",
-                  ROOT / "src/cue_sfda/engine/local_dice_mechanisms.py",
-                  ROOT / "src/cue_sfda/engine/p3a_refreshed_supervision.py",
-                  ROOT / "src/cue_sfda/engine/p3a_stage2.py",
-                  ROOT / "src/cue_sfda/method/augmentations.py",
-                  ROOT / "src/cue_sfda/evaluation.py",
-                  args.config.resolve())
+    code_files = source_snapshot_files(args.config.resolve(), Path(base["model"]["voxtell_root"]))
     code_hashes = {str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path): sha256(path)
                    for path in code_files}
-    external_root = Path(base["model"]["voxtell_root"]).resolve()
-    for relative in ("voxtell/model/voxtell_model.py", "voxtell/model/transformer.py"):
-        source_path = external_root / relative
-        code_hashes[str(source_path)] = sha256(source_path)
+    configured_run_root = Path(base["experiment"]["run_root"]).expanduser()
+    if not configured_run_root.is_absolute():
+        configured_run_root = ROOT / configured_run_root
+    source_snapshot = archive_code_snapshot(ROOT, code_files, code_hashes, configured_run_root.resolve())
+    resolved["source_snapshot_dir"] = str(source_snapshot)
+    resolved["source_snapshot_identity"] = source_snapshot.name
     config_hash = stable_hash({"resolved_config": resolved, "code_hashes": code_hashes,
+                               "source_snapshot": str(source_snapshot),
                                "split_sha256": sha256(Path(base["data"]["split_json"]))})
     evidence_manifest = (Path(resolved["local_dice"]["evidence_cache_dir"]).parent / "manifest.json"
                          if group in {"GE", "GE_FN"} else None)
@@ -553,6 +822,8 @@ def train(args):
                               "view_manifest_sha256": sha256(view_manifest_path) if view_manifest_path.is_file() else None,
                               "reference_checkpoint_sha256": sha256(Path(base["assets"]["reference_checkpoint"]))
                               if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} else None,
+                              "paired_manifest_sha256": sha256(Path(base["paired_training"]["cache_dir"]) / "manifest.json")
+                              if paired_collapse_stop else None,
                               "source_model": manifest["source_model_identity"],
                               "evidence_manifest": sha256(evidence_manifest) if evidence_manifest else None})
     try:
@@ -572,6 +843,13 @@ def train(args):
     atomic_json(output / "resolved_config.json", {**resolved, "config_hash": config_hash, "asset_hash": asset_hash,
                                                    "code_hashes": code_hashes,
                                                    "group": group, "task": task,
+                                                   "source_reconstruction": {
+                                                       "status": "reconstructed_from_task_and_archived_run_records",
+                                                       "original_snapshot_available": False,
+                                                       "recorded_snapshot": "snapshot-f5f107b80ae9c2252a100f6d277ce8887ed5cbc249bbe86e977a6dd50b5f0cd9",
+                                                       "archived_runs": ["ld-joint-1--5d89ab8bfc9db202", "ld-staged-211--02e09a6e4210ddff"],
+                                                       "uses_current_code_as_original": False,
+                                                   },
                                                    "code_revision": code_revision,
                                                    "code_revision_source": code_revision_source,
                                                    "working_tree_status": working_tree_status})
@@ -590,7 +868,7 @@ def train(args):
     setattr(runtime, "_rank", int(base["model"]["rank"]))
     setattr(runtime, "_alpha", float(base["model"]["alpha"]))
     reference_payload = None
-    if group != "W_rebuilt" and not group.startswith("Liver_"):
+    if group != "W_rebuilt" and not group.startswith("Liver_") and group not in PAIR_GROUPS:
         w_path = Path(base["assets"]["reference_checkpoint"]).resolve()
         if not w_path.is_file():
             raise FileNotFoundError(f"Common W_rebuilt checkpoint unavailable: {w_path}")
@@ -649,6 +927,13 @@ def train(args):
     atomic_json(output / "resolved_config.json", {**resolved, "config_hash": config_hash, "asset_hash": asset_hash,
                                                    "code_hashes": code_hashes,
                                                    "group": group, "task": task,
+                                                   "source_reconstruction": {
+                                                       "status": "reconstructed_from_task_and_archived_run_records",
+                                                       "original_snapshot_available": False,
+                                                       "recorded_snapshot": "snapshot-f5f107b80ae9c2252a100f6d277ce8887ed5cbc249bbe86e977a6dd50b5f0cd9",
+                                                       "archived_runs": ["ld-joint-1--5d89ab8bfc9db202", "ld-staged-211--02e09a6e4210ddff"],
+                                                       "uses_current_code_as_original": False,
+                                                   },
                                                    "code_revision": code_revision,
                                                    "code_revision_source": code_revision_source,
                                                    "working_tree_status": working_tree_status,
@@ -682,6 +967,10 @@ def train(args):
         total_elapsed = float(latest_extra.get("total_elapsed_seconds", 0.0))
         last_successful = int(payload.get("successful_optimizer_steps", 0))
         attempted_case_iterations = int(latest_extra.get("attempted_case_iterations", step))
+        visit_counts = latest_extra.get("paired_visit_counts", {})
+        if not isinstance(visit_counts, dict) or any(int(value) < 0 for value in visit_counts.values()):
+            raise ValueError("latest.ckpt has invalid paired-case rotation state")
+        experiment.paired_visit_counts = {str(key): int(value) for key, value in visit_counts.items()}
         experiment.teacher_prompt_forwards = int(latest_extra.get("teacher_prompt_forwards", 0))
         experiment.student_prompt_forwards = int(latest_extra.get("student_prompt_forwards", 0))
         experiment.amp_overflow_count = int(latest_extra.get("amp_overflow_count", 0))
@@ -708,13 +997,14 @@ def train(args):
     elif best_path.exists():
         raise ValueError("best exists without latest; refusing to guess a training state")
 
-    if strict_decline_stop and validation_step >= 0:
+    if (strict_decline_stop or paired_collapse_stop) and validation_step >= 0:
         expected_history_steps = sorted(node for node in validation_steps if node <= validation_step)
         if [row["step"] for row in validation_history] != expected_history_steps:
             raise ValueError("Resume requires every scheduled complete Validation44 node; refusing to skip a missing node")
     stop = make_strict_early_stop(validation_history) if strict_decline_stop else None
     experiment.validation_stop = stop
     stop_triggered = strict_decline_stop and strict_decline_below_threshold(validation_history)
+    paired_stop_evidence = paired_collapse_record(validation_history) if paired_collapse_stop else None
 
     route_high = [case for case in train_cases if route[case.name] == "high"]
     route_low = [case for case in train_cases if route[case.name] == "low"]
@@ -769,9 +1059,19 @@ def train(args):
             best_dice, best_iteration, stale, validation_step = current_dice, 0, 0, 0
             validation_history = [{"step": 0, "mean_dice": current_dice, "case_count": len(validation_cases),
                                    "validation_complete": True}]
+            if paired_collapse_stop:
+                required = ("mean_precision", "fp", "tp", "empty_prediction_cases")
+                if len(validation_cases) != 44 or any(key not in result for key in required):
+                    raise ValueError("DWI pair stopping requires complete Validation44 Dice/Precision/FP/TP")
+                validation_history[0].update({key: result[key] for key in required})
             record = {"step": 0, "status": "pending", "mean_dice": current_dice,
                       "case_count": len(validation_cases), "validation_complete": True,
                       "summary": json_safe(result), "metrics_dir": str(node.relative_to(output))}
+            if paired_collapse_stop:
+                record["student_parameter_sha256"] = parameter_state_hash(runtime.trainable_parameters)
+                record["fixed_local_dice_case_ids"] = [row["case_id"] for row in fixed_local_dice["cases"]]
+                record["fixed_local_dice"] = fixed_local_dice["cases"]
+                record["fixed_local_dice_sha256"] = sha256(output / "fixed_local_dice.json")
             atomic_json(output / "validation" / "nodes" / "step_0000.json", record)
             state = {"config_hash": config_hash, "asset_hash": asset_hash,
                      "validation_step": 0, "validation_dice": current_dice,
@@ -804,7 +1104,9 @@ def train(args):
             stop_reason = "max_steps_reached"
         elif strict_decline_stop and stop_triggered:
             stop_reason = STRICT_DECLINE_STOP_REASON
-        elif not strict_decline_stop and step >= minimum_stop_step and stale >= patience:
+        elif paired_collapse_stop and paired_stop_evidence:
+            stop_reason = str(paired_stop_evidence["reason"])
+        elif not strict_decline_stop and not paired_collapse_stop and step >= minimum_stop_step and stale >= patience:
             stop_reason = "early_stopping_patience_reached"
         elif pause_after is not None and attempted_case_iterations >= pause_after:
             stop_reason = "round_pause"
@@ -813,9 +1115,12 @@ def train(args):
                 stop_reason = "interrupted"
                 break
             attempted_case_iterations += 1
-            draw = float(torch.rand((), generator=experiment.generator).item())
-            pool = route_high if draw < float(base["method"]["high_sampling_probability"]) else route_low
-            case = pool[int(torch.randint(len(pool), (1,), generator=experiment.generator).item())]
+            if group in PAIR_GROUPS:
+                case = train_cases[int(torch.randint(len(train_cases), (1,), generator=experiment.generator).item())]
+            else:
+                draw = float(torch.rand((), generator=experiment.generator).item())
+                pool = route_high if draw < float(base["method"]["high_sampling_probability"]) else route_low
+                case = pool[int(torch.randint(len(pool), (1,), generator=experiment.generator).item())]
             partner_pool = [item for item in train_cases if item.name != case.name]
             partner = partner_pool[int(torch.randint(len(partner_pool), (1,), generator=experiment.generator).item())]
             next_step = step + 1
@@ -864,6 +1169,14 @@ def train(args):
                 current_dice = float(result["mean_dice"])
                 if not np.isfinite(current_dice):
                     raise FloatingPointError(f"Non-finite Validation44 mean Dice at step {step}")
+                if paired_collapse_stop:
+                    if len(validation_cases) != 44:
+                        raise ValueError("DWI pair stopping requires all 44 validation cases")
+                    for key in ("mean_precision", "fp", "tp", "empty_prediction_cases"):
+                        if key not in result:
+                            raise ValueError(f"DWI pair validation summary is missing {key}")
+                    if not np.isfinite(float(result["mean_precision"])):
+                        raise FloatingPointError(f"Non-finite Validation44 precision at step {step}")
                 if strict_decline_stop and len(validation_cases) != 44:
                     raise ValueError("strict-decline stopping requires all 44 validation cases")
                 if task == "hcc" and group == "B0" and step in {30, 60}:
@@ -888,7 +1201,7 @@ def train(args):
                                      forward_context_callback=experiment.validation_forward_context,
                                      progress_callback=progress_callback)
                 improved = best_dice is None or current_dice > best_dice
-                regular_patience_check = (not strict_decline_stop) and step > 0 and step % 30 == 0
+                regular_patience_check = (not strict_decline_stop and not paired_collapse_stop) and step > 0 and step % 30 == 0
                 if improved:
                     stale = 0
                 elif regular_patience_check:
@@ -909,11 +1222,29 @@ def train(args):
                                                "case_count": len(validation_cases),
                                                "validation_complete": True})
                     validation_history.sort(key=lambda row: int(row["step"]))
+                elif paired_collapse_stop:
+                    current_history = {
+                        "step": int(step), "mean_dice": current_dice,
+                        "mean_precision": float(result["mean_precision"]),
+                        "fp": int(result["fp"]), "tp": int(result["tp"]),
+                        "empty_prediction_cases": int(result["empty_prediction_cases"]),
+                        "case_count": len(validation_cases), "validation_complete": True,
+                    }
+                    validation_history = [row for row in validation_history if int(row["step"]) != step]
+                    validation_history.append(current_history)
+                    validation_history.sort(key=lambda row: int(row["step"]))
+                    paired_stop_evidence = paired_collapse_record(validation_history)
                 record = {"step": step, "status": "pending", "mean_dice": current_dice,
                           "case_count": len(validation_cases), "validation_complete": True,
                           "improved": bool(improved), "stale_validations": stale,
                           "patience_counted": bool(regular_patience_check and not improved),
                           "summary": json_safe(result), "metrics_dir": str(node.relative_to(output))}
+                if paired_collapse_stop:
+                    record["collapse_stop_evidence"] = json_safe(paired_stop_evidence)
+                    record["student_parameter_sha256"] = parameter_state_hash(runtime.trainable_parameters)
+                    record["fixed_local_dice_case_ids"] = [row["case_id"] for row in fixed_local_dice["cases"]]
+                    record["fixed_local_dice"] = fixed_local_dice["cases"]
+                    record["fixed_local_dice_sha256"] = sha256(output / "fixed_local_dice.json")
                 atomic_json(output / "validation" / "nodes" / f"step_{step:04d}.json", record)
                 validation_step = step
                 state = {"config_hash": config_hash, "asset_hash": asset_hash,
@@ -947,7 +1278,9 @@ def train(args):
                 stop_reason = "max_steps_reached"
             elif strict_decline_stop and stop_triggered:
                 stop_reason = STRICT_DECLINE_STOP_REASON
-            elif not strict_decline_stop and step >= minimum_stop_step and stale >= patience:
+            elif paired_collapse_stop and paired_stop_evidence:
+                stop_reason = str(paired_stop_evidence["reason"])
+            elif not strict_decline_stop and not paired_collapse_stop and step >= minimum_stop_step and stale >= patience:
                 stop_reason = "early_stopping_patience_reached"
             elif STOP_REQUESTED:
                 stop_reason = "interrupted"
@@ -963,11 +1296,15 @@ def train(args):
             atomic_json(output / "status.json", {"status": "partial", "reason": stop_reason,
                                                   "step": step, "config_hash": config_hash,
                                                   "asset_hash": asset_hash})
+            if group in PAIR_GROUPS:
+                cleanup_uncommitted_writes(output, "group phase interrupted at a safe boundary")
             return 128 + (signal.SIGINT if STOP_REQUESTED else signal.SIGTERM)
         if stop_reason == "round_pause":
             atomic_json(output / "status.json", {"status": "partial", "reason": stop_reason,
                                                   "step": step, "resume_from_latest": True,
                                                   "config_hash": config_hash, "asset_hash": asset_hash})
+            if group in PAIR_GROUPS:
+                cleanup_uncommitted_writes(output, "group phase paused with latest.ckpt verified")
             logger.info("round pause group=%s step=%d; latest is resumable", group, step)
             return 0
         if task == "hcc" and group == "B0" and step not in {30, 60}:
@@ -994,6 +1331,8 @@ def train(args):
                 "best_checkpoint_path": str(best_path), "latest_checkpoint_path": str(latest_path),
                 "best_validation_dice": best_dice, "successful_optimizer_steps": experiment.successful_steps,
                 "validation_history": validation_history,
+                "paired_case_visits": dict(experiment.paired_visit_counts),
+                "paired_cache_manifest_sha256": resolved.get("paired_training_manifest_sha256"),
                 "ema_update_count": experiment.teacher.update_count,
                 "teacher_prompt_forwards": experiment.teacher_prompt_forwards,
                 "student_prompt_forwards": experiment.student_prompt_forwards,
@@ -1003,6 +1342,8 @@ def train(args):
                 "total_elapsed_seconds": total_elapsed, "config_hash": config_hash,
                 "asset_hash": asset_hash, "best_checkpoint_sha256": sha256(best_path),
                 "latest_checkpoint_sha256": sha256(latest_path)}
+        if group in PAIR_GROUPS:
+            cleanup_uncommitted_writes(output, "group phase completed after result and weight verification")
         atomic_json(done_path, done)
         atomic_json(output / "status.json", {"status": "completed", **done})
         logger.info("completed group=%s step=%d successful_updates=%d attempts=%d stop=%s best=%.6f@%d", group,
@@ -1013,6 +1354,11 @@ def train(args):
         atomic_json(output / "status.json", {"status": "partial", "reason": "interrupted",
                                               "step": step, "resume_from_latest": True,
                                               "config_hash": config_hash, "asset_hash": asset_hash})
+        if group in PAIR_GROUPS:
+            try:
+                cleanup_uncommitted_writes(output, "safe stop exception; valid latest checkpoint retained")
+            except Exception:
+                logger.exception("scoped temporary cleanup failed after safe stop; exit status preserved")
         logger.info("stop requested at safe boundary; latest remains resumable at step=%d", step)
         return 128 + int(STOP_SIGNAL)
     except BaseException:
@@ -1036,6 +1382,11 @@ def train(args):
                                               "step": step, "config_hash": config_hash,
                                               "asset_hash": asset_hash})
         logger.exception("group failed")
+        if group in PAIR_GROUPS:
+            try:
+                cleanup_uncommitted_writes(output, "failed phase; traceback and valid checkpoints retained")
+            except Exception:
+                logger.exception("scoped temporary cleanup failed; original training failure preserved")
         raise
 
 
@@ -1070,7 +1421,7 @@ def verify_step0_identity(experiment, train_cases, output: Path, group: str):
     patch = experiment._patch(volume, slicers[0])
     arrays = experiment._cache(case)
     current_state = lora_state_dict(experiment.model)
-    reference_state = current_state if group.startswith("Liver_") else experiment.w_reference_state
+    reference_state = current_state if group.startswith("Liver_") or group in PAIR_GROUPS else experiment.w_reference_state
     experiment.model.eval()
     experiment.model._replace_lora_subset(experiment.model.source_model, reference_state)
     experiment._set_gate_context(arrays, slicers[0], str(arrays.get("assigned_branch", "low")))
@@ -1086,6 +1437,7 @@ def verify_step0_identity(experiment, train_cases, output: Path, group: str):
         raise RuntimeError(f"Step-0 W identity failed for {group}: max logit difference={difference}")
     result = {"status": "passed", "case_id": case.name,
               "max_abs_logit_diff": difference,
+              "initial_trainable_sha256": parameter_state_hash(experiment.runtime.trainable_parameters),
               "trainable_parameter_count": sum(parameter.numel() for parameter in experiment.runtime.trainable_parameters),
               "trainable_parameter_names": [name for name, parameter in experiment.model.named_parameters()
                                              if parameter.requires_grad]}
@@ -1098,8 +1450,11 @@ def main():
     parser.add_argument("--config", type=Path, default=ROOT / "configs/voxtell_dual/base.yaml")
     parser.add_argument("--group", required=True,
                         choices=("W_rebuilt", "B0", "M", "F", "J", "GU", "GQ", "GE", "GE_FN",
-                                 "Liver_J", "Liver_GQ", "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
+                                 "Liver_J", "Liver_GQ", "DWI_J", "DWI_R", "DWI_P",
+                                 "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
                                  "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"))
+    parser.add_argument("--lab-dir", type=Path,
+                        help="Isolated output directory for groups that require a LAB_DIR")
     parser.add_argument("--pause-after", type=int, default=None,
                         help="Persist at a common comparison node and exit partial for a later round")
     args = parser.parse_args()

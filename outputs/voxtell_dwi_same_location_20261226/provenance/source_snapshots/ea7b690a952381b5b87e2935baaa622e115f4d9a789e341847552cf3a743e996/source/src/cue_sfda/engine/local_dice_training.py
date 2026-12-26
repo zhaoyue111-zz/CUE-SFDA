@@ -1,0 +1,1185 @@
+"""Four-prompt Local Dice training for Stage W and shared-initialization arms."""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint, checkpoint_sequential
+
+from cue_sfda.engine.ema_self_training import EMASelfTrainingExperiment
+from cue_sfda.engine.p3a_stage2 import (
+    _balanced_elementwise_bce,
+    _four_prompt_probability_and_logs,
+)
+from cue_sfda.engine.p3a_refreshed_supervision import compute_refreshed_patch_losses
+from cue_sfda.engine.local_dice_mechanisms import (
+    cross_prompt_teacher, interval_candidate_loss, local_dice_directional_reliability,
+    match_candidate_regions, protected_style_intervention, region_frontier_loss,
+)
+from cue_sfda.method.losses import masked_soft_dice_loss
+from cue_sfda.engine.single_dice import single_student_loss
+from cue_sfda.engine.single_dice_guard import ReferenceResponseGuard
+from cue_sfda.engine.paired_training import (
+    PAIR_GROUPS,
+    PAIR_METHODS,
+    PairedTrainingCache,
+    pair_loss as same_location_pair_loss,
+    recovery_loss as weak_image_recovery_loss,
+)
+from cue_sfda.modeling.boundary_relocation import (
+    boundary_relocation_loss,
+    boundary_support_from_views,
+    overlap_window_consistency_loss,
+    synthetic_boundary_displacement_mm,
+)
+from cue_sfda.high_selection.amp import scaler_will_skip_step
+from cue_sfda.modeling.voxtell import load_prompt_embedding
+
+
+LOCAL_DICE_VARIANTS = {
+    "B0_control", "I1_interval", "P0_cross_prompt_uniform",
+    "P1_cross_prompt_hierarchical", "O0_region_pixel",
+    "O1_region_hierarchical", "C0_global_style_consistency",
+    "C1_protected_context",
+}
+MLMP_VARIANTS = {"B0", "W_rebuilt", "M", "F", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ",
+                 "DWI_J", "DWI_R", "DWI_P",
+                 "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2",
+                 "B", "C", "D", "E", "S_BCE"}
+SINGLE_DICE_VARIANTS = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
+                        "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}
+ARCHITECTURE_VARIANTS = {"A1", "A2", "A3", "BR0", "BR1", "BR2"}
+BOUNDARY_RELOCATION_VARIANTS = {"BR0", "BR1", "BR2"}
+
+
+def backward_patch_losses(scaler, high_loss, low_loss, total_loss, style_loss,
+                          *, style_variant: bool, style_graph_built: bool,
+                          style_scale: float, has_legal_supervision: bool,
+                          include_base: bool = True) -> int:
+    """Run only the backward passes whose graphs were independently built."""
+    if not has_legal_supervision:
+        return 0
+    if not style_variant:
+        scaler.scale(total_loss).backward()
+        return 1
+    count = 0
+    if include_base:
+        scaler.scale(high_loss + low_loss).backward()
+        count = 1
+    if style_graph_built:
+        scaler.scale(style_scale * style_loss).backward()
+        count += 1
+    return count
+
+
+def finish_local_dice_optimizer_step(scaler, optimizer, parameters, effective_patches,
+                                     max_grad_norm: float, *, prepare_update=None,
+                                     apply_update=None):
+    """Finish the GradScaler unscale/step protocol without counting AMP skips."""
+    if int(effective_patches) <= 0:
+        optimizer.zero_grad(set_to_none=True)
+        return False, None, True
+    overflow = scaler_will_skip_step(scaler, optimizer)
+    if overflow:
+        scaler.step(optimizer)
+        scaler.update()
+        optimizer.zero_grad(set_to_none=True)
+        return False, None, True
+    for parameter in parameters:
+        if parameter.grad is not None:
+            if not torch.isfinite(parameter.grad).all():
+                raise FloatingPointError("Non-finite gradient without a GradScaler overflow")
+            parameter.grad.div_(int(effective_patches))
+    grad_norm = torch.nn.utils.clip_grad_norm_(parameters, float(max_grad_norm))
+    if not torch.isfinite(grad_norm):
+        raise FloatingPointError("Non-finite clipped gradient norm")
+    old_parameters = ([parameter.detach().clone() for parameter in parameters]
+                      if apply_update is not None else None)
+    update_context = prepare_update() if prepare_update is not None else None
+    scaler.step(optimizer)
+    scaler.update()
+    if apply_update is not None:
+        apply_update(old_parameters, update_context)
+    return True, float(grad_norm.detach()), False
+
+
+def masked_channel_mean(features: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    """Pool selected spatial positions while preserving the feature channel axis."""
+    weight = mask.to(dtype=features.dtype)
+    return (features * weight).sum(dim=(0, 2, 3, 4)) / weight.sum().clamp_min(1.0)
+
+
+class _CheckpointedModule(torch.nn.Module):
+    """Recompute a frozen 3D decoder block during backward to fit four prompts."""
+
+    def __init__(self, module):
+        super().__init__()
+        self.module = module
+        # Reference-response gradients run the student in eval mode to keep
+        # dropout and normalization behavior fixed. They can still opt into
+        # the same activation recomputation used for ordinary training.
+        self.force_checkpoint = False
+
+    def forward(self, *args):
+        if (self.training or self.force_checkpoint) and torch.is_grad_enabled():
+            if len(args) == 1 and hasattr(self.module, "all_modules"):
+                return checkpoint_sequential(
+                    self.module.all_modules, 2, args[0], use_reentrant=False
+                )
+            return checkpoint(self.module, *args, use_reentrant=False)
+        return self.module(*args)
+
+
+class LocalDiceExperiment(EMASelfTrainingExperiment):
+    """Reuse VoxTell LoRA/EMA/checkpoint machinery with fixed four-prompt targets."""
+
+    def __init__(self, config, runtime, train_cases, logger, cache_dir, prompts, stage, evidence_bank=None):
+        super().__init__(config, runtime, train_cases, logger)
+        decoder = getattr(getattr(runtime.model, "source_model", None), "decoder", None)
+        if decoder is not None and not getattr(decoder, "_local_dice_checkpointed", False):
+            decoder.stages = torch.nn.ModuleList(_CheckpointedModule(m) for m in decoder.stages)
+            decoder.transpconvs = torch.nn.ModuleList(_CheckpointedModule(m) for m in decoder.transpconvs)
+            decoder._local_dice_checkpointed = True
+        self.prompts = list(prompts)
+        if len(self.prompts) != 4:
+            raise ValueError(f"MLMP requires four ordered prompts, got {self.prompts}")
+        self.prompt_embeddings = [runtime.embedding]
+        for prompt in self.prompts[1:]:
+            self.prompt_embeddings.append(
+                load_prompt_embedding(
+                    config, prompt,
+                    Path(config.get("local_dice", {}).get("prompt_cache_dir", config["experiment"]["output_dir"])),
+                    runtime.device,
+                )
+            )
+        self.stage = stage
+        self.variant = f"local-dice-{stage}"
+        self.night_variant = str(config.get("local_dice", {}).get("night_variant", "B0_control"))
+        if self.night_variant not in LOCAL_DICE_VARIANTS | MLMP_VARIANTS:
+            raise ValueError(f"Unknown Local Dice variant: {self.night_variant}")
+        boundary_config = config.get("boundary_relocation", {})
+        self.natural_overlap_supervision = bool(
+            boundary_config.get("natural_overlap_supervision", False)
+        )
+        self.natural_overlap_loss_weight = float(boundary_config.get("overlap_loss_weight", 0.0))
+        if self.natural_overlap_supervision and not 0.0 < self.natural_overlap_loss_weight <= 1.0:
+            raise ValueError("boundary overlap loss weight must be in (0, 1]")
+        self.quality_q_by_case = dict(config.get("local_dice", {}).get("quality_q_by_case", {}))
+        # The established protocol uses a fixed learning rate. Persist a
+        # constant scheduler so resumable state still records its full schedule.
+        self.scheduler = torch.optim.lr_scheduler.LambdaLR(
+            self.optimizer, lr_lambda=lambda _: 1.0
+        )
+        self.pixel_cache_dir = Path(config.get("local_dice", {}).get("pixel_cache_dir", "" )).resolve()
+        self.view_cache_dir = Path(config.get("local_dice", {}).get("view_cache_dir", "" )).resolve()
+        self.current_prompt_index = 0
+        self.current_training_step = 0
+        self.progress_callback = None
+        self.amp_overflow_streak = 0
+        self.amp_overflow_count = 0
+        self.max_consecutive_amp_overflows = int(
+            config.get("local_dice", {}).get("max_consecutive_amp_overflows", 8)
+        )
+        if self.max_consecutive_amp_overflows <= 0:
+            raise ValueError("local_dice.max_consecutive_amp_overflows must be positive")
+        self.evidence_bank = evidence_bank
+        self.cache_dir = Path(cache_dir).resolve()
+        self.cache_case = None
+        self.cache_arrays = None
+        self.prompt_generator = torch.Generator(device="cpu").manual_seed(int(config["experiment"]["seed"]) + 2_000_300)
+        self.reference_generator = torch.Generator(device="cpu").manual_seed(int(config["experiment"]["seed"]) + 9_000_301)
+        self.style_generator = torch.Generator(device="cpu").manual_seed(int(config["experiment"]["seed"]) + 7_000_307)
+        self.case_by_name = {case.name: case for case in train_cases}
+        self.style_reference_cases = list(config.get("local_dice", {}).get(
+            "style_reference_cases", [case.name for case in train_cases]
+        ))
+        self.teacher_prompt_forwards = 0
+        self.student_prompt_forwards = 0
+        self.output_dir = Path(config["experiment"]["output_dir"]).resolve()
+        self._region_records_written: set[str] = set()
+        self.single_dice_guard: ReferenceResponseGuard | None = None
+        self.paired_cache: PairedTrainingCache | None = None
+        self.paired_visit_counts: dict[str, int] = {}
+        self.paired_method = self.night_variant in PAIR_METHODS
+        if self.paired_method:
+            paired_config = config.get("paired_training", {})
+            self.paired_cache = PairedTrainingCache(
+                paired_config["cache_dir"], train_cases,
+                expected_model_identity=str(config["local_dice"]["raw_model_identity"]),
+                prompts=self.prompts,
+                split_sha256=str(config["local_dice"]["split_sha256"]),
+            )
+
+    def _cache(self, case):
+        if self.cache_case != case.name:
+            path = self.cache_dir / f"{case.name.removesuffix('.nii.gz')}.npz"
+            with np.load(path, allow_pickle=False) as z:
+                self.cache_arrays = {k: z[k].copy() for k in (
+                    "valid", "reliable", "reliable_fg", "reliable_bg", "fn", "fp", "uncertainty", "evidence"
+                ) if k in z}
+                self.cache_meta = json.loads(str(z["metadata"].item()))
+                self.cache_arrays["assigned_branch"] = self.cache_meta.get("assigned_branch", "low")
+            evidence_dir = self.config.get("local_dice", {}).get("evidence_cache_dir")
+            if evidence_dir:
+                evidence_path = Path(evidence_dir).resolve() / f"{case.name.removesuffix('.nii.gz')}.npz"
+                if evidence_path.is_file():
+                    with np.load(evidence_path, allow_pickle=False) as evidence_archive:
+                        evidence_meta = json.loads(str(evidence_archive["metadata"].item()))
+                        if (evidence_meta.get("case_id") != case.name or
+                                tuple(evidence_meta.get("padded_shape", ())) != tuple(self.cache_arrays["valid"].shape) or
+                                evidence_meta.get("route") != self.cache_arrays["assigned_branch"]):
+                            raise ValueError(f"E evidence geometry/route binding mismatch for {case.name}")
+                        self.cache_arrays["evidence"] = evidence_archive["evidence"].astype(bool, copy=True)
+                elif self.night_variant in {"GE", "GE_FN"}:
+                    raise FileNotFoundError(f"GE variants require frozen E evidence: {evidence_path}")
+            uses_frozen_views = self.night_variant in {
+                "I1_interval", "O0_region_pixel", "O1_region_hierarchical",
+                "C0_global_style_consistency", "C1_protected_context",
+            } | MLMP_VARIANTS
+            if uses_frozen_views:
+                view_path = self.view_cache_dir / f"{case.name.removesuffix('.nii.gz')}.npz"
+                with np.load(view_path, allow_pickle=False) as z:
+                    image_views = z["image_views"].astype(np.float32, copy=False)
+                    frozen_prompts = z["prompt_views"].astype(np.float32, copy=False)
+                    original_prediction = z["original"].astype(np.float32, copy=False)
+                    view_meta = json.loads(str(z["metadata"].item()))
+                with view_path.open("rb") as stream:
+                    view_sha = hashlib.file_digest(stream, "sha256").hexdigest()
+                view_identity = view_meta.get("model_identity", view_meta.get("model_checkpoint_sha256"))
+                expected_view_source = "raw" if self.night_variant in PAIR_GROUPS else "W"
+                expected_lora_enabled = self.night_variant not in PAIR_GROUPS
+                if view_identity is None:
+                    recorded = view_meta.get("model_checkpoint")
+                    raw_path = Path(self.config["model"]["model_dir"]).resolve() / "checkpoint_final.pth"
+                    if isinstance(recorded, dict) and raw_path.is_file():
+                        stat = raw_path.stat()
+                        if (Path(recorded.get("path", "")).resolve() == raw_path and
+                                int(recorded.get("size", -1)) == stat.st_size and
+                                int(recorded.get("mtime_ns", -1)) == stat.st_mtime_ns):
+                            view_identity = self.cache_meta.get("checkpoint_sha256")
+                if (view_identity != self.cache_meta.get("checkpoint_sha256") or
+                        view_meta.get("case_id") not in {case.name, case.name.removesuffix(".nii.gz")} or frozen_prompts.shape[0] != 4 or
+                        image_views.shape[0] != 10 or
+                        original_prediction.shape != (1, *image_views.shape[-3:]) or
+                        view_meta.get("source") != expected_view_source or
+                        view_meta.get("lora_enabled") is not expected_lora_enabled or
+                        list(view_meta.get("prompts", ())) != self.prompts or
+                        int(view_meta.get("image_view_count", -1)) != 10 or
+                        int(view_meta.get("prompt_view_count", -1)) != 4 or
+                        tuple(view_meta.get("patch_size", ())) != tuple(self.patch_size) or
+                        not np.isclose(float(view_meta.get("tile_step_size", -1.0)), self.tile_step_size) or
+                        tuple(view_meta.get("padded_shape", ())) != tuple(self.cache_arrays["valid"].shape) or
+                        tuple(view_meta.get("roi_shape", ())) != tuple(image_views.shape[-3:]) or
+                        view_sha != self.cache_meta.get("probability_sha256")):
+                    raise ValueError(f"Frozen-view binding mismatch for {case.name}")
+                if not np.allclose(original_prediction[0], frozen_prompts[0], atol=1e-6, rtol=1e-6):
+                    raise ValueError(f"W original prediction differs from the first standard-prompt view for {case.name}")
+                roi = tuple(slice(int(a), int(b)) for a, b in view_meta["roi_slicer"])
+                self.cache_arrays["image_views"] = image_views.copy()
+                self.cache_arrays["frozen_prompt_views"] = frozen_prompts.copy()
+                if self.night_variant in SINGLE_DICE_VARIANTS:
+                    self.cache_arrays["original_prediction"] = original_prediction.copy()
+                if self.night_variant == "I1_interval":
+                    rel_fg, rel_bg = local_dice_directional_reliability(image_views, frozen_prompts)
+                    padded_fg = np.zeros_like(self.cache_arrays["valid"], dtype=np.float32)
+                    padded_bg = np.zeros_like(self.cache_arrays["valid"], dtype=np.float32)
+                    padded_fg[roi], padded_bg[roi] = rel_fg, rel_bg
+                    self.cache_arrays["reliability_foreground"] = padded_fg
+                    self.cache_arrays["reliability_background"] = padded_bg
+                if self.night_variant in {"O0_region_pixel", "O1_region_hierarchical", "C1_protected_context"}:
+                    protected_roi = np.any(image_views >= 0.5, axis=0) | np.any(frozen_prompts >= 0.5, axis=0)
+                    protected = np.zeros_like(self.cache_arrays["valid"], dtype=bool)
+                    protected[roi] = protected_roi
+                    self.cache_arrays["protected_foreground"] = protected
+                if self.night_variant in {"O0_region_pixel", "O1_region_hierarchical"}:
+                    ids_roi, matches = match_candidate_regions(frozen_prompts, image_views)
+                    region_ids = np.zeros_like(self.cache_arrays["valid"], dtype=np.int32)
+                    region_ids[roi] = ids_roi
+                    accepted = [row for row in matches
+                                if row.prompt_support >= 2 and row.image_support >= 2]
+                    self.cache_arrays["region_ids"] = region_ids
+                    self.cache_arrays["supported_region_ids"] = tuple(row.region_id for row in accepted)
+                    self._write_region_matches(case, view_sha, matches, roi)
+                self.cache_arrays["view_roi_slicer"] = roi
+                self.cache_arrays["spacing"] = tuple(float(x) for x in view_meta["spacing"])
+            self.cache_case = case.name
+        return self.cache_arrays
+
+    def _write_region_matches(self, case, source_sha, matches, roi):
+        directory = self.output_dir / "region_matches"
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / f"{case.name.removesuffix('.nii.gz')}.json"
+        payload = {
+            "case_id": case.name,
+            "source_view_sha256": source_sha,
+            "roi_slicer": [[int(s.start), int(s.stop)] for s in roi],
+            "regions": [
+                {"region_id": row.region_id, "voxel_count": row.voxel_count,
+                 "prompt_support": row.prompt_support, "image_support": row.image_support,
+                 "supported": row.prompt_support >= 2 and row.image_support >= 2,
+                 "matches": [{"kind": kind, "view_index": index, "iou": iou}
+                             for kind, index, iou in row.matches]}
+                for row in matches
+            ],
+        }
+        temporary = path.with_suffix(".json.writing")
+        temporary.write_text(json.dumps(payload, sort_keys=True, indent=2, allow_nan=False), encoding="utf-8")
+        temporary.replace(path)
+
+    def set_training_step(self, zero_based_step: int) -> None:
+        """Set P0's balanced prompt cycle without consuming the shared data RNG."""
+        self.current_training_step = int(zero_based_step)
+        self.current_prompt_index = int(zero_based_step) % len(self.prompt_embeddings)
+
+    def _set_gate_context(self, arrays, slicer, branch: str, align=None,
+                          relocation_perturbation_mm=None):
+        """Set masks in the same spatial frame as this pass's model input."""
+        valid = self._mask_patch(arrays, "valid", slicer).float()
+        context = {}
+        if self.night_variant in ARCHITECTURE_VARIANTS:
+            context["architecture_valid_mask"] = align(valid) if align is not None else valid
+        if self.night_variant in BOUNDARY_RELOCATION_VARIANTS:
+            spacing = torch.as_tensor(arrays["spacing"], dtype=torch.float32, device=self.device).reshape(1, 3)
+            context["architecture_spacing_mm"] = spacing
+            if relocation_perturbation_mm is not None:
+                context["boundary_perturbation_mm"] = relocation_perturbation_mm
+        if self.night_variant not in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ"}:
+            self.model.set_forward_context(**context)
+            return
+        reliable = self._mask_patch(arrays, "reliable", slicer).float()
+        uncertainty = valid * (1.0 - reliable)
+        q = float(self.quality_q_by_case.get(self.cache_case, 0.0))
+        b = 0.0 if branch == "high" else 1.0 - q
+        if self.night_variant == "GU":
+            gate = uncertainty
+        elif self.night_variant in {"GQ", "Liver_GQ"}:
+            gate = uncertainty + b * (valid * reliable)
+        else:
+            reliable_fg = self._mask_patch(arrays, "reliable_fg", slicer).float()
+            reliable_bg = self._mask_patch(arrays, "reliable_bg", slicer).float()
+            if "evidence" not in arrays:
+                evidence = torch.zeros_like(reliable_bg)
+            else:
+                evidence = self._mask_patch(arrays, "evidence", slicer).float()
+            gate = uncertainty + b * (reliable_fg + reliable_bg * evidence)
+        gate = gate.clamp_(0.0, 1.0)
+        if align is not None:
+            gate = align(gate)
+        context.update({"gate": gate, "w_reference_state": self.w_reference_state,
+                        "gate_variant": self.night_variant})
+        self.model.set_forward_context(**context)
+
+    def _boundary_training_targets(self, arrays, slicer):
+        prompt_views = self._prompt_patch(arrays, slicer).float()
+        image_views = self._roi_view_patch(arrays, "image_views", slicer).float()
+        valid = self._mask_patch(arrays, "valid", slicer).float()
+        target, stable, contour, stable_fg = boundary_support_from_views(
+            prompt_views, image_views, valid,
+            threshold=float(self.config["method"].get("probability_threshold", 0.5)),
+        )
+        stable_bg = stable & ~stable_fg
+        return target.detach(), stable, contour, stable_fg, stable_bg, valid
+
+    def validation_forward_context(self, case, slicer, _patch_index=0):
+        arrays = self._cache(case)
+        self._set_gate_context(arrays, slicer, str(arrays.get("assigned_branch", "low")))
+
+    def training_region_masks(self, case, arrays, slicer, reliable, fn, fp):
+        if self.night_variant != "GE_FN":
+            return reliable, fn, fp
+        route = str(arrays.get("assigned_branch", "low"))
+        if route != "low" or "evidence" not in arrays:
+            return reliable, fn, fp
+        reliable_bg = self._mask_patch(arrays, "reliable_bg", slicer)
+        evidence = self._mask_patch(arrays, "evidence", slicer)
+        conflict = fn | fp
+        selected = reliable_bg & evidence & ~conflict
+        if bool(selected.any()):
+            reliable = reliable & ~selected
+            fn = fn | selected
+        return reliable, fn, fp
+
+    def _base_view(self, image, partner_image, case_name: str, patch_index: int):
+        """Generate a common augmentation from its fixed input position.
+
+        The keyed seed prevents a method's patch gate or auxiliary RNG calls
+        from shifting the base augmentation stream of later patches.
+        """
+        seed = int(self.config["experiment"]["seed"])
+        key = f"{seed}:{self.current_training_step}:{case_name}:{int(patch_index)}".encode()
+        keyed_seed = int.from_bytes(hashlib.sha256(key).digest()[:8], "little") & 0x7FFFFFFF
+        torch_state = self.views.generator.get_state()
+        python_state = self.views.python_generator.getstate()
+        try:
+            self.views.generator.manual_seed(keyed_seed)
+            self.views.python_generator.seed(keyed_seed)
+            return self.views.make_views(image, partner_image, count=2)[1]
+        finally:
+            self.views.generator.set_state(torch_state)
+            self.views.python_generator.setstate(python_state)
+
+    def _mask_patch(self, arrays, key, slicer):
+        x = np.ascontiguousarray(arrays[key][tuple(slicer)])
+        return torch.from_numpy(x.astype(bool, copy=False)).to(self.device)[None, None]
+
+    def _float_patch(self, arrays, key, slicer):
+        x = np.ascontiguousarray(arrays[key][tuple(slicer)])
+        return torch.from_numpy(x.astype(np.float32, copy=False)).to(self.device)[None, None]
+
+    def _int_patch(self, arrays, key, slicer):
+        x = np.ascontiguousarray(arrays[key][tuple(slicer)])
+        return torch.from_numpy(x.astype(np.int32, copy=False)).to(self.device)[None, None]
+
+    def _views_patch(self, arrays, key, slicer):
+        if key != "frozen_views":
+            raise ValueError(f"Unsupported frozen-view patch key: {key}")
+        roi = arrays["view_roi_slicer"]
+        patch_shape = tuple(int(axis.stop - axis.start) for axis in slicer)
+        patch = np.zeros((14, *patch_shape), dtype=np.float32)
+        source_slices, target_slices = [], []
+        for patch_axis, roi_axis in zip(slicer, roi, strict=True):
+            start = max(int(patch_axis.start), int(roi_axis.start))
+            stop = min(int(patch_axis.stop), int(roi_axis.stop))
+            if stop <= start:
+                return torch.from_numpy(patch).to(self.device)[None]
+            source_slices.append(slice(start - int(roi_axis.start), stop - int(roi_axis.start)))
+            target_slices.append(slice(start - int(patch_axis.start), stop - int(patch_axis.start)))
+        patch[(slice(0, 10), *target_slices)] = arrays["image_views"][(slice(None), *source_slices)]
+        patch[(slice(10, 14), *target_slices)] = arrays["frozen_prompt_views"][(slice(None), *source_slices)]
+        return torch.from_numpy(patch).to(self.device)[None]
+
+    def _prompt_patch(self, arrays, slicer):
+        return self._roi_view_patch(arrays, "frozen_prompt_views", slicer)
+
+    def _roi_view_patch(self, arrays, key, slicer):
+        views = arrays[key]
+        roi = arrays["view_roi_slicer"]
+        patch_shape = tuple(int(axis.stop - axis.start) for axis in slicer)
+        patch = np.zeros((views.shape[0], *patch_shape), dtype=np.float32)
+        source_slices, target_slices = [], []
+        for patch_axis, roi_axis in zip(slicer, roi, strict=True):
+            start = max(int(patch_axis.start), int(roi_axis.start))
+            stop = min(int(patch_axis.stop), int(roi_axis.stop))
+            if stop <= start:
+                return torch.from_numpy(patch).to(self.device)[None]
+            source_slices.append(slice(start - int(roi_axis.start), stop - int(roi_axis.start)))
+            target_slices.append(slice(start - int(patch_axis.start), stop - int(patch_axis.start)))
+        patch[(slice(None), *target_slices)] = views[(slice(None), *source_slices)]
+        return torch.from_numpy(patch).to(self.device)[None]
+
+    def _teacher_target(self, image):
+        self.last_cross_prompt_values = None
+        if self.night_variant in {"P0_cross_prompt_uniform", "P1_cross_prompt_hierarchical"}:
+            values = []
+            with self.teacher.activate(), torch.no_grad(), self._autocast():
+                for index, embedding in enumerate(self.prompt_embeddings):
+                    if index == self.current_prompt_index:
+                        values.append(None)
+                        continue
+                    prompt_probability = torch.sigmoid(self.model(image, embedding).float())
+                    if prompt_probability.ndim != 5 or prompt_probability.shape[1] != 1:
+                        raise ValueError(
+                            f"Cross-prompt teacher expected [B,1,D,H,W], got "
+                            f"{tuple(prompt_probability.shape)}"
+                        )
+                    values.append(prompt_probability[:, 0])
+                    self.teacher_prompt_forwards += 1
+            peers = torch.stack([value for value in values if value is not None], dim=1).detach()
+            packed = []
+            peer_index = 0
+            for value in values:
+                if value is None:
+                    packed.append(torch.zeros_like(peers[:, 0]))
+                else:
+                    packed.append(peers[:, peer_index])
+                    peer_index += 1
+            packed = torch.stack(packed, dim=1)
+            self.last_cross_prompt_values = peers
+            return cross_prompt_teacher(
+                packed, self.current_prompt_index,
+                float(self.quality_q_by_case.get(self.cache_case, 0.0)),
+                hierarchical=self.night_variant == "P1_cross_prompt_hierarchical",
+            )
+        values = []
+        with self.teacher.activate(), torch.no_grad(), self._autocast():
+            for embedding in self.prompt_embeddings:
+                values.append(torch.sigmoid(self.model(image, embedding).float()))
+                self.teacher_prompt_forwards += 1
+        return torch.stack(values).mean(0).detach()
+
+    def _student_mix(self, image, align):
+        if self.night_variant in SINGLE_DICE_VARIANTS:
+            self.student_prompt_forwards += 1
+            with self._autocast():
+                logits = align(checkpoint(
+                    self.model, image, self.prompt_embeddings[0], use_reentrant=False,
+                ).float())
+            return torch.sigmoid(logits), F.logsigmoid(logits), F.logsigmoid(-logits)
+        if self.night_variant in {"P0_cross_prompt_uniform", "P1_cross_prompt_hierarchical"}:
+            self.student_prompt_forwards += 1
+            with self._autocast():
+                logits = align(checkpoint(
+                    self.model, image, self.prompt_embeddings[self.current_prompt_index],
+                    use_reentrant=False,
+                ).float())
+            return torch.sigmoid(logits), F.logsigmoid(logits), F.logsigmoid(-logits)
+        self.student_prompt_forwards += len(self.prompt_embeddings)
+        with self._autocast():
+            return _four_prompt_probability_and_logs(self.model, image, self.prompt_embeddings, align)
+
+    def _style_intervention(self, case, volume, arrays):
+        """Build the C0/C1 spatially aligned image using a separate RNG stream."""
+        candidates = self.style_reference_cases
+        if not candidates:
+            raise ValueError(f"No valid style reference cases for {self.night_variant}")
+        index = int(torch.randint(len(candidates), (1,), generator=self.style_generator).item())
+        reference = self.case_by_name[candidates[index]]
+        reference_volume, _ = self.store.sliding_window(reference, self.tile_step_size)
+        reference_arrays = self._cache(reference)
+        if self.night_variant == "C1_protected_context":
+            ref_mask = np.asarray(reference_arrays["valid"], dtype=bool) & np.asarray(
+                reference_arrays["reliable_bg"], dtype=bool
+            )
+        else:
+            ref_mask = np.asarray(reference_arrays["valid"], dtype=bool)
+        ref_values = reference_volume[0].detach().cpu().numpy()[ref_mask]
+        current_values = volume[0].detach().cpu().numpy()[np.asarray(arrays["valid"], dtype=bool)]
+        if ref_values.size == 0 or current_values.size == 0:
+            raise ValueError(f"Style reference or source ROI is empty for {case.name}")
+        ref_mean, ref_std = float(np.mean(ref_values)), float(np.std(ref_values))
+        current_mean, current_std = float(np.mean(current_values)), float(np.std(current_values))
+        source_scale = max(current_std, 1e-6)
+        scale = float(np.clip(ref_std / source_scale, 0.9, 1.1))
+        offset = float(np.clip(ref_mean - current_mean, -0.1 * source_scale, 0.1 * source_scale))
+        source = volume[0].detach().cpu().numpy()
+        valid = np.asarray(arrays["valid"], dtype=bool)
+        if self.night_variant == "C1_protected_context":
+            changed, weight = protected_style_intervention(
+                source, valid, arrays["protected_foreground"], arrays["spacing"],
+                scale, offset, radius_mm=12.0, transition_mm=3.0,
+            )
+        else:
+            weight = valid.astype(np.float32)
+            changed = np.where(valid, source * scale + offset, source).astype(np.float32)
+        tensor = torch.from_numpy(np.ascontiguousarray(changed)).unsqueeze(0).to(self.device)
+        return tensor, int(np.count_nonzero(weight)), {"reference_case_id": reference.name,
+                                                       "scale": scale, "offset": offset}
+
+    def _entropy_loss(self, probability, arrays, slicer, reliable_fg, fn, fp):
+        prompt_views = self._prompt_patch(arrays, slicer)
+        fg_agree = (prompt_views >= .5).sum(dim=1, keepdim=True) >= 3
+        bg_agree = (prompt_views < .5).sum(dim=1, keepdim=True) >= 3
+        student_fg = probability.detach() >= .5
+        pos = (reliable_fg | fn) & fg_agree & student_fg
+        neg = fp & bg_agree & ~student_fg
+        p = probability.float().clamp(1e-7, 1 - 1e-7)
+        entropy = -(p * p.log2() + (1 - p) * (1 - p).log2())
+        directions = [entropy[mask].mean() for mask in (pos.detach(), neg.detach()) if bool(mask.any())]
+        return torch.stack(directions).mean() if directions else probability.sum() * 0.0
+
+    def _select_references(self, class_name, case_name):
+        if self.evidence_bank is None:
+            return None
+        rows = self.evidence_bank[class_name]
+        keep = [i for i, name in enumerate(rows["case_names"]) if name != case_name]
+        if not keep:
+            return None
+        count = min(8, len(keep))
+        perm = torch.randperm(len(keep), generator=self.reference_generator)[:count].tolist()
+        ix = [keep[i] for i in perm]
+        return torch.as_tensor(rows["features"][ix], dtype=torch.float32, device=self.device).detach()
+
+    def _semantic_loss(self, image, arrays, slicer, case_name, student_view):
+        if self.stage != "B1":
+            return image.sum() * 0.0, image.sum() * 0.0
+        # Keep the channelwise native mask-head contribution: D5 pre-head
+        # visual features multiplied by the projected prompt query. Its channel
+        # sum is the decoder's native final einsum logit.
+        source_model = self.runtime.model.source_model
+        with self._autocast():
+            _, diagnostics = checkpoint(
+                lambda image, embedding: source_model(image, embedding, return_features=True),
+                student_view.image, self.prompt_embeddings[0], use_reentrant=False,
+            )
+            projected_query = source_model.project_to_decoder_channels[0](diagnostics["mask_embedding"])
+        features = student_view.align(diagnostics["d5_pre_head"][:, 0].float())
+        projected_query = projected_query[:, 0].float()
+        pos_mask = self._mask_patch(arrays, "reliable_fg", slicer)
+        fp_mask = self._mask_patch(arrays, "fp", slicer)
+        def pooled(mask):
+            m = F.adaptive_max_pool3d(mask.float(), features.shape[-3:]) > 0
+            if not bool(m.any()): return None
+            visual = F.normalize(masked_channel_mean(features, m), dim=0)
+            return F.normalize(visual * F.normalize(projected_query[0], dim=0), dim=0)
+        q_pos, q_neg = pooled(pos_mask), pooled(fp_mask)
+        pos_ref = self._select_references("positive", case_name)
+        neg_ref = self._select_references("negative", case_name)
+        zero = features.sum() * 0.0
+        terms = []
+        if q_pos is not None and pos_ref is not None:
+            positive_cosine = F.cosine_similarity(pos_ref, q_pos[None], dim=1)
+            terms.append(F.relu(.5 - positive_cosine).mean())
+        if q_neg is not None and neg_ref is not None:
+            negative_cosine = F.cosine_similarity(neg_ref, q_neg[None], dim=1)
+            terms.append(F.relu(negative_cosine - .2).mean())
+        semantic = torch.stack(terms).mean() if terms else zero
+        # Matched control uses BCE at the same positive/negative regions and never loads references.
+        control = zero
+        return semantic, control
+
+    def _backward_paired_auxiliary(self, case, volume, slicers, normalization_count: int):
+        """Backprop one fixed raw-cache region without touching the main image branch."""
+        if self.paired_cache is None:
+            return None
+        visit = int(self.paired_visit_counts.get(case.name, 0))
+        sample = self.paired_cache.select(case.name, visit)
+        if sample is None:
+            return None
+        self.paired_visit_counts[case.name] = visit + 1
+        expected = tuple((int(axis.start), int(axis.stop)) for axis in
+                         (slice(*bounds) for bounds in sample.window))
+        selected_slicer = next((slicer for slicer in slicers
+                                if tuple((int(axis.start), int(axis.stop)) for axis in slicer) == expected), None)
+        if selected_slicer is None:
+            raise ValueError(f"Cached pair window is not in the training grid for {case.name}: {expected}")
+        x1 = self._patch(volume, selected_slicer)
+        x0 = torch.from_numpy(np.ascontiguousarray(sample.x0)).to(self.device)[None, None]
+        if tuple(x0.shape[-3:]) != tuple(x1.shape[-3:]):
+            raise ValueError(f"Cached x0 shape differs from the raw training window for {case.name}")
+        core_numpy = np.ascontiguousarray(sample.core)
+        core = torch.from_numpy(core_numpy).to(self.device).bool().reshape(-1)
+        if not bool(core.any()):
+            raise ValueError(f"Cached paired core is empty for {case.name}")
+        if not np.isfinite(float(sample.alpha)) or not 0.0 < float(sample.alpha) < 1.0:
+            raise ValueError(f"Cached alpha is invalid for {case.name}")
+        xa = x0 + float(sample.alpha) * (x1 - x0)
+        prompt_ids = tuple(int(index) for index in sample.prompt_indices)
+        if not prompt_ids or 0 not in prompt_ids:
+            raise ValueError(f"Cached pair does not include the main prompt for {case.name}")
+        raw_s1 = torch.as_tensor([sample.raw_s1[index] for index in prompt_ids],
+                                 dtype=torch.float32, device=self.device)
+        raw_s0 = torch.as_tensor([sample.raw_s0[index] for index in prompt_ids],
+                                 dtype=torch.float32, device=self.device)
+        raw_sa = torch.as_tensor([sample.raw_sa[index] for index in prompt_ids],
+                                 dtype=torch.float32, device=self.device)
+        targets = torch.from_numpy(np.ascontiguousarray(sample.raw_target)).to(self.device).float()
+        if targets.shape != (len(prompt_ids), int(core.sum())):
+            raise ValueError(f"Cached raw soft target shape differs from core for {case.name}")
+        self.model.clear_forward_context()
+        self.model.train()
+        rec_values, pair_values, control_values, weak_values = [], [], [], []
+        pair_details = []
+        for prompt_slot, prompt_index in enumerate(prompt_ids):
+            embedding = self.prompt_embeddings[prompt_index]
+            with self._autocast():
+                weak_logits = checkpoint(self.model, xa, embedding, use_reentrant=False).float()[0, 0].reshape(-1)[core]
+            target = targets[prompt_slot]
+            rec = weak_image_recovery_loss(weak_logits[None], target[None])
+            if self.night_variant == "DWI_P":
+                with self._autocast():
+                    control_logits = checkpoint(self.model, x0, embedding, use_reentrant=False).float()[0, 0].reshape(-1)[core]
+                pair_value, detail = same_location_pair_loss(
+                    weak_logits[None], control_logits[None], raw_s1[prompt_slot:prompt_slot + 1],
+                    raw_s0[prompt_slot:prompt_slot + 1], raw_sa[prompt_slot:prompt_slot + 1],
+                )
+                pair_values.append(pair_value.detach())
+                pair_details.append(detail)
+            else:
+                with torch.no_grad(), self._autocast():
+                    control_logits = self.model(x0, embedding).float()[0, 0].reshape(-1)[core]
+            total = rec if self.night_variant == "DWI_R" else rec + pair_value
+            self.scaler.scale(total * float(normalization_count) / len(prompt_ids)).backward()
+            rec_values.append(rec.detach())
+            control_values.append(control_logits.detach().float().mean())
+            weak_values.append(weak_logits.detach().float().mean())
+            self.student_prompt_forwards += 2
+        result = {
+            "sample_id": int(sample.sample_id), "region_id": int(sample.metadata["region_id"]),
+            "window_index": int(sample.metadata["window_index"]),
+            "prompt_indices": list(prompt_ids), "alpha": float(sample.alpha),
+            "core_voxels": int(core.sum()),
+            "loss_rec": float(torch.stack(rec_values).mean()),
+            "loss_pair": float(torch.stack(pair_values).mean()) if pair_values else 0.0,
+            "student_xa_mean_logit": float(torch.stack(weak_values).mean()),
+            "student_x0_mean_logit": float(torch.stack(control_values).mean()),
+            "raw_s1": [float(sample.raw_s1[index]) for index in prompt_ids],
+            "raw_s0": [float(sample.raw_s0[index]) for index in prompt_ids],
+            "raw_sa": [float(sample.raw_sa[index]) for index in prompt_ids],
+            "pair_terms": pair_details,
+            "loss_total": float(torch.stack(rec_values).mean() + (torch.stack(pair_values).mean() if pair_values else 0.0)),
+        }
+        if not np.isfinite(result["loss_total"]):
+            raise FloatingPointError(f"Non-finite same-location auxiliary loss in {case.name}")
+        return result
+
+    def train_iteration(self, case, partner):
+        volume, slicers = self.store.sliding_window(case, self.tile_step_size)
+        partner_volume, partner_slicers = self.store.sliding_window(partner, self.tile_step_size)
+        arrays = self._cache(case)
+        self.optimizer.zero_grad(set_to_none=True)
+        effective = skipped = low_voxels = candidate_only_patches = 0
+        candidate_windows = standard_candidate_windows = auxiliary_only_candidate_windows = 0
+        region_supervision_calls = style_forward_count = 0
+        cross_prompt_supported_voxels = 0
+        relocation_mode_counts = {"none": 0, "inward": 0, "outward": 0, "nonuniform": 0}
+        relocation_contour_voxels = 0
+        relocation_gate_sum = 0.0
+        relocation_displacement_sum_mm = 0.0
+        relocation_valid_gate_sum = relocation_contour_gate_sum = relocation_contour_displacement_sum = 0.0
+        relocation_valid_voxels = relocation_safe_voxels = relocation_contour_safe_voxels = 0
+        natural_overlap_references = []
+        natural_overlap_pairs = 0
+        natural_overlap_voxels = 0
+        natural_overlap_loss_sum = 0.0
+        sums = {k: 0.0 for k in ("total", "high", "low", "style", "natural_overlap")}
+        gate_stage_sums = {}
+        gate_stage_counts = {}
+        last_grad_scale = None
+        threshold = float(self.config["method"].get("probability_threshold", .5))
+        minimum = int(self.config["method"].get("min_pseudo_foreground_voxels", 8))
+        style_details = None
+        style_volume = None
+        if self.night_variant in {"C0_global_style_consistency", "C1_protected_context"}:
+            style_volume, style_voxels, style_details = self._style_intervention(case, volume, arrays)
+        else:
+            style_voxels = 0
+        for index, slicer in enumerate(slicers):
+            if self.progress_callback is not None:
+                self.progress_callback({"phase": "training", "step": self.current_training_step + 1,
+                                        "case_id": case.name, "patch_index": index,
+                                        "patch_count": len(slicers),
+                                        "successful_updates": self.successful_steps})
+            image = self._patch(volume, slicer)
+            self._set_gate_context(arrays, slicer, str(arrays.get("assigned_branch", "low")))
+            if self.night_variant in BOUNDARY_RELOCATION_VARIANTS:
+                target, stable_support, contour_support, stable_fg_support, stable_bg_support, valid_support = (
+                    self._boundary_training_targets(arrays, slicer)
+                )
+                if not bool(stable_support.any()):
+                    skipped += 1
+                    continue
+            else:
+                target = self._teacher_target(image)
+            reliable = self._mask_patch(arrays, "reliable", slicer)
+            reliable_fg = self._mask_patch(arrays, "reliable_fg", slicer)
+            reliable_bg = self._mask_patch(arrays, "reliable_bg", slicer)
+            fn = self._mask_patch(arrays, "fn", slicer)
+            fp = self._mask_patch(arrays, "fp", slicer)
+            if self.night_variant in SINGLE_DICE_VARIANTS:
+                frozen_prompts = self._prompt_patch(arrays, slicer)
+                original_prediction = self._roi_view_patch(arrays, "original_prediction", slicer)
+                valid_patch = self._mask_patch(arrays, "valid", slicer) > 0
+                standard_foreground = original_prediction >= threshold
+                auxiliary_votes = (frozen_prompts[:, 1:] >= threshold).sum(dim=1, keepdim=True) >= 2
+                candidate = valid_patch & (standard_foreground | auxiliary_votes)
+                standard_supported = bool((valid_patch & standard_foreground).any())
+                auxiliary_supported = bool((valid_patch & auxiliary_votes).any())
+                if not bool(candidate.any()):
+                    skipped += 1
+                    continue
+                candidate_windows += 1
+                standard_candidate_windows += int(standard_supported)
+                auxiliary_only_candidate_windows += int(auxiliary_supported and not standard_supported)
+            reliable, fn, fp = self.training_region_masks(
+                case, arrays, slicer, reliable, fn, fp
+            )
+            high_valid = int((target >= threshold).sum()) >= minimum and int((reliable_fg & (target >= threshold)).sum()) >= minimum
+            cross_low_fg, cross_low_bg = fn, fp
+            if self.night_variant in {"P0_cross_prompt_uniform", "P1_cross_prompt_hierarchical"}:
+                peer_values = self.last_cross_prompt_values
+                peer_fg = (peer_values >= 0.5).sum(dim=1, keepdim=True) >= 2
+                peer_bg = (peer_values < 0.5).sum(dim=1, keepdim=True) >= 2
+                cross_low_fg, cross_low_bg = fn & peer_fg, fp & peer_bg
+                cross_prompt_supported_voxels += int((cross_low_fg | cross_low_bg).sum())
+            region_patch = None
+            region_u = None
+            supported_ids = ()
+            if self.night_variant in {"O0_region_pixel", "O1_region_hierarchical"}:
+                region_patch = self._int_patch(arrays, "region_ids", slicer)
+                region_u = self._mask_patch(arrays, "valid", slicer) & ~reliable
+                supported_ids = arrays["supported_region_ids"]
+                candidate_valid = any(bool(((region_patch == int(region_id)) & region_u).any())
+                                      for region_id in supported_ids)
+            elif self.night_variant in {"P0_cross_prompt_uniform", "P1_cross_prompt_hierarchical"}:
+                candidate_valid = bool((cross_low_fg | cross_low_bg).any())
+            else:
+                candidate_valid = bool((fn | fp).any())
+            if self.night_variant not in SINGLE_DICE_VARIANTS and ((self.stage == "W" and not high_valid) or (
+                self.stage != "W" and not (high_valid or candidate_valid)
+            )):
+                skipped += 1; continue
+            partner_slicer = partner_slicers[index % len(partner_slicers)]
+            partner_image = self._patch(partner_volume, partner_slicer)
+            relocation_mode = None
+            if self.night_variant in BOUNDARY_RELOCATION_VARIANTS:
+                relocation_mode = ("none", "inward", "outward", "nonuniform")[(self.current_training_step + index) % 4]
+                spacing_tensor = torch.as_tensor(arrays["spacing"], dtype=torch.float32,
+                                                 device=self.device).reshape(1, 3)
+                perturbation = synthetic_boundary_displacement_mm(
+                    target, stable_fg_support, stable_bg_support, spacing_tensor,
+                    relocation_mode,
+                )
+                student_view = SimpleNamespace(image=image, align_model_output=lambda value: value)
+                self._set_gate_context(
+                    arrays, slicer, str(arrays.get("assigned_branch", "low")),
+                    relocation_perturbation_mm=perturbation,
+                )
+            else:
+                student_view = self._base_view(image, partner_image, case.name, index)
+                self._set_gate_context(
+                    arrays, slicer, str(arrays.get("assigned_branch", "low")),
+                    align=student_view.align_model_output,
+                )
+            self.model.train()
+            probability, log_p, log_1mp = self._student_mix(
+                student_view.image, student_view.align_model_output
+            )
+            for gate_stat in self.model._forward_context.get("gate_stats", []):
+                stage_name = str(gate_stat["stage"])
+                current = gate_stage_sums.setdefault(stage_name, {"mean": 0.0, "coverage": 0.0, "change": 0.0})
+                for metric_name in current:
+                    current[metric_name] += float(gate_stat[metric_name])
+                gate_stage_counts[stage_name] = gate_stage_counts.get(stage_name, 0) + 1
+            bce_element = -target * log_p - (1 - target) * log_1mp
+            if self.night_variant in BOUNDARY_RELOCATION_VARIANTS:
+                boundary_diagnostics = self.model._forward_context.get("boundary_diagnostics")
+                if not isinstance(boundary_diagnostics, dict):
+                    raise RuntimeError("boundary relocation forward omitted its diagnostics")
+                total_loss, components = boundary_relocation_loss(
+                    boundary_diagnostics["output_logits"],
+                    boundary_diagnostics["base_logits"],
+                    target,
+                    stable_support,
+                    contour_support,
+                    valid_support,
+                    relocation_mode,
+                )
+                high_loss = total_loss
+                low_loss = probability.sum() * 0.0
+                relocation_mode_counts[relocation_mode] += 1
+                relocation_contour_voxels += int(contour_support.sum())
+                relocation_gate_sum += float(boundary_diagnostics["gate"].detach().mean())
+                relocation_displacement_sum_mm += float(
+                    torch.linalg.vector_norm(
+                        boundary_diagnostics["displacement_mm"].detach().float(), dim=1
+                    ).mean()
+                )
+                if boundary_diagnostics.get("conditioned_perturbation_mm") is not None:
+                    sums["conditioning_mm"] = sums.get("conditioning_mm", 0.0) + float(
+                        torch.linalg.vector_norm(
+                            boundary_diagnostics["conditioned_perturbation_mm"].detach().float(), dim=1
+                        ).mean()
+                    )
+                safe_support = (valid_support > 0) & boundary_diagnostics["safe_sampling_mask"].bool()
+                contour_safe = contour_support.bool() & safe_support
+                relocation_valid_voxels += int((valid_support > 0).sum())
+                relocation_safe_voxels += int(safe_support.sum())
+                relocation_contour_safe_voxels += int(contour_safe.sum())
+                gate_value = boundary_diagnostics["gate"].detach().float()
+                displacement_value = torch.linalg.vector_norm(
+                    boundary_diagnostics["displacement_mm"].detach().float(), dim=1, keepdim=True
+                )
+                relocation_valid_gate_sum += float(gate_value[safe_support].sum())
+                relocation_contour_gate_sum += float(gate_value[contour_safe].sum())
+                relocation_contour_displacement_sum += float(displacement_value[contour_safe].sum())
+                sums["supervised"] = sums.get("supervised", 0.0) + float(components["supervised"])
+                sums["preserve"] = sums.get("preserve", 0.0) + float(components["preserve"])
+                sums["neutral"] = sums.get("neutral", 0.0) + float(components["neutral"])
+            elif self.night_variant in SINGLE_DICE_VARIANTS:
+                uncertainty = self._float_patch(arrays, "uncertainty", slicer)
+                valid_weight = self._mask_patch(arrays, "valid", slicer).float()
+                total_loss, components = single_student_loss(
+                    (log_p - log_1mp).float(),
+                    target, uncertainty, valid_weight, variant=self.night_variant,
+                )
+                if not bool(components["weight_sum"].detach() > 0):
+                    skipped += 1
+                    continue
+                high_loss = total_loss
+                low_loss = probability.sum() * 0.0
+                sums["bce"] = sums.get("bce", 0.0) + float(components["bce"].detach())
+                sums["dice"] = sums.get("dice", 0.0) + float(components["dice"].detach())
+            elif self.stage == "W":
+                high_bce = _balanced_elementwise_bce(bce_element, target, reliable.float(), threshold)
+                high_dice = masked_soft_dice_loss(probability, target, reliable.float())
+                high_loss = high_bce + high_dice if high_valid else probability.sum() * 0.0
+                low_loss = probability.sum() * 0.0
+            else:
+                losses = compute_refreshed_patch_losses(
+                    "N1", probability, target, reliable, cross_low_fg, cross_low_bg, high_valid, threshold,
+                    1.0, 1.0, mixture_log_p=log_p, mixture_log_1mp=log_1mp,
+                    allow_low_without_high=True,
+                )
+                high_loss = losses["loss_high"]
+                if self.night_variant == "I1_interval":
+                    q = float(self.quality_q_by_case.get(case.name, 0.0))
+                    reliability_foreground = self._float_patch(
+                        arrays, "reliability_foreground", slicer
+                    )
+                    reliability_background = self._float_patch(
+                        arrays, "reliability_background", slicer
+                    )
+                    low_loss = interval_candidate_loss(
+                        probability, self._prompt_patch(arrays, slicer),
+                        reliability_foreground, reliability_background,
+                        fn, fp, q, log_probability=log_p, log_complement=log_1mp,
+                    )
+                elif self.night_variant in {"O0_region_pixel", "O1_region_hierarchical"}:
+                    frozen = self._views_patch(arrays, "frozen_views", slicer)[0]  # [14, D, H, W]
+                    q = float(self.quality_q_by_case.get(case.name, 0.0))
+                    slack = 0.1 if self.night_variant == "O0_region_pixel" else 0.1 + 0.4 * (1.0 - q)
+                    region_terms = []
+                    for region_id in supported_ids:
+                        mask = (region_patch == int(region_id)) & region_u
+                        if bool(mask.any()):
+                            region_supervision_calls += 1
+                            region_terms.append(region_frontier_loss(
+                                probability, frozen, region_patch == int(region_id),
+                                region_u, slack=slack,
+                            ))
+                    low_loss = torch.stack(region_terms).mean() if region_terms else probability.sum() * 0.0
+                else:
+                    low_loss = losses["loss_low"]
+            style_variant = self.night_variant in {"C0_global_style_consistency", "C1_protected_context"}
+            style_loss = probability.new_zeros(())
+            style_graph_built = False
+            if style_variant:
+                if not torch.isfinite(high_loss + low_loss):
+                    raise FloatingPointError(f"Non-finite base loss in {self.night_variant}, {case.name}, patch {index}")
+                backward_patch_losses(
+                    self.scaler, high_loss, low_loss, high_loss + low_loss, style_loss,
+                    style_variant=True, style_graph_built=False, style_scale=0.0,
+                    has_legal_supervision=True,
+                )
+            if style_variant and style_voxels > 0 and bool(reliable_fg.any()):
+                style_patch = self._patch(style_volume, slicer)
+                style_probability, style_log_p, style_log_1mp = self._student_mix(style_patch, lambda value: value)
+                style_forward_count += 1
+                style_element = -target * style_log_p - (1 - target) * style_log_1mp
+                style_bce = _balanced_elementwise_bce(
+                    style_element, target, reliable_fg.float(), threshold,
+                )
+                style_dice = masked_soft_dice_loss(style_probability, target, reliable_fg.float())
+                style_loss = style_bce + style_dice
+                style_graph_built = True
+            style_scale = 0.1 if style_variant else 0.0
+            natural_overlap_loss = probability.sum() * 0.0
+            if self.natural_overlap_supervision:
+                boundary_diagnostics = self.model._forward_context.get("boundary_diagnostics")
+                if not isinstance(boundary_diagnostics, dict):
+                    raise RuntimeError("overlap supervision requires boundary relocation diagnostics")
+                current_slices = tuple(
+                    slice(int(axis.start), int(axis.stop)) for axis in slicer
+                )
+                overlap_terms = []
+                for reference_slices, reference_logits, reference_contour, reference_valid in natural_overlap_references[-4:]:
+                    overlap_term, overlap_voxels = overlap_window_consistency_loss(
+                        boundary_diagnostics["output_logits"], reference_logits,
+                        current_slices, reference_slices, contour_support, valid_support,
+                        reference_contour, reference_valid,
+                    )
+                    if overlap_voxels:
+                        overlap_terms.append(overlap_term)
+                        natural_overlap_pairs += 1
+                        natural_overlap_voxels += overlap_voxels
+                if overlap_terms:
+                    natural_overlap_loss = torch.stack(overlap_terms).mean()
+                    natural_overlap_loss_sum += float(torch.stack(overlap_terms).sum().detach())
+                base_logits = boundary_diagnostics["base_logits"].detach().to(
+                    device="cpu", dtype=torch.float16
+                )
+                natural_overlap_references.append((
+                    current_slices, base_logits,
+                    contour_support.detach().to(device="cpu", dtype=torch.bool),
+                    valid_support.detach().to(device="cpu", dtype=torch.bool),
+                ))
+                if len(natural_overlap_references) > 4:
+                    natural_overlap_references.pop(0)
+            total = (high_loss + low_loss + style_scale * style_loss
+                     + self.natural_overlap_loss_weight * natural_overlap_loss)
+            if not torch.isfinite(total):
+                raise FloatingPointError(f"Non-finite {self.night_variant} loss at {case.name} patch {index}")
+            if not torch.isfinite(high_loss) or not torch.isfinite(low_loss) or not torch.isfinite(style_loss):
+                raise FloatingPointError(f"Non-finite component loss in {self.night_variant}, {case.name}, patch {index}")
+            if style_variant:
+                if style_graph_built:
+                    backward_patch_losses(
+                        self.scaler, high_loss, low_loss, total, style_loss,
+                        style_variant=True, style_graph_built=True, style_scale=style_scale,
+                        has_legal_supervision=True, include_base=False,
+                    )
+            else:
+                backward_patch_losses(
+                    self.scaler, high_loss, low_loss, total, style_loss,
+                    style_variant=False, style_graph_built=False, style_scale=0.0,
+                    has_legal_supervision=True,
+                )
+            effective += 1; low_voxels += int((fn | fp).sum())
+            candidate_only_patches += int(not high_valid and candidate_valid)
+            for key, val in (("total", total), ("high", high_loss), ("low", low_loss),
+                             ("style", style_loss), ("natural_overlap", natural_overlap_loss)):
+                sums[key] += float(val.detach())
+            # Main-patch graphs have already backpropagated. Drop their large
+            # window tensors before the optional fixed auxiliary forward.
+            image = target = reliable = reliable_fg = reliable_bg = None
+            fn = fp = frozen_prompts = original_prediction = valid_patch = None
+            student_view = probability = log_p = log_1mp = bce_element = None
+            high_loss = low_loss = style_loss = total = None
+            partner_image = uncertainty = valid_weight = None
+        paired_record = self._backward_paired_auxiliary(
+            case, volume, slicers, max(effective, 1)
+        ) if self.paired_method else None
+        stepped = False
+        adapter_gradient_norms = {}
+        guard_metrics = None
+        normalization_count = effective if effective > 0 else (1 if paired_record is not None else 0)
+        if normalization_count:
+            self.scaler.unscale_(self.optimizer)
+            grad_squares = {}
+            grad_finite = {}
+            for name, parameter in self.model.named_parameters():
+                if not parameter.requires_grad or parameter.grad is None:
+                    continue
+                component = "other"
+                for projection_index in range(5):
+                    if f"project_to_decoder_channels.{projection_index}." in name:
+                        component = f"D{5 - projection_index}"
+                        break
+                grad = parameter.grad.detach().float()
+                grad_finite[component] = grad_finite.get(component, True) and bool(torch.isfinite(grad).all())
+                if bool(torch.isfinite(grad).all()):
+                    grad_squares[component] = grad_squares.get(component, 0.0) + float(grad.square().sum().cpu())
+            adapter_gradient_norms = {
+                component: (float(np.sqrt(total)) if grad_finite.get(component, True) else None)
+                for component, total in grad_squares.items()
+            }
+            guard = self.single_dice_guard if self.night_variant in {"G1", "G2", "G3"} else None
+            guard_record = None
+            guard_patch = None
+            guard_context = None
+            if guard is not None:
+                # The main window has already completed backward. Drop its
+                # retained output/loss tensors before the separate reference
+                # autograd pass; keeping them alive can push the 192^3 guard
+                # forward over the memory limit on the smaller training GPUs.
+                del (image, partner_image, target, reliable, reliable_fg, reliable_bg,
+                     fn, fp, frozen_prompts, original_prediction, valid_patch,
+                     standard_foreground, auxiliary_votes, candidate, student_view,
+                     probability, log_p, log_1mp, bce_element, uncertainty,
+                     valid_weight, total_loss, components, high_loss, low_loss,
+                     style_loss)
+                self.model.clear_forward_context()
+                if self.device.type == "cuda":
+                    torch.cuda.empty_cache()
+                guard_record = guard.pick(self.successful_steps, case.name)
+                guard_patch = guard.load_patch(guard_record, self.device)
+
+            def prepare_guard_update():
+                nonlocal guard_context
+                if guard is not None:
+                    guard_context = guard.prepare(
+                        self.model, guard_record, guard_patch, self.runtime.trainable_parameters
+                    )
+                return guard_context
+
+            def apply_guard_update(old_parameters, prepared):
+                nonlocal guard_metrics
+                if guard is None:
+                    return
+                if prepared is None:
+                    raise RuntimeError("Response guard update was not prepared")
+                guard_metrics = guard.apply(
+                    self.model, self.runtime.trainable_parameters, old_parameters,
+                    prepared, guard_record, guard_patch,
+                )
+
+            parameters_before = ([parameter.detach().clone() for parameter in self.runtime.trainable_parameters]
+                                 if self.night_variant in PAIR_GROUPS else None)
+            stepped, grad_norm_value, skip = finish_local_dice_optimizer_step(
+                self.scaler, self.optimizer, self.runtime.trainable_parameters,
+                normalization_count, float(self.config["train"]["max_grad_norm"]),
+                prepare_update=prepare_guard_update if guard is not None else None,
+                apply_update=apply_guard_update if guard is not None else None,
+            )
+            if skip:
+                self.amp_overflow_streak += 1
+                self.amp_overflow_count += 1
+                grad_norm = grad_norm_value
+                if self.amp_overflow_streak >= self.max_consecutive_amp_overflows:
+                    raise FloatingPointError(
+                        f"AMP overflow recovery limit reached ({self.amp_overflow_streak}) "
+                        f"for {self.night_variant} at {case.name}; scaler scale={self.scaler.get_scale()}"
+                    )
+            else:
+                grad_norm = grad_norm_value
+            parameter_update_l2 = None
+            if stepped and parameters_before is not None:
+                parameter_update_l2 = float(torch.sqrt(sum(
+                    (parameter.detach().float() - before.float()).square().sum()
+                    for parameter, before in zip(self.runtime.trainable_parameters, parameters_before, strict=True)
+                )))
+            if stepped:
+                self.amp_overflow_streak = 0
+                self.successful_steps += 1
+                self.scheduler.step()
+                if self.successful_steps % self.ema_interval == 0: self.teacher.update()
+        else:
+            grad_norm = torch.tensor(0.0); self.optimizer.zero_grad(set_to_none=True)
+            parameter_update_l2 = None
+        d = max(effective, 1)
+        return {"case_id": case.name, "effective_patches": effective, "skipped_patches": skipped,
+                "window_count": len(slicers),
+                "candidate_only_effective_patches": candidate_only_patches,
+                "candidate_windows": candidate_windows,
+                "standard_candidate_windows": standard_candidate_windows,
+                "auxiliary_only_candidate_windows": auxiliary_only_candidate_windows,
+                "low_candidate_voxels": low_voxels, "optimizer_step_executed": int(stepped),
+                "successful_optimizer_steps": self.successful_steps, "ema_update_count": self.teacher.update_count,
+                "variant": self.night_variant,
+                "region_supervision_calls": region_supervision_calls,
+                "cross_prompt_supported_voxels": cross_prompt_supported_voxels,
+                "synthetic_relocation_mode_counts": relocation_mode_counts,
+                "synthetic_relocation_contour_voxels": relocation_contour_voxels,
+                "mean_relocation_gate": relocation_gate_sum / max(sum(relocation_mode_counts.values()), 1),
+                "mean_predicted_displacement_mm": relocation_displacement_sum_mm / max(sum(relocation_mode_counts.values()), 1),
+                "relocation_valid_voxels": relocation_valid_voxels,
+                "relocation_safe_voxels": relocation_safe_voxels,
+                "relocation_contour_safe_voxels": relocation_contour_safe_voxels,
+                "mean_valid_relocation_gate": relocation_valid_gate_sum / max(relocation_safe_voxels, 1),
+                "mean_contour_relocation_gate": relocation_contour_gate_sum / max(relocation_contour_safe_voxels, 1),
+                "mean_contour_displacement_mm": relocation_contour_displacement_sum / max(relocation_contour_safe_voxels, 1),
+                "natural_overlap_pairs": natural_overlap_pairs,
+                "natural_overlap_voxels": natural_overlap_voxels,
+                "mean_natural_overlap_loss": natural_overlap_loss_sum / max(natural_overlap_pairs, 1),
+                "mean_conditioning_displacement_mm": sums.get("conditioning_mm", 0.0) / max(
+                    sum(relocation_mode_counts.values()), 1
+                ),
+                "style_forward_count": style_forward_count,
+                "style_intervention_voxels": int(style_voxels),
+                "teacher_prompt_forwards": self.teacher_prompt_forwards,
+                "student_prompt_forwards": self.student_prompt_forwards,
+                "gradient_norm": None if grad_norm is None else float(grad_norm),
+                "amp_overflow_count": int(self.amp_overflow_count),
+                "amp_overflow_streak": int(self.amp_overflow_streak),
+                "style_reference": style_details,
+                "guard": guard_metrics,
+                "gate_stage_statistics": {
+                    stage_name: {metric: total / max(gate_stage_counts.get(stage_name, 0), 1)
+                                 for metric, total in values.items()}
+                    for stage_name, values in gate_stage_sums.items()
+                },
+                "adapter_gradient_norms": adapter_gradient_norms,
+                "paired_auxiliary": paired_record,
+                "paired_update": {
+                    "normalization_count": int(normalization_count),
+                    "main_effective_patches": int(effective),
+                    "parameter_update_l2": parameter_update_l2,
+                    "preclip_grad_norm": (float(grad_norm) if grad_norm is not None else None),
+                } if self.night_variant in PAIR_GROUPS else None,
+                **{f"loss_{k}": v / d for k, v in sums.items()}}

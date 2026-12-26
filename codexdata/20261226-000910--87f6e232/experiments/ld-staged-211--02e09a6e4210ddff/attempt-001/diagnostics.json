@@ -1,5 +1,0 @@
-{
-  "failure": "code_bug",
-  "detail": "Traceback (most recent call last):\n  File \"/home/ubuntu/zy/codex-agent/lab.py\", line 826, in worker\n    result = experiment(folder, config, descriptors)\n  File \"/home/ubuntu/zy/codex-agent/lab.py\", line 763, in experiment\n    result[\"research_review\"] = research.analyze(\n                                ~~~~~~~~~~~~~~~~^\n        output,\n        ^^^^^^^\n    ...<8 lines>...\n        },\n        ^^\n    )\n    ^\n  File \"/home/ubuntu/zy/codex-agent/research.py\", line 866, in analyze\n    raise ValueError(\"invalid full curve\")\nValueError: invalid full curve\n",
-  "codes": {}
-}

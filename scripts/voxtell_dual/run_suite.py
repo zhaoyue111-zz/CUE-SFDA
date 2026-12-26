@@ -92,7 +92,12 @@ class Suite:
         import hashlib
         digest = hashlib.sha256()
         for relative in ("scripts/voxtell_dual/assets.py", "scripts/voxtell_dual/train_group.py",
-                         "src/cue_sfda/modeling/voxtell.py", "src/cue_sfda/engine/local_dice_training.py"):
+                         "scripts/voxtell_dual/archive_dwi_source.py",
+                         "scripts/voxtell_dual/evaluate_group_best.py", "scripts/voxtell_dual/report_pair.py",
+                         "scripts/voxtell_dual/pair_contract_checks.py",
+                         "src/cue_sfda/modeling/voxtell.py", "src/cue_sfda/engine/local_dice_training.py",
+                         "src/cue_sfda/engine/paired_training.py", "src/cue_sfda/engine/validation_stop.py",
+                         "scripts/voxtell_single_dice/score_node.py"):
             path = self.root / relative
             digest.update(relative.encode()); digest.update(path.read_bytes())
         return digest.hexdigest()
@@ -101,6 +106,7 @@ class Suite:
         atomic_json(self.state_path, {
             "run_id": self.config["experiment"]["run_id"], "updated_at": time.time(),
             "physical_gpus": self.gpus, "python": str(self.py), "code_identity": self.code_identity,
+            "protocol": self.args.protocol,
             "jobs": {name: {"gpu": job.gpu, "phase": job.phase, "status": job.status,
                             "exit_code": job.exit_code, "reason": job.reason,
                             "command": job.command_text, "log": str(job.log_path),
@@ -485,6 +491,269 @@ class Suite:
             if self.stop_requested:
                 break
 
+    def pair_raw_views_valid(self, view_dir: Path) -> bool:
+        manifest_path = view_dir / "experiment_manifest.json"
+        if manifest_path.is_symlink() or not manifest_path.is_file():
+            return False
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            split = json.loads(Path(self.config["data"]["split_json"]).read_text(encoding="utf-8"))
+            expected = {Path(name).name.removesuffix(".nii.gz") for name in
+                        [*split.get("train_cases", split.get("train", [])),
+                         *split.get("test_cases", split.get("test", []))]}
+            probabilities = view_dir / "probabilities"
+            files = manifest.get("probability_files", {})
+            if (manifest.get("status") != "complete" or manifest.get("task") != "hcc" or
+                    manifest.get("source") != "raw" or manifest.get("subset") != "all" or
+                    manifest.get("label_free") is not True or set(files) != expected):
+                return False
+            return all((probabilities / f"{case_id}.npz").is_file() and
+                       not (probabilities / f"{case_id}.npz").is_symlink() and
+                       self.file_sha256(probabilities / f"{case_id}.npz") == digest
+                       for case_id, digest in files.items())
+        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError):
+            return False
+
+    def pair_raw_supervision_valid(self, asset_dir: Path, view_dir: Path) -> bool:
+        manifest_path = asset_dir / "manifest.json"
+        route_path = asset_dir / "case_route.csv"
+        view_manifest = view_dir / "experiment_manifest.json"
+        if any(path.is_symlink() or not path.is_file() for path in (manifest_path, route_path, view_manifest)):
+            return False
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            views = json.loads(view_manifest.read_text(encoding="utf-8"))
+            split_path = Path(self.config["data"]["split_json"])
+            cases = manifest.get("cases", {})
+            if (manifest.get("status") != "complete" or manifest.get("task") != "hcc" or
+                    manifest.get("source") != "raw" or manifest.get("gt_used") is not False or
+                    manifest.get("source_model_identity") != views.get("model_identity") or
+                    manifest.get("view_manifest_sha256") != self.file_sha256(view_manifest) or
+                    manifest.get("split_sha256") != self.file_sha256(split_path) or
+                    manifest.get("route_csv_sha256") != self.file_sha256(route_path) or
+                    manifest.get("train_cases") != 101 or manifest.get("validation_cases") != 44 or
+                    len(cases) != 145 or manifest.get("high_case_count") != 59 or
+                    manifest.get("low_case_count") != 42):
+                return False
+            paths = [asset_dir / "supervision" / f"{Path(case).name.removesuffix('.nii.gz')}.npz"
+                     for case in cases]
+            return all(not path.is_symlink() and path.is_file() and
+                       self.file_sha256(path) == cases[case].get("cache_sha256")
+                       for case, path in zip(cases, paths, strict=True))
+        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError):
+            return False
+
+    def paired_cache_valid(self, pair_dir: Path, raw_assets: Path, raw_views: Path) -> bool:
+        manifest_path = pair_dir / "manifest.json"
+        if manifest_path.is_symlink() or not manifest_path.is_file():
+            return False
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            raw_manifest = json.loads((raw_assets / "manifest.json").read_text(encoding="utf-8"))
+            builder_hashes = {
+                "scripts/voxtell_dual/assets.py": self.file_sha256(ROOT / "scripts/voxtell_dual/assets.py"),
+                "src/cue_sfda/engine/paired_training.py": self.file_sha256(
+                    ROOT / "src/cue_sfda/engine/paired_training.py"
+                ),
+            }
+            if (manifest.get("status") not in {"ready", "diagnostic_only_no_usable_pairs",
+                                                "diagnostic_only_no_placebo_checks",
+                                                "diagnostic_only_placebo_edge_failure",
+                                                "diagnostic_only_nonfinite_pair_values"} or
+                    manifest.get("gt_used") is not False or
+                    manifest.get("source_model_identity") != raw_manifest.get("source_model_identity") or
+                    manifest.get("builder_code_hashes") != builder_hashes or
+                    manifest.get("raw_view_manifest_sha256") != self.file_sha256(raw_views / "experiment_manifest.json") or
+                    manifest.get("raw_supervision_manifest_sha256") != self.file_sha256(raw_assets / "manifest.json") or
+                    manifest.get("split_sha256") != self.file_sha256(Path(self.config["data"]["split_json"]))):
+                return False
+            return all((pair_dir / "cases" / f"{Path(case).name.removesuffix('.nii.gz')}.npz").is_file() and
+                       not (pair_dir / "cases" / f"{Path(case).name.removesuffix('.nii.gz')}.npz").is_symlink() and
+                       self.file_sha256(pair_dir / "cases" / f"{Path(case).name.removesuffix('.nii.gz')}.npz") == row.get("sha256")
+                       for case, row in manifest.get("cases", {}).items())
+        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError):
+            return False
+
+    def run_one(self, job: Job) -> bool:
+        if not self.launch(job):
+            return False
+        self.wait_for_job(job)
+        return job.status == "completed"
+
+    def run_pair_groups(self, groups: list[str], *, phase: str, retry_interruptions: bool = True) -> bool:
+        pending = list(groups)
+        retry_count = {group: 0 for group in groups}
+        round_index = 0
+        while pending and not self.stop_requested:
+            active = []
+            for group in pending:
+                lab_dir = self.run_root / "experiments" / group / "attempt-001"
+                if self._done_valid(lab_dir, lab_dir / "resolved_config.json"):
+                    print(f"[{group}] best/latest and done marker verified; reusing.", flush=True)
+                    continue
+                if len(active) >= len(self.gpus):
+                    break
+                gpu = self.gpus[len(active)]
+                job = self.add_job(
+                    f"{phase}_{group}_retry{retry_count[group]}", gpu,
+                    self.command("scripts/voxtell_dual/train_group.py", "--group", group,
+                                 "--lab-dir", lab_dir),
+                    phase, group=group, progress_path=lab_dir / "progress.json",
+                )
+                active.append(job)
+                self.launch(job)
+            self.wait_for_all()
+            pending = []
+            for job in active:
+                if job.status == "completed":
+                    continue
+                if job.status == "interrupted" and retry_interruptions and retry_count[job.group] < 1 and not self.stop_requested:
+                    retry_count[job.group] += 1
+                    pending.append(job.group)
+                else:
+                    self.failed_groups.add(job.group)
+                    self.failures.append(job.group)
+            round_index += 1
+        return not self.stop_requested and not any(group in self.failed_groups for group in groups)
+
+    def verify_pair_step0_identity(self, groups: list[str]) -> bool:
+        hashes = {}
+        for group in groups:
+            path = self.run_root / "experiments" / group / "attempt-001" / "step0_identity.json"
+            try:
+                record = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                return False
+            if record.get("status") != "passed" or not record.get("initial_trainable_sha256"):
+                return False
+            hashes[group] = record["initial_trainable_sha256"]
+        if len(set(hashes.values())) != 1:
+            print("Step-zero new-LoRA identity differs across DWI groups: " + str(hashes), flush=True)
+            return False
+        identity = {"status": "verified", "groups": hashes,
+                    "shared_initial_trainable_sha256": next(iter(hashes.values())),
+                    "source": "raw VoxTell with a new seed-42 LoRA; no historical adapter loaded"}
+        path = self.run_root / "provenance" / "step0_identity.json"
+        atomic_json(path, identity)
+        return True
+
+    def run_paired_protocol(self) -> int:
+        preflight = self.add_job(
+            "dwi_pair_preflight", self.gpus[0],
+            self.command("scripts/voxtell_dual/pair_preflight.py", "--gpu0", self.gpus[0], "--gpu1", self.gpus[1]),
+            "cache_preflight", timeout=1800,
+        )
+        if not self.run_one(preflight):
+            self.failures.append("dwi_pair_preflight")
+            return 1
+
+        asset_root = self.run_root / "assets" / "hcc"
+        raw_views = asset_root / "raw_views"
+        raw_assets = asset_root / "raw"
+        pair_cache = asset_root / "raw_pairs"
+        if not self.pair_raw_views_valid(raw_views):
+            jobs = []
+            for shard, gpu in enumerate(self.gpus):
+                job = self.add_job(
+                    f"dwi_raw_views_shard_{shard}", gpu,
+                    self.command("scripts/voxtell_dual/assets.py", "--mode", "views", "--task", "hcc",
+                                 "--source", "raw", "--subset", "all", "--output", raw_views,
+                                 "--gpu", 0, "--shard", shard, "--world", len(self.gpus)),
+                    "cache_preflight", timeout=float(self.config.get("queue", {}).get("cache_timeout_seconds", 21600)),
+                )
+                jobs.append(job)
+                self.launch(job)
+            self.wait_for_all()
+            if self.stop_requested or any(job.status != "completed" for job in jobs):
+                return 130 if self.stop_requested else 1
+            finalize = self.add_job(
+                "dwi_finalize_raw_views", self.gpus[0],
+                self.command("scripts/voxtell_dual/assets.py", "--mode", "finalize", "--task", "hcc",
+                             "--source", "raw", "--subset", "all", "--output", raw_views),
+                "cache_preflight", timeout=3600,
+            )
+            if not self.run_one(finalize) or not self.pair_raw_views_valid(raw_views):
+                self.failures.append("dwi_raw_views")
+                return 1
+        else:
+            print("[dwi_raw_views] verified complete raw view cache; reusing.", flush=True)
+
+        if not self.pair_raw_supervision_valid(raw_assets, raw_views):
+            build = self.add_job(
+                "dwi_raw_supervision", self.gpus[0],
+                self.command("scripts/voxtell_dual/assets.py", "--mode", "assets", "--task", "hcc",
+                             "--source", "raw", "--subset", "all", "--output", raw_assets,
+                             "--view-dir", raw_views),
+                "cache_preflight", timeout=float(self.config.get("queue", {}).get("cache_timeout_seconds", 21600)),
+            )
+            if not self.run_one(build) or not self.pair_raw_supervision_valid(raw_assets, raw_views):
+                self.failures.append("dwi_raw_supervision")
+                return 1
+        else:
+            print("[dwi_raw_supervision] verified raw Train101/Validation44 cache; reusing.", flush=True)
+
+        if not self.paired_cache_valid(pair_cache, raw_assets, raw_views):
+            build_pairs = self.add_job(
+                "dwi_same_location_pairs", self.gpus[0],
+                self.command("scripts/voxtell_dual/assets.py", "--mode", "pairs", "--task", "hcc",
+                             "--source", "raw", "--subset", "train", "--output", pair_cache,
+                             "--view-dir", raw_views, "--supervision-dir", raw_assets, "--gpu", 0),
+                "cache_preflight", timeout=float(self.config.get("queue", {}).get("cache_timeout_seconds", 21600)),
+            )
+            if not self.run_one(build_pairs):
+                self.failures.append("dwi_same_location_pairs")
+                return 1
+        pair_manifest = json.loads((pair_cache / "manifest.json").read_text(encoding="utf-8"))
+        if pair_manifest.get("status") != "ready":
+            print("Pair cache is diagnostic-only; formal J/R/P training is blocked: " +
+                  str(pair_manifest.get("status")), flush=True)
+            self.save_state()
+            return 2
+
+        if not self.run_pair_groups(["DWI_J", "DWI_R"], phase="paired_J_R"):
+            return 130 if self.stop_requested else 1
+        if not self.verify_pair_step0_identity(["DWI_J", "DWI_R"]):
+            self.failures.append("dwi_pair_step0_identity")
+            return 1
+        if not self.run_pair_groups(["DWI_P"], phase="paired_P"):
+            return 130 if self.stop_requested else 1
+        if not self.verify_pair_step0_identity(["DWI_J", "DWI_R", "DWI_P"]):
+            self.failures.append("dwi_pair_step0_identity")
+            return 1
+
+        eval_jobs = []
+        for index, group in enumerate(("DWI_J", "DWI_R")):
+            lab_dir = self.run_root / "experiments" / group / "attempt-001"
+            job = self.add_job(
+                f"independent_best_{group}", self.gpus[index],
+                self.command("scripts/voxtell_dual/evaluate_group_best.py", "--lab-dir", lab_dir, "--gpu", 0),
+                "independent_best_validation", group=group,
+                timeout=float(self.config.get("queue", {}).get("cache_timeout_seconds", 21600)),
+            )
+            eval_jobs.append(job)
+            self.launch(job)
+        self.wait_for_all()
+        if self.stop_requested or any(job.status != "completed" for job in eval_jobs):
+            return 130 if self.stop_requested else 1
+        p_lab = self.run_root / "experiments" / "DWI_P" / "attempt-001"
+        p_eval = self.add_job(
+            "independent_best_DWI_P", self.gpus[0],
+            self.command("scripts/voxtell_dual/evaluate_group_best.py", "--lab-dir", p_lab, "--gpu", 0),
+            "independent_best_validation", group="DWI_P",
+            timeout=float(self.config.get("queue", {}).get("cache_timeout_seconds", 21600)),
+        )
+        if not self.run_one(p_eval):
+            return 1
+        report = self.add_job(
+            "dwi_same_location_report", self.gpus[0],
+            self.command("scripts/voxtell_dual/report_pair.py"),
+            "report_generation", timeout=3600,
+        )
+        if not self.run_one(report):
+            return 1
+        self.save_state()
+        return 0
+
     def run_group_round(self, groups: list[str], target: int):
         pending = [group for group in groups if group not in self.failed_groups]
         retried_groups = set()
@@ -546,6 +815,8 @@ class Suite:
             return False
 
     def run(self):
+        if self.args.protocol == "paired":
+            return self.run_paired_protocol()
         preflight = self.add_job("preflight", self.gpus[0],
                                  self.command("scripts/voxtell_dual/preflight.py",
                                               "--gpu0", self.gpus[0], "--gpu1", self.gpus[1]),
@@ -585,6 +856,7 @@ def main():
     parser.add_argument("--gpu1", type=int, default=int(os.environ.get("VOXTELL_GPU1", "1")))
     parser.add_argument("--python", default=None)
     parser.add_argument("--stall-timeout", type=float, default=None)
+    parser.add_argument("--protocol", choices=("legacy", "paired"), default="legacy")
     args = parser.parse_args()
     return Suite(args).run()
 

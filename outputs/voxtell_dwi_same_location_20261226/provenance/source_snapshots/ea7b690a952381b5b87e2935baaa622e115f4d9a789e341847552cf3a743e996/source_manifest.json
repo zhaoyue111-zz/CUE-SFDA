@@ -1,0 +1,290 @@
+{
+  "code_hashes": {
+    "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/voxtell/model/transformer.py": "948dfc37a8985b239971607563b7733e403438dfdd687d6cedc228572e5f0b28",
+    "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/voxtell/model/voxtell_model.py": "3db69d65db86e12a0bb6ac51781c1bba8251d63e5577ec37a7a5a36f1de1347e",
+    "AGENTS.md": "8ecba89be2192d30b95b92502886cf8f61ef8a5327d277300bed1db2f32e91b1",
+    "configs/voxtell_dual/dwi_same_location.yaml": "348d642cc25a6a4b9a42d7d57fa9dc33dffe793c2afbf14501772b8b9b351433",
+    "evaluate.py": "8f20a4f7f7d095e8b79aa814f12eb7ecfc290b75a8925f761a5294c858bd6436",
+    "scripts/voxtell_dual/ab_analysis.py": "6861a1f915c2c6e17bb79b8b9639174bef8318cdfb49e4fc6b46229ab24a39a3",
+    "scripts/voxtell_dual/archive_dwi_source.py": "3c1c0d363d334c56c6f4ff330ff69c3882f5c097d6dc32eb2d6e05635c399619",
+    "scripts/voxtell_dual/assets.py": "358fe714da50683d68ab1f970d255dd2368ad040b6f9d4846cc8f83b59ce11bc",
+    "scripts/voxtell_dual/cpu_checks.py": "f2c6acdab2f73f2484d2f55b6e7e30298475c6db2e19c9870b0c3ee1dd94f3f0",
+    "scripts/voxtell_dual/cuda_probe.py": "0e2f971a64d00222c2d2f1e3553a14ef62934ca7d194f876676784f11cfde077",
+    "scripts/voxtell_dual/cuda_smoke.py": "7942bfed6aed62b25070bf88a95ef3117a80652a21c27faefb93d34b250b70b5",
+    "scripts/voxtell_dual/evaluate_e.py": "c5d8af06a392e3e9aa6662c6786d9200454ba5d624922fe5aa95c71eb47894f5",
+    "scripts/voxtell_dual/evaluate_group_best.py": "941fd1e8d127eef1579a667238bd7a144bbdd3aabb7a7bee466500face6f26e4",
+    "scripts/voxtell_dual/evidence.py": "9f38f6899f6c88cbe0ac7bc94b39335d0c0aad25e55dc7269f03d885424bff51",
+    "scripts/voxtell_dual/liver_cuda_smoke.py": "4f5d4d88822827c99bf0bfed7d099ad8f0081422269940db1d317df494708958",
+    "scripts/voxtell_dual/pair_contract_checks.py": "e2af2b449bdb38b55e10a6b6a2cac3ec3e68e86b131a62b6597bc7fd4b3e8ef3",
+    "scripts/voxtell_dual/pair_preflight.py": "05f22e5cf401f9d700b059aee1bdf9a75288ebf4dc5a7ba5635d693c5e3e07c9",
+    "scripts/voxtell_dual/preflight.py": "263690f8994bab0f4fbeef49529138ed8a51029483bfe539b89f6c81dd1c8a97",
+    "scripts/voxtell_dual/recovery_checks.py": "27318cb8685ac8b522cbd3ab4a34934ec1d2055f1cb055e8983055caac9dd2f3",
+    "scripts/voxtell_dual/report.py": "af8e69a4a327e38a2f7d6ff38bbc938068ef40a5866d4571d02e6037ea545c16",
+    "scripts/voxtell_dual/report_pair.py": "30f9b2f14012fb620ba12f20bf896d6a1b91fdff18f1736e51b719066cb4a870",
+    "scripts/voxtell_dual/run_suite.py": "4c631a45cafe5d9745d26ff61a8bed615d5f2437065b1b4c3c0e0051842a1607",
+    "scripts/voxtell_dual/train_group.py": "f19adbc702b94d4bd65a5385d09c7529dbd2e813e345cbad6573f75c670d3185",
+    "scripts/voxtell_single_dice/__init__.py": "89a1505f87382a870bd0fb4455101003116abbb39a315cc58b78d69f7908d491",
+    "scripts/voxtell_single_dice/confidence_diagnostics.py": "00bc844b3813258aafcb0daee05127ae45b3220e85e7cd5b4c93a8c14de70b76",
+    "scripts/voxtell_single_dice/dispatch.py": "15d7629cd986d08693fa0295ec0f8f43f79ecdcd4fcf01b2330ac1e2ec3e502a",
+    "scripts/voxtell_single_dice/gradient_conflict.py": "962ec4751905c494c075ce14b2183fa9085cded8082540f0f3be7804815a14fe",
+    "scripts/voxtell_single_dice/paired_probe.py": "943432b553c6538bccce1a7a4a6bcdcb1f8acc46d4d3e0250141770d8faf0e1c",
+    "scripts/voxtell_single_dice/score_node.py": "ab8fc66010cd370cfe6211e4c9490cf6d8b29eab6a3db858fe9aa44a31445e8b",
+    "src/cue_sfda/engine/ema_self_training.py": "d0d8df614476300c7b50dd8178b79edabc3cd1a8ad26bc8979ee7bee7303c169",
+    "src/cue_sfda/engine/local_dice_mechanisms.py": "fb34c252c422b6befdb4308a79a6651381a37c5dbbe41f08a109bd2250ab73e6",
+    "src/cue_sfda/engine/local_dice_training.py": "5c187cbad3e18ba0d147c0b37292ed2487c3679902f497408a1f0f16a3871cab",
+    "src/cue_sfda/engine/p3a_refreshed_supervision.py": "b0e24b755d248aaaa9c6c0d79828bcfe1a935fc987f556ca6ed7b2c58f7b5ca3",
+    "src/cue_sfda/engine/p3a_stage2.py": "cf70c36a662d63d5e3b38fc008088b56a286dad1d168caed1bc9728305bca7d0",
+    "src/cue_sfda/engine/paired_training.py": "ecf7a1563b0ddf4749a166dfe83e2902fcf98bb5e2272674f84817b648cb9770",
+    "src/cue_sfda/engine/single_dice.py": "8e27227c70eb706b6b643911d213270f9662b0982e80dff4692451eedf2c438d",
+    "src/cue_sfda/engine/single_dice_guard.py": "44e3c5254d5d028314f802d91f1ff29d423b05af1a31fbf83f5d83dcc9d4d651",
+    "src/cue_sfda/engine/validation_stop.py": "f633d6bf9293ca070274418e0919e1086ddcdb327111cf58e7659b752b36d76e",
+    "src/cue_sfda/evaluation.py": "a2421e38aa2d5fe659974555381ff7f8c1a5f70cc584fc8017d98b887539f315",
+    "src/cue_sfda/method/augmentations.py": "6c4b67488967b7066c5400631a19a16f63554ee535a0dc53197247f63d06724b",
+    "src/cue_sfda/modeling/boundary_relocation.py": "cf8c67c15eba9c2b572cdc72b8ef81a6a474b52eb2f2c928a5d64e7f4d993d7e",
+    "src/cue_sfda/modeling/cross_modal_consensus.py": "e7bfad7e19f91a7b386627199ff0aaf66ff440805aea916dedded65dc723e186",
+    "src/cue_sfda/modeling/lora.py": "0aca5661e504d7cf85c22d3746c45e8c19a65073e73c498b60cdb2126f74d102",
+    "src/cue_sfda/modeling/voxtell.py": "10077d3ddba456454eaabd5929cf108a1440f134ac81a6b3f34257ad719da46d",
+    "task.md": "8bfd114e2bac33974f90faae73952e4dc4e674149c11ffb075ce734528e10140",
+    "train.py": "9ac024b9496f67843b26876670f22e9adcfa5517bd5399405801042aece0f4b2"
+  },
+  "files": {
+    "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/voxtell/model/transformer.py": {
+      "sha256": "948dfc37a8985b239971607563b7733e403438dfdd687d6cedc228572e5f0b28",
+      "snapshot_path": "external/ee2acd891d6e3767/transformer.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/voxtell/model/transformer.py"
+    },
+    "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/voxtell/model/voxtell_model.py": {
+      "sha256": "3db69d65db86e12a0bb6ac51781c1bba8251d63e5577ec37a7a5a36f1de1347e",
+      "snapshot_path": "external/44903a2a53e1461f/voxtell_model.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/voxtell/model/voxtell_model.py"
+    },
+    "AGENTS.md": {
+      "sha256": "8ecba89be2192d30b95b92502886cf8f61ef8a5327d277300bed1db2f32e91b1",
+      "snapshot_path": "source/AGENTS.md",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/AGENTS.md"
+    },
+    "configs/voxtell_dual/dwi_same_location.yaml": {
+      "sha256": "348d642cc25a6a4b9a42d7d57fa9dc33dffe793c2afbf14501772b8b9b351433",
+      "snapshot_path": "source/configs/voxtell_dual/dwi_same_location.yaml",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/dwi_same_location.yaml"
+    },
+    "evaluate.py": {
+      "sha256": "8f20a4f7f7d095e8b79aa814f12eb7ecfc290b75a8925f761a5294c858bd6436",
+      "snapshot_path": "source/evaluate.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/evaluate.py"
+    },
+    "scripts/voxtell_dual/ab_analysis.py": {
+      "sha256": "6861a1f915c2c6e17bb79b8b9639174bef8318cdfb49e4fc6b46229ab24a39a3",
+      "snapshot_path": "source/scripts/voxtell_dual/ab_analysis.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/ab_analysis.py"
+    },
+    "scripts/voxtell_dual/archive_dwi_source.py": {
+      "sha256": "3c1c0d363d334c56c6f4ff330ff69c3882f5c097d6dc32eb2d6e05635c399619",
+      "snapshot_path": "source/scripts/voxtell_dual/archive_dwi_source.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/archive_dwi_source.py"
+    },
+    "scripts/voxtell_dual/assets.py": {
+      "sha256": "358fe714da50683d68ab1f970d255dd2368ad040b6f9d4846cc8f83b59ce11bc",
+      "snapshot_path": "source/scripts/voxtell_dual/assets.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/assets.py"
+    },
+    "scripts/voxtell_dual/cpu_checks.py": {
+      "sha256": "f2c6acdab2f73f2484d2f55b6e7e30298475c6db2e19c9870b0c3ee1dd94f3f0",
+      "snapshot_path": "source/scripts/voxtell_dual/cpu_checks.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/cpu_checks.py"
+    },
+    "scripts/voxtell_dual/cuda_probe.py": {
+      "sha256": "0e2f971a64d00222c2d2f1e3553a14ef62934ca7d194f876676784f11cfde077",
+      "snapshot_path": "source/scripts/voxtell_dual/cuda_probe.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/cuda_probe.py"
+    },
+    "scripts/voxtell_dual/cuda_smoke.py": {
+      "sha256": "7942bfed6aed62b25070bf88a95ef3117a80652a21c27faefb93d34b250b70b5",
+      "snapshot_path": "source/scripts/voxtell_dual/cuda_smoke.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/cuda_smoke.py"
+    },
+    "scripts/voxtell_dual/evaluate_e.py": {
+      "sha256": "c5d8af06a392e3e9aa6662c6786d9200454ba5d624922fe5aa95c71eb47894f5",
+      "snapshot_path": "source/scripts/voxtell_dual/evaluate_e.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/evaluate_e.py"
+    },
+    "scripts/voxtell_dual/evaluate_group_best.py": {
+      "sha256": "941fd1e8d127eef1579a667238bd7a144bbdd3aabb7a7bee466500face6f26e4",
+      "snapshot_path": "source/scripts/voxtell_dual/evaluate_group_best.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/evaluate_group_best.py"
+    },
+    "scripts/voxtell_dual/evidence.py": {
+      "sha256": "9f38f6899f6c88cbe0ac7bc94b39335d0c0aad25e55dc7269f03d885424bff51",
+      "snapshot_path": "source/scripts/voxtell_dual/evidence.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/evidence.py"
+    },
+    "scripts/voxtell_dual/liver_cuda_smoke.py": {
+      "sha256": "4f5d4d88822827c99bf0bfed7d099ad8f0081422269940db1d317df494708958",
+      "snapshot_path": "source/scripts/voxtell_dual/liver_cuda_smoke.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/liver_cuda_smoke.py"
+    },
+    "scripts/voxtell_dual/pair_contract_checks.py": {
+      "sha256": "e2af2b449bdb38b55e10a6b6a2cac3ec3e68e86b131a62b6597bc7fd4b3e8ef3",
+      "snapshot_path": "source/scripts/voxtell_dual/pair_contract_checks.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/pair_contract_checks.py"
+    },
+    "scripts/voxtell_dual/pair_preflight.py": {
+      "sha256": "05f22e5cf401f9d700b059aee1bdf9a75288ebf4dc5a7ba5635d693c5e3e07c9",
+      "snapshot_path": "source/scripts/voxtell_dual/pair_preflight.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/pair_preflight.py"
+    },
+    "scripts/voxtell_dual/preflight.py": {
+      "sha256": "263690f8994bab0f4fbeef49529138ed8a51029483bfe539b89f6c81dd1c8a97",
+      "snapshot_path": "source/scripts/voxtell_dual/preflight.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/preflight.py"
+    },
+    "scripts/voxtell_dual/recovery_checks.py": {
+      "sha256": "27318cb8685ac8b522cbd3ab4a34934ec1d2055f1cb055e8983055caac9dd2f3",
+      "snapshot_path": "source/scripts/voxtell_dual/recovery_checks.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/recovery_checks.py"
+    },
+    "scripts/voxtell_dual/report.py": {
+      "sha256": "af8e69a4a327e38a2f7d6ff38bbc938068ef40a5866d4571d02e6037ea545c16",
+      "snapshot_path": "source/scripts/voxtell_dual/report.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/report.py"
+    },
+    "scripts/voxtell_dual/report_pair.py": {
+      "sha256": "30f9b2f14012fb620ba12f20bf896d6a1b91fdff18f1736e51b719066cb4a870",
+      "snapshot_path": "source/scripts/voxtell_dual/report_pair.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/report_pair.py"
+    },
+    "scripts/voxtell_dual/run_suite.py": {
+      "sha256": "4c631a45cafe5d9745d26ff61a8bed615d5f2437065b1b4c3c0e0051842a1607",
+      "snapshot_path": "source/scripts/voxtell_dual/run_suite.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/run_suite.py"
+    },
+    "scripts/voxtell_dual/train_group.py": {
+      "sha256": "f19adbc702b94d4bd65a5385d09c7529dbd2e813e345cbad6573f75c670d3185",
+      "snapshot_path": "source/scripts/voxtell_dual/train_group.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/train_group.py"
+    },
+    "scripts/voxtell_single_dice/__init__.py": {
+      "sha256": "89a1505f87382a870bd0fb4455101003116abbb39a315cc58b78d69f7908d491",
+      "snapshot_path": "source/scripts/voxtell_single_dice/__init__.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_single_dice/__init__.py"
+    },
+    "scripts/voxtell_single_dice/confidence_diagnostics.py": {
+      "sha256": "00bc844b3813258aafcb0daee05127ae45b3220e85e7cd5b4c93a8c14de70b76",
+      "snapshot_path": "source/scripts/voxtell_single_dice/confidence_diagnostics.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_single_dice/confidence_diagnostics.py"
+    },
+    "scripts/voxtell_single_dice/dispatch.py": {
+      "sha256": "15d7629cd986d08693fa0295ec0f8f43f79ecdcd4fcf01b2330ac1e2ec3e502a",
+      "snapshot_path": "source/scripts/voxtell_single_dice/dispatch.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_single_dice/dispatch.py"
+    },
+    "scripts/voxtell_single_dice/gradient_conflict.py": {
+      "sha256": "962ec4751905c494c075ce14b2183fa9085cded8082540f0f3be7804815a14fe",
+      "snapshot_path": "source/scripts/voxtell_single_dice/gradient_conflict.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_single_dice/gradient_conflict.py"
+    },
+    "scripts/voxtell_single_dice/paired_probe.py": {
+      "sha256": "943432b553c6538bccce1a7a4a6bcdcb1f8acc46d4d3e0250141770d8faf0e1c",
+      "snapshot_path": "source/scripts/voxtell_single_dice/paired_probe.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_single_dice/paired_probe.py"
+    },
+    "scripts/voxtell_single_dice/score_node.py": {
+      "sha256": "ab8fc66010cd370cfe6211e4c9490cf6d8b29eab6a3db858fe9aa44a31445e8b",
+      "snapshot_path": "source/scripts/voxtell_single_dice/score_node.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_single_dice/score_node.py"
+    },
+    "src/cue_sfda/engine/ema_self_training.py": {
+      "sha256": "d0d8df614476300c7b50dd8178b79edabc3cd1a8ad26bc8979ee7bee7303c169",
+      "snapshot_path": "source/src/cue_sfda/engine/ema_self_training.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/ema_self_training.py"
+    },
+    "src/cue_sfda/engine/local_dice_mechanisms.py": {
+      "sha256": "fb34c252c422b6befdb4308a79a6651381a37c5dbbe41f08a109bd2250ab73e6",
+      "snapshot_path": "source/src/cue_sfda/engine/local_dice_mechanisms.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/local_dice_mechanisms.py"
+    },
+    "src/cue_sfda/engine/local_dice_training.py": {
+      "sha256": "5c187cbad3e18ba0d147c0b37292ed2487c3679902f497408a1f0f16a3871cab",
+      "snapshot_path": "source/src/cue_sfda/engine/local_dice_training.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/local_dice_training.py"
+    },
+    "src/cue_sfda/engine/p3a_refreshed_supervision.py": {
+      "sha256": "b0e24b755d248aaaa9c6c0d79828bcfe1a935fc987f556ca6ed7b2c58f7b5ca3",
+      "snapshot_path": "source/src/cue_sfda/engine/p3a_refreshed_supervision.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/p3a_refreshed_supervision.py"
+    },
+    "src/cue_sfda/engine/p3a_stage2.py": {
+      "sha256": "cf70c36a662d63d5e3b38fc008088b56a286dad1d168caed1bc9728305bca7d0",
+      "snapshot_path": "source/src/cue_sfda/engine/p3a_stage2.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/p3a_stage2.py"
+    },
+    "src/cue_sfda/engine/paired_training.py": {
+      "sha256": "ecf7a1563b0ddf4749a166dfe83e2902fcf98bb5e2272674f84817b648cb9770",
+      "snapshot_path": "source/src/cue_sfda/engine/paired_training.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/paired_training.py"
+    },
+    "src/cue_sfda/engine/single_dice.py": {
+      "sha256": "8e27227c70eb706b6b643911d213270f9662b0982e80dff4692451eedf2c438d",
+      "snapshot_path": "source/src/cue_sfda/engine/single_dice.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/single_dice.py"
+    },
+    "src/cue_sfda/engine/single_dice_guard.py": {
+      "sha256": "44e3c5254d5d028314f802d91f1ff29d423b05af1a31fbf83f5d83dcc9d4d651",
+      "snapshot_path": "source/src/cue_sfda/engine/single_dice_guard.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/single_dice_guard.py"
+    },
+    "src/cue_sfda/engine/validation_stop.py": {
+      "sha256": "f633d6bf9293ca070274418e0919e1086ddcdb327111cf58e7659b752b36d76e",
+      "snapshot_path": "source/src/cue_sfda/engine/validation_stop.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/engine/validation_stop.py"
+    },
+    "src/cue_sfda/evaluation.py": {
+      "sha256": "a2421e38aa2d5fe659974555381ff7f8c1a5f70cc584fc8017d98b887539f315",
+      "snapshot_path": "source/src/cue_sfda/evaluation.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/evaluation.py"
+    },
+    "src/cue_sfda/method/augmentations.py": {
+      "sha256": "6c4b67488967b7066c5400631a19a16f63554ee535a0dc53197247f63d06724b",
+      "snapshot_path": "source/src/cue_sfda/method/augmentations.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/method/augmentations.py"
+    },
+    "src/cue_sfda/modeling/boundary_relocation.py": {
+      "sha256": "cf8c67c15eba9c2b572cdc72b8ef81a6a474b52eb2f2c928a5d64e7f4d993d7e",
+      "snapshot_path": "source/src/cue_sfda/modeling/boundary_relocation.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/modeling/boundary_relocation.py"
+    },
+    "src/cue_sfda/modeling/cross_modal_consensus.py": {
+      "sha256": "e7bfad7e19f91a7b386627199ff0aaf66ff440805aea916dedded65dc723e186",
+      "snapshot_path": "source/src/cue_sfda/modeling/cross_modal_consensus.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/modeling/cross_modal_consensus.py"
+    },
+    "src/cue_sfda/modeling/lora.py": {
+      "sha256": "0aca5661e504d7cf85c22d3746c45e8c19a65073e73c498b60cdb2126f74d102",
+      "snapshot_path": "source/src/cue_sfda/modeling/lora.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/modeling/lora.py"
+    },
+    "src/cue_sfda/modeling/voxtell.py": {
+      "sha256": "10077d3ddba456454eaabd5929cf108a1440f134ac81a6b3f34257ad719da46d",
+      "snapshot_path": "source/src/cue_sfda/modeling/voxtell.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/src/cue_sfda/modeling/voxtell.py"
+    },
+    "task.md": {
+      "sha256": "8bfd114e2bac33974f90faae73952e4dc4e674149c11ffb075ce734528e10140",
+      "snapshot_path": "source/task.md",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/task.md"
+    },
+    "train.py": {
+      "sha256": "9ac024b9496f67843b26876670f22e9adcfa5517bd5399405801042aece0f4b2",
+      "snapshot_path": "source/train.py",
+      "source_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/train.py"
+    }
+  },
+  "identity": "ea7b690a952381b5b87e2935baaa622e115f4d9a789e341847552cf3a743e996",
+  "schema": "cue-sfda-source-snapshot-v1",
+  "source_reconstruction": {
+    "original_snapshot_available": false,
+    "recorded_snapshot": "snapshot-f5f107b80ae9c2252a100f6d277ce8887ed5cbc249bbe86e977a6dd50b5f0cd9",
+    "status": "reconstructed_from_task_and_archived_run_records",
+    "uses_current_code_as_original": false
+  }
+}

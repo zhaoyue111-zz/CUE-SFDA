@@ -25,6 +25,13 @@ from cue_sfda.engine.local_dice_mechanisms import (
 from cue_sfda.method.losses import masked_soft_dice_loss
 from cue_sfda.engine.single_dice import single_student_loss
 from cue_sfda.engine.single_dice_guard import ReferenceResponseGuard
+from cue_sfda.engine.paired_training import (
+    PAIR_GROUPS,
+    PAIR_METHODS,
+    PairedTrainingCache,
+    pair_loss as same_location_pair_loss,
+    recovery_loss as weak_image_recovery_loss,
+)
 from cue_sfda.modeling.boundary_relocation import (
     boundary_relocation_loss,
     boundary_support_from_views,
@@ -42,6 +49,7 @@ LOCAL_DICE_VARIANTS = {
     "C1_protected_context",
 }
 MLMP_VARIANTS = {"B0", "W_rebuilt", "M", "F", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ",
+                 "DWI_J", "DWI_R", "DWI_P",
                  "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2",
                  "B", "C", "D", "E", "S_BCE"}
 SINGLE_DICE_VARIANTS = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
@@ -196,6 +204,17 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self.output_dir = Path(config["experiment"]["output_dir"]).resolve()
         self._region_records_written: set[str] = set()
         self.single_dice_guard: ReferenceResponseGuard | None = None
+        self.paired_cache: PairedTrainingCache | None = None
+        self.paired_visit_counts: dict[str, int] = {}
+        self.paired_method = self.night_variant in PAIR_METHODS
+        if self.paired_method:
+            paired_config = config.get("paired_training", {})
+            self.paired_cache = PairedTrainingCache(
+                paired_config["cache_dir"], train_cases,
+                expected_model_identity=str(config["local_dice"]["raw_model_identity"]),
+                prompts=self.prompts,
+                split_sha256=str(config["local_dice"]["split_sha256"]),
+            )
 
     def _cache(self, case):
         if self.cache_case != case.name:
@@ -233,6 +252,8 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 with view_path.open("rb") as stream:
                     view_sha = hashlib.file_digest(stream, "sha256").hexdigest()
                 view_identity = view_meta.get("model_identity", view_meta.get("model_checkpoint_sha256"))
+                expected_view_source = "raw" if self.night_variant in PAIR_GROUPS else "W"
+                expected_lora_enabled = self.night_variant not in PAIR_GROUPS
                 if view_identity is None:
                     recorded = view_meta.get("model_checkpoint")
                     raw_path = Path(self.config["model"]["model_dir"]).resolve() / "checkpoint_final.pth"
@@ -246,7 +267,8 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                         view_meta.get("case_id") not in {case.name, case.name.removesuffix(".nii.gz")} or frozen_prompts.shape[0] != 4 or
                         image_views.shape[0] != 10 or
                         original_prediction.shape != (1, *image_views.shape[-3:]) or
-                        view_meta.get("source") != "W" or view_meta.get("lora_enabled") is not True or
+                        view_meta.get("source") != expected_view_source or
+                        view_meta.get("lora_enabled") is not expected_lora_enabled or
                         list(view_meta.get("prompts", ())) != self.prompts or
                         int(view_meta.get("image_view_count", -1)) != 10 or
                         int(view_meta.get("prompt_view_count", -1)) != 4 or
@@ -611,6 +633,91 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         control = zero
         return semantic, control
 
+    def _backward_paired_auxiliary(self, case, volume, slicers, normalization_count: int):
+        """Backprop one fixed raw-cache region without touching the main image branch."""
+        if self.paired_cache is None:
+            return None
+        visit = int(self.paired_visit_counts.get(case.name, 0))
+        sample = self.paired_cache.select(case.name, visit)
+        if sample is None:
+            return None
+        self.paired_visit_counts[case.name] = visit + 1
+        expected = tuple((int(axis.start), int(axis.stop)) for axis in
+                         (slice(*bounds) for bounds in sample.window))
+        selected_slicer = next((slicer for slicer in slicers
+                                if tuple((int(axis.start), int(axis.stop)) for axis in slicer) == expected), None)
+        if selected_slicer is None:
+            raise ValueError(f"Cached pair window is not in the training grid for {case.name}: {expected}")
+        x1 = self._patch(volume, selected_slicer)
+        x0 = torch.from_numpy(np.ascontiguousarray(sample.x0)).to(self.device)[None, None]
+        if tuple(x0.shape[-3:]) != tuple(x1.shape[-3:]):
+            raise ValueError(f"Cached x0 shape differs from the raw training window for {case.name}")
+        core_numpy = np.ascontiguousarray(sample.core)
+        core = torch.from_numpy(core_numpy).to(self.device).bool().reshape(-1)
+        if not bool(core.any()):
+            raise ValueError(f"Cached paired core is empty for {case.name}")
+        if not np.isfinite(float(sample.alpha)) or not 0.0 < float(sample.alpha) < 1.0:
+            raise ValueError(f"Cached alpha is invalid for {case.name}")
+        xa = x0 + float(sample.alpha) * (x1 - x0)
+        prompt_ids = tuple(int(index) for index in sample.prompt_indices)
+        if not prompt_ids or 0 not in prompt_ids:
+            raise ValueError(f"Cached pair does not include the main prompt for {case.name}")
+        raw_s1 = torch.as_tensor([sample.raw_s1[index] for index in prompt_ids],
+                                 dtype=torch.float32, device=self.device)
+        raw_s0 = torch.as_tensor([sample.raw_s0[index] for index in prompt_ids],
+                                 dtype=torch.float32, device=self.device)
+        raw_sa = torch.as_tensor([sample.raw_sa[index] for index in prompt_ids],
+                                 dtype=torch.float32, device=self.device)
+        targets = torch.from_numpy(np.ascontiguousarray(sample.raw_target)).to(self.device).float()
+        if targets.shape != (len(prompt_ids), int(core.sum())):
+            raise ValueError(f"Cached raw soft target shape differs from core for {case.name}")
+        self.model.clear_forward_context()
+        self.model.train()
+        rec_values, pair_values, control_values, weak_values = [], [], [], []
+        pair_details = []
+        for prompt_slot, prompt_index in enumerate(prompt_ids):
+            embedding = self.prompt_embeddings[prompt_index]
+            with self._autocast():
+                weak_logits = checkpoint(self.model, xa, embedding, use_reentrant=False).float()[0, 0].reshape(-1)[core]
+            target = targets[prompt_slot]
+            rec = weak_image_recovery_loss(weak_logits[None], target[None])
+            if self.night_variant == "DWI_P":
+                with self._autocast():
+                    control_logits = checkpoint(self.model, x0, embedding, use_reentrant=False).float()[0, 0].reshape(-1)[core]
+                pair_value, detail = same_location_pair_loss(
+                    weak_logits[None], control_logits[None], raw_s1[prompt_slot:prompt_slot + 1],
+                    raw_s0[prompt_slot:prompt_slot + 1], raw_sa[prompt_slot:prompt_slot + 1],
+                )
+                pair_values.append(pair_value.detach())
+                pair_details.append(detail)
+            else:
+                with torch.no_grad(), self._autocast():
+                    control_logits = self.model(x0, embedding).float()[0, 0].reshape(-1)[core]
+            total = rec if self.night_variant == "DWI_R" else rec + pair_value
+            self.scaler.scale(total * float(normalization_count) / len(prompt_ids)).backward()
+            rec_values.append(rec.detach())
+            control_values.append(control_logits.detach().float().mean())
+            weak_values.append(weak_logits.detach().float().mean())
+            self.student_prompt_forwards += 2
+        result = {
+            "sample_id": int(sample.sample_id), "region_id": int(sample.metadata["region_id"]),
+            "window_index": int(sample.metadata["window_index"]),
+            "prompt_indices": list(prompt_ids), "alpha": float(sample.alpha),
+            "core_voxels": int(core.sum()),
+            "loss_rec": float(torch.stack(rec_values).mean()),
+            "loss_pair": float(torch.stack(pair_values).mean()) if pair_values else 0.0,
+            "student_xa_mean_logit": float(torch.stack(weak_values).mean()),
+            "student_x0_mean_logit": float(torch.stack(control_values).mean()),
+            "raw_s1": [float(sample.raw_s1[index]) for index in prompt_ids],
+            "raw_s0": [float(sample.raw_s0[index]) for index in prompt_ids],
+            "raw_sa": [float(sample.raw_sa[index]) for index in prompt_ids],
+            "pair_terms": pair_details,
+            "loss_total": float(torch.stack(rec_values).mean() + (torch.stack(pair_values).mean() if pair_values else 0.0)),
+        }
+        if not np.isfinite(result["loss_total"]):
+            raise FloatingPointError(f"Non-finite same-location auxiliary loss in {case.name}")
+        return result
+
     def train_iteration(self, case, partner):
         volume, slicers = self.store.sliding_window(case, self.tile_step_size)
         partner_volume, partner_slicers = self.store.sliding_window(partner, self.tile_step_size)
@@ -918,10 +1025,21 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             for key, val in (("total", total), ("high", high_loss), ("low", low_loss),
                              ("style", style_loss), ("natural_overlap", natural_overlap_loss)):
                 sums[key] += float(val.detach())
+            # Main-patch graphs have already backpropagated. Drop their large
+            # window tensors before the optional fixed auxiliary forward.
+            image = target = reliable = reliable_fg = reliable_bg = None
+            fn = fp = frozen_prompts = original_prediction = valid_patch = None
+            student_view = probability = log_p = log_1mp = bce_element = None
+            high_loss = low_loss = style_loss = total = None
+            partner_image = uncertainty = valid_weight = None
+        paired_record = self._backward_paired_auxiliary(
+            case, volume, slicers, max(effective, 1)
+        ) if self.paired_method else None
         stepped = False
         adapter_gradient_norms = {}
         guard_metrics = None
-        if effective:
+        normalization_count = effective if effective > 0 else (1 if paired_record is not None else 0)
+        if normalization_count:
             self.scaler.unscale_(self.optimizer)
             grad_squares = {}
             grad_finite = {}
@@ -981,9 +1099,11 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     prepared, guard_record, guard_patch,
                 )
 
+            parameters_before = ([parameter.detach().clone() for parameter in self.runtime.trainable_parameters]
+                                 if self.night_variant in PAIR_GROUPS else None)
             stepped, grad_norm_value, skip = finish_local_dice_optimizer_step(
                 self.scaler, self.optimizer, self.runtime.trainable_parameters,
-                effective, float(self.config["train"]["max_grad_norm"]),
+                normalization_count, float(self.config["train"]["max_grad_norm"]),
                 prepare_update=prepare_guard_update if guard is not None else None,
                 apply_update=apply_guard_update if guard is not None else None,
             )
@@ -998,6 +1118,12 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     )
             else:
                 grad_norm = grad_norm_value
+            parameter_update_l2 = None
+            if stepped and parameters_before is not None:
+                parameter_update_l2 = float(torch.sqrt(sum(
+                    (parameter.detach().float() - before.float()).square().sum()
+                    for parameter, before in zip(self.runtime.trainable_parameters, parameters_before, strict=True)
+                )))
             if stepped:
                 self.amp_overflow_streak = 0
                 self.successful_steps += 1
@@ -1005,6 +1131,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 if self.successful_steps % self.ema_interval == 0: self.teacher.update()
         else:
             grad_norm = torch.tensor(0.0); self.optimizer.zero_grad(set_to_none=True)
+            parameter_update_l2 = None
         d = max(effective, 1)
         return {"case_id": case.name, "effective_patches": effective, "skipped_patches": skipped,
                 "window_count": len(slicers),
@@ -1048,4 +1175,11 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     for stage_name, values in gate_stage_sums.items()
                 },
                 "adapter_gradient_norms": adapter_gradient_norms,
+                "paired_auxiliary": paired_record,
+                "paired_update": {
+                    "normalization_count": int(normalization_count),
+                    "main_effective_patches": int(effective),
+                    "parameter_update_l2": parameter_update_l2,
+                    "preclip_grad_norm": (float(grad_norm) if grad_norm is not None else None),
+                } if self.night_variant in PAIR_GROUPS else None,
                 **{f"loss_{k}": v / d for k, v in sums.items()}}
