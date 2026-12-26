@@ -128,6 +128,13 @@ def case_cache_id(name: str) -> str:
     return name.removesuffix(".nii.gz")
 
 
+def supervision_metadata_matches(existing: dict, contract: dict) -> bool:
+    """Compare immutable supervision binding while allowing route annotations."""
+    route_fields = {"quality_q", "assigned_branch", "route_threshold"}
+    immutable = {key: value for key, value in existing.items() if key not in route_fields}
+    return immutable == contract
+
+
 def _runtime(config: dict, task: str, output: Path, source: str, checkpoint: Path | None):
     task_prompts = config["prompts"][task]
     local_config = json.loads(json.dumps(config))
@@ -182,7 +189,8 @@ def _runtime(config: dict, task: str, output: Path, source: str, checkpoint: Pat
 
 
 @torch.inference_mode()
-def infer_case(runtime, store, case, embeddings, config, task: str, source: str, views):
+def infer_case(runtime, store, case, embeddings, config, task: str, source: str, views,
+               accumulation_device: str | torch.device | None = None):
     volume, slicers, geometry = store.sliding_window_with_geometry(
         case, float(config["data"]["tile_step_size"])
     )
@@ -190,15 +198,16 @@ def infer_case(runtime, store, case, embeddings, config, task: str, source: str,
     roi_slicer = tuple(geometry["roi_slicer"])
     amp = bool(config["experiment"].get("amp", True)) and runtime.device.type == "cuda"
     accum_dtype = torch.float16 if amp else torch.float32
+    output_device = torch.device(accumulation_device) if accumulation_device is not None else runtime.device
     gaussian = compute_gaussian(
         tuple(int(v) for v in config["data"]["patch_size"]),
         sigma_scale=1 / 8,
         value_scaling_factor=10,
         dtype=accum_dtype,
-        device=runtime.device,
+        device=output_device,
     )
-    accum = [torch.zeros(padded_shape, dtype=accum_dtype, device=runtime.device) for _ in range(15)]
-    normalizer = torch.zeros(padded_shape, dtype=accum_dtype, device=runtime.device)
+    accum = [torch.zeros(padded_shape, dtype=accum_dtype, device=output_device) for _ in range(15)]
+    normalizer = torch.zeros(padded_shape, dtype=accum_dtype, device=output_device)
     for patch_index, slicer in enumerate(slicers):
         patch = store.extract_patch(volume, slicer).unsqueeze(0).to(runtime.device)
         generator = views
@@ -219,15 +228,15 @@ def infer_case(runtime, store, case, embeddings, config, task: str, source: str,
         with model_context:
             with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
                 base_logits = runtime.model(patch, embeddings[0])
-            accum[0][slicer] += base_logits[0, 0].to(accum_dtype) * gaussian
+            accum[0][slicer] += base_logits[0, 0].to(device=output_device, dtype=accum_dtype) * gaussian
             for view_index, view in enumerate(image_views, start=1):
                 with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
                     logits = runtime.model(view.image, embeddings[0])
-                accum[view_index][slicer] += logits[0, 0].to(accum_dtype) * gaussian
+                accum[view_index][slicer] += logits[0, 0].to(device=output_device, dtype=accum_dtype) * gaussian
             for prompt_index, embedding in enumerate(embeddings, start=11):
                 with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
                     logits = runtime.model(patch, embedding)
-                accum[prompt_index][slicer] += logits[0, 0].to(accum_dtype) * gaussian
+                accum[prompt_index][slicer] += logits[0, 0].to(device=output_device, dtype=accum_dtype) * gaussian
         normalizer[slicer] += gaussian
     predictions = []
     for value in accum:
@@ -379,7 +388,7 @@ def _build_one_training_case(case, view_path: Path, cache_path: Path, config: di
     if cache_path.is_file():
         with np.load(cache_path, allow_pickle=False) as archive:
             old = json.loads(str(archive["metadata"].item()))
-        if old != contract:
+        if not supervision_metadata_matches(old, contract):
             raise ValueError(f"Existing training cache binding differs: {cache_path}")
     else:
         atomic_npz(cache_path, valid=valid.astype(np.uint8), reliable=reliable.astype(np.uint8),
@@ -518,10 +527,18 @@ def _build_paired_assets_locked(config: dict, output: Path, view_dir: Path, supe
                    "prompt_coverage": {prompt: 0 for prompt in config["prompts"][task]},
                    "alpha_counts": {str(alpha): 0 for alpha in alphas},
                    "placebo_available": 0, "placebo_equivalent": 0, "placebo_checked": 0,
+                   "placebo_attempted": 0, "placebo_domains_generated": 0,
+                   "placebo_edits_generated": 0, "placebo_forward_attempted": 0,
+                   "placebo_coverage_by_case": {}, "placebo_edit_artifacts": [],
                    "nonfinite_pair_values": 0,
                    "raw_core_scores": [], "placebo_score_deltas": []}
     cache_specs = []
     for case_index, case_name in enumerate(high_cases, start=1):
+        case_placebo = diagnostics["placebo_coverage_by_case"].setdefault(
+            case_name, {"usable_regions": 0, "domains_generated": 0,
+                        "edits_generated": 0, "forward_attempted": 0,
+                        "checked": 0, "equivalent": 0, "unavailable": 0}
+        )
         case = train_by_name[case_name]
         view_path = probability_dir / f"{case_cache_id(case.name)}.npz"
         supervision_path = supervision_dir / "supervision" / f"{case_cache_id(case.name)}.npz"
@@ -576,7 +593,8 @@ def _build_paired_assets_locked(config: dict, output: Path, view_dir: Path, supe
             x1 = volume[(0, *slicer)].detach().cpu().numpy().astype(np.float32, copy=False)
             try:
                 edit = local_background_replacement(
-                    x1, domain_patch, stable_patch, all_domains_patch, tuple(geometry["spacing"]),
+                    x1, domain_patch, stable_patch, all_domains_patch, valid[slicer],
+                    tuple(geometry["spacing"]),
                     background_radius_mm=radius_mm, feather_width_mm=feather_mm,
                     minimum_background_voxels=minimum_bg,
                 )
@@ -588,6 +606,10 @@ def _build_paired_assets_locked(config: dict, output: Path, view_dir: Path, supe
                 diagnostics["skipped_regions"]["insufficient_stable_neighborhood"] = diagnostics["skipped_regions"].get("insufficient_stable_neighborhood", 0) + 1
                 continue
             x0, _feather, edit_meta = edit
+            if (edit_meta["changed_invalid_voxels"] != 0 or
+                    edit_meta["max_invalid_abs_delta"] != 0.0 or
+                    not np.array_equal(x0[~valid[slicer]], x1[~valid[slicer]])):
+                raise RuntimeError(f"Pair edit changed padding for {case.name} region {region_index}")
             patch_tensor = torch.from_numpy(np.ascontiguousarray(x1)).to(runtime.device)[None, None]
             x0_tensor = torch.from_numpy(np.ascontiguousarray(x0)).to(runtime.device)[None, None]
             try:
@@ -646,6 +668,7 @@ def _build_paired_assets_locked(config: dict, output: Path, view_dir: Path, supe
             array_payloads[f"core_{sample_id:03d}"] = core_patch.astype(np.uint8)
             array_payloads[f"target_{sample_id:03d}"] = selected_target.astype(np.float32)
             diagnostics["usable_regions"] += 1
+            case_placebo["usable_regions"] += 1
             diagnostics["alpha_counts"][str(selected_alpha)] += 1
             diagnostics["raw_core_scores"].append({"case_id": case.name, **pair_record})
             for prompt_index in selected_prompts:
@@ -654,13 +677,38 @@ def _build_paired_assets_locked(config: dict, output: Path, view_dir: Path, supe
             rng = np.random.default_rng(keyed_seed(int(config["experiment"]["seed"]), task, "raw_pair_placebo", case.name, region_index))
             placebo = _paired_placebo_domain(stable_patch & ~all_domains_patch, domain_patch, rng)
             if placebo is not None:
+                diagnostics["placebo_domains_generated"] += 1
+                case_placebo["domains_generated"] += 1
                 placebo_edit = local_background_replacement(
-                    x1, placebo, stable_patch, all_domains_patch, tuple(geometry["spacing"]),
+                    x1, placebo, stable_patch, all_domains_patch, valid[slicer],
+                    tuple(geometry["spacing"]),
                     background_radius_mm=radius_mm, feather_width_mm=feather_mm,
                     minimum_background_voxels=minimum_bg,
                 )
                 if placebo_edit is not None:
-                    px0, _, _ = placebo_edit
+                    px0, placebo_feather, placebo_meta = placebo_edit
+                    if (placebo_meta["changed_invalid_voxels"] != 0 or
+                            placebo_meta["max_invalid_abs_delta"] != 0.0 or
+                            not np.array_equal(px0[~valid[slicer]], x1[~valid[slicer]])):
+                        raise RuntimeError(f"Placebo edit changed padding for {case.name} region {region_index}")
+                    diagnostics["placebo_edits_generated"] += 1
+                    case_placebo["edits_generated"] += 1
+                    diagnostics["placebo_edit_artifacts"].append({
+                        "case_id": case.name, "region_id": int(region_index + 1),
+                        "padding_unchanged": True,
+                        "feather_voxels": int(np.count_nonzero(placebo_feather)),
+                        "domain_voxels": placebo_meta["domain_voxels"],
+                        "transition_voxels": placebo_meta["transition_voxels"],
+                        "mean_abs_domain_edit": placebo_meta["mean_abs_domain_edit"],
+                        "max_abs_domain_edit": placebo_meta["max_abs_domain_edit"],
+                        "mean_abs_transition_edit": placebo_meta["mean_abs_transition_edit"],
+                        "max_abs_transition_edit": placebo_meta["max_abs_transition_edit"],
+                        "mean_abs_total_edit": placebo_meta["mean_abs_total_edit"],
+                    })
+                    diagnostics["placebo_attempted"] += 1
+                    diagnostics["placebo_forward_attempted"] += 1
+                    case_placebo["attempted"] += 1
+                    case_placebo["forward_attempted"] += 1
                     try:
                         p0_scores, _ = _pair_scores(runtime, embeddings,
                             torch.from_numpy(np.ascontiguousarray(x1)).to(runtime.device)[None, None], placebo)
@@ -676,12 +724,18 @@ def _build_paired_assets_locked(config: dict, output: Path, view_dir: Path, supe
                     diagnostics["placebo_available"] += 1
                     diagnostics["placebo_checked"] += 1
                     diagnostics["placebo_equivalent"] += int(equivalent)
+                    case_placebo["checked"] += 1
+                    case_placebo["equivalent"] += int(equivalent)
                     diagnostics["placebo_score_deltas"].append({
                         "case_id": case.name, "region_id": int(region_index + 1),
                         "main_prompt_lesion_delta": lesion_delta,
                         "main_prompt_placebo_delta": placebo_delta,
                         "equivalent_at_0_8_ratio": bool(equivalent),
                     })
+                else:
+                    case_placebo["unavailable"] += 1
+            else:
+                case_placebo["unavailable"] += 1
         case_path = pair_root / f"{case_cache_id(case.name)}.npz"
         case_metadata = {"case_id": case.name, "source_model_identity": model_identity,
                          "prompts": list(config["prompts"][task]), "gt_used": False,
@@ -707,6 +761,15 @@ def _build_paired_assets_locked(config: dict, output: Path, view_dir: Path, supe
     else:
         status = "ready"
     diagnostics["placebo_equivalent_fraction"] = placebo_fraction
+    diagnostics["placebo_coverage_fraction"] = (
+        diagnostics["placebo_checked"] / diagnostics["usable_regions"]
+        if diagnostics["usable_regions"] else None
+    )
+    denominator = max(int(diagnostics["usable_regions"]), 1)
+    diagnostics["placebo_domain_coverage_fraction"] = diagnostics["placebo_domains_generated"] / denominator
+    diagnostics["placebo_edit_coverage_fraction"] = diagnostics["placebo_edits_generated"] / denominator
+    diagnostics["placebo_forward_coverage_fraction"] = diagnostics["placebo_forward_attempted"] / denominator
+    diagnostics["placebo_unchecked_regions"] = diagnostics["usable_regions"] - diagnostics["placebo_checked"]
     diagnostics["interpretation_threshold"] = {
         "equivalent_ratio": 0.8,
         "widespread_fraction": 0.5,

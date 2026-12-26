@@ -48,6 +48,7 @@ from cue_sfda.evaluation import evaluate, predict_volume
 from cue_sfda.modeling import build_runtime, load_prompt_embedding
 from cue_sfda.modeling.lora import (
     inject_linear_lora,
+    lora_disabled,
     lora_state_dict,
     load_lora_state_dict,
     trainable_parameter_state_dict,
@@ -55,6 +56,8 @@ from cue_sfda.modeling.lora import (
 from nnunetv2.imageio.nibabel_reader_writer import NibabelIOWithReorient
 from nnunetv2.preprocessing.normalization.default_normalization_schemes import ZScoreNormalization
 from assets import sha256
+from assets import infer_case
+from cue_sfda.method.augmentations import StrongViewGenerator
 from ab_analysis import run_a_cross_analysis, run_b_protection
 
 
@@ -139,6 +142,88 @@ def cleanup_uncommitted_writes(output: Path, reason: str) -> dict:
         stream.flush()
         os.fsync(stream.fileno())
     return {"objects": removed, "released_bytes": released}
+
+
+def reconcile_training_log(output: Path, committed_case_attempts: int) -> dict:
+    """Drop uncommitted tail rows and deduplicate attempts after checkpoint restore."""
+    path = output / "training.jsonl"
+    if not path.exists():
+        if int(committed_case_attempts) > 0:
+            raise FileNotFoundError(f"Committed DWI attempts have no training log: {path}")
+        return {"rows_kept": 0, "rows_removed": 0, "duplicate_attempts_removed": 0}
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"Unsafe training log path: {path}")
+    rows = []
+    with path.open("r", encoding="utf-8") as stream:
+        for line_number, line in enumerate(stream, start=1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Malformed training log at {path}:{line_number}") from exc
+            if not isinstance(row, dict):
+                raise ValueError(f"Training log row must be an object at {path}:{line_number}")
+            if "case_attempt" not in row:
+                raise ValueError(f"Resumable DWI log row lacks case_attempt at {path}:{line_number}")
+            attempt = int(row["case_attempt"])
+            if attempt <= int(committed_case_attempts):
+                rows.append((attempt, row))
+    last_by_attempt = {}
+    for attempt, row in rows:
+        previous = last_by_attempt.get(attempt)
+        if previous is not None:
+            ignored = {"elapsed_seconds"}
+            previous_semantic = {key: value for key, value in previous.items() if key not in ignored}
+            current_semantic = {key: value for key, value in row.items() if key not in ignored}
+            if previous_semantic != current_semantic:
+                raise ValueError(f"Conflicting duplicate committed case_attempt={attempt} in {path}")
+        last_by_attempt[attempt] = row
+    # Preserve the last row for each attempt while keeping attempt order.
+    kept = sorted(last_by_attempt.items(), key=lambda item: item[0])
+    if [attempt for attempt, _ in kept] != list(range(1, len(kept) + 1)):
+        raise ValueError("Committed DWI log attempts are not contiguous from one")
+    old_bytes = path.stat(follow_symlinks=False).st_size
+    old_lines = sum(1 for line in path.open("r", encoding="utf-8") if line.strip())
+    removed = old_lines - len(kept)
+    duplicate_count = len(rows) - len({attempt for attempt, _ in rows})
+    if removed:
+        temporary = path.with_name(path.name + f".{os.getpid()}.writing")
+        if temporary.exists() or temporary.is_symlink():
+            raise FileExistsError(f"Refusing to overwrite a training-log temporary: {temporary}")
+        with temporary.open("x", encoding="utf-8") as stream:
+            for _, row in kept:
+                stream.write(json.dumps(json_safe(row), sort_keys=True, allow_nan=False) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        released = max(0, old_bytes - path.stat(follow_symlinks=False).st_size)
+        with (output / "cleanup.jsonl").open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps({"objects": [{"path": "training.jsonl tail/duplicates",
+                                                   "rows": removed}],
+                                     "reason": "reconcile training log to restored latest.ckpt",
+                                     "released_bytes": released,
+                                     "retained_weights": ["checkpoints/best.ckpt",
+                                                          "checkpoints/latest.ckpt"]}, sort_keys=True) + "\n")
+            stream.flush(); os.fsync(stream.fileno())
+    return {"rows_kept": len(kept), "rows_removed": removed,
+            "duplicate_attempts_removed": duplicate_count}
+
+
+def restore_pair_resume_metadata(experiment, checkpoint_payload: dict) -> dict:
+    """Restore state that is outside the optimizer/model tensors for DWI resume."""
+    extra = checkpoint_payload.get("extra", {})
+    visit_counts = extra.get("paired_visit_counts", {})
+    if not isinstance(visit_counts, dict) or any(int(value) < 0 for value in visit_counts.values()):
+        raise ValueError("latest.ckpt has invalid paired-case rotation state")
+    experiment.paired_visit_counts = {str(key): int(value) for key, value in visit_counts.items()}
+    experiment.teacher_prompt_forwards = int(extra.get("teacher_prompt_forwards", 0))
+    experiment.student_prompt_forwards = int(extra.get("student_prompt_forwards", 0))
+    experiment.amp_overflow_count = int(extra.get("amp_overflow_count", 0))
+    return {"paired_visit_counts": dict(experiment.paired_visit_counts),
+            "teacher_prompt_forwards": experiment.teacher_prompt_forwards,
+            "student_prompt_forwards": experiment.student_prompt_forwards,
+            "amp_overflow_count": experiment.amp_overflow_count}
 
 
 def acquire_lab_lock(output: Path):
@@ -280,20 +365,57 @@ def parameter_state_hash(parameters) -> str:
     return digest.hexdigest()
 
 
-def fixed_local_dice_diagnostics(view_dir: Path, cases, *, threshold: float = 0.5) -> dict:
-    """Freeze four deterministic raw Local Dice/Otsu controls before training."""
+def fixed_local_dice_diagnostics(cases) -> dict:
+    """Freeze only four deterministic Validation44 IDs; never freeze masks."""
+    case_ids = [case.name for case in sorted(cases, key=lambda item: item.name)[:4]]
+    if len(case_ids) != 4 or len(set(case_ids)) != 4:
+        raise ValueError("The fixed Local Dice diagnostic requires four unique Validation44 cases")
+    return {"selection_rule": "lexicographically first four Validation44 case IDs; fixed before step 0",
+            "case_ids": case_ids,
+            "source": "case IDs only; Local Dice/Otsu/reliability recomputed from current student at every node"}
+
+
+def current_student_local_dice_diagnostics(config: dict, runtime, validation_cases,
+                                           step: int) -> dict:
+    """Recompute student Local Dice uncertainty, Otsu and reliability per node."""
+    case_ids = list(config.get("analysis", {}).get("fixed_local_dice_case_ids", []))
+    if len(case_ids) != 4 or len(set(case_ids)) != 4:
+        raise ValueError("DWI validation needs four fixed Local Dice case IDs")
+    by_name = {case.name: case for case in validation_cases}
+    if any(case_id not in by_name for case_id in case_ids):
+        raise ValueError("Fixed Local Dice IDs are outside current Validation44")
+    threshold = float(config["method"].get("probability_threshold", 0.5))
+    view_generator = StrongViewGenerator(
+        config["method"], int(config["experiment"]["seed"]) + 101,
+    )
+    trainable_sha = parameter_state_hash(runtime.trainable_parameters)
+    raw_sha = str(config.get("local_dice", {}).get("raw_model_identity", ""))
+    if not raw_sha:
+        raise ValueError("Dynamic Local Dice needs the frozen raw model identity")
+    model_identity = hashlib.sha256((raw_sha + trainable_sha).encode("ascii")).hexdigest()
+    store = TargetVolumeStore(tuple(config["data"]["patch_size"]), cache_size=1)
+    prompt_cache_value = (config.get("local_dice", {}).get("prompt_cache_dir") or
+                          config.get("experiment", {}).get("output_dir") or
+                          config["assets"]["raw_prompt_cache"])
+    prompt_cache = Path(prompt_cache_value)
+    embeddings = [runtime.embedding]
+    for prompt in config["prompts"]["hcc"][1:]:
+        embeddings.append(load_prompt_embedding(config, prompt, prompt_cache, runtime.device))
     rows = []
-    for case in sorted(cases, key=lambda item: item.name)[:4]:
-        path = view_dir / f"{case.name.removesuffix('.nii.gz')}.npz"
-        if path.is_symlink() or not path.is_file():
-            raise FileNotFoundError(f"Fixed Local Dice diagnostic cache missing or unsafe: {path}")
-        with np.load(path, allow_pickle=False) as archive:
-            original = archive["original"].astype(np.float32, copy=False).squeeze()
-            image_views = archive["image_views"].astype(np.float32, copy=False)
-            prompt_views = archive["prompt_views"].astype(np.float32, copy=False)
-            metadata = json.loads(str(archive["metadata"].item()))
-        if metadata.get("case_id") not in {case.name, case.name.removesuffix(".nii.gz")}:
-            raise ValueError(f"Fixed Local Dice cache case identity mismatch: {case.name}")
+    runtime.model.eval()
+    for case_id in case_ids:
+        case = by_name[case_id]
+        original_batch, image_views, prompt_views, geometry, window_count = infer_case(
+            runtime, store, case, embeddings,
+            config, "hcc", "student", view_generator, accumulation_device="cpu",
+        )
+        original = original_batch[0].astype(np.float32, copy=False)
+        image_views = np.asarray(image_views, dtype=np.float32)
+        prompt_views = np.asarray(prompt_views, dtype=np.float32)
+        if (image_views.shape != (10, *original.shape) or
+                prompt_views.shape != (4, *original.shape) or
+                not all(np.isfinite(value).all() for value in (original, image_views, prompt_views))):
+            raise ValueError(f"Current-student diagnostic predictions have invalid geometry: {case_id}")
         image_fg = pairwise_uncertainty(image_views, "classaware", original=original, kernel_size=1)
         image_bg = pairwise_uncertainty(image_views, "classaware", original=original, kernel_size=5)
         prompt_fg = pairwise_uncertainty(prompt_views, "classaware", original=original, kernel_size=1)
@@ -312,14 +434,20 @@ def fixed_local_dice_diagnostics(view_dir: Path, cases, *, threshold: float = 0.
                 "reliable_fraction": (float(np.mean(uncertainty[mask] <= otsu)) if otsu is not None and mask.any() else None),
                 "mean_uncertainty": float(np.mean(uncertainty[mask])) if mask.any() else None,
             }
-        rows.append({"case_id": case.name, "raw_view_sha256": sha256(path),
+        array_digest = hashlib.sha256()
+        for field in (original, image_views, prompt_views):
+            array_digest.update(np.ascontiguousarray(field).tobytes())
+        rows.append({"case_id": case.name, "step": int(step),
+                     "student_model_sha256": model_identity,
+                     "student_trainable_sha256": trainable_sha,
+                     "prediction_fields_sha256": array_digest.hexdigest(),
+                     "sliding_window_count": int(window_count),
                      "reliability_weights": {"image": 0.2, "prompt": 0.8},
                      "foreground_kernel": 1, "background_kernel": 5,
                      "classes": class_rows})
-    if len(rows) != 4:
-        raise ValueError("The fixed Local Dice diagnostic requires four validation cases")
-    return {"selection_rule": "lexicographically first four Validation44 case IDs; fixed before step 0",
-            "source": "frozen raw Train101/Validation44 view cache; no ground truth read",
+    return {"case_ids": case_ids, "step": int(step),
+            "selection_rule": "fixed IDs; per-node current-student predictions; no training-mask writes",
+            "source": "current student with deterministic original+10 image views+4 prompt views; no ground truth read",
             "cases": rows}
 
 
@@ -615,6 +743,12 @@ def evaluate_node(config, runtime, validation_cases, output: Path, step: int, lo
             seal.get("config_hash") != config_hash or seal.get("asset_hash") != asset_hash or
             len(seal.get("cases", [])) != len(validation_cases)):
         raise ValueError(f"Sealed prediction manifest does not match scored Validation44: {seal_path}")
+    if config.get("analysis", {}).get("fixed_local_dice_case_ids"):
+        local_dice = current_student_local_dice_diagnostics(
+            config, runtime, validation_cases, int(step)
+        )
+        atomic_json(node / "fixed_local_dice.json", local_dice)
+        result["fixed_local_dice"] = local_dice
     removed, released = [], 0
     for record in seal["cases"]:
         path = node / record["prediction_path"]
@@ -735,9 +869,9 @@ def train(args):
         resolved["local_dice"]["evidence_cache_dir"] = str(
             Path(base["experiment"]["run_root"]) / "assets/hcc/evidence/supervision")
     resolved["local_dice"]["quality_q_by_case"] = quality
-    fixed_local_dice = fixed_local_dice_diagnostics(view_dir, validation_cases) if paired_collapse_stop else None
+    fixed_local_dice = fixed_local_dice_diagnostics(validation_cases) if paired_collapse_stop else None
     if paired_collapse_stop:
-        resolved.setdefault("analysis", {})["fixed_local_dice_case_ids"] = [row["case_id"] for row in fixed_local_dice["cases"]]
+        resolved.setdefault("analysis", {})["fixed_local_dice_case_ids"] = fixed_local_dice["case_ids"]
         resolved["analysis"]["fixed_local_dice_selection_rule"] = fixed_local_dice["selection_rule"]
         atomic_json(output / "fixed_local_dice.json", fixed_local_dice)
     resolved["evaluation"]["gt_path"] = base["data"]["liver_gt_dir"] if task == "liver" else base["data"]["tumor_gt_dir"]
@@ -916,7 +1050,16 @@ def train(args):
     experiment.quality_q_by_case = quality
     progress_callback = make_progress_callback(output, group, config_hash, asset_hash)
     experiment.progress_callback = progress_callback
-    if not (output / "step0_identity.json").is_file():
+    identity_path = output / "step0_identity.json"
+    existing_identity = None
+    if identity_path.is_file() and not identity_path.is_symlink():
+        try:
+            existing_identity = json.loads(identity_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            existing_identity = None
+    expected_identity_comparison = "raw_lora_disabled_vs_seed42_new_lora_enabled" if group in PAIR_GROUPS else None
+    if (not isinstance(existing_identity, dict) or existing_identity.get("status") != "passed" or
+            (group in PAIR_GROUPS and existing_identity.get("comparison") != expected_identity_comparison)):
         identity = verify_step0_identity(experiment, train_cases, output, group)
         logger.info("step0 identity group=%s status=%s max_abs=%s", group,
                     identity["status"], identity.get("max_abs_logit_diff"))
@@ -967,13 +1110,12 @@ def train(args):
         total_elapsed = float(latest_extra.get("total_elapsed_seconds", 0.0))
         last_successful = int(payload.get("successful_optimizer_steps", 0))
         attempted_case_iterations = int(latest_extra.get("attempted_case_iterations", step))
-        visit_counts = latest_extra.get("paired_visit_counts", {})
-        if not isinstance(visit_counts, dict) or any(int(value) < 0 for value in visit_counts.values()):
-            raise ValueError("latest.ckpt has invalid paired-case rotation state")
-        experiment.paired_visit_counts = {str(key): int(value) for key, value in visit_counts.items()}
-        experiment.teacher_prompt_forwards = int(latest_extra.get("teacher_prompt_forwards", 0))
-        experiment.student_prompt_forwards = int(latest_extra.get("student_prompt_forwards", 0))
-        experiment.amp_overflow_count = int(latest_extra.get("amp_overflow_count", 0))
+        if group in PAIR_GROUPS:
+            restore_pair_resume_metadata(experiment, payload)
+        else:
+            experiment.teacher_prompt_forwards = int(latest_extra.get("teacher_prompt_forwards", 0))
+            experiment.student_prompt_forwards = int(latest_extra.get("student_prompt_forwards", 0))
+            experiment.amp_overflow_count = int(latest_extra.get("amp_overflow_count", 0))
         orphan_pending_validation(output, validation_step, latest_extra.get("validation_dice"))
         # A crash can occur after latest.ckpt was atomically written but before
         # its matching node record was marked committed. Promote that matching
@@ -992,10 +1134,23 @@ def train(args):
             record = json.loads(row_path.read_text(encoding="utf-8"))
             if not np.isclose(float(record["mean_dice"]), float(latest_extra["validation_dice"]), atol=1e-12, rtol=0):
                 raise ValueError("Committed validation record and latest checkpoint metrics differ")
+        if group in PAIR_GROUPS:
+            reconciliation = reconcile_training_log(output, attempted_case_iterations)
+            logger.info("resume training log reconciled rows=%d removed=%d duplicate_attempts=%d",
+                        reconciliation["rows_kept"], reconciliation["rows_removed"],
+                        reconciliation["duplicate_attempts_removed"])
         logger.info("resume step=%d validation_step=%d best_step=%s best_dice=%s",
                     step, validation_step, best_iteration, best_dice)
     elif best_path.exists():
         raise ValueError("best exists without latest; refusing to guess a training state")
+    elif group in PAIR_GROUPS:
+        training_log = output / "training.jsonl"
+        if training_log.is_symlink():
+            raise ValueError(f"Unsafe DWI training log path: {training_log}")
+        if training_log.exists() and not training_log.is_file():
+            raise ValueError(f"DWI training log path is not a regular file: {training_log}")
+        if training_log.is_file() and training_log.stat(follow_symlinks=False).st_size:
+            raise ValueError("DWI training log exists without latest.ckpt; refusing to replay uncommitted attempts")
 
     if (strict_decline_stop or paired_collapse_stop) and validation_step >= 0:
         expected_history_steps = sorted(node for node in validation_steps if node <= validation_step)
@@ -1069,9 +1224,9 @@ def train(args):
                       "summary": json_safe(result), "metrics_dir": str(node.relative_to(output))}
             if paired_collapse_stop:
                 record["student_parameter_sha256"] = parameter_state_hash(runtime.trainable_parameters)
-                record["fixed_local_dice_case_ids"] = [row["case_id"] for row in fixed_local_dice["cases"]]
-                record["fixed_local_dice"] = fixed_local_dice["cases"]
-                record["fixed_local_dice_sha256"] = sha256(output / "fixed_local_dice.json")
+                record["fixed_local_dice_case_ids"] = fixed_local_dice["case_ids"]
+                record["fixed_local_dice"] = result["fixed_local_dice"]
+                record["fixed_local_dice_sha256"] = sha256(node / "fixed_local_dice.json")
             atomic_json(output / "validation" / "nodes" / "step_0000.json", record)
             state = {"config_hash": config_hash, "asset_hash": asset_hash,
                      "validation_step": 0, "validation_dice": current_dice,
@@ -1242,9 +1397,9 @@ def train(args):
                 if paired_collapse_stop:
                     record["collapse_stop_evidence"] = json_safe(paired_stop_evidence)
                     record["student_parameter_sha256"] = parameter_state_hash(runtime.trainable_parameters)
-                    record["fixed_local_dice_case_ids"] = [row["case_id"] for row in fixed_local_dice["cases"]]
-                    record["fixed_local_dice"] = fixed_local_dice["cases"]
-                    record["fixed_local_dice_sha256"] = sha256(output / "fixed_local_dice.json")
+                    record["fixed_local_dice_case_ids"] = fixed_local_dice["case_ids"]
+                    record["fixed_local_dice"] = result["fixed_local_dice"]
+                    record["fixed_local_dice_sha256"] = sha256(node / "fixed_local_dice.json")
                 atomic_json(output / "validation" / "nodes" / f"step_{step:04d}.json", record)
                 validation_step = step
                 state = {"config_hash": config_hash, "asset_hash": asset_hash,
@@ -1421,22 +1576,43 @@ def verify_step0_identity(experiment, train_cases, output: Path, group: str):
     patch = experiment._patch(volume, slicers[0])
     arrays = experiment._cache(case)
     current_state = lora_state_dict(experiment.model)
-    reference_state = current_state if group.startswith("Liver_") or group in PAIR_GROUPS else experiment.w_reference_state
     experiment.model.eval()
-    experiment.model._replace_lora_subset(experiment.model.source_model, reference_state)
     experiment._set_gate_context(arrays, slicers[0], str(arrays.get("assigned_branch", "low")))
-    with torch.inference_mode(), experiment._autocast():
-        reference_logits = experiment.model(patch, experiment.prompt_embeddings[0]).float()
-    experiment.model._replace_lora_subset(experiment.model.source_model, current_state)
-    experiment._set_gate_context(arrays, slicers[0], str(arrays.get("assigned_branch", "low")))
-    with torch.inference_mode(), experiment._autocast():
-        initial_logits = experiment.model(patch, experiment.prompt_embeddings[0]).float()
+    if group in PAIR_GROUPS:
+        with torch.inference_mode(), lora_disabled(experiment.model), experiment._autocast():
+            raw_logits = experiment.model(patch, experiment.prompt_embeddings[0]).float()
+        experiment._set_gate_context(arrays, slicers[0], str(arrays.get("assigned_branch", "low")))
+        with torch.inference_mode(), experiment._autocast():
+            initial_logits = experiment.model(patch, experiment.prompt_embeddings[0]).float()
+        reference_logits = raw_logits
+    else:
+        reference_state = current_state if group.startswith("Liver_") else experiment.w_reference_state
+        experiment.model._replace_lora_subset(experiment.model.source_model, reference_state)
+        with torch.inference_mode(), experiment._autocast():
+            reference_logits = experiment.model(patch, experiment.prompt_embeddings[0]).float()
+        experiment.model._replace_lora_subset(experiment.model.source_model, current_state)
+        experiment._set_gate_context(arrays, slicer[0], str(arrays.get("assigned_branch", "low")))
+        with torch.inference_mode(), experiment._autocast():
+            initial_logits = experiment.model(patch, experiment.prompt_embeddings[0]).float()
     experiment.model.clear_forward_context()
     difference = float((reference_logits - initial_logits).abs().max().cpu())
-    if not np.isfinite(difference) or difference > 0.05:
-        raise RuntimeError(f"Step-0 W identity failed for {group}: max logit difference={difference}")
-    result = {"status": "passed", "case_id": case.name,
+    tolerance = 1e-5 if group in PAIR_GROUPS else 0.05
+    if not np.isfinite(difference) or difference > tolerance:
+        raise RuntimeError(f"Step-0 identity failed for {group}: max logit difference={difference}")
+    result = {"schema": "cue-sfda-step0-identity-v2", "status": "passed", "case_id": case.name,
+              "comparison": "raw_lora_disabled_vs_seed42_new_lora_enabled" if group in PAIR_GROUPS else "reference_vs_initial_student",
               "max_abs_logit_diff": difference,
+              "max_abs_logit_tolerance": tolerance,
+              "raw_disabled_logits_sha256": hashlib.sha256(
+                  reference_logits.detach().float().cpu().contiguous().numpy().tobytes()
+              ).hexdigest() if group in PAIR_GROUPS else None,
+              "initial_enabled_logits_sha256": hashlib.sha256(
+                  initial_logits.detach().float().cpu().contiguous().numpy().tobytes()
+              ).hexdigest(),
+              "initial_lora_sha256": hashlib.sha256(json.dumps(
+                  {key: hashlib.sha256(value.detach().cpu().contiguous().numpy().tobytes()).hexdigest()
+                   for key, value in sorted(current_state.items())}, sort_keys=True
+              ).encode("utf-8")).hexdigest(),
               "initial_trainable_sha256": parameter_state_hash(experiment.runtime.trainable_parameters),
               "trainable_parameter_count": sum(parameter.numel() for parameter in experiment.runtime.trainable_parameters),
               "trainable_parameter_names": [name for name, parameter in experiment.model.named_parameters()

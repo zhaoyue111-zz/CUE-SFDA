@@ -1,0 +1,664 @@
+{
+  "auxiliary_branch": {
+    "effective_gradient_for_R_and_P": true,
+    "groups": {
+      "DWI_P": {
+        "adapter_state_changed": true,
+        "alpha": 0.75,
+        "core_voxels": 512,
+        "gradient_summary": {
+          "l2_norm": 456.0870284591534,
+          "missing_parameter_gradients": 0,
+          "nonzero_parameter_tensors": 20,
+          "parameter_norms": {
+            "source_model.project_to_decoder_channels.0.0.lora_A": 0.026437444612383842,
+            "source_model.project_to_decoder_channels.0.0.lora_B": 20.151369094848633,
+            "source_model.project_to_decoder_channels.0.2.lora_A": 0.018324928358197212,
+            "source_model.project_to_decoder_channels.0.2.lora_B": 36.06159973144531,
+            "source_model.project_to_decoder_channels.1.0.lora_A": 0.06386904418468475,
+            "source_model.project_to_decoder_channels.1.0.lora_B": 61.735321044921875,
+            "source_model.project_to_decoder_channels.1.2.lora_A": 0.4982975125312805,
+            "source_model.project_to_decoder_channels.1.2.lora_B": 102.49181365966797,
+            "source_model.project_to_decoder_channels.2.0.lora_A": 0.21142816543579102,
+            "source_model.project_to_decoder_channels.2.0.lora_B": 116.49386596679688,
+            "source_model.project_to_decoder_channels.2.2.lora_A": 0.6223698258399963,
+            "source_model.project_to_decoder_channels.2.2.lora_B": 308.97943115234375,
+            "source_model.project_to_decoder_channels.3.0.lora_A": 0.7103825807571411,
+            "source_model.project_to_decoder_channels.3.0.lora_B": 206.68321228027344,
+            "source_model.project_to_decoder_channels.3.2.lora_A": 3.639848470687866,
+            "source_model.project_to_decoder_channels.3.2.lora_B": 168.4241180419922,
+            "source_model.project_to_decoder_channels.4.0.lora_A": 0.45835617184638977,
+            "source_model.project_to_decoder_channels.4.0.lora_B": 75.17726135253906,
+            "source_model.project_to_decoder_channels.4.2.lora_A": 1.1345611810684204,
+            "source_model.project_to_decoder_channels.4.2.lora_B": 78.7511215209961
+          },
+          "sha256": "50102d23a20dd4cb33e55d00a7379a02f5fa9fde853ceec227f314a3bf1668fa"
+        },
+        "loss_pair": 3.7379684448242188,
+        "loss_rec": 0.2290755957365036,
+        "loss_total": 3.9670441150665283,
+        "optimizer_update_applied": true,
+        "pair_terms": [
+          {
+            "control_anchor_mean": 3.7379684448242188,
+            "g_control_mean": 1.8689842224121094,
+            "g_weak_mean": 4.407070159912109,
+            "hinge_mean": 0.0,
+            "margin_mean": 0.22109222412109375
+          }
+        ],
+        "paired_visit_counts": {
+          "0009772348.nii.gz": 1
+        },
+        "prompt_indices": [
+          0
+        ],
+        "raw_s0": [
+          -24.248355865478516
+        ],
+        "raw_s1": [
+          9.919876098632812
+        ],
+        "raw_sa": [
+          9.477691650390625
+        ],
+        "region_id": 1,
+        "sample_id": 0,
+        "student_x0_mean_logit": -22.379371643066406,
+        "student_xa_mean_logit": 13.884761810302734,
+        "window_index": 0
+      },
+      "DWI_R": {
+        "adapter_state_changed": true,
+        "alpha": 0.75,
+        "core_voxels": 512,
+        "gradient_summary": {
+          "l2_norm": 4.074646638786364,
+          "missing_parameter_gradients": 0,
+          "nonzero_parameter_tensors": 20,
+          "parameter_norms": {
+            "source_model.project_to_decoder_channels.0.0.lora_A": 0.0015443493612110615,
+            "source_model.project_to_decoder_channels.0.0.lora_B": 0.2880285084247589,
+            "source_model.project_to_decoder_channels.0.2.lora_A": 0.0004789111262653023,
+            "source_model.project_to_decoder_channels.0.2.lora_B": 0.4638679027557373,
+            "source_model.project_to_decoder_channels.1.0.lora_A": 0.001015161513350904,
+            "source_model.project_to_decoder_channels.1.0.lora_B": 0.3324289619922638,
+            "source_model.project_to_decoder_channels.1.2.lora_A": 0.0014613632811233401,
+            "source_model.project_to_decoder_channels.1.2.lora_B": 0.6270961165428162,
+            "source_model.project_to_decoder_channels.2.0.lora_A": 0.0015877517871558666,
+            "source_model.project_to_decoder_channels.2.0.lora_B": 0.7062892913818359,
+            "source_model.project_to_decoder_channels.2.2.lora_A": 0.004135339520871639,
+            "source_model.project_to_decoder_channels.2.2.lora_B": 2.2372045516967773,
+            "source_model.project_to_decoder_channels.3.0.lora_A": 0.010501591488718987,
+            "source_model.project_to_decoder_channels.3.0.lora_B": 2.2516086101531982,
+            "source_model.project_to_decoder_channels.3.2.lora_A": 0.04902857542037964,
+            "source_model.project_to_decoder_channels.3.2.lora_B": 2.028762102127075,
+            "source_model.project_to_decoder_channels.4.0.lora_A": 0.004992844071239233,
+            "source_model.project_to_decoder_channels.4.0.lora_B": 0.6193099021911621,
+            "source_model.project_to_decoder_channels.4.2.lora_A": 0.01237692590802908,
+            "source_model.project_to_decoder_channels.4.2.lora_B": 0.8514955639839172
+          },
+          "sha256": "a12b0b7c8e9e01e7b2d060bbd481eaffe18ed0a4ac814181d4163021b9c0d9a1"
+        },
+        "loss_pair": 0.0,
+        "loss_rec": 0.27461227774620056,
+        "loss_total": 0.27461227774620056,
+        "optimizer_update_applied": true,
+        "pair_terms": [],
+        "paired_visit_counts": {
+          "0009772348.nii.gz": 1
+        },
+        "prompt_indices": [
+          0
+        ],
+        "raw_s0": [
+          -24.248355865478516
+        ],
+        "raw_s1": [
+          9.919876098632812
+        ],
+        "raw_sa": [
+          9.477691650390625
+        ],
+        "region_id": 1,
+        "sample_id": 0,
+        "student_x0_mean_logit": -24.791343688964844,
+        "student_xa_mean_logit": 16.948833465576172,
+        "window_index": 0
+      }
+    },
+    "real_pair_sample": {
+      "core_voxels": 512,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 795,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 795,
+        "domain_voxels": 795,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 4.604884147644043,
+        "max_abs_total_edit": 4.604884147644043,
+        "max_abs_transition_edit": 0.0,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 1.1200610399246216,
+        "mean_abs_total_edit": 0.005013786721974611,
+        "mean_abs_transition_edit": 0.0,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 1507,
+        "texture_scale": 0.5509761918293259,
+        "transition_voxels": 0
+      },
+      "raw_s0": -24.248355865478516,
+      "raw_s1": 9.919876098632812,
+      "raw_sa": 9.477691650390625,
+      "strict_raw_order": true
+    }
+  },
+  "baseline_log_replay": {
+    "cases_replayed": [
+      {
+        "candidate_only_effective_patches": 0,
+        "case_id": "0032710370.nii.gz",
+        "effective_patches": 4,
+        "loss_high": 6.761922866106033,
+        "loss_low": 8.49970406293869,
+        "loss_total": 15.261626601219177,
+        "low_candidate_voxels": 3180,
+        "optimizer_step_executed": 1,
+        "skipped_patches": 0,
+        "step": 1
+      },
+      {
+        "candidate_only_effective_patches": 4,
+        "case_id": "0018199637.nii.gz",
+        "effective_patches": 6,
+        "loss_high": 2.620690862337748,
+        "loss_low": 12.048675060272217,
+        "loss_total": 14.669365723927816,
+        "low_candidate_voxels": 2604,
+        "optimizer_step_executed": 1,
+        "skipped_patches": 3,
+        "step": 2
+      },
+      {
+        "candidate_only_effective_patches": 0,
+        "case_id": "0033052451.nii.gz",
+        "effective_patches": 6,
+        "loss_high": 9.2627814412117,
+        "loss_low": 8.977587955693403,
+        "loss_total": 18.24036939193805,
+        "low_candidate_voxels": 4238,
+        "optimizer_step_executed": 1,
+        "skipped_patches": 3,
+        "step": 3
+      },
+      {
+        "candidate_only_effective_patches": 0,
+        "case_id": "0009772348.nii.gz",
+        "effective_patches": 1,
+        "loss_high": 0.23671980202198029,
+        "loss_low": 0.5414170026779175,
+        "loss_total": 0.7781367897987366,
+        "low_candidate_voxels": 51,
+        "optimizer_step_executed": 1,
+        "skipped_patches": 0,
+        "step": 4
+      },
+      {
+        "candidate_only_effective_patches": 4,
+        "case_id": "0018199637.nii.gz",
+        "effective_patches": 6,
+        "loss_high": 2.729266186555227,
+        "loss_low": 9.703755850593248,
+        "loss_total": 12.43302188316981,
+        "low_candidate_voxels": 2604,
+        "optimizer_step_executed": 1,
+        "skipped_patches": 3,
+        "step": 5
+      },
+      {
+        "candidate_only_effective_patches": 0,
+        "case_id": "0015743530.nii.gz",
+        "effective_patches": 1,
+        "loss_high": 3.382145404815674,
+        "loss_low": 1.955634593963623,
+        "loss_total": 5.337779998779297,
+        "low_candidate_voxels": 922,
+        "optimizer_step_executed": 1,
+        "skipped_patches": 0,
+        "step": 6
+      },
+      {
+        "candidate_only_effective_patches": 0,
+        "case_id": "0018122332.nii.gz",
+        "effective_patches": 6,
+        "loss_high": 4.127510319153468,
+        "loss_low": 4.9049991629428105,
+        "loss_total": 9.032509783903757,
+        "low_candidate_voxels": 537,
+        "optimizer_step_executed": 1,
+        "skipped_patches": 3,
+        "step": 7
+      },
+      {
+        "candidate_only_effective_patches": 0,
+        "case_id": "0011880319.nii.gz",
+        "effective_patches": 4,
+        "loss_high": 1.8656568229198456,
+        "loss_low": 5.499255329370499,
+        "loss_total": 7.364912152290344,
+        "low_candidate_voxels": 318,
+        "optimizer_step_executed": 1,
+        "skipped_patches": 0,
+        "step": 8
+      }
+    ],
+    "historical_supervision_voxel_counts": "not present in source log; no values inferred",
+    "loss_sum_checks": "passed: loss_high + loss_low == loss_total for each row",
+    "source_path": "outputs/voxtell_mlmp_20261221/J/training.jsonl",
+    "source_revision": "ed1e7df3"
+  },
+  "best_re_evaluation_consistency_check": {
+    "case_count": 44,
+    "independent_prediction_manifest_sha256": "bbb3e07725790cf772cf556a90dcb8f2c51f43d9a5f9972c11866a6bad72070a",
+    "metrics_per_case_sha256": "dc4e6a4eeaccc50fce01cdc72af850db351a56a02e59d7406cdf78fddb239c17",
+    "metrics_summary_sha256": "2646ded2a53e72af20d790c5037f63c932dfe5684394330c17dd8e599d67fe85",
+    "prediction_hashes_match": true,
+    "training_metrics_per_case_sha256": "dc4e6a4eeaccc50fce01cdc72af850db351a56a02e59d7406cdf78fddb239c17",
+    "training_node_path": "validation/runs/step_0000",
+    "training_node_sha256": "0de039023058ba6b8c1f2c9e784fc5d5df0646708edfb11daf9714d7278399fe",
+    "training_prediction_manifest_sha256": "bbb3e07725790cf772cf556a90dcb8f2c51f43d9a5f9972c11866a6bad72070a"
+  },
+  "checkpoint_resume": {
+    "adapter_state_sha256": "9f59866616d4e4aad01683113a376240423e6bb6aef666195dc98f0429f58f3c",
+    "optimizer_state_entries": 20,
+    "paired_visit_counts": {
+      "0009772348.nii.gz": 2
+    },
+    "restored_step": 1,
+    "rng_state_present": true,
+    "scaler_state_present": true,
+    "scheduler_state_present": true
+  },
+  "config_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/dwi_same_location.yaml",
+  "config_sha256": "348d642cc25a6a4b9a42d7d57fa9dc33dffe793c2afbf14501772b8b9b351433",
+  "config_unchanged": true,
+  "contract_checks": {
+    "joint_patch_gates": {
+      "background_only": true,
+      "low_candidate_only": true
+    },
+    "metadata_rebuild": "route-only changes accepted; immutable binding changes rejected",
+    "padding_edit": {
+      "feather_nonzero_voxels": 968,
+      "passed": true,
+      "stats": {
+        "background_radius_mm": 8.0,
+        "changed_domain_voxels": 216,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 968,
+        "domain_voxels": 216,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 3.8943138122558594,
+        "max_abs_total_edit": 3.8943138122558594,
+        "max_abs_transition_edit": 0.022435665130615234,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 1.0852363109588623,
+        "mean_abs_total_edit": 0.021634424105286598,
+        "mean_abs_transition_edit": 0.0031330964993685484,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 5572,
+        "texture_scale": 1.0107015403482842,
+        "transition_voxels": 752
+      }
+    },
+    "paired_manifest_binding": {
+      "listed_high_sample_loaded": true,
+      "missing_high_manifest_rejected": true,
+      "unmanifested_residual_not_read": true
+    },
+    "resume_log_reconciliation": {
+      "duplicate_attempts_removed": 1,
+      "rows_kept": 2,
+      "rows_removed": 2
+    },
+    "step0_scheduler_identity_fixture": "passed for three groups and 44 unique case hashes"
+  },
+  "gpu_memory": {
+    "device": "NVIDIA GeForce RTX 2080 Ti",
+    "peak_allocated_bytes": 7683420160,
+    "peak_allocated_fraction": 0.677157637103994,
+    "peak_reserved_bytes": 9204400128,
+    "total_bytes": 11346575360,
+    "under_95_percent_capacity": true
+  },
+  "main_branch": {
+    "groups": {
+      "DWI_J": {
+        "background_only_loss": 8.342670147758742e-27,
+        "gradients": {
+          "l2_norm": 49.84371659544576,
+          "missing_parameter_gradients": 0,
+          "nonzero_parameter_tensors": 10,
+          "parameter_norms": {
+            "source_model.project_to_decoder_channels.0.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.0.0.lora_B": 12.550840377807617,
+            "source_model.project_to_decoder_channels.0.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.0.2.lora_B": 9.78781795501709,
+            "source_model.project_to_decoder_channels.1.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.1.0.lora_B": 13.519431114196777,
+            "source_model.project_to_decoder_channels.1.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.1.2.lora_B": 20.235116958618164,
+            "source_model.project_to_decoder_channels.2.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.2.0.lora_B": 19.639591217041016,
+            "source_model.project_to_decoder_channels.2.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.2.2.lora_B": 31.055057525634766,
+            "source_model.project_to_decoder_channels.3.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.3.0.lora_B": 9.810836791992188,
+            "source_model.project_to_decoder_channels.3.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.3.2.lora_B": 12.172380447387695,
+            "source_model.project_to_decoder_channels.4.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.4.0.lora_B": 4.01081657409668,
+            "source_model.project_to_decoder_channels.4.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.4.2.lora_B": 5.310365200042725
+          },
+          "sha256": "0e0a9aae8d22c29e35b3fede0c24e14a45d38414abbf7f1b7d9bca93b10e1d92"
+        },
+        "high_valid_background_only": true,
+        "low_candidate_only_loss": 82.3598861694336,
+        "low_candidate_voxels": 256,
+        "low_only_high_valid": false,
+        "main_loss": 82.3598861694336,
+        "reliable_background_supervision_voxels": 2048,
+        "reliable_foreground_supervision_voxels": 0,
+        "test_only_optimizer_update": false
+      },
+      "DWI_P": {
+        "background_only_loss": 8.342670147758742e-27,
+        "gradients": {
+          "l2_norm": 49.84371659544576,
+          "missing_parameter_gradients": 0,
+          "nonzero_parameter_tensors": 10,
+          "parameter_norms": {
+            "source_model.project_to_decoder_channels.0.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.0.0.lora_B": 12.550840377807617,
+            "source_model.project_to_decoder_channels.0.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.0.2.lora_B": 9.78781795501709,
+            "source_model.project_to_decoder_channels.1.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.1.0.lora_B": 13.519431114196777,
+            "source_model.project_to_decoder_channels.1.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.1.2.lora_B": 20.235116958618164,
+            "source_model.project_to_decoder_channels.2.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.2.0.lora_B": 19.639591217041016,
+            "source_model.project_to_decoder_channels.2.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.2.2.lora_B": 31.055057525634766,
+            "source_model.project_to_decoder_channels.3.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.3.0.lora_B": 9.810836791992188,
+            "source_model.project_to_decoder_channels.3.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.3.2.lora_B": 12.172380447387695,
+            "source_model.project_to_decoder_channels.4.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.4.0.lora_B": 4.01081657409668,
+            "source_model.project_to_decoder_channels.4.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.4.2.lora_B": 5.310365200042725
+          },
+          "sha256": "0e0a9aae8d22c29e35b3fede0c24e14a45d38414abbf7f1b7d9bca93b10e1d92"
+        },
+        "high_valid_background_only": true,
+        "low_candidate_only_loss": 82.3598861694336,
+        "low_candidate_voxels": 256,
+        "low_only_high_valid": false,
+        "main_loss": 82.3598861694336,
+        "reliable_background_supervision_voxels": 2048,
+        "reliable_foreground_supervision_voxels": 0,
+        "test_only_optimizer_update": false
+      },
+      "DWI_R": {
+        "background_only_loss": 8.342670147758742e-27,
+        "gradients": {
+          "l2_norm": 49.84371659544576,
+          "missing_parameter_gradients": 0,
+          "nonzero_parameter_tensors": 10,
+          "parameter_norms": {
+            "source_model.project_to_decoder_channels.0.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.0.0.lora_B": 12.550840377807617,
+            "source_model.project_to_decoder_channels.0.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.0.2.lora_B": 9.78781795501709,
+            "source_model.project_to_decoder_channels.1.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.1.0.lora_B": 13.519431114196777,
+            "source_model.project_to_decoder_channels.1.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.1.2.lora_B": 20.235116958618164,
+            "source_model.project_to_decoder_channels.2.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.2.0.lora_B": 19.639591217041016,
+            "source_model.project_to_decoder_channels.2.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.2.2.lora_B": 31.055057525634766,
+            "source_model.project_to_decoder_channels.3.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.3.0.lora_B": 9.810836791992188,
+            "source_model.project_to_decoder_channels.3.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.3.2.lora_B": 12.172380447387695,
+            "source_model.project_to_decoder_channels.4.0.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.4.0.lora_B": 4.01081657409668,
+            "source_model.project_to_decoder_channels.4.2.lora_A": 0.0,
+            "source_model.project_to_decoder_channels.4.2.lora_B": 5.310365200042725
+          },
+          "sha256": "0e0a9aae8d22c29e35b3fede0c24e14a45d38414abbf7f1b7d9bca93b10e1d92"
+        },
+        "high_valid_background_only": true,
+        "low_candidate_only_loss": 82.3598861694336,
+        "low_candidate_voxels": 256,
+        "low_only_high_valid": false,
+        "main_loss": 82.3598861694336,
+        "reliable_background_supervision_voxels": 2048,
+        "reliable_foreground_supervision_voxels": 0,
+        "test_only_optimizer_update": false
+      }
+    },
+    "same_gradient_hash_all_groups": true,
+    "same_loss_all_groups": true,
+    "single_test_only_update_for_aux_gradient_probe": {
+      "loss": 82.3598861694336,
+      "updated_adapter": true
+    },
+    "supervision_mask_source": "controlled reliability/candidate masks; no GT labels"
+  },
+  "post_smoke_best_consistency_helper_recheck": {
+    "case_count": 44,
+    "checks": [
+      "best checkpoint vs committed node",
+      "per-case metrics",
+      "prediction seals",
+      "config/asset/step binding"
+    ],
+    "note": "functional helper recheck with a 44-row sealed fixture; actual full step-zero hashes are recorded separately under step0_validation44",
+    "status": "passed"
+  },
+  "purpose": "real 192^3 single-case forward/backward; no formal training or labels",
+  "schema": "cue-sfda-dwi-pair-192-smoke-v1",
+  "single_case": {
+    "case_id": "0009772348.nii.gz",
+    "initial_trainable_sha256": "1a7ed2b795cf6447c46c347564cc52dc7b82a8abc0b6c7f33b56383aecd7e1ae",
+    "input_shape": [
+      1,
+      1,
+      192,
+      192,
+      192
+    ],
+    "raw_disabled_vs_initial_enabled_max_abs_logit_diff": 0.0,
+    "valid_voxels": 177600
+  },
+  "status": "passed",
+  "step0_validation44": {
+    "current_student_local_dice_step0": {
+      "case_ids": [
+        "0000661245.nii.gz",
+        "0001547059.nii.gz",
+        "0002365751.nii.gz",
+        "0002452267.nii.gz"
+      ],
+      "cases": [
+        {
+          "background_kernel": 5,
+          "case_id": "0000661245.nii.gz",
+          "classes": {
+            "background": {
+              "mean_uncertainty": 3.3908024761331035e-06,
+              "otsu_status": "otsu",
+              "otsu_threshold": 0.008689858517755056,
+              "reliable_fraction": 0.9998548563164446,
+              "voxels": 1150584
+            },
+            "foreground": {
+              "mean_uncertainty": null,
+              "otsu_status": "empty",
+              "otsu_threshold": null,
+              "reliable_fraction": null,
+              "voxels": 0
+            }
+          },
+          "foreground_kernel": 1,
+          "prediction_fields_sha256": "955a68035362d0c61695a93dfd93e0e7885449708ea3bbc14c1c1dc5ab6e26d4",
+          "reliability_weights": {
+            "image": 0.2,
+            "prompt": 0.8
+          },
+          "sliding_window_count": 2,
+          "step": 0,
+          "student_model_sha256": "0383ad2f1e9686f5dc2bf40cccee011bf2d3c2cf284f55648ffc3f446790d17b",
+          "student_trainable_sha256": "1a7ed2b795cf6447c46c347564cc52dc7b82a8abc0b6c7f33b56383aecd7e1ae"
+        },
+        {
+          "background_kernel": 5,
+          "case_id": "0001547059.nii.gz",
+          "classes": {
+            "background": {
+              "mean_uncertainty": 6.776540976716205e-05,
+              "otsu_status": "otsu",
+              "otsu_threshold": 0.019087413820670918,
+              "reliable_fraction": 0.9988055802092578,
+              "voxels": 1599940
+            },
+            "foreground": {
+              "mean_uncertainty": 0.580693781375885,
+              "otsu_status": "otsu",
+              "otsu_threshold": 0.5784164235228673,
+              "reliable_fraction": 0.55,
+              "voxels": 60
+            }
+          },
+          "foreground_kernel": 1,
+          "prediction_fields_sha256": "6734babbd53897df37845fa8e96587c151ec4073c51d63b42f33e0897c994b7c",
+          "reliability_weights": {
+            "image": 0.2,
+            "prompt": 0.8
+          },
+          "sliding_window_count": 4,
+          "step": 0,
+          "student_model_sha256": "0383ad2f1e9686f5dc2bf40cccee011bf2d3c2cf284f55648ffc3f446790d17b",
+          "student_trainable_sha256": "1a7ed2b795cf6447c46c347564cc52dc7b82a8abc0b6c7f33b56383aecd7e1ae"
+        },
+        {
+          "background_kernel": 5,
+          "case_id": "0002365751.nii.gz",
+          "classes": {
+            "background": {
+              "mean_uncertainty": 5.3394534916151315e-05,
+              "otsu_status": "otsu",
+              "otsu_threshold": 0.011057011724915355,
+              "reliable_fraction": 0.9983934202822129,
+              "voxels": 1460245
+            },
+            "foreground": {
+              "mean_uncertainty": 0.039822593331336975,
+              "otsu_status": "otsu",
+              "otsu_threshold": 0.26897493831347674,
+              "reliable_fraction": 0.9358658115441539,
+              "voxels": 2027
+            }
+          },
+          "foreground_kernel": 1,
+          "prediction_fields_sha256": "8dda55c404835789c34d7cd382198a84fbcd6a5d9dd4bb22229bfff3a046ec07",
+          "reliability_weights": {
+            "image": 0.2,
+            "prompt": 0.8
+          },
+          "sliding_window_count": 4,
+          "step": 0,
+          "student_model_sha256": "0383ad2f1e9686f5dc2bf40cccee011bf2d3c2cf284f55648ffc3f446790d17b",
+          "student_trainable_sha256": "1a7ed2b795cf6447c46c347564cc52dc7b82a8abc0b6c7f33b56383aecd7e1ae"
+        },
+        {
+          "background_kernel": 5,
+          "case_id": "0002452267.nii.gz",
+          "classes": {
+            "background": {
+              "mean_uncertainty": 4.8518435505684465e-05,
+              "otsu_status": "otsu",
+              "otsu_threshold": 0.05908945089322515,
+              "reliable_fraction": 0.9997428182534566,
+              "voxels": 2791800
+            },
+            "foreground": {
+              "mean_uncertainty": null,
+              "otsu_status": "empty",
+              "otsu_threshold": null,
+              "reliable_fraction": null,
+              "voxels": 0
+            }
+          },
+          "foreground_kernel": 1,
+          "prediction_fields_sha256": "502696224d9764b4ac2c44ccc6e2972860d30bb3597df7192a47ad31d3be91d8",
+          "reliability_weights": {
+            "image": 0.2,
+            "prompt": 0.8
+          },
+          "sliding_window_count": 9,
+          "step": 0,
+          "student_model_sha256": "0383ad2f1e9686f5dc2bf40cccee011bf2d3c2cf284f55648ffc3f446790d17b",
+          "student_trainable_sha256": "1a7ed2b795cf6447c46c347564cc52dc7b82a8abc0b6c7f33b56383aecd7e1ae"
+        }
+      ],
+      "selection_rule": "fixed IDs; per-node current-student predictions; no training-mask writes",
+      "source": "current student with deterministic original+10 image views+4 prompt views; no ground truth read",
+      "step": 0
+    },
+    "groups": [
+      "DWI_J",
+      "DWI_R",
+      "DWI_P"
+    ],
+    "prediction_hashes_equal": true,
+    "raw_disabled_vs_new_lora_each_group": {
+      "DWI_J": {
+        "case_count": 44,
+        "initial_enabled_logits_sha256": "938c833f93b8a8bc6ac97054701d4a3505beff9e5b0cfd1a734a207435281a38",
+        "initial_trainable_sha256": "1a7ed2b795cf6447c46c347564cc52dc7b82a8abc0b6c7f33b56383aecd7e1ae",
+        "max_abs_logit_diff": 0.0,
+        "raw_disabled_logits_sha256": "938c833f93b8a8bc6ac97054701d4a3505beff9e5b0cfd1a734a207435281a38"
+      },
+      "DWI_P": {
+        "case_count": 44,
+        "initial_enabled_logits_sha256": "938c833f93b8a8bc6ac97054701d4a3505beff9e5b0cfd1a734a207435281a38",
+        "initial_trainable_sha256": "1a7ed2b795cf6447c46c347564cc52dc7b82a8abc0b6c7f33b56383aecd7e1ae",
+        "max_abs_logit_diff": 0.0,
+        "raw_disabled_logits_sha256": "938c833f93b8a8bc6ac97054701d4a3505beff9e5b0cfd1a734a207435281a38"
+      },
+      "DWI_R": {
+        "case_count": 44,
+        "initial_enabled_logits_sha256": "938c833f93b8a8bc6ac97054701d4a3505beff9e5b0cfd1a734a207435281a38",
+        "initial_trainable_sha256": "1a7ed2b795cf6447c46c347564cc52dc7b82a8abc0b6c7f33b56383aecd7e1ae",
+        "max_abs_logit_diff": 0.0,
+        "raw_disabled_logits_sha256": "938c833f93b8a8bc6ac97054701d4a3505beff9e5b0cfd1a734a207435281a38"
+      }
+    },
+    "scheduler_identity_verification": "passed",
+    "shared_initial_trainable_sha256": "1a7ed2b795cf6447c46c347564cc52dc7b82a8abc0b6c7f33b56383aecd7e1ae",
+    "shared_prediction_case_count": 44,
+    "validation_case_count": 44
+  },
+  "supervision_mask_source": "controlled label-free diagnostic masks on the real raw-model patch; historical log has no reliable fg/bg voxel counters",
+  "task_md_sha256": "8bfd114e2bac33974f90faae73952e4dc4e674149c11ffb075ce734528e10140"
+}

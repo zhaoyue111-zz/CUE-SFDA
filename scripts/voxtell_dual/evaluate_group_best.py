@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import logging
+import math
 import os
 import sys
 from pathlib import Path
@@ -21,6 +23,115 @@ from cue_sfda.engine.paired_training import PAIR_GROUPS
 from cue_sfda.modeling import build_runtime, load_prompt_embedding
 from cue_sfda.modeling.lora import load_lora_state_dict, load_trainable_parameter_state_dict
 from train_group import evaluate_node, select_parameters, sha256
+
+
+def training_best_record(output: Path, payload: dict) -> tuple[dict, Path, dict]:
+    step = int(payload["iteration"])
+    record_path = output / "validation" / "nodes" / f"step_{step:04d}.json"
+    if record_path.is_symlink() or not record_path.is_file():
+        raise FileNotFoundError(f"Best checkpoint has no committed Validation44 record: {record_path}")
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    if (record.get("status") != "committed" or int(record.get("step", -1)) != step or
+            int(record.get("case_count", 0)) != 44 or
+            not math.isclose(float(record.get("mean_dice", -1)),
+                             float(payload["best_validation_dice"]), rel_tol=0.0, abs_tol=1e-12)):
+        raise ValueError("best.ckpt does not match its committed training Validation44 node")
+    node = output / record["metrics_dir"]
+    if node.is_symlink() or not node.is_dir():
+        raise ValueError("Training Validation44 metrics directory is missing or unsafe")
+    return record, record_path, node
+
+
+def assert_independent_consistency(output: Path, payload: dict, record: dict,
+                                   training_node: Path, independent: dict,
+                                   independent_node: Path) -> dict:
+    if int(independent.get("case_count", 0)) != 44:
+        raise ValueError("Independent best reload did not score exactly 44 cases")
+    expected = record.get("summary", {})
+    scalar_keys = ("mean_dice", "mean_precision", "mean_recall", "tp", "fp", "fn")
+    for key in scalar_keys:
+        observed_key = f"independent_{key}" if f"independent_{key}" in independent else key
+        if key not in expected or observed_key not in independent:
+            raise ValueError(f"Validation44 consistency record is missing {key}")
+        if key in {"tp", "fp", "fn"}:
+            if int(independent[observed_key]) != int(expected[key]):
+                raise ValueError(f"Independent best {key} differs from the training node")
+        elif not math.isclose(float(independent[observed_key]), float(expected[key]), rel_tol=0.0, abs_tol=1e-12):
+            raise ValueError(f"Independent best {key} differs from the training node")
+    independent_dice = independent.get("independent_mean_dice", independent.get("mean_dice"))
+    if not math.isclose(float(independent_dice),
+                        float(payload["best_validation_dice"]), rel_tol=0.0, abs_tol=1e-12):
+        raise ValueError("Independent best Dice differs from best.ckpt")
+    train_seal_path = training_node / "sealed_predictions.json"
+    independent_seal_path = independent_node / "sealed_predictions.json"
+    for path in (train_seal_path, independent_seal_path):
+        if path.is_symlink() or not path.is_file():
+            raise FileNotFoundError(f"Validation prediction seal missing or unsafe: {path}")
+    train_seal = json.loads(train_seal_path.read_text(encoding="utf-8"))
+    independent_seal = json.loads(independent_seal_path.read_text(encoding="utf-8"))
+    expected_step = int(payload["iteration"])
+    for label, seal in (("training", train_seal), ("independent", independent_seal)):
+        if (int(seal.get("step", -1)) != expected_step or
+                seal.get("config_hash") != payload.get("config_hash") or
+                seal.get("asset_hash") != payload.get("asset_hash")):
+            raise ValueError(f"{label} Validation44 seal identity differs from best iteration")
+    if (train_seal.get("config_hash") != independent_seal.get("config_hash") or
+            train_seal.get("asset_hash") != independent_seal.get("asset_hash")):
+        raise ValueError("Independent and training Validation44 seals use different config/assets")
+    def hash_map(seal):
+        rows = seal.get("cases", [])
+        values = {str(row["case_id"]): str(row["sha256"]) for row in rows}
+        if (seal.get("case_count") != 44 or len(rows) != 44 or len(values) != 44 or
+                any(len(value) != 64 for value in values.values())):
+            raise ValueError("Validation prediction seal does not contain 44 unique cases")
+        return values
+    train_hashes = hash_map(train_seal)
+    if hash_map(independent_seal) != train_hashes:
+        raise ValueError("Independent best prediction hashes differ from the committed training node")
+    metric_path = Path(str(independent.get("metrics_summary_path", "")))
+    per_case_path = independent_node / "metrics_per_case.csv"
+    if (metric_path.is_symlink() or not metric_path.is_file() or
+            per_case_path.is_symlink() or not per_case_path.is_file()):
+        raise FileNotFoundError("Independent best metric files are missing or unsafe")
+    train_per_case_path = training_node / "metrics_per_case.csv"
+    if train_per_case_path.is_symlink() or not train_per_case_path.is_file():
+        raise FileNotFoundError("Training-node per-case metrics are missing or unsafe")
+    def load_case_metrics(path: Path) -> dict:
+        with path.open("r", newline="", encoding="utf-8") as stream:
+            rows = list(csv.DictReader(stream))
+        required = {"case", "dice", "iou", "precision", "recall", "tp", "fp", "fn"}
+        if len(rows) != 44 or any(not required.issubset(row) for row in rows):
+            raise ValueError(f"Per-case Validation44 metrics are incomplete: {path}")
+        by_case = {str(row["case"]): row for row in rows}
+        if len(by_case) != 44:
+            raise ValueError(f"Per-case Validation44 metrics contain duplicate cases: {path}")
+        return by_case
+    independent_cases = load_case_metrics(per_case_path)
+    training_cases = load_case_metrics(train_per_case_path)
+    if set(independent_cases) != set(training_cases):
+        raise ValueError("Independent best and training-node per-case IDs differ")
+    for case_id in training_cases:
+        for key in ("dice", "iou", "precision", "recall", "tp", "fp", "fn"):
+            if key not in training_cases[case_id] or key not in independent_cases[case_id]:
+                continue
+            left, right = training_cases[case_id][key], independent_cases[case_id][key]
+            if not math.isclose(float(left), float(right), rel_tol=0.0, abs_tol=1e-12):
+                raise ValueError(f"Independent best {key} differs for {case_id}")
+    summary = json.loads(metric_path.read_text(encoding="utf-8"))
+    if (int(summary.get("num_cases", 0)) != 44 or
+            not math.isclose(float(summary["mean_dice"]), float(payload["best_validation_dice"]),
+                             rel_tol=0.0, abs_tol=1e-12)):
+        raise ValueError("Independent summary mean Dice differs from best.ckpt")
+    return {"training_node_path": str(training_node.relative_to(output)),
+            "training_node_sha256": sha256(output / "validation" / "nodes" /
+                                            f"step_{int(payload['iteration']):04d}.json"),
+            "training_prediction_manifest_sha256": sha256(train_seal_path),
+            "independent_prediction_manifest_sha256": sha256(independent_seal_path),
+            "prediction_hashes_match": True,
+            "case_count": 44,
+            "metrics_summary_sha256": sha256(metric_path),
+            "metrics_per_case_sha256": sha256(per_case_path),
+            "training_metrics_per_case_sha256": sha256(train_per_case_path)}
 
 
 def evaluate_best(config_path: Path, lab_dir: Path, gpu: int = 0) -> dict:
@@ -40,11 +151,30 @@ def evaluate_best(config_path: Path, lab_dir: Path, gpu: int = 0) -> dict:
             payload.get("asset_hash") != resolved.get("asset_hash")):
         raise ValueError("best.ckpt identity differs from its resolved training configuration")
     best_sha = sha256(best_path)
+    best_record, best_record_path, training_node = training_best_record(output, payload)
     marker_path = output / "independent_validation" / "best_reload.json"
     if marker_path.is_file() and not marker_path.is_symlink():
         existing = json.loads(marker_path.read_text(encoding="utf-8"))
         if existing.get("best_checkpoint_sha256") == best_sha and existing.get("status") == "complete":
-            return existing
+            summary_path = Path(str(existing.get("metrics_summary_path", "")))
+            per_case_path = Path(str(existing.get("metrics_per_case_path", "")))
+            train_per_case_path = training_node / "metrics_per_case.csv"
+            if (existing.get("config_hash") == resolved.get("config_hash") and
+                    existing.get("asset_hash") == resolved.get("asset_hash") and
+                    existing.get("best_iteration") == int(payload["iteration"]) and
+                    existing.get("training_node_sha256") == sha256(best_record_path) and
+                    existing.get("metrics_summary_sha256") and summary_path.is_file() and
+                    not summary_path.is_symlink() and sha256(summary_path) == existing["metrics_summary_sha256"] and
+                    existing.get("metrics_per_case_sha256") and per_case_path.is_file() and
+                    not per_case_path.is_symlink() and sha256(per_case_path) == existing["metrics_per_case_sha256"] and
+                    train_per_case_path.is_file() and not train_per_case_path.is_symlink() and
+                    existing.get("training_metrics_per_case_sha256") ==
+                    sha256(train_per_case_path)):
+                assert_independent_consistency(
+                    output, payload, best_record, training_node, existing,
+                    output / "validation" / "best_reload",
+                )
+                return existing
 
     torch.cuda.set_device(int(gpu))
     prompt_cache = output / "prompt_cache"
@@ -78,8 +208,13 @@ def evaluate_best(config_path: Path, lab_dir: Path, gpu: int = 0) -> dict:
         "independent_fn": int(result["fn"]), "case_count": len(validation_cases),
         "best_checkpoint_path": str(best_path), "best_checkpoint_sha256": best_sha,
         "metrics_summary_path": str(summary_path), "metrics_summary_sha256": sha256(summary_path),
+        "metrics_per_case_path": str(node / "metrics_per_case.csv"),
+        "metrics_per_case_sha256": sha256(node / "metrics_per_case.csv"),
         "config_hash": resolved["config_hash"], "asset_hash": resolved["asset_hash"],
     }
+    record.update(assert_independent_consistency(
+        output, payload, best_record, training_node, record, node,
+    ))
     marker_path.parent.mkdir(parents=True, exist_ok=True)
     temporary = marker_path.with_name(marker_path.name + f".{os.getpid()}.writing")
     temporary.write_text(json.dumps(record, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")

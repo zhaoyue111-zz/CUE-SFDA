@@ -58,6 +58,21 @@ ARCHITECTURE_VARIANTS = {"A1", "A2", "A3", "BR0", "BR1", "BR2"}
 BOUNDARY_RELOCATION_VARIANTS = {"BR0", "BR1", "BR2"}
 
 
+def pair_joint_patch_valid(night_variant: str, high_foreground_valid: bool,
+                           reliable_background_voxels: int, minimum_voxels: int,
+                           low_candidate_valid: bool) -> tuple[bool, bool]:
+    """Return (high-valid, patch-valid) for Joint's frozen N1 supervision.
+
+    DWI Joint admits reliable background as high supervision even when the
+    patch has no reliable foreground.  Its independent low-candidate path also
+    admits FN/FP-only patches.  The loss computation remains N1 unchanged.
+    """
+    high_valid = bool(high_foreground_valid) or (
+        night_variant in PAIR_GROUPS and int(reliable_background_voxels) >= int(minimum_voxels)
+    )
+    return high_valid, bool(high_valid or low_candidate_valid)
+
+
 def backward_patch_losses(scaler, high_loss, low_loss, total_loss, style_loss,
                           *, style_variant: bool, style_graph_built: bool,
                           style_scale: float, has_legal_supervision: bool,
@@ -724,6 +739,9 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         arrays = self._cache(case)
         self.optimizer.zero_grad(set_to_none=True)
         effective = skipped = low_voxels = candidate_only_patches = 0
+        reliable_supervision_voxels = reliable_fg_supervision_voxels = reliable_bg_supervision_voxels = 0
+        low_fg_candidate_voxels = low_bg_candidate_voxels = 0
+        reliable_background_only_patches = 0
         candidate_windows = standard_candidate_windows = auxiliary_only_candidate_windows = 0
         region_supervision_calls = style_forward_count = 0
         cross_prompt_supported_voxels = 0
@@ -771,6 +789,12 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             reliable_bg = self._mask_patch(arrays, "reliable_bg", slicer)
             fn = self._mask_patch(arrays, "fn", slicer)
             fp = self._mask_patch(arrays, "fp", slicer)
+            valid_patch = self._mask_patch(arrays, "valid", slicer) > 0
+            reliable = (reliable > 0) & valid_patch
+            reliable_fg = (reliable_fg > 0) & valid_patch
+            reliable_bg = (reliable_bg > 0) & valid_patch
+            fn = (fn > 0) & valid_patch
+            fp = (fp > 0) & valid_patch
             if self.night_variant in SINGLE_DICE_VARIANTS:
                 frozen_prompts = self._prompt_patch(arrays, slicer)
                 original_prediction = self._roi_view_patch(arrays, "original_prediction", slicer)
@@ -789,7 +813,11 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             reliable, fn, fp = self.training_region_masks(
                 case, arrays, slicer, reliable, fn, fp
             )
-            high_valid = int((target >= threshold).sum()) >= minimum and int((reliable_fg & (target >= threshold)).sum()) >= minimum
+            high_foreground_valid = (
+                int((target >= threshold).sum()) >= minimum and
+                int((reliable_fg & (target >= threshold)).sum()) >= minimum
+            )
+            reliable_background_count = int((reliable_bg > 0).sum())
             cross_low_fg, cross_low_bg = fn, fp
             if self.night_variant in {"P0_cross_prompt_uniform", "P1_cross_prompt_hierarchical"}:
                 peer_values = self.last_cross_prompt_values
@@ -810,9 +838,14 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 candidate_valid = bool((cross_low_fg | cross_low_bg).any())
             else:
                 candidate_valid = bool((fn | fp).any())
-            if self.night_variant not in SINGLE_DICE_VARIANTS and ((self.stage == "W" and not high_valid) or (
-                self.stage != "W" and not (high_valid or candidate_valid)
-            )):
+            high_valid, joint_patch_valid = pair_joint_patch_valid(
+                self.night_variant, high_foreground_valid, reliable_background_count,
+                minimum, candidate_valid,
+            )
+            if self.night_variant not in SINGLE_DICE_VARIANTS and (
+                (self.stage == "W" and not high_valid) or
+                (self.stage != "W" and not joint_patch_valid)
+            ):
                 skipped += 1; continue
             partner_slicer = partner_slicers[index % len(partner_slicers)]
             partner_image = self._patch(partner_volume, partner_slicer)
@@ -1022,6 +1055,18 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 )
             effective += 1; low_voxels += int((fn | fp).sum())
             candidate_only_patches += int(not high_valid and candidate_valid)
+            patch_reliable_fg = int(((reliable > 0) & (reliable_fg > 0)).sum())
+            patch_reliable_bg = int(((reliable > 0) & (reliable_bg > 0)).sum())
+            reliable_supervision_voxels += int(reliable.sum())
+            patch_low_fg = int(cross_low_fg.sum())
+            patch_low_bg = int(cross_low_bg.sum())
+            reliable_fg_supervision_voxels += patch_reliable_fg
+            reliable_bg_supervision_voxels += patch_reliable_bg
+            low_fg_candidate_voxels += patch_low_fg
+            low_bg_candidate_voxels += patch_low_bg
+            reliable_background_only_patches += int(
+                patch_reliable_bg > 0 and patch_reliable_fg == 0 and patch_low_fg + patch_low_bg == 0
+            )
             for key, val in (("total", total), ("high", high_loss), ("low", low_loss),
                              ("style", style_loss), ("natural_overlap", natural_overlap_loss)):
                 sums[key] += float(val.detach())
@@ -1136,6 +1181,12 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         return {"case_id": case.name, "effective_patches": effective, "skipped_patches": skipped,
                 "window_count": len(slicers),
                 "candidate_only_effective_patches": candidate_only_patches,
+                "reliable_supervision_voxels": reliable_supervision_voxels,
+                "reliable_fg_supervision_voxels": reliable_fg_supervision_voxels,
+                "reliable_bg_supervision_voxels": reliable_bg_supervision_voxels,
+                "low_fg_candidate_voxels": low_fg_candidate_voxels,
+                "low_bg_candidate_voxels": low_bg_candidate_voxels,
+                "reliable_background_only_patches": reliable_background_only_patches,
                 "candidate_windows": candidate_windows,
                 "standard_candidate_windows": standard_candidate_windows,
                 "auxiliary_only_candidate_windows": auxiliary_only_candidate_windows,

@@ -7,6 +7,7 @@ import csv
 import fcntl
 import hashlib
 import json
+import math
 import os
 import signal
 import subprocess
@@ -618,21 +619,62 @@ class Suite:
 
     def verify_pair_step0_identity(self, groups: list[str]) -> bool:
         hashes = {}
+        prediction_records = {}
+        prediction_manifest_hashes = {}
         for group in groups:
-            path = self.run_root / "experiments" / group / "attempt-001" / "step0_identity.json"
+            lab = self.run_root / "experiments" / group / "attempt-001"
+            path = lab / "step0_identity.json"
+            if path.is_symlink() or not path.is_file():
+                return False
             try:
                 record = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
                 return False
-            if record.get("status") != "passed" or not record.get("initial_trainable_sha256"):
+            tolerance = float(record.get("max_abs_logit_tolerance", float("inf")))
+            difference = float(record.get("max_abs_logit_diff", float("inf")))
+            if (record.get("status") != "passed" or
+                    record.get("comparison") != "raw_lora_disabled_vs_seed42_new_lora_enabled" or
+                    not record.get("initial_trainable_sha256") or
+                    not record.get("raw_disabled_logits_sha256") or
+                    not record.get("initial_enabled_logits_sha256") or
+                    not math.isfinite(difference) or not math.isfinite(tolerance) or
+                    tolerance < 0 or difference > tolerance):
                 return False
             hashes[group] = record["initial_trainable_sha256"]
+            seal_path = lab / "validation" / "runs" / "step_0000" / "sealed_predictions.json"
+            if seal_path.is_symlink() or not seal_path.is_file():
+                return False
+            try:
+                seal = json.loads(seal_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                return False
+            rows = seal.get("cases", [])
+            ids = [str(row.get("case_id", "")) for row in rows]
+            if (seal.get("step") != 0 or seal.get("case_count") != 44 or
+                    len(rows) != 44 or len(set(ids)) != 44 or
+                    any(len(str(row.get("sha256", ""))) != 64 for row in rows)):
+                return False
+            prediction_records[group] = {str(row["case_id"]): str(row["sha256"]) for row in rows}
+            prediction_manifest_hashes[group] = hashlib.sha256(seal_path.read_bytes()).hexdigest()
         if len(set(hashes.values())) != 1:
             print("Step-zero new-LoRA identity differs across DWI groups: " + str(hashes), flush=True)
             return False
+        common_cases = sorted(next(iter(prediction_records.values())))
+        reference_predictions = prediction_records[groups[0]]
+        for group in groups[1:]:
+            if prediction_records[group] != reference_predictions:
+                print(f"Step-zero Validation44 predictions differ between {groups[0]} and {group}", flush=True)
+                return False
+        if len(groups) == 3 and set(groups) != {"DWI_J", "DWI_R", "DWI_P"}:
+            print("Final DWI step-zero identity must include J, R and P", flush=True)
+            return False
         identity = {"status": "verified", "groups": hashes,
                     "shared_initial_trainable_sha256": next(iter(hashes.values())),
-                    "source": "raw VoxTell with a new seed-42 LoRA; no historical adapter loaded"}
+                    "prediction_manifest_sha256": prediction_manifest_hashes,
+                    "prediction_case_count": len(common_cases),
+                    "prediction_case_ids": common_cases,
+                    "shared_prediction_hashes": reference_predictions,
+                    "source": "raw VoxTell with a new seed-42 LoRA; raw disabled/enabled initialization logits checked; full step-zero Validation44 hashes compared"}
         path = self.run_root / "provenance" / "step0_identity.json"
         atomic_json(path, identity)
         return True
