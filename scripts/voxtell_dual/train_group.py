@@ -34,6 +34,9 @@ from cue_sfda.engine.local_dice_training import LocalDiceExperiment
 from cue_sfda.engine.otsu_ema_self_training import otsu_threshold
 from cue_sfda.benchmark.hcdc import pairwise_uncertainty
 from cue_sfda.engine.paired_training import PAIR_GROUPS
+from cue_sfda.engine.dwi_variant_training import (
+    DWI_VARIANT_GROUPS, NearWeakCache, absolute_without_symlinks,
+)
 from cue_sfda.engine.single_dice_guard import ReferenceResponseGuard, build_reference_bank
 from cue_sfda.engine.otsu_ema_self_training import _restore_checkpoint
 from cue_sfda.engine.validation_stop import (
@@ -64,6 +67,7 @@ from ab_analysis import run_a_cross_analysis, run_b_protection
 STOP_REQUESTED = False
 STOP_SIGNAL = signal.SIGINT
 LAB_LOCK_HANDLE = None
+DWI_TRAIN_GROUPS = PAIR_GROUPS | DWI_VARIANT_GROUPS
 
 
 class StopRequested(Exception):
@@ -342,6 +346,7 @@ def source_snapshot_files(config_path: Path, external_root: Path) -> tuple[Path,
              ROOT / "src/cue_sfda/modeling/lora.py",
              ROOT / "src/cue_sfda/engine/local_dice_training.py",
              ROOT / "src/cue_sfda/engine/paired_training.py",
+             ROOT / "src/cue_sfda/engine/dwi_variant_training.py",
              ROOT / "src/cue_sfda/engine/validation_stop.py",
              ROOT / "src/cue_sfda/engine/single_dice.py",
              ROOT / "src/cue_sfda/engine/single_dice_guard.py",
@@ -473,7 +478,7 @@ def read_route(path: Path, train_cases) -> tuple[dict[str, str], dict[str, float
 
 def select_parameters(runtime, group: str):
     source = runtime.model.source_model
-    if group in {"M", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"} | PAIR_GROUPS:
+    if group in {"M", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"} | DWI_TRAIN_GROUPS:
         for index in range(1, 5):
             count = inject_linear_lora(source.project_to_decoder_channels[index],
                                        int(runtime._rank), float(runtime._alpha))
@@ -493,7 +498,7 @@ def select_parameters(runtime, group: str):
             selected = ".project_to_decoder_channels.0." in name and ".lora_" in name
         elif group == "M":
             selected = any(f".project_to_decoder_channels.{index}." in name for index in range(1, 5)) and ".lora_" in name
-        elif group in {"J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"} | PAIR_GROUPS:
+        elif group in {"J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"} | DWI_TRAIN_GROUPS:
             selected = (".project_to_decoder_channels.0." in name or
                         any(f".project_to_decoder_channels.{index}." in name for index in range(1, 5))) and ".lora_" in name
         if selected:
@@ -629,7 +634,7 @@ def orphan_pending_validation(output: Path, latest_validation_step: int, latest_
 def validation_reference_cache_args(config: dict) -> list[str]:
     """Build optional W-cache arguments for the isolated validation scorer."""
     local = config.get("local_dice", {})
-    if local.get("night_variant") not in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} | PAIR_GROUPS:
+    if local.get("night_variant") not in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} | DWI_TRAIN_GROUPS:
         return []
     supervision_dir = local.get("cache_dir")
     view_dir = local.get("view_cache_dir")
@@ -638,7 +643,7 @@ def validation_reference_cache_args(config: dict) -> list[str]:
     result = ["--w-supervision-dir", str(supervision_dir),
               "--w-view-dir", str(view_dir),
               "--image-dir", str(config["data"]["image_dir"])]
-    if local.get("night_variant") in PAIR_GROUPS:
+    if local.get("night_variant") in DWI_TRAIN_GROUPS:
         result.append("--volume-matched-w-topk")
     return result
 
@@ -779,14 +784,14 @@ def train(args):
     task = "liver" if group.startswith("Liver_") else "hcc"
     needs_forward_context = group in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ", "A1", "A2", "A3", "BR0", "BR1", "BR2"}
     strict_decline_stop = group in {"BR0", "BR1", "BR2"}
-    paired_collapse_stop = group in PAIR_GROUPS
+    paired_collapse_stop = group in DWI_TRAIN_GROUPS
     prompts = list(base["prompts"][task])
-    lab_dir_groups = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} | PAIR_GROUPS
+    lab_dir_groups = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} | DWI_TRAIN_GROUPS
     if group in lab_dir_groups:
         selected_lab_dir = args.lab_dir or (Path(os.environ["LAB_DIR"]) if os.environ.get("LAB_DIR") else None)
         if selected_lab_dir is None:
             raise ValueError(f"{group} requires an explicit --lab-dir or LAB_DIR")
-        if group in PAIR_GROUPS:
+        if group in DWI_TRAIN_GROUPS:
             configured_run_root = Path(base["experiment"]["run_root"]).expanduser()
             if not configured_run_root.is_absolute():
                 configured_run_root = ROOT / configured_run_root
@@ -800,7 +805,7 @@ def train(args):
     output.mkdir(parents=True, exist_ok=True)
     for subdir in ("checkpoints", "validation", "logs"):
         (output / subdir).mkdir(parents=True, exist_ok=True)
-    if group in PAIR_GROUPS:
+    if group in DWI_TRAIN_GROUPS:
         acquire_lab_lock(output)
         cleanup_result = cleanup_uncommitted_writes(
             output, "retry startup after previous process has released the LAB_DIR lock"
@@ -821,8 +826,10 @@ def train(args):
     train_cases, validation_cases = load_split(base["data"]["image_dir"], base["data"]["split_json"])
     if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         route_dir = Path(base["assets"]["w_supervision_dir"]).resolve()
+    elif group in DWI_TRAIN_GROUPS and base.get("assets", {}).get("raw_supervision_dir"):
+        route_dir = Path(base["assets"]["raw_supervision_dir"]).expanduser().resolve()
     else:
-        source_kind = "raw" if group.startswith("Liver_") or group in PAIR_GROUPS or group == "W_rebuilt" else "W"
+        source_kind = "raw" if group.startswith("Liver_") or group in DWI_TRAIN_GROUPS or group == "W_rebuilt" else "W"
         route_dir = Path(base["experiment"]["run_root"]) / "assets" / task / source_kind
     cache_dir = route_dir / "supervision"
     route, quality = read_route(route_dir / "case_route.csv", train_cases)
@@ -833,8 +840,9 @@ def train(args):
     if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         view_dir = Path(base["assets"]["w_view_dir"]).resolve()
     else:
-        view_kind = "raw_views" if group.startswith("Liver_") or group in PAIR_GROUPS else "W_views"
-        view_dir = (Path(base["assets"]["raw_train_views"]).resolve() if group == "W_rebuilt"
+        view_kind = "raw_views" if group.startswith("Liver_") or group in DWI_TRAIN_GROUPS else "W_views"
+        view_dir = (Path(base["assets"]["raw_train_views"]).expanduser().resolve()
+                    if group == "W_rebuilt" or group in DWI_TRAIN_GROUPS
                     else Path(base["experiment"]["run_root"]) / "assets" / task / view_kind)
     # Staged view directories contain complete Train101 + Validation44 entries.
     if task == "hcc" and group == "W_rebuilt":
@@ -932,6 +940,32 @@ def train(args):
         resolved["paired_training_manifest_sha256"] = sha256(pair_manifest_path)
         resolved["local_dice"]["raw_model_identity"] = manifest["source_model_identity"]
         resolved["local_dice"]["split_sha256"] = sha256(Path(base["data"]["split_json"]))
+        if group == "DWI_Near":
+            near_cfg = base.get("near_weak_cache", {})
+            near_dir = Path(near_cfg.get("cache_dir", "")).expanduser()
+            if not near_dir.is_absolute():
+                near_dir = ROOT / near_dir
+            near_dir = absolute_without_symlinks(near_dir)
+            configured_run_root = Path(base["experiment"]["run_root"]).expanduser()
+            if not configured_run_root.is_absolute():
+                configured_run_root = ROOT / configured_run_root
+            configured_run_root = absolute_without_symlinks(configured_run_root)
+            if near_dir == configured_run_root or configured_run_root not in near_dir.parents:
+                raise ValueError("DWI_Near supplement must stay in this round's isolated run root")
+            near_manifest_path = near_dir / "manifest.json"
+            if near_manifest_path.is_symlink() or not near_manifest_path.is_file():
+                raise FileNotFoundError(f"DWI_Near supplemental cache missing or unsafe: {near_manifest_path}")
+            near_cache = NearWeakCache(
+                near_dir, pair_manifest_sha256=resolved["paired_training_manifest_sha256"],
+                source_model_identity=manifest["source_model_identity"],
+                split_sha256=sha256(Path(base["data"]["split_json"])),
+                prompts=prompts, allow_no_change=True,
+            )
+            if near_cache.manifest.get("status") == "no_change":
+                raise ValueError("All DWI_Near prompt strengths are unchanged; skip duplicate training")
+            resolved["near_weak_cache"] = {"cache_dir": str(near_dir),
+                                            "manifest_sha256": near_cache.asset_hash,
+                                            "summary": near_cache.manifest.get("summary", {})}
     if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         resolved["initialization_hash"] = sha256(Path(base["assets"]["reference_checkpoint"]))
     code_files = source_snapshot_files(args.config.resolve(), Path(base["model"]["voxtell_root"]))
@@ -958,6 +992,8 @@ def train(args):
                               if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} else None,
                               "paired_manifest_sha256": sha256(Path(base["paired_training"]["cache_dir"]) / "manifest.json")
                               if paired_collapse_stop else None,
+                              "near_weak_manifest_sha256": (resolved.get("near_weak_cache", {}).get("manifest_sha256")
+                                                             if group == "DWI_Near" else None),
                               "source_model": manifest["source_model_identity"],
                               "evidence_manifest": sha256(evidence_manifest) if evidence_manifest else None})
     try:
@@ -1002,7 +1038,7 @@ def train(args):
     setattr(runtime, "_rank", int(base["model"]["rank"]))
     setattr(runtime, "_alpha", float(base["model"]["alpha"]))
     reference_payload = None
-    if group != "W_rebuilt" and not group.startswith("Liver_") and group not in PAIR_GROUPS:
+    if group != "W_rebuilt" and not group.startswith("Liver_") and group not in DWI_TRAIN_GROUPS:
         w_path = Path(base["assets"]["reference_checkpoint"]).resolve()
         if not w_path.is_file():
             raise FileNotFoundError(f"Common W_rebuilt checkpoint unavailable: {w_path}")
@@ -1057,9 +1093,9 @@ def train(args):
             existing_identity = json.loads(identity_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             existing_identity = None
-    expected_identity_comparison = "raw_lora_disabled_vs_seed42_new_lora_enabled" if group in PAIR_GROUPS else None
+    expected_identity_comparison = "raw_lora_disabled_vs_seed42_new_lora_enabled" if group in DWI_TRAIN_GROUPS else None
     if (not isinstance(existing_identity, dict) or existing_identity.get("status") != "passed" or
-            (group in PAIR_GROUPS and existing_identity.get("comparison") != expected_identity_comparison)):
+            (group in DWI_TRAIN_GROUPS and existing_identity.get("comparison") != expected_identity_comparison)):
         identity = verify_step0_identity(experiment, train_cases, output, group)
         logger.info("step0 identity group=%s status=%s max_abs=%s", group,
                     identity["status"], identity.get("max_abs_logit_diff"))
@@ -1110,7 +1146,7 @@ def train(args):
         total_elapsed = float(latest_extra.get("total_elapsed_seconds", 0.0))
         last_successful = int(payload.get("successful_optimizer_steps", 0))
         attempted_case_iterations = int(latest_extra.get("attempted_case_iterations", step))
-        if group in PAIR_GROUPS:
+        if group in DWI_TRAIN_GROUPS:
             restore_pair_resume_metadata(experiment, payload)
         else:
             experiment.teacher_prompt_forwards = int(latest_extra.get("teacher_prompt_forwards", 0))
@@ -1134,7 +1170,7 @@ def train(args):
             record = json.loads(row_path.read_text(encoding="utf-8"))
             if not np.isclose(float(record["mean_dice"]), float(latest_extra["validation_dice"]), atol=1e-12, rtol=0):
                 raise ValueError("Committed validation record and latest checkpoint metrics differ")
-        if group in PAIR_GROUPS:
+        if group in DWI_TRAIN_GROUPS:
             reconciliation = reconcile_training_log(output, attempted_case_iterations)
             logger.info("resume training log reconciled rows=%d removed=%d duplicate_attempts=%d",
                         reconciliation["rows_kept"], reconciliation["rows_removed"],
@@ -1143,7 +1179,7 @@ def train(args):
                     step, validation_step, best_iteration, best_dice)
     elif best_path.exists():
         raise ValueError("best exists without latest; refusing to guess a training state")
-    elif group in PAIR_GROUPS:
+    elif group in DWI_TRAIN_GROUPS:
         training_log = output / "training.jsonl"
         if training_log.is_symlink():
             raise ValueError(f"Unsafe DWI training log path: {training_log}")
@@ -1270,7 +1306,7 @@ def train(args):
                 stop_reason = "interrupted"
                 break
             attempted_case_iterations += 1
-            if group in PAIR_GROUPS:
+            if group in DWI_TRAIN_GROUPS:
                 case = train_cases[int(torch.randint(len(train_cases), (1,), generator=experiment.generator).item())]
             else:
                 draw = float(torch.rand((), generator=experiment.generator).item())
@@ -1451,14 +1487,14 @@ def train(args):
             atomic_json(output / "status.json", {"status": "partial", "reason": stop_reason,
                                                   "step": step, "config_hash": config_hash,
                                                   "asset_hash": asset_hash})
-            if group in PAIR_GROUPS:
+            if group in DWI_TRAIN_GROUPS:
                 cleanup_uncommitted_writes(output, "group phase interrupted at a safe boundary")
             return 128 + (signal.SIGINT if STOP_REQUESTED else signal.SIGTERM)
         if stop_reason == "round_pause":
             atomic_json(output / "status.json", {"status": "partial", "reason": stop_reason,
                                                   "step": step, "resume_from_latest": True,
                                                   "config_hash": config_hash, "asset_hash": asset_hash})
-            if group in PAIR_GROUPS:
+            if group in DWI_TRAIN_GROUPS:
                 cleanup_uncommitted_writes(output, "group phase paused with latest.ckpt verified")
             logger.info("round pause group=%s step=%d; latest is resumable", group, step)
             return 0
@@ -1497,7 +1533,7 @@ def train(args):
                 "total_elapsed_seconds": total_elapsed, "config_hash": config_hash,
                 "asset_hash": asset_hash, "best_checkpoint_sha256": sha256(best_path),
                 "latest_checkpoint_sha256": sha256(latest_path)}
-        if group in PAIR_GROUPS:
+        if group in DWI_TRAIN_GROUPS:
             cleanup_uncommitted_writes(output, "group phase completed after result and weight verification")
         atomic_json(done_path, done)
         atomic_json(output / "status.json", {"status": "completed", **done})
@@ -1509,7 +1545,7 @@ def train(args):
         atomic_json(output / "status.json", {"status": "partial", "reason": "interrupted",
                                               "step": step, "resume_from_latest": True,
                                               "config_hash": config_hash, "asset_hash": asset_hash})
-        if group in PAIR_GROUPS:
+        if group in DWI_TRAIN_GROUPS:
             try:
                 cleanup_uncommitted_writes(output, "safe stop exception; valid latest checkpoint retained")
             except Exception:
@@ -1537,7 +1573,7 @@ def train(args):
                                               "step": step, "config_hash": config_hash,
                                               "asset_hash": asset_hash})
         logger.exception("group failed")
-        if group in PAIR_GROUPS:
+        if group in DWI_TRAIN_GROUPS:
             try:
                 cleanup_uncommitted_writes(output, "failed phase; traceback and valid checkpoints retained")
             except Exception:
@@ -1578,7 +1614,7 @@ def verify_step0_identity(experiment, train_cases, output: Path, group: str):
     current_state = lora_state_dict(experiment.model)
     experiment.model.eval()
     experiment._set_gate_context(arrays, slicers[0], str(arrays.get("assigned_branch", "low")))
-    if group in PAIR_GROUPS:
+    if group in DWI_TRAIN_GROUPS:
         with torch.inference_mode(), lora_disabled(experiment.model), experiment._autocast():
             raw_logits = experiment.model(patch, experiment.prompt_embeddings[0]).float()
         experiment._set_gate_context(arrays, slicers[0], str(arrays.get("assigned_branch", "low")))
@@ -1596,16 +1632,16 @@ def verify_step0_identity(experiment, train_cases, output: Path, group: str):
             initial_logits = experiment.model(patch, experiment.prompt_embeddings[0]).float()
     experiment.model.clear_forward_context()
     difference = float((reference_logits - initial_logits).abs().max().cpu())
-    tolerance = 1e-5 if group in PAIR_GROUPS else 0.05
+    tolerance = 1e-5 if group in DWI_TRAIN_GROUPS else 0.05
     if not np.isfinite(difference) or difference > tolerance:
         raise RuntimeError(f"Step-0 identity failed for {group}: max logit difference={difference}")
     result = {"schema": "cue-sfda-step0-identity-v2", "status": "passed", "case_id": case.name,
-              "comparison": "raw_lora_disabled_vs_seed42_new_lora_enabled" if group in PAIR_GROUPS else "reference_vs_initial_student",
+              "comparison": "raw_lora_disabled_vs_seed42_new_lora_enabled" if group in DWI_TRAIN_GROUPS else "reference_vs_initial_student",
               "max_abs_logit_diff": difference,
               "max_abs_logit_tolerance": tolerance,
               "raw_disabled_logits_sha256": hashlib.sha256(
                   reference_logits.detach().float().cpu().contiguous().numpy().tobytes()
-              ).hexdigest() if group in PAIR_GROUPS else None,
+              ).hexdigest() if group in DWI_TRAIN_GROUPS else None,
               "initial_enabled_logits_sha256": hashlib.sha256(
                   initial_logits.detach().float().cpu().contiguous().numpy().tobytes()
               ).hexdigest(),
@@ -1626,7 +1662,7 @@ def main():
     parser.add_argument("--config", type=Path, default=ROOT / "configs/voxtell_dual/base.yaml")
     parser.add_argument("--group", required=True,
                         choices=("W_rebuilt", "B0", "M", "F", "J", "GU", "GQ", "GE", "GE_FN",
-                                 "Liver_J", "Liver_GQ", "DWI_J", "DWI_R", "DWI_P",
+                                 "Liver_J", "Liver_GQ", "DWI_J", "DWI_R", "DWI_P", "DWI_Anchor", "DWI_Near",
                                  "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
                                  "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"))
     parser.add_argument("--lab-dir", type=Path,

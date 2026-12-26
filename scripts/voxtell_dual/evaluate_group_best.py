@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
 
 from cue_sfda.dataset_io import load_split
 from cue_sfda.engine.paired_training import PAIR_GROUPS
+from cue_sfda.engine.dwi_variant_training import DWI_VARIANT_GROUPS
 from cue_sfda.modeling import build_runtime, load_prompt_embedding
 from cue_sfda.modeling.lora import load_lora_state_dict, load_trainable_parameter_state_dict
 from train_group import evaluate_node, select_parameters, sha256
@@ -143,8 +144,8 @@ def evaluate_best(config_path: Path, lab_dir: Path, gpu: int = 0) -> dict:
         raise FileNotFoundError("Independent best reload needs a safe resolved config and best.ckpt")
     resolved = json.loads(resolved_path.read_text(encoding="utf-8"))
     group = str(resolved.get("group", ""))
-    if group not in PAIR_GROUPS or resolved.get("source_reconstruction", {}).get("uses_current_code_as_original") is not False:
-        raise ValueError("Independent reload only accepts explicitly reconstructed DWI_J/R/P groups")
+    if group not in (PAIR_GROUPS | DWI_VARIANT_GROUPS) or resolved.get("source_reconstruction", {}).get("uses_current_code_as_original") is not False:
+        raise ValueError("Independent reload only accepts explicitly reconstructed raw-initialized DWI groups")
     payload = torch.load(best_path, map_location="cpu", weights_only=False)
     if (payload.get("kind") != "best_inference_checkpoint" or
             payload.get("config_hash") != resolved.get("config_hash") or

@@ -32,6 +32,11 @@ from cue_sfda.engine.paired_training import (
     pair_loss as same_location_pair_loss,
     recovery_loss as weak_image_recovery_loss,
 )
+from cue_sfda.engine.dwi_variant_training import (
+    DWI_VARIANT_GROUPS,
+    NearWeakCache,
+    dwi_variant_pair_component,
+)
 from cue_sfda.modeling.boundary_relocation import (
     boundary_relocation_loss,
     boundary_support_from_views,
@@ -49,7 +54,7 @@ LOCAL_DICE_VARIANTS = {
     "C1_protected_context",
 }
 MLMP_VARIANTS = {"B0", "W_rebuilt", "M", "F", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ",
-                 "DWI_J", "DWI_R", "DWI_P",
+                 "DWI_J", "DWI_R", "DWI_P", "DWI_Anchor", "DWI_Near",
                  "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2",
                  "B", "C", "D", "E", "S_BCE"}
 SINGLE_DICE_VARIANTS = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
@@ -68,7 +73,8 @@ def pair_joint_patch_valid(night_variant: str, high_foreground_valid: bool,
     admits FN/FP-only patches.  The loss computation remains N1 unchanged.
     """
     high_valid = bool(high_foreground_valid) or (
-        night_variant in PAIR_GROUPS and int(reliable_background_voxels) >= int(minimum_voxels)
+        night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS) and
+        int(reliable_background_voxels) >= int(minimum_voxels)
     )
     return high_valid, bool(high_valid or low_candidate_valid)
 
@@ -220,8 +226,10 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self._region_records_written: set[str] = set()
         self.single_dice_guard: ReferenceResponseGuard | None = None
         self.paired_cache: PairedTrainingCache | None = None
+        self.near_weak_cache: NearWeakCache | None = None
         self.paired_visit_counts: dict[str, int] = {}
-        self.paired_method = self.night_variant in PAIR_METHODS
+        self.paired_method = (self.night_variant in PAIR_METHODS or
+                              self.night_variant in DWI_VARIANT_GROUPS)
         if self.paired_method:
             paired_config = config.get("paired_training", {})
             self.paired_cache = PairedTrainingCache(
@@ -229,6 +237,15 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 expected_model_identity=str(config["local_dice"]["raw_model_identity"]),
                 prompts=self.prompts,
                 split_sha256=str(config["local_dice"]["split_sha256"]),
+            )
+        if self.night_variant == "DWI_Near":
+            near_config = config.get("near_weak_cache", {})
+            self.near_weak_cache = NearWeakCache(
+                near_config["cache_dir"],
+                pair_manifest_sha256=str(config["paired_training_manifest_sha256"]),
+                source_model_identity=str(config["local_dice"]["raw_model_identity"]),
+                split_sha256=str(config["local_dice"]["split_sha256"]),
+                prompts=self.prompts,
             )
 
     def _cache(self, case):
@@ -267,8 +284,9 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 with view_path.open("rb") as stream:
                     view_sha = hashlib.file_digest(stream, "sha256").hexdigest()
                 view_identity = view_meta.get("model_identity", view_meta.get("model_checkpoint_sha256"))
-                expected_view_source = "raw" if self.night_variant in PAIR_GROUPS else "W"
-                expected_lora_enabled = self.night_variant not in PAIR_GROUPS
+                is_raw_pair = self.night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS)
+                expected_view_source = "raw" if is_raw_pair else "W"
+                expected_lora_enabled = not is_raw_pair
                 if view_identity is None:
                     recorded = view_meta.get("model_checkpoint")
                     raw_path = Path(self.config["model"]["model_dir"]).resolve() / "checkpoint_final.pth"
@@ -673,15 +691,20 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             raise ValueError(f"Cached paired core is empty for {case.name}")
         if not np.isfinite(float(sample.alpha)) or not 0.0 < float(sample.alpha) < 1.0:
             raise ValueError(f"Cached alpha is invalid for {case.name}")
-        xa = x0 + float(sample.alpha) * (x1 - x0)
         prompt_ids = tuple(int(index) for index in sample.prompt_indices)
         if not prompt_ids or 0 not in prompt_ids:
             raise ValueError(f"Cached pair does not include the main prompt for {case.name}")
+        near_selection = (self.near_weak_cache.selection(case.name, sample.sample_id, prompt_ids)
+                          if self.near_weak_cache is not None else {})
         raw_s1 = torch.as_tensor([sample.raw_s1[index] for index in prompt_ids],
                                  dtype=torch.float32, device=self.device)
         raw_s0 = torch.as_tensor([sample.raw_s0[index] for index in prompt_ids],
                                  dtype=torch.float32, device=self.device)
-        raw_sa = torch.as_tensor([sample.raw_sa[index] for index in prompt_ids],
+        selected_alphas = [near_selection[index]["alpha"] if self.night_variant == "DWI_Near"
+                           else float(sample.alpha) for index in prompt_ids]
+        selected_scores = [near_selection[index]["score"] if self.night_variant == "DWI_Near"
+                           else float(sample.raw_sa[index]) for index in prompt_ids]
+        raw_sa = torch.as_tensor(selected_scores,
                                  dtype=torch.float32, device=self.device)
         targets = torch.from_numpy(np.ascontiguousarray(sample.raw_target)).to(self.device).float()
         if targets.shape != (len(prompt_ids), int(core.sum())):
@@ -692,17 +715,31 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         pair_details = []
         for prompt_slot, prompt_index in enumerate(prompt_ids):
             embedding = self.prompt_embeddings[prompt_index]
+            xa = x0 + float(selected_alphas[prompt_slot]) * (x1 - x0)
             with self._autocast():
                 weak_logits = checkpoint(self.model, xa, embedding, use_reentrant=False).float()[0, 0].reshape(-1)[core]
             target = targets[prompt_slot]
             rec = weak_image_recovery_loss(weak_logits[None], target[None])
-            if self.night_variant == "DWI_P":
+            if self.night_variant in {"DWI_P", "DWI_Anchor", "DWI_Near"}:
                 with self._autocast():
                     control_logits = checkpoint(self.model, x0, embedding, use_reentrant=False).float()[0, 0].reshape(-1)[core]
-                pair_value, detail = same_location_pair_loss(
-                    weak_logits[None], control_logits[None], raw_s1[prompt_slot:prompt_slot + 1],
-                    raw_s0[prompt_slot:prompt_slot + 1], raw_sa[prompt_slot:prompt_slot + 1],
-                )
+                if self.night_variant == "DWI_Near":
+                    pair_value, detail = dwi_variant_pair_component(
+                        self.night_variant, weak_logits[None], control_logits[None],
+                        raw_s1[prompt_slot:prompt_slot + 1], raw_s0[prompt_slot:prompt_slot + 1],
+                        raw_sa[prompt_slot:prompt_slot + 1],
+                    )
+                elif self.night_variant == "DWI_Anchor":
+                    pair_value, detail = dwi_variant_pair_component(
+                        self.night_variant, weak_logits[None], control_logits[None],
+                        raw_s1[prompt_slot:prompt_slot + 1], raw_s0[prompt_slot:prompt_slot + 1],
+                        raw_sa[prompt_slot:prompt_slot + 1],
+                    )
+                else:
+                    pair_value, detail = same_location_pair_loss(
+                        weak_logits[None], control_logits[None], raw_s1[prompt_slot:prompt_slot + 1],
+                        raw_s0[prompt_slot:prompt_slot + 1], raw_sa[prompt_slot:prompt_slot + 1],
+                    )
                 pair_values.append(pair_value.detach())
                 pair_details.append(detail)
             else:
@@ -718,6 +755,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             "sample_id": int(sample.sample_id), "region_id": int(sample.metadata["region_id"]),
             "window_index": int(sample.metadata["window_index"]),
             "prompt_indices": list(prompt_ids), "alpha": float(sample.alpha),
+            "alpha_by_prompt": [float(value) for value in selected_alphas],
             "core_voxels": int(core.sum()),
             "loss_rec": float(torch.stack(rec_values).mean()),
             "loss_pair": float(torch.stack(pair_values).mean()) if pair_values else 0.0,
@@ -725,7 +763,11 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             "student_x0_mean_logit": float(torch.stack(control_values).mean()),
             "raw_s1": [float(sample.raw_s1[index]) for index in prompt_ids],
             "raw_s0": [float(sample.raw_s0[index]) for index in prompt_ids],
-            "raw_sa": [float(sample.raw_sa[index]) for index in prompt_ids],
+            "raw_sa": [float(value) for value in selected_scores],
+            "margin_by_prompt": ([float(near_selection[index]["margin"]) for index in prompt_ids]
+                                 if self.night_variant == "DWI_Near" else
+                                 [0.5 * (float(sample.raw_s1[index]) - float(sample.raw_sa[index]))
+                                  for index in prompt_ids]),
             "pair_terms": pair_details,
             "loss_total": float(torch.stack(rec_values).mean() + (torch.stack(pair_values).mean() if pair_values else 0.0)),
         }
@@ -1145,7 +1187,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 )
 
             parameters_before = ([parameter.detach().clone() for parameter in self.runtime.trainable_parameters]
-                                 if self.night_variant in PAIR_GROUPS else None)
+                                 if self.night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS) else None)
             stepped, grad_norm_value, skip = finish_local_dice_optimizer_step(
                 self.scaler, self.optimizer, self.runtime.trainable_parameters,
                 normalization_count, float(self.config["train"]["max_grad_norm"]),
@@ -1232,5 +1274,5 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     "main_effective_patches": int(effective),
                     "parameter_update_l2": parameter_update_l2,
                     "preclip_grad_norm": (float(grad_norm) if grad_norm is not None else None),
-                } if self.night_variant in PAIR_GROUPS else None,
+                } if self.night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS) else None,
                 **{f"loss_{k}": v / d for k, v in sums.items()}}

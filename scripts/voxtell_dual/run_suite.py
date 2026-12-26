@@ -96,8 +96,15 @@ class Suite:
                          "scripts/voxtell_dual/archive_dwi_source.py",
                          "scripts/voxtell_dual/evaluate_group_best.py", "scripts/voxtell_dual/report_pair.py",
                          "scripts/voxtell_dual/pair_contract_checks.py",
+                         "scripts/voxtell_dual/dwi_near_assets.py",
+                         "scripts/voxtell_dual/dwi_variant_checks.py",
+                         "scripts/voxtell_dual/dwi_round2_preflight.py",
+                         "scripts/voxtell_dual/archive_dwi_round2.py",
+                         "scripts/voxtell_dual/dwi_topk_analysis.py",
+                         "scripts/voxtell_dual/report_dwi_round2.py",
                          "src/cue_sfda/modeling/voxtell.py", "src/cue_sfda/engine/local_dice_training.py",
                          "src/cue_sfda/engine/paired_training.py", "src/cue_sfda/engine/validation_stop.py",
+                         "src/cue_sfda/engine/dwi_variant_training.py",
                          "scripts/voxtell_single_dice/score_node.py"):
             path = self.root / relative
             digest.update(relative.encode()); digest.update(path.read_bytes())
@@ -796,6 +803,82 @@ class Suite:
         self.save_state()
         return 0
 
+    def run_dwi_round2_protocol(self) -> int:
+        """Schedule only DWI_Anchor/DWI_Near under this config's new run root."""
+        preflight = self.add_job(
+            "dwi_round2_preflight", self.gpus[0],
+            self.command("scripts/voxtell_dual/dwi_round2_preflight.py"),
+            "cache_preflight", timeout=1800,
+        )
+        if not self.run_one(preflight):
+            self.failures.append("dwi_round2_preflight")
+            return 1
+        near_cache = Path(self.config["near_weak_cache"]["cache_dir"]).expanduser()
+        if not near_cache.is_absolute():
+            near_cache = ROOT / near_cache
+        near_manifest = near_cache / "manifest.json"
+        near_assets = self.add_job(
+            "dwi_near_weak_cache", self.gpus[1],
+            self.command("scripts/voxtell_dual/dwi_near_assets.py", "--gpu", 0),
+            "cache_preflight",
+            timeout=float(self.config.get("queue", {}).get("cache_timeout_seconds", 21600)),
+        )
+        if not self.run_one(near_assets) and near_assets.exit_code != 2:
+            self.failures.append("dwi_near_weak_cache")
+            return 1
+        near_status = None
+        if near_manifest.is_file() and not near_manifest.is_symlink():
+            near_status = json.loads(near_manifest.read_text(encoding="utf-8")).get("status")
+        if near_status not in {"ready", "no_change"}:
+            self.failures.append("dwi_near_weak_cache_status_invalid")
+            return 1
+        if near_status == "no_change":
+            print("[DWI_Near] all selected prompt strengths stayed at a_old; duplicate training is skipped.", flush=True)
+            groups = ["DWI_Anchor"]
+        else:
+            groups = ["DWI_Anchor", "DWI_Near"]
+        if not self.run_pair_groups(groups, phase="dwi_round2"):
+            return 130 if self.stop_requested else 1
+        if not self.verify_pair_step0_identity(groups):
+            self.failures.append("dwi_round2_step0_identity")
+            return 1
+
+        eval_jobs = []
+        for index, group in enumerate(groups):
+            lab_dir = self.run_root / "experiments" / group / "attempt-001"
+            job = self.add_job(
+                f"independent_best_{group}", self.gpus[index],
+                self.command("scripts/voxtell_dual/evaluate_group_best.py",
+                             "--lab-dir", lab_dir, "--gpu", 0),
+                "independent_best_validation", group=group,
+                timeout=float(self.config.get("queue", {}).get("cache_timeout_seconds", 21600)),
+            )
+            eval_jobs.append(job)
+            self.launch(job)
+        self.wait_for_all()
+        if self.stop_requested or any(job.status != "completed" for job in eval_jobs):
+            return 130 if self.stop_requested else 1
+
+        topk = self.add_job(
+            "dwi_p_best_volume_topk", self.gpus[0],
+            self.command("scripts/voxtell_dual/dwi_topk_analysis.py", "--gpu", 0),
+            "offline_validation_analysis",
+            timeout=float(self.config.get("queue", {}).get("cache_timeout_seconds", 21600)),
+        )
+        if not self.run_one(topk):
+            self.failures.append("dwi_p_best_volume_topk")
+            return 1
+        report = self.add_job(
+            "dwi_round2_report", self.gpus[0],
+            self.command("scripts/voxtell_dual/report_dwi_round2.py"),
+            "report_generation", timeout=3600,
+        )
+        if not self.run_one(report):
+            self.failures.append("dwi_round2_report")
+            return 1
+        self.save_state()
+        return 0
+
     def run_group_round(self, groups: list[str], target: int):
         pending = [group for group in groups if group not in self.failed_groups]
         retried_groups = set()
@@ -859,6 +942,8 @@ class Suite:
     def run(self):
         if self.args.protocol == "paired":
             return self.run_paired_protocol()
+        if self.args.protocol == "dwi_round2":
+            return self.run_dwi_round2_protocol()
         preflight = self.add_job("preflight", self.gpus[0],
                                  self.command("scripts/voxtell_dual/preflight.py",
                                               "--gpu0", self.gpus[0], "--gpu1", self.gpus[1]),
@@ -898,7 +983,7 @@ def main():
     parser.add_argument("--gpu1", type=int, default=int(os.environ.get("VOXTELL_GPU1", "1")))
     parser.add_argument("--python", default=None)
     parser.add_argument("--stall-timeout", type=float, default=None)
-    parser.add_argument("--protocol", choices=("legacy", "paired"), default="legacy")
+    parser.add_argument("--protocol", choices=("legacy", "paired", "dwi_round2"), default="legacy")
     args = parser.parse_args()
     return Suite(args).run()
 
