@@ -1,0 +1,32 @@
+{
+  "cache_sample_count": 1,
+  "case_id": "0009772348.nii.gz",
+  "check": "production_build_paired_assets_one_real_case",
+  "controlled_supported_core_voxels": 199,
+  "manifest_case_sha256_verified": true,
+  "manifest_saved": true,
+  "manifest_status": "ready",
+  "model_identity": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+  "note": "Actual raw VoxTell input/model forward and production pair builder; controlled vote fixture, one case, no training.",
+  "placebo_case_counters": {
+    "attempted": 1,
+    "checked": 1,
+    "domains_generated": 1,
+    "edits_generated": 1,
+    "equivalent": 0,
+    "forward_attempted": 1,
+    "unavailable": 0,
+    "usable_regions": 1
+  },
+  "placebo_global_counters": {
+    "placebo_checked": 1,
+    "placebo_domains_generated": 1,
+    "placebo_edits_generated": 1,
+    "placebo_equivalent": 0,
+    "placebo_forward_attempted": 1,
+    "usable_regions": 1
+  },
+  "raw_foreground_voxels": 795,
+  "real_inference_windows": 1,
+  "status": "passed"
+}

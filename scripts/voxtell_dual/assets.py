@@ -537,7 +537,8 @@ def _build_paired_assets_locked(config: dict, output: Path, view_dir: Path, supe
         case_placebo = diagnostics["placebo_coverage_by_case"].setdefault(
             case_name, {"usable_regions": 0, "domains_generated": 0,
                         "edits_generated": 0, "forward_attempted": 0,
-                        "checked": 0, "equivalent": 0, "unavailable": 0}
+                        "attempted": 0, "checked": 0, "equivalent": 0,
+                        "unavailable": 0}
         )
         case = train_by_name[case_name]
         view_path = probability_dir / f"{case_cache_id(case.name)}.npz"
