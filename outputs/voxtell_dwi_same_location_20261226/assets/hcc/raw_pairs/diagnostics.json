@@ -1,0 +1,2904 @@
+{
+  "alpha_counts": {
+    "0.25": 13,
+    "0.5": 10,
+    "0.75": 1
+  },
+  "high_cases": 59,
+  "interpretation_threshold": {
+    "equivalent_ratio": 0.8,
+    "formal_use_allowed": true,
+    "widespread_fraction": 0.5
+  },
+  "nonfinite_pair_values": 0,
+  "placebo_attempted": 24,
+  "placebo_available": 24,
+  "placebo_checked": 24,
+  "placebo_coverage_by_case": {
+    "0000155006.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0000321625.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0000480919.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0000801631.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0001491294.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0002088892.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0002855133.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0003081296.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0006150559.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0006317240.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0007994390.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0008006851.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0008266836.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0008386298.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0008446207.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0008877866.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0009699253.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0010392655.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0010909045.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0011880319.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0013263151.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0013482554.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0015026134.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0015474563.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0015855177.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0015953398.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0015988711.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0016167739.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0016224160.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0016377191.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0016804070.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0016980775.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0017351674.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0017484860.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0017554294.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0017686511.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0017805624.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0017811498.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0017815612.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0018122332.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0018128083.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0018411622.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0019209571.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0019971803.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0020946113.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0021127910.nii.gz": {
+      "attempted": 2,
+      "checked": 2,
+      "domains_generated": 2,
+      "edits_generated": 2,
+      "equivalent": 0,
+      "forward_attempted": 2,
+      "unavailable": 0,
+      "usable_regions": 2
+    },
+    "0032174364.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0032257210.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0032677922.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0032812091.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0032834064.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0032929968.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0032961497.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0033052451.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0033102538.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0033164178.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0033315871.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    },
+    "0034092512.nii.gz": {
+      "attempted": 1,
+      "checked": 1,
+      "domains_generated": 1,
+      "edits_generated": 1,
+      "equivalent": 0,
+      "forward_attempted": 1,
+      "unavailable": 0,
+      "usable_regions": 1
+    },
+    "0034131385.nii.gz": {
+      "attempted": 0,
+      "checked": 0,
+      "domains_generated": 0,
+      "edits_generated": 0,
+      "equivalent": 0,
+      "forward_attempted": 0,
+      "unavailable": 0,
+      "usable_regions": 0
+    }
+  },
+  "placebo_coverage_fraction": 1.0,
+  "placebo_domain_coverage_fraction": 1.0,
+  "placebo_domains_generated": 24,
+  "placebo_edit_artifacts": [
+    {
+      "case_id": "0000480919.nii.gz",
+      "domain_voxels": 1818,
+      "feather_voxels": 2548,
+      "max_abs_domain_edit": 0.8516130447387695,
+      "max_abs_transition_edit": 0.044769287109375,
+      "mean_abs_domain_edit": 0.21938127279281616,
+      "mean_abs_total_edit": 0.0006052922690287232,
+      "mean_abs_transition_edit": 0.0038462853990495205,
+      "padding_unchanged": true,
+      "region_id": 3,
+      "transition_voxels": 730
+    },
+    {
+      "case_id": "0000801631.nii.gz",
+      "domain_voxels": 482,
+      "feather_voxels": 688,
+      "max_abs_domain_edit": 0.656947672367096,
+      "max_abs_transition_edit": 0.001959562301635742,
+      "mean_abs_domain_edit": 0.1033444032073021,
+      "mean_abs_total_edit": 4.834474020753987e-05,
+      "mean_abs_transition_edit": 0.00043227284913882613,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 206
+    },
+    {
+      "case_id": "0001491294.nii.gz",
+      "domain_voxels": 1149,
+      "feather_voxels": 1576,
+      "max_abs_domain_edit": 1.045534372329712,
+      "max_abs_transition_edit": 0.03123381733894348,
+      "mean_abs_domain_edit": 0.12131988257169724,
+      "mean_abs_total_edit": 0.0001363992487313226,
+      "mean_abs_transition_edit": 0.0032638676930218935,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 427
+    },
+    {
+      "case_id": "0008386298.nii.gz",
+      "domain_voxels": 410,
+      "feather_voxels": 410,
+      "max_abs_domain_edit": 3.770977735519409,
+      "max_abs_transition_edit": 0.0,
+      "mean_abs_domain_edit": 0.44817304611206055,
+      "mean_abs_total_edit": 0.001023967401124537,
+      "mean_abs_transition_edit": 0.0,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 0
+    },
+    {
+      "case_id": "0008877866.nii.gz",
+      "domain_voxels": 814,
+      "feather_voxels": 1099,
+      "max_abs_domain_edit": 7.046548843383789,
+      "max_abs_transition_edit": 0.9773693084716797,
+      "mean_abs_domain_edit": 1.599855661392212,
+      "mean_abs_total_edit": 0.0013147253775969148,
+      "mean_abs_transition_edit": 0.1921636164188385,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 285
+    },
+    {
+      "case_id": "0013482554.nii.gz",
+      "domain_voxels": 908,
+      "feather_voxels": 1145,
+      "max_abs_domain_edit": 1.5995007753372192,
+      "max_abs_transition_edit": 0.011422514915466309,
+      "mean_abs_domain_edit": 0.254711776971817,
+      "mean_abs_total_edit": 0.00046741944970563054,
+      "mean_abs_transition_edit": 0.0023703218903392553,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 237
+    },
+    {
+      "case_id": "0015474563.nii.gz",
+      "domain_voxels": 182,
+      "feather_voxels": 292,
+      "max_abs_domain_edit": 0.16968795657157898,
+      "max_abs_transition_edit": 0.02440202236175537,
+      "mean_abs_domain_edit": 0.04764499142765999,
+      "mean_abs_total_edit": 1.0460477824381087e-05,
+      "mean_abs_transition_edit": 0.005303382873535156,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 110
+    },
+    {
+      "case_id": "0015855177.nii.gz",
+      "domain_voxels": 199,
+      "feather_voxels": 338,
+      "max_abs_domain_edit": 0.7104482650756836,
+      "max_abs_transition_edit": 0.005163311958312988,
+      "mean_abs_domain_edit": 0.18904991447925568,
+      "mean_abs_total_edit": 7.633511268068105e-05,
+      "mean_abs_transition_edit": 0.0017358640907332301,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 139
+    },
+    {
+      "case_id": "0015988711.nii.gz",
+      "domain_voxels": 179,
+      "feather_voxels": 179,
+      "max_abs_domain_edit": 1.8596152067184448,
+      "max_abs_transition_edit": 0.0,
+      "mean_abs_domain_edit": 0.27664968371391296,
+      "mean_abs_total_edit": 0.00027595594292506576,
+      "mean_abs_transition_edit": 0.0,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 0
+    },
+    {
+      "case_id": "0016377191.nii.gz",
+      "domain_voxels": 1251,
+      "feather_voxels": 1580,
+      "max_abs_domain_edit": 7.751269817352295,
+      "max_abs_transition_edit": 0.22475719451904297,
+      "mean_abs_domain_edit": 0.4726373255252838,
+      "mean_abs_total_edit": 0.0006730102468281984,
+      "mean_abs_transition_edit": 0.012666119262576103,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 329
+    },
+    {
+      "case_id": "0016804070.nii.gz",
+      "domain_voxels": 354,
+      "feather_voxels": 600,
+      "max_abs_domain_edit": 0.32613763213157654,
+      "max_abs_transition_edit": 0.03269864246249199,
+      "mean_abs_domain_edit": 0.05718132108449936,
+      "mean_abs_total_edit": 2.416739152977243e-05,
+      "mean_abs_transition_edit": 0.004632414318621159,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 246
+    },
+    {
+      "case_id": "0017484860.nii.gz",
+      "domain_voxels": 638,
+      "feather_voxels": 638,
+      "max_abs_domain_edit": 0.855202853679657,
+      "max_abs_transition_edit": 0.0,
+      "mean_abs_domain_edit": 0.16840113699436188,
+      "mean_abs_total_edit": 0.0006049544899724424,
+      "mean_abs_transition_edit": 0.0,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 0
+    },
+    {
+      "case_id": "0017686511.nii.gz",
+      "domain_voxels": 1250,
+      "feather_voxels": 2007,
+      "max_abs_domain_edit": 1.0366135835647583,
+      "max_abs_transition_edit": 0.12097427248954773,
+      "mean_abs_domain_edit": 0.16202718019485474,
+      "mean_abs_total_edit": 0.00023408450942952186,
+      "mean_abs_transition_edit": 0.017435016110539436,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 757
+    },
+    {
+      "case_id": "0017805624.nii.gz",
+      "domain_voxels": 8721,
+      "feather_voxels": 11682,
+      "max_abs_domain_edit": 1.064022183418274,
+      "max_abs_transition_edit": 0.026380091905593872,
+      "mean_abs_domain_edit": 0.18767328560352325,
+      "mean_abs_total_edit": 0.0017856403719633818,
+      "mean_abs_transition_edit": 0.0030217021703720093,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 2961
+    },
+    {
+      "case_id": "0019209571.nii.gz",
+      "domain_voxels": 3982,
+      "feather_voxels": 5900,
+      "max_abs_domain_edit": 0.90616774559021,
+      "max_abs_transition_edit": 0.03898978233337402,
+      "mean_abs_domain_edit": 0.10759587585926056,
+      "mean_abs_total_edit": 0.0004714248643722385,
+      "mean_abs_transition_edit": 0.003137843916192651,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 1918
+    },
+    {
+      "case_id": "0021127910.nii.gz",
+      "domain_voxels": 1445,
+      "feather_voxels": 2486,
+      "max_abs_domain_edit": 0.6691216230392456,
+      "max_abs_transition_edit": 0.03259769827127457,
+      "mean_abs_domain_edit": 0.12886066734790802,
+      "mean_abs_total_edit": 0.0002065014559775591,
+      "mean_abs_transition_edit": 0.003946258686482906,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 1041
+    },
+    {
+      "case_id": "0021127910.nii.gz",
+      "domain_voxels": 6398,
+      "feather_voxels": 10096,
+      "max_abs_domain_edit": 1.1206810474395752,
+      "max_abs_transition_edit": 0.012258648872375488,
+      "mean_abs_domain_edit": 0.20891821384429932,
+      "mean_abs_total_edit": 0.001455421675927937,
+      "mean_abs_transition_edit": 0.0012595646549016237,
+      "padding_unchanged": true,
+      "region_id": 2,
+      "transition_voxels": 3698
+    },
+    {
+      "case_id": "0032174364.nii.gz",
+      "domain_voxels": 296,
+      "feather_voxels": 544,
+      "max_abs_domain_edit": 0.07122060656547546,
+      "max_abs_transition_edit": 0.0016369819641113281,
+      "mean_abs_domain_edit": 0.013660574331879616,
+      "mean_abs_total_edit": 4.640856786863878e-06,
+      "mean_abs_transition_edit": 0.0002516271488275379,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 248
+    },
+    {
+      "case_id": "0032257210.nii.gz",
+      "domain_voxels": 1477,
+      "feather_voxels": 2133,
+      "max_abs_domain_edit": 2.937532424926758,
+      "max_abs_transition_edit": 0.06841778755187988,
+      "mean_abs_domain_edit": 0.3211076557636261,
+      "mean_abs_total_edit": 0.0005440716631710529,
+      "mean_abs_transition_edit": 0.010798484086990356,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 656
+    },
+    {
+      "case_id": "0032929968.nii.gz",
+      "domain_voxels": 218,
+      "feather_voxels": 360,
+      "max_abs_domain_edit": 0.5038092732429504,
+      "max_abs_transition_edit": 0.031474530696868896,
+      "mean_abs_domain_edit": 0.08424573391675949,
+      "mean_abs_total_edit": 1.8367916709394194e-05,
+      "mean_abs_transition_edit": 0.004180605988949537,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 142
+    },
+    {
+      "case_id": "0032961497.nii.gz",
+      "domain_voxels": 691,
+      "feather_voxels": 1091,
+      "max_abs_domain_edit": 0.9735571146011353,
+      "max_abs_transition_edit": 0.052254438400268555,
+      "mean_abs_domain_edit": 0.1532842069864273,
+      "mean_abs_total_edit": 0.0001243280858034268,
+      "mean_abs_transition_edit": 0.010195398703217506,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 400
+    },
+    {
+      "case_id": "0033052451.nii.gz",
+      "domain_voxels": 23892,
+      "feather_voxels": 29815,
+      "max_abs_domain_edit": 1.445343017578125,
+      "max_abs_transition_edit": 0.03857022523880005,
+      "mean_abs_domain_edit": 0.23643873631954193,
+      "mean_abs_total_edit": 0.0061570159159600735,
+      "mean_abs_transition_edit": 0.00427341228350997,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 5923
+    },
+    {
+      "case_id": "0033164178.nii.gz",
+      "domain_voxels": 2203,
+      "feather_voxels": 2810,
+      "max_abs_domain_edit": 3.3091063499450684,
+      "max_abs_transition_edit": 0.006656169891357422,
+      "mean_abs_domain_edit": 0.49422118067741394,
+      "mean_abs_total_edit": 0.0012710507726296782,
+      "mean_abs_transition_edit": 0.0010430205147713423,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 607
+    },
+    {
+      "case_id": "0034092512.nii.gz",
+      "domain_voxels": 2071,
+      "feather_voxels": 3449,
+      "max_abs_domain_edit": 0.7011231184005737,
+      "max_abs_transition_edit": 0.006095826625823975,
+      "mean_abs_domain_edit": 0.14770933985710144,
+      "mean_abs_total_edit": 0.00033270689891651273,
+      "mean_abs_transition_edit": 0.0005200779414735734,
+      "padding_unchanged": true,
+      "region_id": 1,
+      "transition_voxels": 1378
+    }
+  ],
+  "placebo_edit_coverage_fraction": 1.0,
+  "placebo_edits_generated": 24,
+  "placebo_equivalent": 0,
+  "placebo_equivalent_fraction": 0.0,
+  "placebo_forward_attempted": 24,
+  "placebo_forward_coverage_fraction": 1.0,
+  "placebo_score_deltas": [
+    {
+      "case_id": "0000480919.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 11.705662866617086,
+      "main_prompt_placebo_delta": -0.7789810231023111,
+      "region_id": 3
+    },
+    {
+      "case_id": "0000801631.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 37.73532326923515,
+      "main_prompt_placebo_delta": 0.2860153008298809,
+      "region_id": 1
+    },
+    {
+      "case_id": "0001491294.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 67.32020607972757,
+      "main_prompt_placebo_delta": -1.761885335073977,
+      "region_id": 1
+    },
+    {
+      "case_id": "0008386298.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 94.75854636649409,
+      "main_prompt_placebo_delta": 2.7099085365853597,
+      "region_id": 1
+    },
+    {
+      "case_id": "0008877866.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 42.70736908783784,
+      "main_prompt_placebo_delta": -3.7297681203931212,
+      "region_id": 1
+    },
+    {
+      "case_id": "0013482554.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 31.62612389037328,
+      "main_prompt_placebo_delta": -0.9692662444933973,
+      "region_id": 1
+    },
+    {
+      "case_id": "0015474563.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 71.25362042682927,
+      "main_prompt_placebo_delta": 0.0753777472527517,
+      "region_id": 1
+    },
+    {
+      "case_id": "0015855177.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 5.590248814335576,
+      "main_prompt_placebo_delta": -0.05912374371859386,
+      "region_id": 1
+    },
+    {
+      "case_id": "0015988711.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 85.82869918258102,
+      "main_prompt_placebo_delta": 0.1043994413407745,
+      "region_id": 1
+    },
+    {
+      "case_id": "0016377191.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 60.44368482832743,
+      "main_prompt_placebo_delta": -0.9249600319744218,
+      "region_id": 1
+    },
+    {
+      "case_id": "0016804070.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 18.238269536182134,
+      "main_prompt_placebo_delta": -0.22969632768361237,
+      "region_id": 1
+    },
+    {
+      "case_id": "0017484860.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 70.82175425653872,
+      "main_prompt_placebo_delta": -2.134698275862064,
+      "region_id": 1
+    },
+    {
+      "case_id": "0017686511.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 45.271345012495345,
+      "main_prompt_placebo_delta": 0.23414999999999964,
+      "region_id": 1
+    },
+    {
+      "case_id": "0017805624.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 12.779519214941956,
+      "main_prompt_placebo_delta": -1.5950328230707456,
+      "region_id": 1
+    },
+    {
+      "case_id": "0019209571.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 36.90563649366676,
+      "main_prompt_placebo_delta": -0.463884354595681,
+      "region_id": 1
+    },
+    {
+      "case_id": "0021127910.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 64.87580879859856,
+      "main_prompt_placebo_delta": -0.5229563148788934,
+      "region_id": 1
+    },
+    {
+      "case_id": "0021127910.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 17.43322910037546,
+      "main_prompt_placebo_delta": -0.5429870662707117,
+      "region_id": 2
+    },
+    {
+      "case_id": "0032174364.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 92.98161204268293,
+      "main_prompt_placebo_delta": 0.0062288851351368635,
+      "region_id": 1
+    },
+    {
+      "case_id": "0032257210.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 34.21745974314299,
+      "main_prompt_placebo_delta": -0.36250634732565956,
+      "region_id": 1
+    },
+    {
+      "case_id": "0032929968.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 51.30428641183036,
+      "main_prompt_placebo_delta": -0.15166284403669295,
+      "region_id": 1
+    },
+    {
+      "case_id": "0032961497.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 49.53578254573452,
+      "main_prompt_placebo_delta": -2.0311143270622267,
+      "region_id": 1
+    },
+    {
+      "case_id": "0033052451.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 7.797361940101798,
+      "main_prompt_placebo_delta": -0.5990278191968024,
+      "region_id": 1
+    },
+    {
+      "case_id": "0033164178.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 52.25159056599436,
+      "main_prompt_placebo_delta": -3.1960111211983673,
+      "region_id": 1
+    },
+    {
+      "case_id": "0034092512.nii.gz",
+      "equivalent_at_0_8_ratio": false,
+      "main_prompt_lesion_delta": 25.27573276340452,
+      "main_prompt_placebo_delta": -0.5718101158860449,
+      "region_id": 1
+    }
+  ],
+  "placebo_unchecked_regions": 0,
+  "prompt_coverage": {
+    "HCC": 23,
+    "hepatocellular carcinoma": 23,
+    "liver cancer": 24,
+    "liver tumor": 20
+  },
+  "raw_core_scores": [
+    {
+      "alpha": 0.5,
+      "case_id": "0000480919.nii.gz",
+      "component_voxels_in_window": 1818,
+      "core_voxels": 541,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 1818,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 2548,
+        "domain_voxels": 1818,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 2.1860604286193848,
+        "max_abs_total_edit": 2.1860604286193848,
+        "max_abs_transition_edit": 0.794952392578125,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 1.0978851318359375,
+        "mean_abs_total_edit": 0.0031192759051918983,
+        "mean_abs_transition_edit": 0.10115949809551239,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 3447,
+        "texture_scale": 0.5597035762732655,
+        "transition_voxels": 730
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -18.364963609057302,
+        -18.580363331792977,
+        -18.71859115064695,
+        -19.86458814695009
+      ],
+      "raw_s1": [
+        7.736490584565619,
+        7.308803142329021,
+        6.168023185236397,
+        7.1624514426409425
+      ],
+      "raw_sa": [
+        -3.969172282051467,
+        -7.279293589142466,
+        -9.268003904444894,
+        -9.900877326782
+      ],
+      "region_id": 3,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          64,
+          256
+        ]
+      ],
+      "window_index": 1
+    },
+    {
+      "alpha": 0.25,
+      "case_id": "0000801631.nii.gz",
+      "component_voxels_in_window": 482,
+      "core_voxels": 343,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 482,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 688,
+        "domain_voxels": 482,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 5.959603309631348,
+        "max_abs_total_edit": 5.959603309631348,
+        "max_abs_transition_edit": 2.2937655448913574,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 2.2097415924072266,
+        "mean_abs_total_edit": 0.0010758194839581847,
+        "mean_abs_transition_edit": 0.22017915546894073,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 2001,
+        "texture_scale": 0.5928860206781547,
+        "transition_voxels": 206
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -49.47253097667638,
+        -52.53380102040816,
+        -57.27323250728863,
+        -52.612700437317784
+      ],
+      "raw_s1": [
+        19.53970594934402,
+        26.542114613702623,
+        15.670954579167047,
+        22.991288165656886
+      ],
+      "raw_sa": [
+        -18.195617319891127,
+        -3.258418936771137,
+        -43.73432944606414,
+        -27.234917376548832
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          64,
+          256
+        ]
+      ],
+      "window_index": 1
+    },
+    {
+      "alpha": 0.25,
+      "case_id": "0001491294.nii.gz",
+      "component_voxels_in_window": 1198,
+      "core_voxels": 312,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 1198,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 1678,
+        "domain_voxels": 1198,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 8.062868118286133,
+        "max_abs_total_edit": 8.062868118286133,
+        "max_abs_transition_edit": 3.5367937088012695,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 2.885918617248535,
+        "mean_abs_total_edit": 0.0035223052836954594,
+        "mean_abs_transition_edit": 0.37082087993621826,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 3550,
+        "texture_scale": 1.092579624312737,
+        "transition_voxels": 481
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -48.849609375,
+        -51.219551282051285,
+        -52.57982772435897,
+        -50.82261618589744
+      ],
+      "raw_s1": [
+        22.037002954727566,
+        28.535406650641026,
+        22.391272911658653,
+        23.88420848357372
+      ],
+      "raw_sa": [
+        -45.283203125,
+        -45.337840544871796,
+        -50.85757211538461,
+        -49.33683894230769
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          64,
+          256
+        ]
+      ],
+      "window_index": 1
+    },
+    {
+      "alpha": 0.25,
+      "case_id": "0008386298.nii.gz",
+      "component_voxels_in_window": 410,
+      "core_voxels": 338,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 410,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 410,
+        "domain_voxels": 410,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 4.392614364624023,
+        "max_abs_total_edit": 4.392614364624023,
+        "max_abs_transition_edit": 0.0,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 1.7916595935821533,
+        "mean_abs_total_edit": 0.004093510564416647,
+        "mean_abs_transition_edit": 0.0,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 389,
+        "texture_scale": 0.9455967229150458,
+        "transition_voxels": 0
+      },
+      "prompt_indices": [
+        0,
+        1,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -72.25869082840237,
+        -78.30048076923077,
+        -82.26858357988165,
+        -92.84781804733728
+      ],
+      "raw_s1": [
+        24.592311159393493,
+        41.47542702940089,
+        25.861327944422616,
+        34.55641526442308
+      ],
+      "raw_sa": [
+        -70.1662352071006,
+        -56.547844339404584,
+        -84.76146449704142,
+        -92.33478180473372
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ]
+      ],
+      "window_index": 0
+    },
+    {
+      "alpha": 0.25,
+      "case_id": "0008877866.nii.gz",
+      "component_voxels_in_window": 814,
+      "core_voxels": 740,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 814,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 1099,
+        "domain_voxels": 814,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 7.070672512054443,
+        "max_abs_total_edit": 7.070672512054443,
+        "max_abs_transition_edit": 0.38443684577941895,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 2.793562412261963,
+        "mean_abs_total_edit": 0.002208758844062686,
+        "mean_abs_transition_edit": 0.020713796839118004,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 3455,
+        "texture_scale": 1.1704478747621112,
+        "transition_voxels": 285
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -32.90580658783784,
+        -29.690350506756758,
+        -32.1441089527027,
+        -30.67096706081081
+      ],
+      "raw_s1": [
+        17.40325168918919,
+        21.772428605363174,
+        15.461960581186656,
+        17.236759453850823
+      ],
+      "raw_sa": [
+        -25.30411739864865,
+        -19.60053875897382,
+        -25.66125422297297,
+        -23.206915118243245
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          64,
+          256
+        ]
+      ],
+      "window_index": 1
+    },
+    {
+      "alpha": 0.5,
+      "case_id": "0013482554.nii.gz",
+      "component_voxels_in_window": 910,
+      "core_voxels": 161,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 910,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 1178,
+        "domain_voxels": 910,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 2.5337724685668945,
+        "max_abs_total_edit": 2.5337724685668945,
+        "max_abs_transition_edit": 0.27442145347595215,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 0.8821691274642944,
+        "mean_abs_total_edit": 0.0016512490110471845,
+        "mean_abs_transition_edit": 0.060617610812187195,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 2262,
+        "texture_scale": 0.6166296156646174,
+        "transition_voxels": 268
+      },
+      "prompt_indices": [
+        0,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -42.42954192546584,
+        -49.531152950310556,
+        -49.05260093167702,
+        -56.64479813664596
+      ],
+      "raw_s1": [
+        22.257958074534162,
+        25.490586180124225,
+        19.67798913043478,
+        21.008103649068325
+      ],
+      "raw_sa": [
+        -9.368165815839117,
+        2.428495608501553,
+        -37.29871894409938,
+        -52.400232919254655
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ]
+      ],
+      "window_index": 0
+    },
+    {
+      "alpha": 0.25,
+      "case_id": "0015474563.nii.gz",
+      "component_voxels_in_window": 182,
+      "core_voxels": 164,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 182,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 292,
+        "domain_voxels": 182,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 5.4323039054870605,
+        "max_abs_total_edit": 5.4323039054870605,
+        "max_abs_transition_edit": 0.5418205261230469,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 2.249007225036621,
+        "mean_abs_total_edit": 0.0004759590665344149,
+        "mean_abs_transition_edit": 0.10708014667034149,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 1183,
+        "texture_scale": 1.0692991570151091,
+        "transition_voxels": 110
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -42.31859756097561,
+        -45.49657012195122,
+        -43.00514481707317,
+        -40.81783536585366
+      ],
+      "raw_s1": [
+        32.11766387195122,
+        38.55926067073171,
+        33.0569443121189,
+        35.13075740162919
+      ],
+      "raw_sa": [
+        -39.13595655487805,
+        -35.736375762195124,
+        -39.878620426829265,
+        -36.54392149390244
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          61,
+          253
+        ]
+      ],
+      "window_index": 1
+    },
+    {
+      "alpha": 0.75,
+      "case_id": "0015855177.nii.gz",
+      "component_voxels_in_window": 199,
+      "core_voxels": 54,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 199,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 338,
+        "domain_voxels": 199,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 1.9138352870941162,
+        "max_abs_total_edit": 1.9138352870941162,
+        "max_abs_transition_edit": 0.1849907636642456,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 0.544930636882782,
+        "mean_abs_total_edit": 0.0002307314716745168,
+        "mean_abs_transition_edit": 0.04317711666226387,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 1310,
+        "texture_scale": 0.883051213385245,
+        "transition_voxels": 139
+      },
+      "prompt_indices": [
+        0,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -20.628038194444443,
+        -24.865885416666668,
+        -24.80150462962963,
+        -28.98900462962963
+      ],
+      "raw_s1": [
+        5.139146592881945,
+        10.473741319444445,
+        1.6731940375434027,
+        2.8842253508391202
+      ],
+      "raw_sa": [
+        -0.4511022214536314,
+        6.5341796875,
+        -10.77003761574074,
+        -13.163194444444445
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ]
+      ],
+      "window_index": 0
+    },
+    {
+      "alpha": 0.5,
+      "case_id": "0015988711.nii.gz",
+      "component_voxels_in_window": 179,
+      "core_voxels": 108,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 179,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 179,
+        "domain_voxels": 179,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 4.007782936096191,
+        "max_abs_total_edit": 4.007782936096191,
+        "max_abs_transition_edit": 0.0,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 1.7631018161773682,
+        "mean_abs_total_edit": 0.001758680446073413,
+        "mean_abs_transition_edit": 0.0,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 238,
+        "texture_scale": 1.1522160226814329,
+        "transition_voxels": 0
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -100.39583333333333,
+        -110.3125,
+        -107.55671296296296,
+        -112.40856481481481
+      ],
+      "raw_s1": [
+        38.8794849537037,
+        57.69690393518518,
+        40.79244429976852,
+        48.4447337962963
+      ],
+      "raw_sa": [
+        -46.94921422887732,
+        -0.9047139485677084,
+        -90.60358796296296,
+        -87.56423611111111
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ]
+      ],
+      "window_index": 0
+    },
+    {
+      "alpha": 0.25,
+      "case_id": "0016377191.nii.gz",
+      "component_voxels_in_window": 1251,
+      "core_voxels": 1036,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 1251,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 1580,
+        "domain_voxels": 1251,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 7.866613388061523,
+        "max_abs_total_edit": 7.866613388061523,
+        "max_abs_transition_edit": 1.43703293800354,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 3.7184860706329346,
+        "mean_abs_total_edit": 0.005324735771864653,
+        "mean_abs_transition_edit": 0.17981354892253876,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 2482,
+        "texture_scale": 0.5,
+        "transition_voxels": 329
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -66.60153233590734,
+        -70.47451134169884,
+        -63.44642857142857,
+        -70.04156611969113
+      ],
+      "raw_s1": [
+        11.047569963462564,
+        21.960431190991493,
+        18.300999114872408,
+        11.87362258498733
+      ],
+      "raw_sa": [
+        -49.39611486486486,
+        -54.279455236486484,
+        -35.44064549037388,
+        -51.91529922779923
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ]
+      ],
+      "window_index": 0
+    },
+    {
+      "alpha": 0.5,
+      "case_id": "0016804070.nii.gz",
+      "component_voxels_in_window": 354,
+      "core_voxels": 198,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 354,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 600,
+        "domain_voxels": 354,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 7.233498573303223,
+        "max_abs_total_edit": 7.233498573303223,
+        "max_abs_transition_edit": 1.592674970626831,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 2.0149312019348145,
+        "mean_abs_total_edit": 0.0008433277253061533,
+        "mean_abs_transition_edit": 0.13348247110843658,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 1525,
+        "texture_scale": 0.6819636883998769,
+        "transition_voxels": 246
+      },
+      "prompt_indices": [
+        0,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -26.51791351010101,
+        -26.175741792929294,
+        -28.2265625,
+        -26.707938762626263
+      ],
+      "raw_s1": [
+        17.007536300505052,
+        22.890309343434343,
+        14.077948676215279,
+        15.705541745580808
+      ],
+      "raw_sa": [
+        -1.2307332356770833,
+        3.6394308070943815,
+        -19.201033775252526,
+        -15.367779356060606
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          64,
+          256
+        ]
+      ],
+      "window_index": 1
+    },
+    {
+      "alpha": 0.25,
+      "case_id": "0017484860.nii.gz",
+      "component_voxels_in_window": 638,
+      "core_voxels": 460,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 638,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 638,
+        "domain_voxels": 638,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 2.199660539627075,
+        "max_abs_total_edit": 2.199660539627075,
+        "max_abs_transition_edit": 0.0,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 0.8085811138153076,
+        "mean_abs_total_edit": 0.0029047001153230667,
+        "mean_abs_transition_edit": 0.0,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 374,
+        "texture_scale": 1.0021517836934277,
+        "transition_voxels": 0
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -62.190251358695654,
+        -74.87391304347825,
+        -69.81283967391305,
+        -70.53328804347827
+      ],
+      "raw_s1": [
+        21.88193359375,
+        26.517041413680367,
+        21.053487495754077,
+        26.68952530570652
+      ],
+      "raw_sa": [
+        -48.939820662788726,
+        -59.827927564538044,
+        -61.345176630434786,
+        -58.81667798913043
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ]
+      ],
+      "window_index": 0
+    },
+    {
+      "alpha": 0.25,
+      "case_id": "0017686511.nii.gz",
+      "component_voxels_in_window": 1250,
+      "core_voxels": 923,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 1250,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 2007,
+        "domain_voxels": 1250,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 3.0265278816223145,
+        "max_abs_total_edit": 3.0265278816223145,
+        "max_abs_transition_edit": 1.6412805318832397,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 1.249708652496338,
+        "mean_abs_total_edit": 0.0017658089054748416,
+        "mean_abs_transition_edit": 0.0861741229891777,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 6521,
+        "texture_scale": 0.5,
+        "transition_voxels": 757
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -54.90757042253521,
+        -53.53473726977248,
+        -54.20043336944745,
+        -55.849641115926325
+      ],
+      "raw_s1": [
+        4.987469079047603,
+        7.522394281554713,
+        6.73672931708339,
+        7.533503341261511
+      ],
+      "raw_sa": [
+        -40.28387593344774,
+        -35.334532567248445,
+        -51.527390303358615,
+        -49.006576719935
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          92,
+          284
+        ]
+      ],
+      "window_index": 1
+    },
+    {
+      "alpha": 0.5,
+      "case_id": "0017805624.nii.gz",
+      "component_voxels_in_window": 8721,
+      "core_voxels": 4404,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 8721,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 11682,
+        "domain_voxels": 8721,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 3.144063949584961,
+        "max_abs_total_edit": 3.144063949584961,
+        "max_abs_transition_edit": 1.324179768562317,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 1.2473887205123901,
+        "mean_abs_total_edit": 0.012240322306752205,
+        "mean_abs_transition_edit": 0.13583366572856903,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 11949,
+        "texture_scale": 0.7285043421171298,
+        "transition_voxels": 2961
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC"
+      ],
+      "raw_s0": [
+        -37.71019992083446,
+        -36.06782138141906,
+        -39.778769733037436,
+        -36.79602699383728
+      ],
+      "raw_s1": [
+        11.475461765379391,
+        11.536353510580314,
+        10.869413731858256,
+        12.646531126696233
+      ],
+      "raw_sa": [
+        -1.3040574495625648,
+        -1.6084174252335968,
+        -0.5136888453789347,
+        3.4534544288624858
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          185,
+          377
+        ]
+      ],
+      "window_index": 2
+    },
+    {
+      "alpha": 0.5,
+      "case_id": "0019209571.nii.gz",
+      "component_voxels_in_window": 3982,
+      "core_voxels": 3792,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 3982,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 5900,
+        "domain_voxels": 3982,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 5.545435905456543,
+        "max_abs_total_edit": 5.545435905456543,
+        "max_abs_transition_edit": 1.3039400577545166,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 1.7093409299850464,
+        "mean_abs_total_edit": 0.007613353431224823,
+        "mean_abs_transition_edit": 0.1094214916229248,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 10457,
+        "texture_scale": 1.232101898658181,
+        "transition_voxels": 1918
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -45.76165694224684,
+        -40.33529881988397,
+        -52.680041864451475,
+        -38.957731737869196
+      ],
+      "raw_s1": [
+        15.287609631502175,
+        16.28561156711498,
+        12.978516526363068,
+        15.800586104895999
+      ],
+      "raw_sa": [
+        -21.61802686216459,
+        -9.560639454845639,
+        -9.260578128355968,
+        -5.710554770779509
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          185,
+          377
+        ]
+      ],
+      "window_index": 2
+    },
+    {
+      "alpha": 0.25,
+      "case_id": "0021127910.nii.gz",
+      "component_voxels_in_window": 1446,
+      "core_voxels": 1106,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 1446,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 2515,
+        "domain_voxels": 1446,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 4.695026397705078,
+        "max_abs_total_edit": 4.695026397705078,
+        "max_abs_transition_edit": 2.0460944175720215,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 1.3105498552322388,
+        "mean_abs_total_edit": 0.0022592165041714907,
+        "mean_abs_transition_edit": 0.17496633529663086,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 6011,
+        "texture_scale": 1.0752880307784118,
+        "transition_voxels": 1069
+      },
+      "prompt_indices": [
+        0,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -48.022236663652805,
+        -44.99608668625678,
+        -41.02397434448463,
+        -47.163568037974684
+      ],
+      "raw_s1": [
+        17.163387912522605,
+        19.592133285770796,
+        12.688358327579326,
+        18.336871459298713
+      ],
+      "raw_sa": [
+        -47.71242088607595,
+        -45.40158792947559,
+        -39.86824706148282,
+        -46.23029215641953
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          185,
+          377
+        ]
+      ],
+      "window_index": 2
+    },
+    {
+      "alpha": 0.5,
+      "case_id": "0021127910.nii.gz",
+      "component_voxels_in_window": 6398,
+      "core_voxels": 689,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 6398,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 10095,
+        "domain_voxels": 6398,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 4.185478210449219,
+        "max_abs_total_edit": 4.185478210449219,
+        "max_abs_transition_edit": 3.1449522972106934,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 0.7193188667297363,
+        "mean_abs_total_edit": 0.0057930536568164825,
+        "mean_abs_transition_edit": 0.19920942187309265,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 10551,
+        "texture_scale": 1.2331820865020735,
+        "transition_voxels": 3698
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -21.82131599238026,
+        -17.643086603660198,
+        -25.158775739296082,
+        -25.195301161103046
+      ],
+      "raw_s1": [
+        9.66501847752985,
+        9.785276637194984,
+        8.253428156040231,
+        9.120350166398312
+      ],
+      "raw_sa": [
+        -7.76821062284561,
+        -5.590027010492732,
+        -10.909063463806241,
+        -10.36759144820392
+      ],
+      "region_id": 2,
+      "sample_id": 1,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          53,
+          245
+        ],
+        [
+          185,
+          377
+        ]
+      ],
+      "window_index": 5
+    },
+    {
+      "alpha": 0.25,
+      "case_id": "0032174364.nii.gz",
+      "component_voxels_in_window": 296,
+      "core_voxels": 246,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 296,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 543,
+        "domain_voxels": 296,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 14.570306777954102,
+        "max_abs_total_edit": 14.570306777954102,
+        "max_abs_transition_edit": 1.3656069040298462,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 5.0814409255981445,
+        "mean_abs_total_edit": 0.0017523257993161678,
+        "mean_abs_transition_edit": 0.18644803762435913,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 1597,
+        "texture_scale": 1.081557958001819,
+        "transition_voxels": 248
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -70.29801829268293,
+        -78.15231199186992,
+        -73.5579268292683,
+        -68.6078506097561
+      ],
+      "raw_s1": [
+        36.09759273373984,
+        47.76781631097561,
+        36.437865218495936,
+        40.63494029471545
+      ],
+      "raw_sa": [
+        -56.88401930894309,
+        -59.23837652439025,
+        -63.02616869918699,
+        -54.26645071138211
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          63,
+          255
+        ]
+      ],
+      "window_index": 1
+    },
+    {
+      "alpha": 0.25,
+      "case_id": "0032257210.nii.gz",
+      "component_voxels_in_window": 1477,
+      "core_voxels": 695,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 1477,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 2133,
+        "domain_voxels": 1477,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 7.040047645568848,
+        "max_abs_total_edit": 7.040047645568848,
+        "max_abs_transition_edit": 3.235659599304199,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 0.9266545176506042,
+        "mean_abs_total_edit": 0.0015783043345436454,
+        "mean_abs_transition_edit": 0.04224671423435211,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 5368,
+        "texture_scale": 0.6549945011731091,
+        "transition_voxels": 656
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -54.85665467625899,
+        -53.631160071942446,
+        -49.88322841726619,
+        -53.406160071942445
+      ],
+      "raw_s1": [
+        7.526760008009218,
+        10.706447683649955,
+        6.003961829315844,
+        8.03712042938891
+      ],
+      "raw_sa": [
+        -26.69069973513377,
+        -25.008146393041816,
+        -36.12872130030351,
+        -31.77169444132194
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ]
+      ],
+      "window_index": 0
+    },
+    {
+      "alpha": 0.5,
+      "case_id": "0032929968.nii.gz",
+      "component_voxels_in_window": 218,
+      "core_voxels": 56,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 218,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 360,
+        "domain_voxels": 218,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 3.96909761428833,
+        "max_abs_total_edit": 3.96909761428833,
+        "max_abs_transition_edit": 1.3549504280090332,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 2.073793649673462,
+        "mean_abs_total_edit": 0.0004685957101173699,
+        "mean_abs_transition_edit": 0.22249071300029755,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 1477,
+        "texture_scale": 0.8331735857937891,
+        "transition_voxels": 142
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -47.833705357142854,
+        -50.3359375,
+        -54.064732142857146,
+        -54.967075892857146
+      ],
+      "raw_s1": [
+        25.760881696428573,
+        35.530970982142854,
+        24.754115513392858,
+        26.796037946428573
+      ],
+      "raw_sa": [
+        -25.543404715401785,
+        -0.4774998256138393,
+        -49.818080357142854,
+        -47.495535714285715
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          64,
+          256
+        ]
+      ],
+      "window_index": 1
+    },
+    {
+      "alpha": 0.5,
+      "case_id": "0032961497.nii.gz",
+      "component_voxels_in_window": 691,
+      "core_voxels": 423,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 691,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 1091,
+        "domain_voxels": 691,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 4.247997283935547,
+        "max_abs_total_edit": 4.247997283935547,
+        "max_abs_transition_edit": 1.344774603843689,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 0.6083914637565613,
+        "mean_abs_total_edit": 0.0005063261487521231,
+        "mean_abs_transition_edit": 0.06891615688800812,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 3429,
+        "texture_scale": 0.7257131547502057,
+        "transition_voxels": 400
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -61.64479905437352,
+        -68.42826536643027,
+        -63.233377659574465,
+        -61.07299054373522
+      ],
+      "raw_s1": [
+        20.508201581084702,
+        20.80899011778775,
+        17.10524365580674,
+        23.36358310708481
+      ],
+      "raw_sa": [
+        -29.02758096464982,
+        -27.508088961842493,
+        -39.80558325945626,
+        -23.89596261820331
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ]
+      ],
+      "window_index": 0
+    },
+    {
+      "alpha": 0.25,
+      "case_id": "0033052451.nii.gz",
+      "component_voxels_in_window": 23892,
+      "core_voxels": 11595,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 23892,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 29813,
+        "domain_voxels": 23892,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 5.5096869468688965,
+        "max_abs_total_edit": 5.5096869468688965,
+        "max_abs_transition_edit": 1.7242505550384521,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 1.678897500038147,
+        "mean_abs_total_edit": 0.04441070929169655,
+        "mean_abs_transition_edit": 0.13793113827705383,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 22413,
+        "texture_scale": 0.8262316969915864,
+        "transition_voxels": 5921
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -5.808620482325914,
+        -4.582210593451812,
+        -5.639684765459187,
+        -6.181965701690055
+      ],
+      "raw_s1": [
+        4.501356907721582,
+        3.713425689670946,
+        5.3850068981043995,
+        4.639502183894445
+      ],
+      "raw_sa": [
+        -3.2960050323802164,
+        -3.107130212216297,
+        -2.0443022200340546,
+        -2.8578649092666444
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          184,
+          376
+        ]
+      ],
+      "window_index": 2
+    },
+    {
+      "alpha": 0.25,
+      "case_id": "0033164178.nii.gz",
+      "component_voxels_in_window": 2203,
+      "core_voxels": 2039,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 2203,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 2810,
+        "domain_voxels": 2203,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 9.690739631652832,
+        "max_abs_total_edit": 9.690739631652832,
+        "max_abs_transition_edit": 2.2964184284210205,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 2.843412399291992,
+        "mean_abs_total_edit": 0.007544738706201315,
+        "mean_abs_transition_edit": 0.33355391025543213,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 3528,
+        "texture_scale": 1.2229258253338389,
+        "transition_voxels": 607
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -48.906173234596274,
+        -49.93307900721095,
+        -59.29139207332025,
+        -51.459426079151854
+      ],
+      "raw_s1": [
+        24.79081542729279,
+        28.59921185323688,
+        24.78002136440006,
+        25.78523978045783
+      ],
+      "raw_sa": [
+        -27.46077513870157,
+        -26.70404321765011,
+        -38.037762172786906,
+        -29.571738429721982
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          59,
+          251
+        ]
+      ],
+      "window_index": 1
+    },
+    {
+      "alpha": 0.5,
+      "case_id": "0034092512.nii.gz",
+      "component_voxels_in_window": 2071,
+      "core_voxels": 1755,
+      "core_window_fraction": 1.0,
+      "edit": {
+        "background_radius_mm": 12.0,
+        "changed_domain_voxels": 2071,
+        "changed_invalid_voxels": 0,
+        "changed_voxels": 3449,
+        "domain_voxels": 2071,
+        "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+        "feather_width_mm": 3.0,
+        "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+        "max_abs_domain_edit": 2.7983317375183105,
+        "max_abs_total_edit": 2.7983317375183105,
+        "max_abs_transition_edit": 1.5643446445465088,
+        "max_invalid_abs_delta": 0.0,
+        "mean_abs_domain_edit": 0.8505779504776001,
+        "mean_abs_total_edit": 0.0020894058980047703,
+        "mean_abs_transition_edit": 0.11904902011156082,
+        "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+        "stable_background_voxels": 6555,
+        "texture_scale": 0.9047106857322126,
+        "transition_voxels": 1378
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_names": [
+        "liver cancer",
+        "liver tumor",
+        "HCC",
+        "hepatocellular carcinoma"
+      ],
+      "raw_s0": [
+        -39.042004985754986,
+        -38.22420762108262,
+        -36.10363247863248,
+        -38.7275641025641
+      ],
+      "raw_s1": [
+        9.638121248174597,
+        9.879420084287638,
+        10.187195198080818,
+        10.806263528590188
+      ],
+      "raw_sa": [
+        -15.637611515229924,
+        -4.534149152532941,
+        -24.271096062728144,
+        -5.573621770527288
+      ],
+      "region_id": 1,
+      "sample_id": 0,
+      "window": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          184,
+          376
+        ]
+      ],
+      "window_index": 2
+    }
+  ],
+  "skipped_regions": {
+    "insufficient_stable_neighborhood": 2,
+    "no_ordered_miss_alpha": 37
+  },
+  "usable_regions": 24
+}

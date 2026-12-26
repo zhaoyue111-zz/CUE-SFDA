@@ -1,0 +1,168 @@
+{
+  "asset_hash": "0ee39cfdb145f973f657203d5a9b84425a096482ab9d5229fe2c7e65495d4fa0",
+  "attempted_case_iterations": 300,
+  "best_checkpoint_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_J/attempt-001/checkpoints/best.ckpt",
+  "best_checkpoint_sha256": "1706a8d60a5f0fb8a9da8047ac20f3d7af76036d11263207a8b9f61386bc5593",
+  "best_iteration": 240,
+  "best_validation_dice": 0.35355321210178886,
+  "config_hash": "723d83639919f36dacdde154a76395a644692fb670dcdd9d029887d78096c83d",
+  "ema_update_count": 3,
+  "group": "DWI_J",
+  "latest_checkpoint_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_J/attempt-001/checkpoints/latest.ckpt",
+  "latest_checkpoint_sha256": "2acb0d72c9f56b41135d321082b6d62ecddcf07dc7cfa9d1523476ef73e272ae",
+  "latest_iteration": 300,
+  "latest_validation_dice": 0.2551418211472018,
+  "paired_cache_manifest_sha256": "1f69c233689c5aae3b8add1341cb19e5bfc13eb7bdf81036184673a5408b84d4",
+  "paired_case_visits": {},
+  "peak_gpu_memory_mib": 7188.65478515625,
+  "physical_gpu_visible": "0",
+  "status": "completed",
+  "step": 300,
+  "stop_reason": "joint_validation_collapse",
+  "student_prompt_forwards": 5400,
+  "successful_optimizer_steps": 300,
+  "teacher_prompt_forwards": 5400,
+  "total_elapsed_seconds": 6855.187910304987,
+  "validation_history": [
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 13,
+      "fp": 33006,
+      "mean_dice": 0.2834276729690793,
+      "mean_precision": 0.36923815709269175,
+      "step": 0,
+      "tp": 64947,
+      "validation_complete": true
+    },
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 13,
+      "fp": 33083,
+      "mean_dice": 0.283951194221687,
+      "mean_precision": 0.36906864774643094,
+      "step": 5,
+      "tp": 64995,
+      "validation_complete": true
+    },
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 13,
+      "fp": 33295,
+      "mean_dice": 0.2845520200023496,
+      "mean_precision": 0.36818080196277875,
+      "step": 10,
+      "tp": 65253,
+      "validation_complete": true
+    },
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 13,
+      "fp": 33990,
+      "mean_dice": 0.28619238408773806,
+      "mean_precision": 0.3621625597657985,
+      "step": 20,
+      "tp": 65863,
+      "validation_complete": true
+    },
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 13,
+      "fp": 34926,
+      "mean_dice": 0.28845119149808124,
+      "mean_precision": 0.3588502287899124,
+      "step": 30,
+      "tp": 66873,
+      "validation_complete": true
+    },
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 12,
+      "fp": 37633,
+      "mean_dice": 0.3009918632363728,
+      "mean_precision": 0.373896852109504,
+      "step": 60,
+      "tp": 70194,
+      "validation_complete": true
+    },
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 10,
+      "fp": 40372,
+      "mean_dice": 0.3192258467048981,
+      "mean_precision": 0.37662417627354755,
+      "step": 90,
+      "tp": 73786,
+      "validation_complete": true
+    },
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 10,
+      "fp": 43841,
+      "mean_dice": 0.33261856044438065,
+      "mean_precision": 0.3722443154254558,
+      "step": 120,
+      "tp": 77798,
+      "validation_complete": true
+    },
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 9,
+      "fp": 46442,
+      "mean_dice": 0.34097883221250974,
+      "mean_precision": 0.37014917396926345,
+      "step": 150,
+      "tp": 81038,
+      "validation_complete": true
+    },
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 8,
+      "fp": 50491,
+      "mean_dice": 0.3490245897442158,
+      "mean_precision": 0.3679761245002575,
+      "step": 180,
+      "tp": 84944,
+      "validation_complete": true
+    },
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 8,
+      "fp": 57593,
+      "mean_dice": 0.35320828672328825,
+      "mean_precision": 0.35819065633985736,
+      "step": 210,
+      "tp": 89734,
+      "validation_complete": true
+    },
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 2,
+      "fp": 76459,
+      "mean_dice": 0.35355321210178886,
+      "mean_precision": 0.3645396344131585,
+      "step": 240,
+      "tp": 97820,
+      "validation_complete": true
+    },
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 0,
+      "fp": 132457,
+      "mean_dice": 0.33885375420900243,
+      "mean_precision": 0.3281253453837103,
+      "step": 270,
+      "tp": 102802,
+      "validation_complete": true
+    },
+    {
+      "case_count": 44,
+      "empty_prediction_cases": 0,
+      "fp": 804015,
+      "mean_dice": 0.2551418211472018,
+      "mean_precision": 0.23033001600991376,
+      "step": 300,
+      "tp": 108203,
+      "validation_complete": true
+    }
+  ]
+}

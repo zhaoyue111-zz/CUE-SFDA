@@ -1,0 +1,27 @@
+{
+  "group": "DWI_P",
+  "names": [
+    "source_model.project_to_decoder_channels.0.0.lora_A",
+    "source_model.project_to_decoder_channels.0.0.lora_B",
+    "source_model.project_to_decoder_channels.0.2.lora_A",
+    "source_model.project_to_decoder_channels.0.2.lora_B",
+    "source_model.project_to_decoder_channels.1.0.lora_A",
+    "source_model.project_to_decoder_channels.1.0.lora_B",
+    "source_model.project_to_decoder_channels.1.2.lora_A",
+    "source_model.project_to_decoder_channels.1.2.lora_B",
+    "source_model.project_to_decoder_channels.2.0.lora_A",
+    "source_model.project_to_decoder_channels.2.0.lora_B",
+    "source_model.project_to_decoder_channels.2.2.lora_A",
+    "source_model.project_to_decoder_channels.2.2.lora_B",
+    "source_model.project_to_decoder_channels.3.0.lora_A",
+    "source_model.project_to_decoder_channels.3.0.lora_B",
+    "source_model.project_to_decoder_channels.3.2.lora_A",
+    "source_model.project_to_decoder_channels.3.2.lora_B",
+    "source_model.project_to_decoder_channels.4.0.lora_A",
+    "source_model.project_to_decoder_channels.4.0.lora_B",
+    "source_model.project_to_decoder_channels.4.2.lora_A",
+    "source_model.project_to_decoder_channels.4.2.lora_B"
+  ],
+  "parameter_count": 442624,
+  "w_state_sha256": null
+}

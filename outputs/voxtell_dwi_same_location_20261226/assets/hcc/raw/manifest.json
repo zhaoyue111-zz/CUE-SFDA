@@ -1,0 +1,902 @@
+{
+  "cases": {
+    "0000155006.nii.gz": {
+      "cache_sha256": "c72bbd7c77c08e0af1cfef3775a78382a2bcb9f240f55748ec8ec11d6583f049",
+      "empty_prediction": 0,
+      "quality_q": 0.5,
+      "route": "high"
+    },
+    "0000321625.nii.gz": {
+      "cache_sha256": "2e0593eadcfe91d41570e8f755bab528772221c6e92211375092d84b03310a02",
+      "empty_prediction": 0,
+      "quality_q": 0.2875,
+      "route": "high"
+    },
+    "0000480919.nii.gz": {
+      "cache_sha256": "b67da6bd21da84e6a97493f96e8d91d5c3539cf334866551503cc810feeba910",
+      "empty_prediction": 0,
+      "quality_q": 0.4625,
+      "route": "high"
+    },
+    "0000503556.nii.gz": {
+      "cache_sha256": "246c03b956f2835313fff9a7b603630c4afed8cbeb13170c6fc1672d6d35b7a9",
+      "empty_prediction": 0,
+      "quality_q": 0.0625,
+      "route": "low"
+    },
+    "0000661245.nii.gz": {
+      "cache_sha256": "ff5b354935976732bbca89ed821f75c67076b58b7069d64ce56258a2186fffd3",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0000801631.nii.gz": {
+      "cache_sha256": "61990e8551af3dbc362dd095353780ec99a1e366fa6ae56168c06a37981543e0",
+      "empty_prediction": 0,
+      "quality_q": 0.8375,
+      "route": "high"
+    },
+    "0001439686.nii.gz": {
+      "cache_sha256": "87ed1a25b89c2820295c3216b40575e49894b3d25a10fe886cdcb6180ca0aa11",
+      "empty_prediction": 0,
+      "quality_q": 0.0875,
+      "route": "low"
+    },
+    "0001491294.nii.gz": {
+      "cache_sha256": "80cdb23f1658498cd9e0e00a376890932b9a3b4767a869e30e41607455dd82ce",
+      "empty_prediction": 0,
+      "quality_q": 0.3125,
+      "route": "high"
+    },
+    "0001547059.nii.gz": {
+      "cache_sha256": "d8199e33ea4123586af756ae817e1627192ae010c36edc1cac9965f1fd8f366e",
+      "empty_prediction": 0,
+      "quality_q": 0.03773930265383661,
+      "route": "low"
+    },
+    "0001679853.nii.gz": {
+      "cache_sha256": "6bd2abf161fd1a3b3ca865a7514bcb447a8894719d71585fd71fe80d6680bcc2",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0002088892.nii.gz": {
+      "cache_sha256": "280fc97ecb217cc5562071b27ddff756e6a51413f9da61233909ef642411a75f",
+      "empty_prediction": 0,
+      "quality_q": 0.95,
+      "route": "high"
+    },
+    "0002265234.nii.gz": {
+      "cache_sha256": "7fc91d1f12d7ce9543b84b778f29ec79c44fed3d27f0c12fdcb06f0c25fe9c08",
+      "empty_prediction": 0,
+      "quality_q": 0.1875,
+      "route": "low"
+    },
+    "0002365751.nii.gz": {
+      "cache_sha256": "0149c17cd1f52ffa2dd7b2f16f6d0b534323641656022f501a6a8856643ea169",
+      "empty_prediction": 0,
+      "quality_q": 0.7773278882621277,
+      "route": "high"
+    },
+    "0002452267.nii.gz": {
+      "cache_sha256": "9e4002b55417502d4d7f9a346df36ba2104462282f1e8cd8a1c7480e455277f6",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0002453066.nii.gz": {
+      "cache_sha256": "13d6b03bf9f47cfcf99366ce4412d87e3920022eb3cfe743b24582784547884c",
+      "empty_prediction": 0,
+      "quality_q": 0.0375,
+      "route": "low"
+    },
+    "0002855133.nii.gz": {
+      "cache_sha256": "ff09496d2168163383d4c3753a9f828dced893ae274156930a4de5c49b355ca6",
+      "empty_prediction": 0,
+      "quality_q": 0.75,
+      "route": "high"
+    },
+    "0003081296.nii.gz": {
+      "cache_sha256": "1f7fe4475e62c842ed78b731cb9b06ec42f03f2513b663f65867a8c3339b23b7",
+      "empty_prediction": 0,
+      "quality_q": 0.4375,
+      "route": "high"
+    },
+    "0004918328.nii.gz": {
+      "cache_sha256": "14da795c936b8a00798f949329b66ed35ad5432447ab2673b3ad257ed93593ad",
+      "empty_prediction": 0,
+      "quality_q": 0.175,
+      "route": "low"
+    },
+    "0006150559.nii.gz": {
+      "cache_sha256": "bb4c2075535f6e26b5e4be4a70e8273b09875471d8b77304b2c50931ba34ad90",
+      "empty_prediction": 0,
+      "quality_q": 0.475,
+      "route": "high"
+    },
+    "0006317240.nii.gz": {
+      "cache_sha256": "11ca0713d87535d061122083eaa7a82278702d85d15160bbb7712a0641b41e82",
+      "empty_prediction": 0,
+      "quality_q": 0.425,
+      "route": "high"
+    },
+    "0006410698.nii.gz": {
+      "cache_sha256": "f6e8815afd75d70e81af856d1af746c2da6071e73b7ce6ba5f8865f6209103fd",
+      "empty_prediction": 0,
+      "quality_q": 0.075,
+      "route": "low"
+    },
+    "0007059954.nii.gz": {
+      "cache_sha256": "7b965d4406d9d8b4c8ac545f9f9a0367686369dfc265aaa2b39e7b7eca2ae744",
+      "empty_prediction": 0,
+      "quality_q": 0.125,
+      "route": "low"
+    },
+    "0007994390.nii.gz": {
+      "cache_sha256": "d92bb776cbac75a7daa081bbc538e00146e135d0a422a9ae679a18b0cf7583c5",
+      "empty_prediction": 0,
+      "quality_q": 0.325,
+      "route": "high"
+    },
+    "0008006851.nii.gz": {
+      "cache_sha256": "02429e61ce795c7a0f7727441cb9ce0b75769b3d8dc1133da5aecc74b204646e",
+      "empty_prediction": 0,
+      "quality_q": 0.3,
+      "route": "high"
+    },
+    "0008266836.nii.gz": {
+      "cache_sha256": "1310ae55580e45beaa2636fb61bdeeeab52f87782b2473f6930ebc2e12c71481",
+      "empty_prediction": 0,
+      "quality_q": 0.525,
+      "route": "high"
+    },
+    "0008386298.nii.gz": {
+      "cache_sha256": "14b3415faa6e57385c06a00ef321aa2877a43b6f62f494663e594049ecbfc594",
+      "empty_prediction": 0,
+      "quality_q": 0.7875,
+      "route": "high"
+    },
+    "0008446207.nii.gz": {
+      "cache_sha256": "a1d79f58a5d3f25ab15c382fe6a74bd8bb488a220654ede34f7de409756afb4b",
+      "empty_prediction": 0,
+      "quality_q": 0.875,
+      "route": "high"
+    },
+    "0008836521.nii.gz": {
+      "cache_sha256": "b32f49c3114b7e7d79cf0e8712e9b664cc8fdd143ce03c47ef2658e8d1f1d2f2",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0008877866.nii.gz": {
+      "cache_sha256": "bbf9d55d3f786438b7d047cec0acb8fb374eb1872d79e1647da30ba4d78d5293",
+      "empty_prediction": 0,
+      "quality_q": 0.7375,
+      "route": "high"
+    },
+    "0009011272.nii.gz": {
+      "cache_sha256": "fea84780af713664d60697ac6f38fd0b1778d1db78c531f6f542353cd8097b1f",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0009478318.nii.gz": {
+      "cache_sha256": "8e5083b91f0bd4f69a3c3b8f49d923fda24f933d59154e35be2723ae843d9d64",
+      "empty_prediction": 0,
+      "quality_q": 0.6869397553391176,
+      "route": "high"
+    },
+    "0009699253.nii.gz": {
+      "cache_sha256": "237fd78972fe89e2d1b051dba7b4f5e3257eef1401de5117761306e44f22f0a6",
+      "empty_prediction": 0,
+      "quality_q": 0.975,
+      "route": "high"
+    },
+    "0009772348.nii.gz": {
+      "cache_sha256": "9afdc9b8109eaff9d2c262a81de43369c0b5683d6bd40172c793767505b1aba4",
+      "empty_prediction": 0,
+      "quality_q": 0.225,
+      "route": "low"
+    },
+    "0009808605.nii.gz": {
+      "cache_sha256": "1db4c6b9379cf240c9cfec6992ea6bd1335a0f1421a77c3caf0093d4d56c5d9d",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0009818705.nii.gz": {
+      "cache_sha256": "1bf2ec4983a68e8bc7076bfe84f34dd2db02626dbf75ead61d9357a7e1afd7a2",
+      "empty_prediction": 0,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0010325750.nii.gz": {
+      "cache_sha256": "80c0c11bdc38f6e3904a4ffe8c07a0a46d6d8a78bad6296a0b7db3b8fa20a169",
+      "empty_prediction": 0,
+      "quality_q": 0.0125,
+      "route": "low"
+    },
+    "0010392655.nii.gz": {
+      "cache_sha256": "c52a152fdaf1fc50e2e162592b8a3926a4a8e88e2fd39a61e9093a67559768cf",
+      "empty_prediction": 0,
+      "quality_q": 0.825,
+      "route": "high"
+    },
+    "0010724905.nii.gz": {
+      "cache_sha256": "f48b566a56e404fd0eb5739fa49b6f895a833258414a86662711f7862e1afc7c",
+      "empty_prediction": 0,
+      "quality_q": 0.8986795543823227,
+      "route": "high"
+    },
+    "0010909045.nii.gz": {
+      "cache_sha256": "a614a576215963c3c655849c3732a524f253f19863092b78ca51cbabc93f4fb0",
+      "empty_prediction": 0,
+      "quality_q": 0.8,
+      "route": "high"
+    },
+    "0011024068.nii.gz": {
+      "cache_sha256": "5f4188ddea93426a32e4702fdd3badbca4665a99304f204c9e8d8e00cdf13a32",
+      "empty_prediction": 0,
+      "quality_q": 0.2625,
+      "route": "low"
+    },
+    "0011255567.nii.gz": {
+      "cache_sha256": "cdb4a307dd6121dede5cbd941198c4a980d2e96ec105408a43725664fb1b1bb3",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0011295982.nii.gz": {
+      "cache_sha256": "7e0482736eab4d0703d23f1405f2459ed34b2798c8c751657530d86d48fc947e",
+      "empty_prediction": 0,
+      "quality_q": 0.25,
+      "route": "low"
+    },
+    "0011880319.nii.gz": {
+      "cache_sha256": "96d7f99556a462e7690a0323f99413a57ddea056e66398945d9c89f640d103bc",
+      "empty_prediction": 0,
+      "quality_q": 0.9375,
+      "route": "high"
+    },
+    "0013211509.nii.gz": {
+      "cache_sha256": "2582fafe0a18679ccaf52598fcc387205bc3cc0f98db721533bc58f1fbfaf0c0",
+      "empty_prediction": 0,
+      "quality_q": 0.7461139437549015,
+      "route": "high"
+    },
+    "0013263151.nii.gz": {
+      "cache_sha256": "3ee3ffe41998bbbcad9f13bd6eae5795383c953e0d0043ce72539c5689c37e8a",
+      "empty_prediction": 0,
+      "quality_q": 0.375,
+      "route": "high"
+    },
+    "0013482554.nii.gz": {
+      "cache_sha256": "49fdac50a49dfcf93af2119d2e1acf6bcf5b2915a40e8580d1c83873067c21ae",
+      "empty_prediction": 0,
+      "quality_q": 0.4,
+      "route": "high"
+    },
+    "0013586010.nii.gz": {
+      "cache_sha256": "2ca3614ef8a2bcca8ebc2d04031967bfdce603414552d4feaa74f81eac4e079b",
+      "empty_prediction": 0,
+      "quality_q": 0.49565206067912343,
+      "route": "high"
+    },
+    "0013837968.nii.gz": {
+      "cache_sha256": "876a4f1f2c98b5fbd8049b80a7b96e918f1d7c1c99f5f922ab33c1bc48210c70",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0014186880.nii.gz": {
+      "cache_sha256": "0e95d6cfd7c7668cb9351e15a91cdf2db9c43997ce44b5ffd9786daa1779f4b7",
+      "empty_prediction": 0,
+      "quality_q": 0.05,
+      "route": "low"
+    },
+    "0014578613.nii.gz": {
+      "cache_sha256": "e9120decbaaca76ea085e365aa4321c761bd2c4569b649783ec8035a6f2dd29b",
+      "empty_prediction": 0,
+      "quality_q": 0.14182483755002687,
+      "route": "low"
+    },
+    "0015026134.nii.gz": {
+      "cache_sha256": "36ea437243e6d9e00427fe1625ad4ec6bd8c381268ca29bab95a4bac851cd891",
+      "empty_prediction": 0,
+      "quality_q": 0.6125,
+      "route": "high"
+    },
+    "0015474563.nii.gz": {
+      "cache_sha256": "cf08e9dc87899168ce4c25950b9912304f398462f3748926d6a82e44b13f12a7",
+      "empty_prediction": 0,
+      "quality_q": 0.8625,
+      "route": "high"
+    },
+    "0015575075.nii.gz": {
+      "cache_sha256": "8c0f66a3807b23529a0f9e61da2982fddcc71747804ef5a95a436cf29a9eb1a1",
+      "empty_prediction": 0,
+      "quality_q": 0.8948956959352139,
+      "route": "high"
+    },
+    "0015743530.nii.gz": {
+      "cache_sha256": "06f3cf9b487880833165c8160b82b1b71f09dcba04ae48d823307851811e63d9",
+      "empty_prediction": 0,
+      "quality_q": 0.1,
+      "route": "low"
+    },
+    "0015853256.nii.gz": {
+      "cache_sha256": "5aa853f1fc5fe1171673fe6cdf117376486228548871c2896743584be4757079",
+      "empty_prediction": 0,
+      "quality_q": 0.6038928019805652,
+      "route": "high"
+    },
+    "0015855177.nii.gz": {
+      "cache_sha256": "a1df69b226c1620d59157323e798b83950f34b4fef3ea433213d8b6d9a85befb",
+      "empty_prediction": 0,
+      "quality_q": 0.5875,
+      "route": "high"
+    },
+    "0015868885.nii.gz": {
+      "cache_sha256": "b6dc50140e719b1d5e45b5bdd089e979c0bf124dc1b589634714829ac26810e9",
+      "empty_prediction": 0,
+      "quality_q": 0.3120244988681518,
+      "route": "high"
+    },
+    "0015880526.nii.gz": {
+      "cache_sha256": "56d87910fc59359de47bc219dcd8d005082b9a35b7beb6d65f6f89e853d6a574",
+      "empty_prediction": 0,
+      "quality_q": 0.0842050679861946,
+      "route": "low"
+    },
+    "0015947592.nii.gz": {
+      "cache_sha256": "548a6e52aafa7d6153c5f2934e277bf4f9d112b91bd3f33e74a35db75cf55f2e",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0015953398.nii.gz": {
+      "cache_sha256": "50434395820cb8b66cf414796201a1c523e0488a6231af483ff85a9c07405390",
+      "empty_prediction": 0,
+      "quality_q": 0.3625,
+      "route": "high"
+    },
+    "0015978449.nii.gz": {
+      "cache_sha256": "19d3b720883448080ce30a5cbd55aa57e3ec2a2c98b4fc0ecda4c57f7470370c",
+      "empty_prediction": 0,
+      "quality_q": 0.2375,
+      "route": "low"
+    },
+    "0015988711.nii.gz": {
+      "cache_sha256": "318196046d4cc6c1079a9762644a41a25d2444441bcb70ae6a28e054586bba4d",
+      "empty_prediction": 0,
+      "quality_q": 0.5625,
+      "route": "high"
+    },
+    "0016011685.nii.gz": {
+      "cache_sha256": "62c9c87ee48433b5c1dcd43cbe7116ccd07f1416f16835eed591cddfabe71104",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0016116007.nii.gz": {
+      "cache_sha256": "4f446d9eebec3394a8d47fc54a6e4b0d7b79c73b0ab236d99ad694b9b784dc30",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0016141725.nii.gz": {
+      "cache_sha256": "9a65e4ff84dd1639935dc5f4010421bad3aa41913b680dfaf799196b446b6c2f",
+      "empty_prediction": 0,
+      "quality_q": 0.12810395312780373,
+      "route": "low"
+    },
+    "0016161882.nii.gz": {
+      "cache_sha256": "4b41a1c127691f7f5d178b8afc48fac10953598bb95fe2a6f995e888e7f06b13",
+      "empty_prediction": 0,
+      "quality_q": 0.5847123813555082,
+      "route": "high"
+    },
+    "0016167739.nii.gz": {
+      "cache_sha256": "73bc6e5c6e1f6debd78601a74d2a04b5fe52195dc9cfcf3079d63de41f2aa743",
+      "empty_prediction": 0,
+      "quality_q": 0.9875,
+      "route": "high"
+    },
+    "0016224160.nii.gz": {
+      "cache_sha256": "fa9d7b032db67803358c8304f3aaea283fb1a36d6c13648775851fd61af2c4d6",
+      "empty_prediction": 0,
+      "quality_q": 0.5375,
+      "route": "high"
+    },
+    "0016377191.nii.gz": {
+      "cache_sha256": "257056299a34fd6f7e895eef6c217c8261c74033eb744a3b9658c67f1ce762c4",
+      "empty_prediction": 0,
+      "quality_q": 0.675,
+      "route": "high"
+    },
+    "0016804070.nii.gz": {
+      "cache_sha256": "23a4c9b8d45c281654fce3e5a80b8e03c4ea0e826b7eed54c12bcb5ad5d03189",
+      "empty_prediction": 0,
+      "quality_q": 0.6625,
+      "route": "high"
+    },
+    "0016980775.nii.gz": {
+      "cache_sha256": "4c610fc2178d5daa6c1bcd119e8eac13f627727811cce8422a9afd1b71fe757e",
+      "empty_prediction": 0,
+      "quality_q": 0.85,
+      "route": "high"
+    },
+    "0017078287.nii.gz": {
+      "cache_sha256": "d17264adf8775ea57ced18b2407190b8cc194f5551f19ea77e180e28c5fb852f",
+      "empty_prediction": 0,
+      "quality_q": 0.3451838126399327,
+      "route": "high"
+    },
+    "0017078538.nii.gz": {
+      "cache_sha256": "ec828df92d5aa4ce5b6df4d16f2407d93197f6e08d0f8e7dd294e4b0d074d213",
+      "empty_prediction": 0,
+      "quality_q": 0.7556668386278671,
+      "route": "high"
+    },
+    "0017174204.nii.gz": {
+      "cache_sha256": "1b545a37d71a08c339ef30297b20a22a213228419e701c0a84bacb26c8a337c8",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0017224470.nii.gz": {
+      "cache_sha256": "e8d8ba8d11dc86ff81343533c65e360d3e85a11c0b6a59ea271c8c47590507e8",
+      "empty_prediction": 0,
+      "quality_q": 0.2,
+      "route": "low"
+    },
+    "0017351674.nii.gz": {
+      "cache_sha256": "45839bddd3bbd650b45ea01becb4dc66a4aa9d2535f7add05f1482a46a74260d",
+      "empty_prediction": 0,
+      "quality_q": 0.45,
+      "route": "high"
+    },
+    "0017354579.nii.gz": {
+      "cache_sha256": "ab1c10039c3dab46b1a51d371c48be2f6452bed947c3b17e50d2992ef433db4e",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0017405680.nii.gz": {
+      "cache_sha256": "55e2df3b982ddb1316465fbbf5ecdaeb79914e49f7c8bad16537073fc2184f50",
+      "empty_prediction": 0,
+      "quality_q": 0.1625,
+      "route": "low"
+    },
+    "0017452826.nii.gz": {
+      "cache_sha256": "8ff8466537e93ee8ef9900501d2299e4dd6666d8a54c183e50d529b196f16329",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0017484860.nii.gz": {
+      "cache_sha256": "329e738ce0af9605ae9a2849759ec713b8cab64ac85a4a62bd3bb305e96c1b93",
+      "empty_prediction": 0,
+      "quality_q": 0.7625,
+      "route": "high"
+    },
+    "0017528614.nii.gz": {
+      "cache_sha256": "ecb0f8325f2c6643a44d3565c58d48276c6af89272f4ba504ceb4a8f5a704dcc",
+      "empty_prediction": 0,
+      "quality_q": 0.8969470561973315,
+      "route": "high"
+    },
+    "0017554294.nii.gz": {
+      "cache_sha256": "ce479489db0be890660bc90bd187d1742d3832047872155a7b4b6e5b57243eab",
+      "empty_prediction": 0,
+      "quality_q": 0.725,
+      "route": "high"
+    },
+    "0017686511.nii.gz": {
+      "cache_sha256": "891a99e8cf39e86f64cd3313398197cdd82312f75efd0126804625a9252b2fd0",
+      "empty_prediction": 0,
+      "quality_q": 0.65,
+      "route": "high"
+    },
+    "0017805624.nii.gz": {
+      "cache_sha256": "0aba8c30404df505babdf2b8b279524115ba6555c0c5e6fc8637884d4589e268",
+      "empty_prediction": 0,
+      "quality_q": 0.625,
+      "route": "high"
+    },
+    "0017811498.nii.gz": {
+      "cache_sha256": "d48b4e18f3afce8703e55e78cec872c2baa75cce58c81aa68d41c92cbb7b636a",
+      "empty_prediction": 0,
+      "quality_q": 1.0,
+      "route": "high"
+    },
+    "0017815612.nii.gz": {
+      "cache_sha256": "7bb8dba0ec9b100467cc2859697d788b43e04ab974596d8bc865c6e3521c5fca",
+      "empty_prediction": 0,
+      "quality_q": 0.9,
+      "route": "high"
+    },
+    "0017850633.nii.gz": {
+      "cache_sha256": "489e10508eca5109b655c6009ec2d95f946e767c2fbb01a768824c278d66fcd3",
+      "empty_prediction": 0,
+      "quality_q": 0.5918268175538799,
+      "route": "high"
+    },
+    "0017926194.nii.gz": {
+      "cache_sha256": "951ca9045f836e87bbe435930d5534b9be5ea470b54c5740776d9e4446e6d8f3",
+      "empty_prediction": 0,
+      "quality_q": 0.15112333071152914,
+      "route": "low"
+    },
+    "0018022330.nii.gz": {
+      "cache_sha256": "84780d91f401c67f852577a5b412d7c7f226a8e5e65beafac5d1f1ac3a557a40",
+      "empty_prediction": 0,
+      "quality_q": 0.025,
+      "route": "low"
+    },
+    "0018104483.nii.gz": {
+      "cache_sha256": "1cb04b641aaa362f0d8fa2eab4b07c3e0935f254fbeb9f1e67521d87efdfa7ef",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0018122332.nii.gz": {
+      "cache_sha256": "73c6d9786ae2eac8a72afdabd6e40f49e0310ca112161ece6feaf790c36a9f2e",
+      "empty_prediction": 0,
+      "quality_q": 0.9625,
+      "route": "high"
+    },
+    "0018128083.nii.gz": {
+      "cache_sha256": "dd2d75d58cf16cd224c81c75323865c9e3a6c97578e3ee16ee7fa8da7002386b",
+      "empty_prediction": 0,
+      "quality_q": 0.3375,
+      "route": "high"
+    },
+    "0018199637.nii.gz": {
+      "cache_sha256": "726ac51bfd2b88194d790d7c2a9361400aa75a2ebacf46f2b06569c5b78e8c50",
+      "empty_prediction": 0,
+      "quality_q": 0.1375,
+      "route": "low"
+    },
+    "0018289026.nii.gz": {
+      "cache_sha256": "f2501ca3cc4aa234b3cabfe1dcaf0b56e9256d2a9781f3ccfa82464b7b06f02d",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0018290394.nii.gz": {
+      "cache_sha256": "086b6875d3075a27062abf88115116c59313d1495ffb6db7581f8955772c73cf",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0018411622.nii.gz": {
+      "cache_sha256": "92b4abc3ff596943820467b04574ac64e88b974d6c9dbeffa1b54bf51293f9f4",
+      "empty_prediction": 0,
+      "quality_q": 0.575,
+      "route": "high"
+    },
+    "0018430796.nii.gz": {
+      "cache_sha256": "6b985a60cbdf0642ee897dcb8ecf3a654c6ba9a8483d1bba98603bc224848809",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0018552274.nii.gz": {
+      "cache_sha256": "f51b42964558f1f54b7cc68173470678c3b7084baa79517a75bc8dffb4a5c8d5",
+      "empty_prediction": 0,
+      "quality_q": 0.7659679878536853,
+      "route": "high"
+    },
+    "0018624757.nii.gz": {
+      "cache_sha256": "2ab7fd6f52059e55c05787901ee17de3defda610e67dbcce863280ce52f70e3c",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0018689853.nii.gz": {
+      "cache_sha256": "70378d67ae776ae900494c7bdd9e5e85481433e5ea7049a00cf7cfc00e8089b9",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0018806748.nii.gz": {
+      "cache_sha256": "f1410833665680586f5365c50e9de751b7bb025bfa703be041960aeba3e31aec",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0018830835.nii.gz": {
+      "cache_sha256": "78d0ed3bd2f39410703ae03189a4e2f68392843e818800768cff6fcaa6887dd4",
+      "empty_prediction": 0,
+      "quality_q": 0.4466833357031015,
+      "route": "high"
+    },
+    "0018900524.nii.gz": {
+      "cache_sha256": "056f4b49b1375c246e75e109f28932cb875cc8f8a478a970f2afdcea1ac17340",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0019209571.nii.gz": {
+      "cache_sha256": "f15ee5dded1c95f6130c7fb7affa10b6bb907ade04f667d925ee2ff2bc6ce1d3",
+      "empty_prediction": 0,
+      "quality_q": 0.8875,
+      "route": "high"
+    },
+    "0019218185.nii.gz": {
+      "cache_sha256": "55b66b1a06f544c7ef5cda4876edac7f2b863c69acba43014a38b039c1914468",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0019227930.nii.gz": {
+      "cache_sha256": "5b5d611b8ab98363594a829d829c834676e178722ad2199eb92e607a92dd7d61",
+      "empty_prediction": 0,
+      "quality_q": 0.2125,
+      "route": "low"
+    },
+    "0019368194.nii.gz": {
+      "cache_sha256": "e636e0b027d244a4f37d03f8a81ea77360af3df14db05337cd4a3f5d845a8363",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0019836454.nii.gz": {
+      "cache_sha256": "e906393937017e17a1845b5263f0122b06992f0973585e49478f6237fef7fc02",
+      "empty_prediction": 0,
+      "quality_q": 0.4446605577170164,
+      "route": "high"
+    },
+    "0019873347.nii.gz": {
+      "cache_sha256": "abb3d5b05281ffac637c5721372ed6f17ce1679e1a36b9490e1add064aeee503",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0019971803.nii.gz": {
+      "cache_sha256": "adf8d1042433cdaf2745b8a53d6294863df87935bc5dfb890df5de090ce3c794",
+      "empty_prediction": 0,
+      "quality_q": 0.6,
+      "route": "high"
+    },
+    "0020946113.nii.gz": {
+      "cache_sha256": "5da325910be3350429d0de0f65ad891d28166f3a15245c8a3231e76266bb293e",
+      "empty_prediction": 0,
+      "quality_q": 0.275,
+      "route": "high"
+    },
+    "0021111082.nii.gz": {
+      "cache_sha256": "dcb3826ecda9979f82d7e91978a55de5732459fb5e45d2471f33836f31cda447",
+      "empty_prediction": 0,
+      "quality_q": 0.1808819462416916,
+      "route": "low"
+    },
+    "0021127910.nii.gz": {
+      "cache_sha256": "aca04b767f1b92c012f60d1714cf2d9b39c3d41aabfd603462b6c322d84708de",
+      "empty_prediction": 0,
+      "quality_q": 0.4875,
+      "route": "high"
+    },
+    "0032098440.nii.gz": {
+      "cache_sha256": "61f6b6abb2fc083d373e0de556f5a1ba72685a78b500db4215398f05958f872b",
+      "empty_prediction": 0,
+      "quality_q": 0.6256855287758712,
+      "route": "high"
+    },
+    "0032174364.nii.gz": {
+      "cache_sha256": "e019a56c6e77b50f4ba9fac57beed555af29ba93ef23242c301693cc00fc1cb5",
+      "empty_prediction": 0,
+      "quality_q": 0.6375,
+      "route": "high"
+    },
+    "0032182222.nii.gz": {
+      "cache_sha256": "9a808dc4c7286af42e5e0061738db64f025d32a1aaea480c10b3abc3bdcb7ceb",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0032229283.nii.gz": {
+      "cache_sha256": "dda284d5159da313af3f23b9a663664aba1655b043151889f6a2b38afc544111",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0032257210.nii.gz": {
+      "cache_sha256": "d67496312e24701fdf51e4191551d4bc4d30f22137cfcc2a1f9fe5d713821021",
+      "empty_prediction": 0,
+      "quality_q": 0.7125,
+      "route": "high"
+    },
+    "0032340293.nii.gz": {
+      "cache_sha256": "91ec8e6ab121e103baa35aff78d132ea3628c4a8d51f621890592f74a26ceb95",
+      "empty_prediction": 0,
+      "quality_q": 0.5405683919685942,
+      "route": "high"
+    },
+    "0032500938.nii.gz": {
+      "cache_sha256": "648a2cf49b29fbffc3405acb11d7093b83c4274f7f8597b78ec703e67982baf5",
+      "empty_prediction": 0,
+      "quality_q": 0.8291359794439502,
+      "route": "high"
+    },
+    "0032540537.nii.gz": {
+      "cache_sha256": "3a7fa81d60a0bc464a99fe3b03f946fcd316ec277c3bca17bfbec6a7f7339f7e",
+      "empty_prediction": 0,
+      "quality_q": 0.1125,
+      "route": "low"
+    },
+    "0032558055.nii.gz": {
+      "cache_sha256": "33fa4a6cdbce0e197b1f94bd9dffbf98a977ffddb6bf6972bd65bd56a8384e07",
+      "empty_prediction": 0,
+      "quality_q": 0.6857022099495824,
+      "route": "high"
+    },
+    "0032677922.nii.gz": {
+      "cache_sha256": "960bc5e503e98197f6d7a76d7e301d90e76d64150bad42665f131dc12e55ff2f",
+      "empty_prediction": 0,
+      "quality_q": 0.8125,
+      "route": "high"
+    },
+    "0032710370.nii.gz": {
+      "cache_sha256": "48651eca960e441de306cc40f19c477e4b6d09b4395c020484723dc04eb0a970",
+      "empty_prediction": 0,
+      "quality_q": 0.15,
+      "route": "low"
+    },
+    "0032812091.nii.gz": {
+      "cache_sha256": "68638bab6090796682fdca42c64f0dd8a53e06276a6d46b6861494525bcdc931",
+      "empty_prediction": 0,
+      "quality_q": 0.9125,
+      "route": "high"
+    },
+    "0032834064.nii.gz": {
+      "cache_sha256": "7ef23e975f3a86e72f1851b346a2f6df3971d9edb405763fff10a51157c78842",
+      "empty_prediction": 0,
+      "quality_q": 0.4125,
+      "route": "high"
+    },
+    "0032854647.nii.gz": {
+      "cache_sha256": "dfbdcb28ff273802b24d07854812dc99822e4e5546fda4c012022a77fe089a8d",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0032929968.nii.gz": {
+      "cache_sha256": "39b8cd4ace59dfd84578f2dc1e2d0b1c4dccb3809f9fe8af0c14ec3bd9d4a664",
+      "empty_prediction": 0,
+      "quality_q": 0.35,
+      "route": "high"
+    },
+    "0032961497.nii.gz": {
+      "cache_sha256": "2fb24d912d4f45c34c9a8369f19ee5856170c9feaa5ebd1748e484b8080d1b3c",
+      "empty_prediction": 0,
+      "quality_q": 0.775,
+      "route": "high"
+    },
+    "0033052451.nii.gz": {
+      "cache_sha256": "559ff796271e6bb6405a4ab3b1a8c25a0f23c2d1475cd9d2d6fe5845063adb06",
+      "empty_prediction": 0,
+      "quality_q": 0.6875,
+      "route": "high"
+    },
+    "0033102538.nii.gz": {
+      "cache_sha256": "2b7df4524663595e423ad8ba8e68f505c54d40de113547fcdf127e0feed267c6",
+      "empty_prediction": 0,
+      "quality_q": 0.3875,
+      "route": "high"
+    },
+    "0033164178.nii.gz": {
+      "cache_sha256": "2611733dedfe8eb22c2a22d403ae5c493f4f541be54cf33c428ba3917175ef4a",
+      "empty_prediction": 0,
+      "quality_q": 0.7,
+      "route": "high"
+    },
+    "0033185119.nii.gz": {
+      "cache_sha256": "eb6924b85ab69710e76d70521389abb9aaf0a323b71c8971e74ef7d73c64e115",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0033235247.nii.gz": {
+      "cache_sha256": "82caa93c7eacc1eeddb63a47c86dd7726939f28a5d27a3a40461f42f5c54807b",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0033315871.nii.gz": {
+      "cache_sha256": "0586fd91509e84ca758090ba98745068c9c35bd5ce241c046cecbb10fe925d10",
+      "empty_prediction": 0,
+      "quality_q": 0.925,
+      "route": "high"
+    },
+    "0033330770.nii.gz": {
+      "cache_sha256": "dd688ec719c7bf93df4a634c3412b5377b6b8e2e9a3f2d614075743c1f948d9a",
+      "empty_prediction": 0,
+      "quality_q": 0.15521230184249876,
+      "route": "low"
+    },
+    "0033498429.nii.gz": {
+      "cache_sha256": "7422b514ad12e10db5754cc9f57535216235bdbce3f871c9d1fd984f0cf3e7a3",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0033655986.nii.gz": {
+      "cache_sha256": "0aa317c8bebeb2a4b12992e2718136321713e80ec329a403e89b67902e2edcdf",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0033818833.nii.gz": {
+      "cache_sha256": "5e21625aad94f131981aa5f42cba188701e704d592e36248621fb6f33faa3d53",
+      "empty_prediction": 0,
+      "quality_q": 0.06108302442111053,
+      "route": "low"
+    },
+    "0033819949.nii.gz": {
+      "cache_sha256": "bc3d28ae357f5e01776864cedcb8bd8147a6e3377de35fdb29c15492e715a002",
+      "empty_prediction": 0,
+      "quality_q": 0.7283056213492756,
+      "route": "high"
+    },
+    "0033923781.nii.gz": {
+      "cache_sha256": "4bc6db54ac24d41911255b8bb57b5d7b4f574925f85132ecc9259aad214e8d78",
+      "empty_prediction": 1,
+      "quality_q": 0.0,
+      "route": "low"
+    },
+    "0033973814.nii.gz": {
+      "cache_sha256": "4aa4479cdeb9dd7319c9a9d95faa5ce24c8a50b20b487720a9144eb53f0e1aae",
+      "empty_prediction": 0,
+      "quality_q": 0.5845164134325109,
+      "route": "high"
+    },
+    "0034092512.nii.gz": {
+      "cache_sha256": "8e79c286ff52c087749c743308ef358ddc7e9db6ca29348c5b8e3699152e6888",
+      "empty_prediction": 0,
+      "quality_q": 0.55,
+      "route": "high"
+    },
+    "0034131385.nii.gz": {
+      "cache_sha256": "524d1a7013ea02c62f9ea962f2f4ffcb83d6c3b681e40157986435c7ba5922e6",
+      "empty_prediction": 0,
+      "quality_q": 0.5125,
+      "route": "high"
+    },
+    "008093816.nii.gz": {
+      "cache_sha256": "290b7f1606a1645f622d1c29333255c31b452289585a8102fc52dea52fe7aba4",
+      "empty_prediction": 0,
+      "quality_q": 0.5808692150177035,
+      "route": "high"
+    }
+  },
+  "gt_used": false,
+  "high_case_count": 59,
+  "low_case_count": 42,
+  "prompts": [
+    "liver cancer",
+    "liver tumor",
+    "HCC",
+    "hepatocellular carcinoma"
+  ],
+  "reliability": {
+    "background_kernel": 5,
+    "cross": 0.0,
+    "epsilon": 1e-06,
+    "foreground_kernel": 1,
+    "image": 0.2,
+    "prompt": 0.8
+  },
+  "route_csv_sha256": "0a35a550dd9b303d1f43029db8ceaca5e044ef2fbe48960f9d6884f37fabaa4c",
+  "route_threshold": 0.39732232358815434,
+  "schema": "voxtell-mlmp-label-free-supervision-v1",
+  "source": "raw",
+  "source_model_identity": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+  "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "status": "complete",
+  "task": "hcc",
+  "train_cases": 101,
+  "validation_cases": 44,
+  "view_manifest_sha256": "cd83b7bb2d6190c6305e2db2b2767fda57c330923b7a16d867b304ef3d1d60e0"
+}

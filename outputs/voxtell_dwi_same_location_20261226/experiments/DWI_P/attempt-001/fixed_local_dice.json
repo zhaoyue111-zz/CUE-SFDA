@@ -1,0 +1,10 @@
+{
+  "case_ids": [
+    "0000661245.nii.gz",
+    "0001547059.nii.gz",
+    "0002365751.nii.gz",
+    "0002452267.nii.gz"
+  ],
+  "selection_rule": "lexicographically first four Validation44 case IDs; fixed before step 0",
+  "source": "case IDs only; Local Dice/Otsu/reliability recomputed from current student at every node"
+}
