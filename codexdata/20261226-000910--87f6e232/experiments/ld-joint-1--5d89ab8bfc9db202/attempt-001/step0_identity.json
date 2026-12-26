@@ -1,0 +1,31 @@
+{
+  "case_id": "0000155006.nii.gz",
+  "comparison": "raw checkpoint without LoRA vs fresh LoRA",
+  "initial_prediction_sha256": "468a4a459772da4e498bc9635d3a9c9b12584490e1edcc1d914ee7df6448d8b2",
+  "max_abs_logit_diff": 0.0,
+  "reference_prediction_sha256": "468a4a459772da4e498bc9635d3a9c9b12584490e1edcc1d914ee7df6448d8b2",
+  "status": "passed",
+  "trainable_parameter_count": 442624,
+  "trainable_parameter_names": [
+    "source_model.project_to_decoder_channels.0.0.lora_A",
+    "source_model.project_to_decoder_channels.0.0.lora_B",
+    "source_model.project_to_decoder_channels.0.2.lora_A",
+    "source_model.project_to_decoder_channels.0.2.lora_B",
+    "source_model.project_to_decoder_channels.1.0.lora_A",
+    "source_model.project_to_decoder_channels.1.0.lora_B",
+    "source_model.project_to_decoder_channels.1.2.lora_A",
+    "source_model.project_to_decoder_channels.1.2.lora_B",
+    "source_model.project_to_decoder_channels.2.0.lora_A",
+    "source_model.project_to_decoder_channels.2.0.lora_B",
+    "source_model.project_to_decoder_channels.2.2.lora_A",
+    "source_model.project_to_decoder_channels.2.2.lora_B",
+    "source_model.project_to_decoder_channels.3.0.lora_A",
+    "source_model.project_to_decoder_channels.3.0.lora_B",
+    "source_model.project_to_decoder_channels.3.2.lora_A",
+    "source_model.project_to_decoder_channels.3.2.lora_B",
+    "source_model.project_to_decoder_channels.4.0.lora_A",
+    "source_model.project_to_decoder_channels.4.0.lora_B",
+    "source_model.project_to_decoder_channels.4.2.lora_A",
+    "source_model.project_to_decoder_channels.4.2.lora_B"
+  ]
+}

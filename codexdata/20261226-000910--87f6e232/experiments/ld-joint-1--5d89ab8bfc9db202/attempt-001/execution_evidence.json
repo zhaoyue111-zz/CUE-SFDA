@@ -1,0 +1,34 @@
+{
+  "formal_training_completed": true,
+  "optimizer_updates": 300,
+  "optimizer_update_evidenced": true,
+  "independent_evaluation_completed": true,
+  "stage_codes": {
+    "train": 0,
+    "evaluate": 0
+  },
+  "stages": [
+    "train",
+    "evaluate"
+  ],
+  "validation_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-local42-run4--3cc3615603/tasks/voxtell-local42-run4-seed42/20261226-000910--87f6e232/experiments/ld-joint-1--5d89ab8bfc9db202/attempt-001/validation.json",
+  "validation": {
+    "best_iteration": 240,
+    "best_validation_dice": 0.35343670009873845,
+    "empty_prediction_cases": 2,
+    "fn": 76034,
+    "fp": 76487,
+    "mean_dice": 0.35343670009873845,
+    "mean_foreground_iou": 0.27535314356169016,
+    "mean_iou": 0.27535314356169016,
+    "mean_miou": 0.6363593483543999,
+    "mean_precision": 0.3643506097417247,
+    "mean_predicted_volume_mm3": 65720.87849844346,
+    "mean_recall": 0.49869264107279765,
+    "nonempty_tp_zero_cases": 12,
+    "num_cases": 44,
+    "predicted_voxels": 174334,
+    "tp": 97847
+  },
+  "evidence_file": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-local42-run4--3cc3615603/tasks/voxtell-local42-run4-seed42/20261226-000910--87f6e232/experiments/ld-joint-1--5d89ab8bfc9db202/attempt-001/execution_evidence.json"
+}

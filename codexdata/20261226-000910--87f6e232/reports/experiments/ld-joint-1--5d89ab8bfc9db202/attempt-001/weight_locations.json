@@ -1,0 +1,10 @@
+{
+  "best": {
+    "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-local42-run4--3cc3615603/tasks/voxtell-local42-run4-seed42/20261226-000910--87f6e232/experiments/ld-joint-1--5d89ab8bfc9db202/attempt-001/checkpoints/best.ckpt",
+    "sha256": "4406575b56c4cac261d29b1fbb83b209452bf92e32689ae09c647f87c5eacf9d"
+  },
+  "latest": {
+    "path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-local42-run4--3cc3615603/tasks/voxtell-local42-run4-seed42/20261226-000910--87f6e232/experiments/ld-joint-1--5d89ab8bfc9db202/attempt-001/checkpoints/latest.ckpt",
+    "sha256": "1837f0f8d0c6bbdf8497c7a11f5a5506614c125ac0c8c19b86cb19c2de9a1e12"
+  }
+}
