@@ -20,6 +20,7 @@ from cue_sfda.engine.paired_training import pair_loss
 
 DWI_VARIANT_GROUPS = {"DWI_Anchor", "DWI_Near"}
 DWI_ALL_GROUPS = {"DWI_J", "DWI_R", "DWI_P"} | DWI_VARIANT_GROUPS
+DWI_HISTORICAL_GROUPS = ("DWI_J", "DWI_R", "DWI_P")
 NEAR_BISECTION_STEPS = 5
 NEAR_CACHE_SCHEMA = "cue-sfda-dwi-near-weak-cache-v1"
 
@@ -74,6 +75,50 @@ def dwi_variant_pair_component(group: str, weak_logits: torch.Tensor,
     if group == "DWI_Near":
         return pair_loss(weak_logits, control_logits, raw_s1, raw_s0, raw_sa)
     raise ValueError(f"Unknown DWI second-round group: {group}")
+
+
+def verify_historical_step0_parity(group: str, initial_trainable_sha256: str,
+                                   prediction_hashes: dict[str, str],
+                                   historical: dict[str, tuple[str, dict[str, str]]]) -> dict:
+    """Require a new variant to match all historical J/R/P step-zero identities."""
+    if group not in DWI_VARIANT_GROUPS:
+        raise ValueError(f"Historical step-zero parity is only for second-round DWI groups: {group}")
+    if not isinstance(initial_trainable_sha256, str) or len(initial_trainable_sha256) != 64:
+        raise ValueError("Current DWI step-zero trainable parameter hash is missing or malformed")
+    if (not isinstance(prediction_hashes, dict) or len(prediction_hashes) != 44 or
+            any(not isinstance(key, str) or not isinstance(value, str) or len(value) != 64
+                for key, value in prediction_hashes.items())):
+        raise ValueError("Current DWI step-zero predictions must seal 44 unique case hashes")
+    if set(historical) != set(DWI_HISTORICAL_GROUPS):
+        raise ValueError("Historical parity requires exactly DWI_J, DWI_R and DWI_P")
+    historical_initial = {}
+    historical_prediction_hashes = {}
+    for historical_group in DWI_HISTORICAL_GROUPS:
+        identity_hash, prediction_map = historical[historical_group]
+        if identity_hash != initial_trainable_sha256:
+            raise ValueError(f"{group} initial parameters differ from historical {historical_group}")
+        if (not isinstance(prediction_map, dict) or len(prediction_map) != 44 or
+                any(not isinstance(key, str) or not isinstance(value, str) or len(value) != 64
+                    for key, value in prediction_map.items())):
+            raise ValueError(f"Historical {historical_group} step-zero predictions are incomplete")
+        if prediction_map != prediction_hashes:
+            raise ValueError(f"{group} Validation44 step-zero predictions differ from historical {historical_group}")
+        historical_initial[historical_group] = identity_hash
+        historical_prediction_hashes[historical_group] = hashlib.sha256(json.dumps(
+            prediction_map, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")).hexdigest()
+    return {
+        "schema": "cue-sfda-dwi-round2-step0-history-parity-v1",
+        "status": "passed", "group": group,
+        "initial_trainable_sha256": initial_trainable_sha256,
+        "historical_initial_trainable_sha256": historical_initial,
+        "validation_case_count": 44,
+        "validation_prediction_manifest_sha256": hashlib.sha256(json.dumps(
+            prediction_hashes, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")).hexdigest(),
+        "historical_prediction_manifest_sha256": historical_prediction_hashes,
+        "checked_before_first_parameter_update": True,
+    }
 
 
 def choose_near_alpha(alpha_old: float, s0: float, s1: float, s_old: float,

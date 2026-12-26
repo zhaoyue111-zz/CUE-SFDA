@@ -36,6 +36,7 @@ from cue_sfda.benchmark.hcdc import pairwise_uncertainty
 from cue_sfda.engine.paired_training import PAIR_GROUPS
 from cue_sfda.engine.dwi_variant_training import (
     DWI_VARIANT_GROUPS, NearWeakCache, absolute_without_symlinks,
+    verify_historical_step0_parity,
 )
 from cue_sfda.engine.single_dice_guard import ReferenceResponseGuard, build_reference_bank
 from cue_sfda.engine.otsu_ema_self_training import _restore_checkpoint
@@ -1286,6 +1287,11 @@ def train(args):
             atomic_json(output / "validation" / "nodes" / "step_0000.json", record)
             validation_step = 0
 
+        if group in DWI_VARIANT_GROUPS:
+            parity = verify_dwi_round2_historical_step0(output, base, group)
+            logger.info("historical step-zero parity passed before first update: group=%s cases=%d",
+                        group, parity["validation_case_count"])
+
         if group == "G0" and step == 0:
             run_g0_gradient_conflict_probe(
                 experiment, runtime, train_cases, route, output, seed, 0, logger
@@ -1655,6 +1661,71 @@ def verify_step0_identity(experiment, train_cases, output: Path, group: str):
                                              if parameter.requires_grad]}
     atomic_json(output / "step0_identity.json", result)
     return result
+
+
+def verify_dwi_round2_historical_step0(output: Path, config: dict, group: str) -> dict:
+    """Gate the first optimizer update on J/R/P parameter and Validation44 parity."""
+    if group not in DWI_VARIANT_GROUPS:
+        raise ValueError(f"Historical DWI step-zero gate called for unrelated group: {group}")
+
+    def read_step0_seal(path: Path, expected_group: str) -> dict[str, str]:
+        if path.is_symlink() or not path.is_file():
+            raise FileNotFoundError(f"Step-zero prediction seal is missing or unsafe: {path}")
+        seal = json.loads(path.read_text(encoding="utf-8"))
+        rows = seal.get("cases", [])
+        if seal.get("step") != 0 or seal.get("case_count") != 44 or len(rows) != 44:
+            raise ValueError(f"{expected_group} does not have a complete Validation44 step-zero seal")
+        result = {str(row.get("case_id", "")): str(row.get("sha256", "")) for row in rows}
+        if len(result) != 44 or "" in result or any(len(value) != 64 for value in result.values()):
+            raise ValueError(f"{expected_group} has malformed or duplicate step-zero prediction hashes")
+        return result
+
+    current_identity_path = output / "step0_identity.json"
+    if current_identity_path.is_symlink() or not current_identity_path.is_file():
+        raise FileNotFoundError(f"Current step-zero identity is missing or unsafe: {current_identity_path}")
+    current_identity = json.loads(current_identity_path.read_text(encoding="utf-8"))
+    if (current_identity.get("status") != "passed" or
+            current_identity.get("comparison") != "raw_lora_disabled_vs_seed42_new_lora_enabled"):
+        raise ValueError(f"Current {group} seed-42 raw initialization check did not pass")
+    current_seal = output / "validation/runs/step_0000/sealed_predictions.json"
+    current_hashes = read_step0_seal(current_seal, group)
+
+    baseline_path = Path(config["baseline"]["report"]).expanduser()
+    if not baseline_path.is_absolute():
+        baseline_path = ROOT / baseline_path
+    if baseline_path.is_symlink() or not baseline_path.is_file():
+        raise FileNotFoundError(f"Historical DWI baseline report is missing or unsafe: {baseline_path}")
+    baseline_report = json.loads(baseline_path.read_text(encoding="utf-8"))
+    baseline_root = Path(baseline_report["run_root"]).expanduser().resolve()
+    historical = {}
+    historical_paths = {}
+    for historical_group in ("DWI_J", "DWI_R", "DWI_P"):
+        lab = baseline_root / "experiments" / historical_group / "attempt-001"
+        identity_path = lab / "step0_identity.json"
+        if identity_path.is_symlink() or not identity_path.is_file():
+            raise FileNotFoundError(f"Historical {historical_group} step-zero identity is missing: {identity_path}")
+        identity = json.loads(identity_path.read_text(encoding="utf-8"))
+        if (identity.get("status") != "passed" or
+                identity.get("comparison") != "raw_lora_disabled_vs_seed42_new_lora_enabled"):
+            raise ValueError(f"Historical {historical_group} raw initialization check did not pass")
+        seal_path = lab / "validation/runs/step_0000/sealed_predictions.json"
+        historical[historical_group] = (
+            str(identity.get("initial_trainable_sha256", "")),
+            read_step0_seal(seal_path, historical_group),
+        )
+        historical_paths[historical_group] = {
+            "identity_path": str(identity_path), "identity_sha256": sha256(identity_path),
+            "prediction_manifest_path": str(seal_path), "prediction_manifest_sha256": sha256(seal_path),
+        }
+    parity = verify_historical_step0_parity(
+        group, str(current_identity.get("initial_trainable_sha256", "")), current_hashes,
+        historical,
+    )
+    parity["historical_evidence"] = historical_paths
+    parity["current_prediction_manifest_path"] = str(current_seal)
+    parity["current_prediction_manifest_sha256"] = sha256(current_seal)
+    atomic_json(output / "step0_historical_parity.json", parity)
+    return parity
 
 
 def main():

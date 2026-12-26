@@ -823,7 +823,7 @@ class Suite:
             "cache_preflight",
             timeout=float(self.config.get("queue", {}).get("cache_timeout_seconds", 21600)),
         )
-        if not self.run_one(near_assets) and near_assets.exit_code != 2:
+        if not self.run_one(near_assets):
             self.failures.append("dwi_near_weak_cache")
             return 1
         near_status = None

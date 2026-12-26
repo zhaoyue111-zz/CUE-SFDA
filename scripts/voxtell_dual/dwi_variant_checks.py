@@ -16,9 +16,13 @@ sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
 from cue_sfda.engine.dwi_variant_training import (  # noqa: E402
     NEAR_CACHE_SCHEMA, NearWeakCache, anchor_control_loss,
     choose_near_alpha, dwi_variant_pair_component, sha256,
+    verify_historical_step0_parity,
 )
 from cue_sfda.engine.paired_training import pair_loss, recovery_loss  # noqa: E402
-from dwi_topk_analysis import choose_topk  # noqa: E402
+from dwi_near_assets import near_cache_exit_code  # noqa: E402
+from dwi_topk_analysis import (  # noqa: E402
+    bbox_to_slices, check_p_best_volume, choose_topk, normalize_label_shape, valid_crop_mask,
+)
 
 
 def check() -> dict:
@@ -39,6 +43,9 @@ def check() -> dict:
     tied = choose_near_alpha(0.5, -1.0, 1.0, -0.5, lambda _a: -0.5)
     assert tied["alpha"] == 0.5
     checks["near_tie_does_not_replace_original_without_improvement"] = True
+    assert near_cache_exit_code("ready") == 0 and near_cache_exit_code("no_change") == 0
+    assert near_cache_exit_code("invalid") != 0
+    checks["near_no_change_is_a_successful_skip"] = True
 
     # When Near is forced to the original a and s(a), its loss and gradients
     # must be bitwise the same formula as P's pair term.
@@ -87,6 +94,31 @@ def check() -> dict:
     assert torch.equal(control_a.grad, torch.zeros_like(control_a.grad))
     checks["anchor_without_anchor_term_matches_r_loss_and_gradient"] = True
 
+    # Small differentiable forward/backward smoke for both new auxiliary terms.
+    for group in ("DWI_Anchor", "DWI_Near"):
+        student = torch.nn.Linear(3, 1, bias=True)
+        optimizer = torch.optim.SGD(student.parameters(), lr=1e-2)
+        x0 = torch.tensor([[0.1, 0.2, -0.1], [0.0, 0.3, 0.2]])
+        x1 = torch.tensor([[0.4, -0.2, 0.3], [0.3, 0.1, -0.2]])
+        alpha = 0.6
+        weak_logits = student(x0 + alpha * (x1 - x0))
+        control_logits = student(x0)
+        soft_target = torch.tensor([[0.55], [0.45]])
+        rec = torch.nn.functional.binary_cross_entropy_with_logits(weak_logits, soft_target)
+        pair, _ = dwi_variant_pair_component(
+            group, weak_logits, control_logits, torch.tensor([0.5, 0.6]),
+            torch.tensor([-0.2, -0.1]), torch.tensor([-0.1, -0.05]),
+        )
+        total = rec + pair
+        before = [parameter.detach().clone() for parameter in student.parameters()]
+        total.backward()
+        assert all(parameter.grad is not None and torch.isfinite(parameter.grad).all()
+                   for parameter in student.parameters())
+        optimizer.step()
+        assert any(not torch.equal(parameter.detach(), old)
+                   for parameter, old in zip(student.parameters(), before, strict=True))
+    checks["anchor_and_near_small_forward_backward_updates_are_finite"] = True
+
     with tempfile.TemporaryDirectory(prefix="dwi-near-contract-") as temp:
         cache = Path(temp)
         case_dir = cache / "cases"
@@ -126,6 +158,41 @@ def check() -> dict:
     assert selected.tolist() == [True, False, True, False]
     assert tie["cutoff_ties"] == 2 and tie["selected_cutoff_ties"] == 1
     checks["p_best_volume_topk_uses_fixed_flat_index_ties"] = True
+
+    bbox = bbox_to_slices([(1, 3), (0, 2), (2, 4)])
+    valid_crop = valid_crop_mask((4, 3, 5), bbox)
+    assert valid_crop.sum() == 8 and valid_crop[1, 0, 2] and not valid_crop[0, 0, 2]
+    label = normalize_label_shape(torch.ones((1, 4, 3, 5)).numpy(), (4, 3, 5))
+    assert label.shape == (4, 3, 5)
+    checks["topk_crop_tuple_and_singleton_label_shape"] = True
+
+    p_probability = torch.tensor([0.9, 0.2, 0.8, 0.1]).numpy()
+    p_valid = torch.tensor([True, True, True, False]).numpy()
+    volume_check = check_p_best_volume(p_probability, p_valid, 2, 0.5, "synthetic.nii.gz")
+    assert volume_check["matches_historical"] and volume_check["recomputed_valid_space_voxels"] == 2
+    try:
+        check_p_best_volume(p_probability, p_valid, 1, 0.5, "synthetic.nii.gz")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("P-best historical volume mismatch was accepted")
+    checks["topk_p_best_volume_is_crosschecked_against_history"] = True
+
+    old_prediction_hashes = {f"case-{index:02d}.nii.gz": f"{index + 1:064x}" for index in range(44)}
+    old_history = {group: ("a" * 64, old_prediction_hashes.copy())
+                   for group in ("DWI_J", "DWI_R", "DWI_P")}
+    parity = verify_historical_step0_parity("DWI_Anchor", "a" * 64,
+                                            old_prediction_hashes.copy(), old_history)
+    assert parity["checked_before_first_parameter_update"] and parity["status"] == "passed"
+    changed_hashes = old_prediction_hashes.copy()
+    changed_hashes["case-00.nii.gz"] = "b" * 64
+    try:
+        verify_historical_step0_parity("DWI_Near", "a" * 64, changed_hashes, old_history)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Historical step-zero prediction mismatch was accepted")
+    checks["new_groups_require_historical_step0_parameter_and_prediction_parity"] = True
 
     training_source = (ROOT / "src/cue_sfda/engine/local_dice_training.py").read_text(encoding="utf-8")
     builder_source = (ROOT / "scripts/voxtell_dual/dwi_near_assets.py").read_text(encoding="utf-8")

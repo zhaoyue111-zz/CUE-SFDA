@@ -381,13 +381,18 @@ def build_near_cache(config_path: Path, gpu: int = 0) -> dict:
         return manifest
 
 
+def near_cache_exit_code(status: str) -> int:
+    """Both a usable cache and an intentional duplicate-training skip succeed."""
+    return 0 if status in {"ready", "no_change"} else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--gpu", type=int, default=0)
     args = parser.parse_args()
     result = build_near_cache(args.config, args.gpu)
-    return 2 if result.get("status") == "no_change" else 0
+    return near_cache_exit_code(str(result.get("status", "")))
 
 
 if __name__ == "__main__":

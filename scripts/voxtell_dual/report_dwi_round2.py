@@ -41,9 +41,13 @@ def summarize(rows: list[dict]) -> dict:
         "high_quality_23": [row for row in rows if row.get("frozen_quality_group") == "high"],
         "low_quality_21": [row for row in rows if row.get("frozen_quality_group") == "low"],
         "raw_initial_empty_13": [row for row in rows if int(float(row.get("w_initial_empty_prediction", 0))) == 1],
+        "raw_initial_zero_hit_19": [row for row in rows if int(float(row.get("w_initial_zero_hit", 0))) == 1],
+        "raw_initial_hit_25": [row for row in rows if int(float(row.get("w_initial_hit", 0))) == 1],
     }
-    if (len(groups["high_quality_23"]) != 23 or len(groups["low_quality_21"]) != 21 or
-            len(groups["raw_initial_empty_13"]) != 13):
+    expected_counts = {"high_quality_23": 23, "low_quality_21": 21,
+                       "raw_initial_empty_13": 13, "raw_initial_zero_hit_19": 19,
+                       "raw_initial_hit_25": 25}
+    if any(len(groups[name]) != expected for name, expected in expected_counts.items()):
         raise ValueError("Frozen subgroup counts differ from the original DWI report")
     return {
         name: {"case_count": len(subset), "mean_dice": mean(subset, "dice"),
@@ -54,6 +58,17 @@ def summarize(rows: list[dict]) -> dict:
                "hit_cases": count(subset, lambda row: float(row.get("tp", 0)) > 0)}
         for name, subset in groups.items()
     }
+
+
+def summarize_regions(rows: list[dict]) -> dict:
+    result = {}
+    for region in ("R_bg", "U", "R_fg"):
+        fields = ("new_fp", "eliminated_fp", "recovered_tp", "lost_tp", "net_prediction_delta")
+        result[region] = {
+            field: int(sum(int(float(row.get(f"region_{region}_{field}", 0))) for row in rows))
+            for field in fields
+        }
+    return result
 
 
 def paired_delta(candidate: list[dict], reference: list[dict]) -> dict:
@@ -94,7 +109,7 @@ def build_report(config_path: Path) -> dict:
     if not pair_cache.is_absolute():
         pair_cache = ROOT / pair_cache
     pair_cache = pair_cache.resolve()
-    pair_diagnostics = read_json(pair_cache / "diagnostics.json")
+    pair_cache_diagnostics = read_json(pair_cache / "diagnostics.json")
     groups = list(GROUPS_BASE)
     near_done = run_root / "experiments/DWI_Near/attempt-001/done.json"
     if near_done.is_file() and not near_done.is_symlink() and read_json(near_done).get("status") == "completed":
@@ -102,7 +117,8 @@ def build_report(config_path: Path) -> dict:
     else:
         groups.append("DWI_Anchor")
     metrics, done_records, independent_records = {}, {}, {}
-    curves, fixed_local_dice, pair_diagnostics = {}, {}, {}
+    curves, fixed_local_dice = {}, {}
+    variant_training_diagnostics = {}
     for group in groups:
         root = baseline_root if group in GROUPS_BASE else run_root
         lab = root / "experiments" / group / "attempt-001"
@@ -123,6 +139,7 @@ def build_report(config_path: Path) -> dict:
         done_records[group] = done
         independent_records[group] = independent
         fixed_local_dice[group] = read_json(lab / "fixed_local_dice.json")
+        metrics[group]["region_changes"] = summarize_regions(rows)
         curve = []
         for path in sorted((lab / "validation/nodes").glob("step_*.json")):
             node = read_json(path)
@@ -142,7 +159,7 @@ def build_report(config_path: Path) -> dict:
                     auxiliary = item.get("paired_auxiliary")
                     if auxiliary:
                         values.append(auxiliary)
-            pair_diagnostics[group] = {
+            variant_training_diagnostics[group] = {
                 "auxiliary_updates": len(values),
                 "mean_loss_rec": (sum(float(row["loss_rec"]) for row in values) / len(values) if values else None),
                 "mean_loss_pair_component": (sum(float(row["loss_pair"]) for row in values) / len(values) if values else None),
@@ -155,6 +172,12 @@ def build_report(config_path: Path) -> dict:
             }
 
     comparisons = {}
+    direct_pairs = (
+        ("DWI_Anchor_minus_DWI_R", "DWI_Anchor", "DWI_R"),
+        ("DWI_P_minus_DWI_Anchor", "DWI_P", "DWI_Anchor"),
+    )
+    for label, candidate, reference in direct_pairs:
+        comparisons[label] = paired_delta(metrics[candidate]["rows"], metrics[reference]["rows"])
     for group in groups:
         if group in GROUPS_BASE:
             continue
@@ -198,19 +221,20 @@ def build_report(config_path: Path) -> dict:
         "baseline_report": str(baseline_path), "baseline_report_sha256": __import__("hashlib").sha256(baseline_path.read_bytes()).hexdigest(),
         "groups": {group: {"done": done_records[group], "independent_best": independent_records[group],
                            "best_subgroups": metrics[group]["summary"], "curve": curves[group],
+                           "region_changes": metrics[group]["region_changes"],
                            "fixed_local_dice": fixed_local_dice[group]}
                    for group in groups},
         "comparisons": comparisons, "candidate_screen_vs_J": candidate_screen,
         "paired_cache_diagnostics": {
-            "usable_regions": int(pair_diagnostics["usable_regions"]),
-            "unique_cases": len({row["case_id"] for row in pair_diagnostics["raw_core_scores"]}),
-            "effective_region_prompt_combinations": int(sum(pair_diagnostics["prompt_coverage"].values())),
-            "prompt_coverage": pair_diagnostics["prompt_coverage"],
+            "usable_regions": int(pair_cache_diagnostics["usable_regions"]),
+            "unique_cases": len({row["case_id"] for row in pair_cache_diagnostics["raw_core_scores"]}),
+            "effective_region_prompt_combinations": int(sum(pair_cache_diagnostics["prompt_coverage"].values())),
+            "prompt_coverage": pair_cache_diagnostics["prompt_coverage"],
             "manifest_sha256": __import__("hashlib").sha256((pair_cache / "manifest.json").read_bytes()).hexdigest(),
         },
         "near_weak_preflight": (near_manifest or {}).get("summary"),
         "near_weak_status": (near_manifest or {}).get("status"),
-        "variant_training_diagnostics": pair_diagnostics,
+        "variant_training_diagnostics": variant_training_diagnostics,
         "p_best_volume_topk": {"path": str(topk_path), "summary": topk.get("summary"),
                                "tie_rule": topk.get("tie_rule"),
                                "valid_space": topk.get("valid_space"),
@@ -245,6 +269,28 @@ def build_report(config_path: Path) -> dict:
                      f"{'是' if row['passes_existing_screen'] else '否'} |")
     lines += ["", "TP 和 FP 分开报告；Near 同时调整弱图和配套 margin，不能单独归因于图像强度。单种子结果不作等效性结论。",
               "P 最佳点体积 Top-K 是独立排序分析，不参与训练或选模。"]
+    lines += ["", "## 固定病例分组", "",
+              "| 组别 | 子组 | 病例数 | 宏 Dice | TP | FP | FN | 命中病例 |",
+              "|---|---|---:|---:|---:|---:|---:|---:|"]
+    for group in groups:
+        for subgroup, summary in metrics[group]["summary"].items():
+            lines.append(f"| {group} | {subgroup} | {summary['case_count']} | "
+                         f"{summary['mean_dice'] if summary['mean_dice'] is not None else float('nan'):.6f} | "
+                         f"{summary['tp']} | {summary['fp']} | {summary['fn']} | {summary['hit_cases']} |")
+    lines += ["", "## R_bg / U / R_fg 区域变化", "",
+              "| 组别 | 区域 | 新增 FP | 消除 FP | 恢复 TP | 丢失 TP | 预测体积净变化 |",
+              "|---|---|---:|---:|---:|---:|---:|"]
+    for group in groups:
+        for region, values in metrics[group]["region_changes"].items():
+            lines.append(f"| {group} | {region} | {values['new_fp']} | {values['eliminated_fp']} | "
+                         f"{values['recovered_tp']} | {values['lost_tp']} | {values['net_prediction_delta']} |")
+    lines += ["", "## P 最佳点体积 Top-K", "",
+              "| 组别 | 宏 Dice | Precision | Recall | TP | FP | FN | 同分病例 |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for group, summary in (topk.get("summary") or {}).items():
+        lines.append(f"| {group} | {summary['mean_topk_dice']:.6f} | "
+                     f"{summary['mean_topk_precision']:.6f} | {summary['mean_topk_recall']:.6f} | "
+                     f"{summary['tp']} | {summary['fp']} | {summary['fn']} | {summary['tie_cases']} |")
     md_path = destination.with_suffix(".md")
     md_tmp = md_path.with_name(md_path.name + f".{__import__('os').getpid()}.writing")
     md_tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
