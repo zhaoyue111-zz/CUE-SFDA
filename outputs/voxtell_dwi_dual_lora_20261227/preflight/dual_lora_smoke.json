@@ -1,0 +1,124 @@
+{
+  "amp_enabled": true,
+  "device": "NVIDIA GeForce RTX 2080 Ti",
+  "frozen_quality_route_sha256": "0a35a550dd9b303d1f43029db8ceaca5e044ef2fbe48960f9d6884f37fabaa4c",
+  "gradient_checkpointing": true,
+  "initial_identity": {
+    "high_real": {
+      "max_abs_logit_difference": 0.0,
+      "route": [
+        "base"
+      ]
+    },
+    "low_real": {
+      "max_abs_logit_difference": 0.0,
+      "route": [
+        "base",
+        "recovery"
+      ]
+    }
+  },
+  "patch_shape": [
+    1,
+    1,
+    192,
+    192,
+    192
+  ],
+  "peak_allocated_bytes": 6862670336,
+  "peak_reserved_bytes": 8759803904,
+  "raw_supervision_manifest_gt_used": false,
+  "real_and_pair_route_checks": {
+    "high_real_base_only": {
+      "gradient_norms": {
+        "base": 7.92857551574707,
+        "recovery": 0.0
+      },
+      "gradient_present": {
+        "base": true,
+        "recovery": false
+      },
+      "input_gradient_l2": null,
+      "loss": -63.95455551147461,
+      "parameter_update_l2": {
+        "base": 0.005276481620967388,
+        "recovery": 0.0
+      }
+    },
+    "low_real_p_isolate": {
+      "gradient_norms": {
+        "base": 0.0,
+        "recovery": 5.9949750900268555
+      },
+      "gradient_present": {
+        "base": false,
+        "recovery": true
+      },
+      "input_gradient_l2": null,
+      "loss": -55.43004608154297,
+      "parameter_update_l2": {
+        "base": 0.0,
+        "recovery": 0.005738294217735529
+      }
+    },
+    "low_real_p_split": {
+      "gradient_norms": {
+        "base": 7.366908550262451,
+        "recovery": 6.31374454498291
+      },
+      "gradient_present": {
+        "base": true,
+        "recovery": true
+      },
+      "input_gradient_l2": null,
+      "loss": -54.46631622314453,
+      "parameter_update_l2": {
+        "base": 0.005538508761674166,
+        "recovery": 0.005276199895888567
+      }
+    },
+    "synthetic_p_pair_recovery_only": {
+      "base_gradient_norm": 0.0,
+      "ema_update_count": 1,
+      "loss_pair": 28.423603057861328,
+      "loss_recovery": 25.336257934570312,
+      "pair_details": {
+        "control_anchor_mean": 20.49333953857422,
+        "g_control_mean": -10.24666976928711,
+        "g_weak_mean": 0.27588462829589844,
+        "hinge_mean": 7.930263519287109,
+        "margin_mean": 18.452817916870117
+      },
+      "parameter_update_l2": {
+        "base": 0.0,
+        "recovery": 0.004188214428722858
+      },
+      "raw_control_logit_mean": -41.73173141479492,
+      "raw_control_s0_abs_error": 4.029926300048828,
+      "raw_reference_source": "immutable pair cache, raw VoxTell checkpoint identity verified",
+      "raw_s0_frozen_cache_value": -45.76165771484375,
+      "recovery_gradient_norm": 417.92169189453125
+    }
+  },
+  "schema": "cue-sfda-dwi-dual-lora-gpu-smoke-v1",
+  "status": "passed",
+  "teacher_routes": {
+    "high": [
+      1,
+      1,
+      192,
+      192,
+      192
+    ],
+    "low": [
+      1,
+      1,
+      192,
+      192,
+      192
+    ]
+  },
+  "total_memory_bytes": 11346575360,
+  "trainable_parameter_count": 40,
+  "trainable_parameter_names_sha256": "a52b90e1bcc25a3b8c2e0a3f6c5ceedc44e1f76d21314d7c4e0cce3370471582"
+}

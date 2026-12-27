@@ -33,6 +33,7 @@ from cue_sfda.engine.paired_training import (
     recovery_loss as weak_image_recovery_loss,
 )
 from cue_sfda.engine.dwi_variant_training import (
+    DWI_DUAL_LORA_GROUPS,
     DWI_VARIANT_GROUPS,
     NearWeakCache,
     dwi_variant_pair_component,
@@ -43,6 +44,7 @@ from cue_sfda.modeling.boundary_relocation import (
     overlap_window_consistency_loss,
     synthetic_boundary_displacement_mm,
 )
+from cue_sfda.modeling.lora import configure_lora_route, dual_lora_route_for_case
 from cue_sfda.high_selection.amp import scaler_will_skip_step
 from cue_sfda.modeling.voxtell import load_prompt_embedding
 
@@ -73,7 +75,7 @@ def pair_joint_patch_valid(night_variant: str, high_foreground_valid: bool,
     admits FN/FP-only patches.  The loss computation remains N1 unchanged.
     """
     high_valid = bool(high_foreground_valid) or (
-        night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS) and
+        night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS | DWI_DUAL_LORA_GROUPS) and
         int(reliable_background_voxels) >= int(minimum_voxels)
     )
     return high_valid, bool(high_valid or low_candidate_valid)
@@ -229,7 +231,8 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self.near_weak_cache: NearWeakCache | None = None
         self.paired_visit_counts: dict[str, int] = {}
         self.paired_method = (self.night_variant in PAIR_METHODS or
-                              self.night_variant in DWI_VARIANT_GROUPS)
+                              self.night_variant in DWI_VARIANT_GROUPS or
+                              self.night_variant in DWI_DUAL_LORA_GROUPS)
         if self.paired_method:
             paired_config = config.get("paired_training", {})
             self.paired_cache = PairedTrainingCache(
@@ -284,7 +287,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 with view_path.open("rb") as stream:
                     view_sha = hashlib.file_digest(stream, "sha256").hexdigest()
                 view_identity = view_meta.get("model_identity", view_meta.get("model_checkpoint_sha256"))
-                is_raw_pair = self.night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS)
+                is_raw_pair = self.night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS | DWI_DUAL_LORA_GROUPS)
                 expected_view_source = "raw" if is_raw_pair else "W"
                 expected_lora_enabled = not is_raw_pair
                 if view_identity is None:
@@ -421,7 +424,20 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
 
     def validation_forward_context(self, case, slicer, _patch_index=0):
         arrays = self._cache(case)
+        if self.night_variant in DWI_DUAL_LORA_GROUPS:
+            assigned = str(arrays.get("assigned_branch", "low"))
+            if self.route_by_case and self.route_by_case.get(case.name) != assigned:
+                raise ValueError(f"Frozen validation route cache mismatch for {case.name}")
+            self._configure_dual_lora_route(assigned)
         self._set_gate_context(arrays, slicer, str(arrays.get("assigned_branch", "low")))
+
+    def _configure_dual_lora_route(self, branch: str, *, paired: bool = False) -> None:
+        if self.night_variant not in DWI_DUAL_LORA_GROUPS:
+            return
+        enabled, trainable = dual_lora_route_for_case(
+            self.night_variant, branch, paired=paired
+        )
+        configure_lora_route(self.model, enabled=enabled, trainable=trainable)
 
     def training_region_masks(self, case, arrays, slicer, reliable, fn, fp):
         if self.night_variant != "GE_FN":
@@ -709,6 +725,8 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         targets = torch.from_numpy(np.ascontiguousarray(sample.raw_target)).to(self.device).float()
         if targets.shape != (len(prompt_ids), int(core.sum())):
             raise ValueError(f"Cached raw soft target shape differs from core for {case.name}")
+        if self.night_variant in DWI_DUAL_LORA_GROUPS:
+            self._configure_dual_lora_route("low", paired=True)
         self.model.clear_forward_context()
         self.model.train()
         rec_values, pair_values, control_values, weak_values = [], [], [], []
@@ -720,7 +738,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 weak_logits = checkpoint(self.model, xa, embedding, use_reentrant=False).float()[0, 0].reshape(-1)[core]
             target = targets[prompt_slot]
             rec = weak_image_recovery_loss(weak_logits[None], target[None])
-            if self.night_variant in {"DWI_P", "DWI_Anchor", "DWI_Near"}:
+            if self.night_variant in {"DWI_P", "DWI_Anchor", "DWI_Near"} | DWI_DUAL_LORA_GROUPS:
                 with self._autocast():
                     control_logits = checkpoint(self.model, x0, embedding, use_reentrant=False).float()[0, 0].reshape(-1)[core]
                 if self.night_variant == "DWI_Near":
@@ -779,6 +797,11 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         volume, slicers = self.store.sliding_window(case, self.tile_step_size)
         partner_volume, partner_slicers = self.store.sliding_window(partner, self.tile_step_size)
         arrays = self._cache(case)
+        if self.night_variant in DWI_DUAL_LORA_GROUPS:
+            assigned = str(arrays.get("assigned_branch", "low"))
+            if self.route_by_case and self.route_by_case.get(case.name) != assigned:
+                raise ValueError(f"Frozen route cache mismatch for {case.name}")
+            self._configure_dual_lora_route(assigned)
         self.optimizer.zero_grad(set_to_none=True)
         effective = skipped = low_voxels = candidate_only_patches = 0
         reliable_supervision_voxels = reliable_fg_supervision_voxels = reliable_bg_supervision_voxels = 0
@@ -1124,6 +1147,10 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         ) if self.paired_method else None
         stepped = False
         adapter_gradient_norms = {}
+        dual_lora_gradient_norms = {"base": 0.0, "recovery": 0.0}
+        dual_lora_gradient_seen = {"base": False, "recovery": False}
+        dual_lora_gradient_finite = {"base": True, "recovery": True}
+        dual_lora_update_l2 = {"base": 0.0, "recovery": 0.0}
         guard_metrics = None
         normalization_count = effective if effective > 0 else (1 if paired_record is not None else 0)
         if normalization_count:
@@ -1139,6 +1166,14 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                         component = f"D{5 - projection_index}"
                         break
                 grad = parameter.grad.detach().float()
+                if self.night_variant in DWI_DUAL_LORA_GROUPS:
+                    lora_component = ("recovery" if ".recovery_lora_" in name else
+                                      "base" if ".lora_" in name else None)
+                    if lora_component is not None:
+                        dual_lora_gradient_seen[lora_component] = True
+                        dual_lora_gradient_finite[lora_component] &= bool(torch.isfinite(grad).all())
+                        if bool(torch.isfinite(grad).all()):
+                            dual_lora_gradient_norms[lora_component] += float(grad.square().sum().cpu())
                 grad_finite[component] = grad_finite.get(component, True) and bool(torch.isfinite(grad).all())
                 if bool(torch.isfinite(grad).all()):
                     grad_squares[component] = grad_squares.get(component, 0.0) + float(grad.square().sum().cpu())
@@ -1146,6 +1181,12 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 component: (float(np.sqrt(total)) if grad_finite.get(component, True) else None)
                 for component, total in grad_squares.items()
             }
+            if self.night_variant in DWI_DUAL_LORA_GROUPS:
+                dual_lora_gradient_norms = {
+                    component: (float(np.sqrt(dual_lora_gradient_norms[component]))
+                                if dual_lora_gradient_finite[component] else None)
+                    for component in ("base", "recovery")
+                }
             guard = self.single_dice_guard if self.night_variant in {"G1", "G2", "G3"} else None
             guard_record = None
             guard_patch = None
@@ -1187,7 +1228,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 )
 
             parameters_before = ([parameter.detach().clone() for parameter in self.runtime.trainable_parameters]
-                                 if self.night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS) else None)
+                                 if self.paired_method else None)
             stepped, grad_norm_value, skip = finish_local_dice_optimizer_step(
                 self.scaler, self.optimizer, self.runtime.trainable_parameters,
                 normalization_count, float(self.config["train"]["max_grad_norm"]),
@@ -1211,6 +1252,19 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     (parameter.detach().float() - before.float()).square().sum()
                     for parameter, before in zip(self.runtime.trainable_parameters, parameters_before, strict=True)
                 )))
+                if self.night_variant in DWI_DUAL_LORA_GROUPS:
+                    for (name, parameter), before in zip(
+                        ((name, parameter) for name, parameter in self.model.named_parameters()
+                         if parameter.requires_grad), parameters_before, strict=True
+                    ):
+                        component = ("recovery" if ".recovery_lora_" in name else
+                                     "base" if ".lora_" in name else None)
+                        if component is not None:
+                            delta = parameter.detach().float() - before.float()
+                            dual_lora_update_l2[component] += float(delta.square().sum().cpu())
+                    dual_lora_update_l2 = {
+                        key: float(np.sqrt(value)) for key, value in dual_lora_update_l2.items()
+                    }
             if stepped:
                 self.amp_overflow_streak = 0
                 self.successful_steps += 1
@@ -1268,11 +1322,17 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     for stage_name, values in gate_stage_sums.items()
                 },
                 "adapter_gradient_norms": adapter_gradient_norms,
+                "base_recovery_gradient_norms": (dual_lora_gradient_norms
+                                                  if self.night_variant in DWI_DUAL_LORA_GROUPS else None),
+                "base_recovery_gradient_present": (dual_lora_gradient_seen
+                                                    if self.night_variant in DWI_DUAL_LORA_GROUPS else None),
+                "base_recovery_update_l2": (dual_lora_update_l2
+                                             if self.night_variant in DWI_DUAL_LORA_GROUPS else None),
                 "paired_auxiliary": paired_record,
                 "paired_update": {
                     "normalization_count": int(normalization_count),
                     "main_effective_patches": int(effective),
                     "parameter_update_l2": parameter_update_l2,
                     "preclip_grad_norm": (float(grad_norm) if grad_norm is not None else None),
-                } if self.night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS) else None,
+                } if self.paired_method else None,
                 **{f"loss_{k}": v / d for k, v in sums.items()}}

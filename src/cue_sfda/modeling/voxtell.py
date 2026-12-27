@@ -142,7 +142,7 @@ class DynamicVoxTell(nn.Module):
         student_state = {
             name: value.detach().clone()
             for name, value in source.state_dict().items()
-            if ".lora_" in name
+            if ".lora_" in name or ".recovery_lora_" in name
         }
         self._replace_lora_subset(source, reference_state)
         references: dict[int, torch.Tensor] = {}

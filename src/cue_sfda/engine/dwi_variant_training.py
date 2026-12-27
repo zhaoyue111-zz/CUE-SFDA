@@ -19,7 +19,8 @@ from cue_sfda.engine.paired_training import pair_loss
 
 
 DWI_VARIANT_GROUPS = {"DWI_Anchor", "DWI_Near"}
-DWI_ALL_GROUPS = {"DWI_J", "DWI_R", "DWI_P"} | DWI_VARIANT_GROUPS
+DWI_DUAL_LORA_GROUPS = {"DWI_P_Split", "DWI_P_Isolate"}
+DWI_ALL_GROUPS = {"DWI_J", "DWI_R", "DWI_P"} | DWI_VARIANT_GROUPS | DWI_DUAL_LORA_GROUPS
 DWI_HISTORICAL_GROUPS = ("DWI_J", "DWI_R", "DWI_P")
 NEAR_BISECTION_STEPS = 5
 NEAR_CACHE_SCHEMA = "cue-sfda-dwi-near-weak-cache-v1"

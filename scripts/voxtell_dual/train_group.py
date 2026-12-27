@@ -35,7 +35,7 @@ from cue_sfda.engine.otsu_ema_self_training import otsu_threshold
 from cue_sfda.benchmark.hcdc import pairwise_uncertainty
 from cue_sfda.engine.paired_training import PAIR_GROUPS
 from cue_sfda.engine.dwi_variant_training import (
-    DWI_VARIANT_GROUPS, NearWeakCache, absolute_without_symlinks,
+    DWI_DUAL_LORA_GROUPS, DWI_VARIANT_GROUPS, NearWeakCache, absolute_without_symlinks,
     verify_historical_step0_parity,
 )
 from cue_sfda.engine.single_dice_guard import ReferenceResponseGuard, build_reference_bank
@@ -51,7 +51,10 @@ from cue_sfda.engine.validation_stop import (
 from cue_sfda.evaluation import evaluate, predict_volume
 from cue_sfda.modeling import build_runtime, load_prompt_embedding
 from cue_sfda.modeling.lora import (
+    configure_lora_route,
+    dual_lora_route_for_case,
     inject_linear_lora,
+    inject_recovery_lora,
     lora_disabled,
     lora_state_dict,
     load_lora_state_dict,
@@ -68,7 +71,7 @@ from ab_analysis import run_a_cross_analysis, run_b_protection
 STOP_REQUESTED = False
 STOP_SIGNAL = signal.SIGINT
 LAB_LOCK_HANDLE = None
-DWI_TRAIN_GROUPS = PAIR_GROUPS | DWI_VARIANT_GROUPS
+DWI_TRAIN_GROUPS = PAIR_GROUPS | DWI_VARIANT_GROUPS | DWI_DUAL_LORA_GROUPS
 
 
 class StopRequested(Exception):
@@ -409,8 +412,19 @@ def current_student_local_dice_diagnostics(config: dict, runtime, validation_cas
         embeddings.append(load_prompt_embedding(config, prompt, prompt_cache, runtime.device))
     rows = []
     runtime.model.eval()
+    dual_route = {}
+    if config.get("group") in DWI_DUAL_LORA_GROUPS:
+        route_path = Path(config["local_dice"]["cache_dir"]).resolve().parent / "case_route.csv"
+        with route_path.open("r", newline="", encoding="utf-8") as stream:
+            dual_route = {row["case_id"]: row["assigned_branch"] for row in csv.DictReader(stream)}
     for case_id in case_ids:
         case = by_name[case_id]
+        if dual_route:
+            branch = dual_route.get(case.name)
+            if branch is None:
+                raise ValueError(f"Fixed Local Dice case has no frozen quality route: {case.name}")
+            enabled, trainable = dual_lora_route_for_case(str(config["group"]), branch)
+            configure_lora_route(runtime.model, enabled=enabled, trainable=trainable)
         original_batch, image_views, prompt_views, geometry, window_count = infer_case(
             runtime, store, case, embeddings,
             config, "hcc", "student", view_generator, accumulation_device="cpu",
@@ -485,23 +499,28 @@ def select_parameters(runtime, group: str):
                                        int(runtime._rank), float(runtime._alpha))
             if count != 2:
                 raise RuntimeError(f"Projection {index} expected two Linear adapters, found {count}")
+    if group in DWI_DUAL_LORA_GROUPS:
+        injected = inject_recovery_lora(source)
+        if injected < 1:
+            raise RuntimeError("Dual-LoRA groups require Recovery injection at every P adapter site")
     for parameter in runtime.model.parameters():
         parameter.requires_grad_(False)
     trainable = []
     names = []
     for name, parameter in runtime.model.named_parameters():
         selected = False
+        is_lora_parameter = ".lora_" in name or ".recovery_lora_" in name
         if group in {"B0", "W_rebuilt", "G0", "G1", "G2", "G3", "A", "A0", "B", "C", "D", "E", "S_BCE"}:
-            selected = ".lora_" in name and ".project_to_decoder_channels.1." not in name and ".project_to_decoder_channels.2." not in name and ".project_to_decoder_channels.3." not in name and ".project_to_decoder_channels.4." not in name
+            selected = is_lora_parameter and ".project_to_decoder_channels.1." not in name and ".project_to_decoder_channels.2." not in name and ".project_to_decoder_channels.3." not in name and ".project_to_decoder_channels.4." not in name
         elif group in {"A1", "A2", "A3", "BR0", "BR1", "BR2"}:
             selected = name.startswith("architecture.")
         elif group == "F":
-            selected = ".project_to_decoder_channels.0." in name and ".lora_" in name
+            selected = ".project_to_decoder_channels.0." in name and is_lora_parameter
         elif group == "M":
-            selected = any(f".project_to_decoder_channels.{index}." in name for index in range(1, 5)) and ".lora_" in name
+            selected = any(f".project_to_decoder_channels.{index}." in name for index in range(1, 5)) and is_lora_parameter
         elif group in {"J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"} | DWI_TRAIN_GROUPS:
             selected = (".project_to_decoder_channels.0." in name or
-                        any(f".project_to_decoder_channels.{index}." in name for index in range(1, 5))) and ".lora_" in name
+                        any(f".project_to_decoder_channels.{index}." in name for index in range(1, 5))) and is_lora_parameter
         if selected:
             parameter.requires_grad_(True)
             trainable.append(parameter)
@@ -783,7 +802,8 @@ def train(args):
     base = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     group = args.group
     task = "liver" if group.startswith("Liver_") else "hcc"
-    needs_forward_context = group in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ", "A1", "A2", "A3", "BR0", "BR1", "BR2"}
+    needs_forward_context = (group in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ", "A1", "A2", "A3", "BR0", "BR1", "BR2"}
+                             or group in DWI_DUAL_LORA_GROUPS)
     strict_decline_stop = group in {"BR0", "BR1", "BR2"}
     paired_collapse_stop = group in DWI_TRAIN_GROUPS
     prompts = list(base["prompts"][task])
@@ -838,6 +858,13 @@ def train(args):
     if not cache_manifest.is_file():
         raise FileNotFoundError(f"Supervision manifest missing: {cache_manifest}")
     manifest = json.loads(cache_manifest.read_text(encoding="utf-8"))
+    if group in DWI_TRAIN_GROUPS:
+        raw_checkpoint = Path(base["model"]["model_dir"]).expanduser().resolve() / "checkpoint_final.pth"
+        if raw_checkpoint.is_symlink() or not raw_checkpoint.is_file():
+            raise FileNotFoundError(f"Frozen raw VoxTell checkpoint missing or unsafe: {raw_checkpoint}")
+        current_raw_identity = sha256(raw_checkpoint)
+        if manifest.get("source_model_identity") != current_raw_identity:
+            raise ValueError("Frozen DWI supervision/pair cache was built from another raw VoxTell checkpoint")
     if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         view_dir = Path(base["assets"]["w_view_dir"]).resolve()
     else:
@@ -878,6 +905,17 @@ def train(args):
         resolved["local_dice"]["evidence_cache_dir"] = str(
             Path(base["experiment"]["run_root"]) / "assets/hcc/evidence/supervision")
     resolved["local_dice"]["quality_q_by_case"] = quality
+    if group in DWI_DUAL_LORA_GROUPS:
+        resolved["dual_lora"] = {
+            "policy": group,
+            "base_rank": int(base["model"]["rank"]),
+            "base_alpha": float(base["model"]["alpha"]),
+            "recovery_rank": int(base["model"]["rank"]),
+            "recovery_alpha": float(base["model"]["alpha"]),
+            "recovery_init": "Kaiming A, zero B; same rule as P Base LoRA",
+            "quality_route_source": str(route_dir / "case_route.csv"),
+            "quality_route_sha256": sha256(route_dir / "case_route.csv"),
+        }
     fixed_local_dice = fixed_local_dice_diagnostics(validation_cases) if paired_collapse_stop else None
     if paired_collapse_stop:
         resolved.setdefault("analysis", {})["fixed_local_dice_case_ids"] = fixed_local_dice["case_ids"]
@@ -1291,6 +1329,10 @@ def train(args):
             parity = verify_dwi_round2_historical_step0(output, base, group)
             logger.info("historical step-zero parity passed before first update: group=%s cases=%d",
                         group, parity["validation_case_count"])
+        elif group in DWI_DUAL_LORA_GROUPS:
+            parity = verify_dual_lora_step0(output, base, group)
+            logger.info("historical P step-zero parity passed before first update: group=%s cases=%d",
+                        group, parity["case_count"])
 
         if group == "G0" and step == 0:
             run_g0_gradient_conflict_probe(
@@ -1617,6 +1659,8 @@ def verify_step0_identity(experiment, train_cases, output: Path, group: str):
     volume, slicers = store.sliding_window(case, float(experiment.config["train"]["tile_step_size"]))
     patch = experiment._patch(volume, slicers[0])
     arrays = experiment._cache(case)
+    if group in DWI_DUAL_LORA_GROUPS:
+        experiment._configure_dual_lora_route(str(arrays.get("assigned_branch", "low")))
     current_state = lora_state_dict(experiment.model)
     experiment.model.eval()
     experiment._set_gate_context(arrays, slicers[0], str(arrays.get("assigned_branch", "low")))
@@ -1728,12 +1772,63 @@ def verify_dwi_round2_historical_step0(output: Path, config: dict, group: str) -
     return parity
 
 
+def verify_dual_lora_step0(output: Path, config: dict, group: str) -> dict:
+    """Require both zero-initialized adapters to reproduce historical P on all 44 cases."""
+    if group not in DWI_DUAL_LORA_GROUPS:
+        raise ValueError(f"Dual-LoRA step-zero gate called for unrelated group: {group}")
+
+    def read_seal(path: Path) -> dict[str, str]:
+        if path.is_symlink() or not path.is_file():
+            raise FileNotFoundError(f"Step-zero seal missing or unsafe: {path}")
+        seal = json.loads(path.read_text(encoding="utf-8"))
+        rows = seal.get("cases", [])
+        result = {str(row.get("case_id", "")): str(row.get("sha256", "")) for row in rows}
+        if (int(seal.get("step", -1)) != 0 or int(seal.get("case_count", 0)) != 44 or
+                len(rows) != 44 or len(result) != 44 or "" in result or
+                any(len(value) != 64 for value in result.values())):
+            raise ValueError(f"Malformed step-zero Validation44 seal: {path}")
+        return result
+
+    current_identity_path = output / "step0_identity.json"
+    if current_identity_path.is_symlink() or not current_identity_path.is_file():
+        raise FileNotFoundError(f"Dual-LoRA identity record missing: {current_identity_path}")
+    identity = json.loads(current_identity_path.read_text(encoding="utf-8"))
+    if (identity.get("status") != "passed" or
+            identity.get("comparison") != "raw_lora_disabled_vs_seed42_new_lora_enabled"):
+        raise ValueError(f"{group} did not pass raw/initial dual-LoRA identity")
+    baseline_path = Path(config["baseline"]["report"]).expanduser()
+    if not baseline_path.is_absolute():
+        baseline_path = ROOT / baseline_path
+    baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+    p_lab = Path(baseline["run_root"]).expanduser().resolve() / "experiments/DWI_P/attempt-001"
+    p_seal_path = p_lab / "validation/runs/step_0000/sealed_predictions.json"
+    current_seal_path = output / "validation/runs/step_0000/sealed_predictions.json"
+    current_hashes, p_hashes = read_seal(current_seal_path), read_seal(p_seal_path)
+    if current_hashes != p_hashes:
+        different = sorted(case for case in set(current_hashes) | set(p_hashes)
+                           if current_hashes.get(case) != p_hashes.get(case))
+        raise RuntimeError(f"{group} step-zero predictions differ from historical P: {different[:5]}")
+    record = {
+        "schema": "cue-sfda-dwi-dual-lora-step0-parity-v1", "status": "passed",
+        "group": group, "case_count": 44, "reference_group": "DWI_P",
+        "current_prediction_manifest": str(current_seal_path),
+        "current_prediction_manifest_sha256": sha256(current_seal_path),
+        "historical_p_prediction_manifest": str(p_seal_path),
+        "historical_p_prediction_manifest_sha256": sha256(p_seal_path),
+        "per_case_prediction_hashes_match": True,
+        "identity_max_abs_logit_diff": identity.get("max_abs_logit_diff"),
+    }
+    atomic_json(output / "step0_historical_parity.json", record)
+    return record
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=ROOT / "configs/voxtell_dual/base.yaml")
     parser.add_argument("--group", required=True,
                         choices=("W_rebuilt", "B0", "M", "F", "J", "GU", "GQ", "GE", "GE_FN",
                                  "Liver_J", "Liver_GQ", "DWI_J", "DWI_R", "DWI_P", "DWI_Anchor", "DWI_Near",
+                                 "DWI_P_Split", "DWI_P_Isolate",
                                  "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
                                  "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"))
     parser.add_argument("--lab-dir", type=Path,

@@ -20,10 +20,12 @@ sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
 
 from cue_sfda.dataset_io import load_split
 from cue_sfda.engine.paired_training import PAIR_GROUPS
-from cue_sfda.engine.dwi_variant_training import DWI_VARIANT_GROUPS
+from cue_sfda.engine.dwi_variant_training import DWI_DUAL_LORA_GROUPS, DWI_VARIANT_GROUPS
 from cue_sfda.modeling import build_runtime, load_prompt_embedding
-from cue_sfda.modeling.lora import load_lora_state_dict, load_trainable_parameter_state_dict
-from train_group import evaluate_node, select_parameters, sha256
+from cue_sfda.modeling.lora import (configure_lora_route, load_lora_state_dict,
+                                    dual_lora_route_for_case,
+                                    load_trainable_parameter_state_dict)
+from train_group import evaluate_node, read_route, select_parameters, sha256
 
 
 def training_best_record(output: Path, payload: dict) -> tuple[dict, Path, dict]:
@@ -144,8 +146,12 @@ def evaluate_best(config_path: Path, lab_dir: Path, gpu: int = 0) -> dict:
         raise FileNotFoundError("Independent best reload needs a safe resolved config and best.ckpt")
     resolved = json.loads(resolved_path.read_text(encoding="utf-8"))
     group = str(resolved.get("group", ""))
-    if group not in (PAIR_GROUPS | DWI_VARIANT_GROUPS) or resolved.get("source_reconstruction", {}).get("uses_current_code_as_original") is not False:
+    if group not in (PAIR_GROUPS | DWI_VARIANT_GROUPS | DWI_DUAL_LORA_GROUPS) or resolved.get("source_reconstruction", {}).get("uses_current_code_as_original") is not False:
         raise ValueError("Independent reload only accepts explicitly reconstructed raw-initialized DWI groups")
+    if group in DWI_DUAL_LORA_GROUPS:
+        raw_checkpoint = Path(resolved["model"]["model_dir"]).expanduser().resolve() / "checkpoint_final.pth"
+        if raw_checkpoint.is_symlink() or not raw_checkpoint.is_file() or sha256(raw_checkpoint) != resolved.get("local_dice", {}).get("raw_model_identity"):
+            raise ValueError("Dual-LoRA best reload raw VoxTell identity differs from the paired assets")
     payload = torch.load(best_path, map_location="cpu", weights_only=False)
     if (payload.get("kind") != "best_inference_checkpoint" or
             payload.get("config_hash") != resolved.get("config_hash") or
@@ -188,7 +194,18 @@ def evaluate_best(config_path: Path, lab_dir: Path, gpu: int = 0) -> dict:
     load_lora_state_dict(runtime.model, payload["student_lora_state"])
     load_trainable_parameter_state_dict(runtime.model, payload.get("student_trainable_state", {}))
     runtime.model.eval()
-    _train, validation_cases = load_split(resolved["data"]["image_dir"], resolved["data"]["split_json"])
+    train_cases, validation_cases = load_split(resolved["data"]["image_dir"], resolved["data"]["split_json"])
+    forward_context_callback = None
+    if group in DWI_DUAL_LORA_GROUPS:
+        route_path = Path(resolved["local_dice"]["cache_dir"]).resolve().parent / "case_route.csv"
+        route, _quality = read_route(route_path, train_cases)
+
+        def forward_context_callback(case, _slicer, _patch_index=0):
+            branch = route.get(case.name)
+            if branch is None:
+                raise ValueError(f"Validation case has no frozen quality route: {case.name}")
+            enabled, trainable = dual_lora_route_for_case(group, branch)
+            configure_lora_route(runtime.model, enabled=enabled, trainable=trainable)
     logger = logging.getLogger(f"independent_best_{group}")
     logger.setLevel(logging.INFO)
     logger.handlers.clear()
@@ -196,6 +213,7 @@ def evaluate_best(config_path: Path, lab_dir: Path, gpu: int = 0) -> dict:
     result, summary, node = evaluate_node(
         resolved, runtime, validation_cases, output, int(payload["iteration"]), logger,
         str(resolved["config_hash"]), str(resolved["asset_hash"]), node_name="best_reload",
+        forward_context_callback=forward_context_callback,
     )
     summary_path = node / "metrics_summary.json"
     record = {
@@ -225,7 +243,7 @@ def evaluate_best(config_path: Path, lab_dir: Path, gpu: int = 0) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", type=Path, default=ROOT / "configs/voxtell_dual/dwi_same_location.yaml")
+    parser.add_argument("--config", type=Path, default=ROOT / "configs/voxtell_dual/dwi_dual_lora.yaml")
     parser.add_argument("--lab-dir", type=Path, required=True)
     parser.add_argument("--gpu", type=int, default=0)
     args = parser.parse_args()
