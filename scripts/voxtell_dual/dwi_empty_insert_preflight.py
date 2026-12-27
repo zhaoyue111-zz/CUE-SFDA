@@ -99,6 +99,17 @@ def preflight(config_path: Path, *, min_free_gib: float = 40.0) -> dict:
         donor_samples_used.add((sample.metadata["donor_case_id"], int(sample.metadata["donor_sample_id"])))
         if not (0 in sample.prompt_indices and sample.alpha in (0.25, 0.5, 0.75)):
             raise ValueError(f"Invalid cached primary prompt or weak strength for {case_id}")
+    history_path = (run_root.parent / "voxtell_dwi_dual_lora_20261227" / "experiments" /
+                    "DWI_P_Split" / "attempt-001" / "training.jsonl")
+    if history_path.is_symlink() or not history_path.is_file():
+        raise FileNotFoundError(f"Historical Split sampling sequence is missing or unsafe: {history_path}")
+    history_rows = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines()
+                    if line.strip()]
+    first_300 = [row for row in history_rows if 1 <= int(row.get("step", 0)) <= 300]
+    if len(first_300) != 300 or {int(row["step"]) for row in first_300} != set(range(1, 301)):
+        raise ValueError("Historical Split log does not contain one row for every step 1 through 300")
+    paired_history_steps = [int(row["step"]) for row in first_300
+                            if str(row.get("case_id", "")) in legal_cases]
     manifest = json.loads((cache_dir / "manifest.json").read_text(encoding="utf-8"))
     diagnostics = json.loads((cache_dir / "diagnostics.json").read_text(encoding="utf-8"))
     expected_builder_hashes = {
@@ -138,6 +149,13 @@ def preflight(config_path: Path, *, min_free_gib: float = 40.0) -> dict:
         "legal_pair_coverage": len(legal_cases) / 20,
         "donor_source_cases_regions": [23, 24],
         "donor_used_cases_samples": [len(donor_cases_used), len(donor_samples_used)],
+        "historical_split_first_300": {
+            "training_log": str(history_path),
+            "steps_checked": len(first_300),
+            "cached_pair_cases": sorted(legal_cases),
+            "expected_insert_auxiliary_updates_per_group": len(paired_history_steps),
+            "trigger_steps": paired_history_steps,
+        },
         "gt_accessed": False, "gpu_model_forward_run": False,
         "free_bytes": free_bytes, "minimum_free_bytes": required_bytes,
         "placebo_checks": manifest.get("summary", {}).get("placebo_checks", 0),

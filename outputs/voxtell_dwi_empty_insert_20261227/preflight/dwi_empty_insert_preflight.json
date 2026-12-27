@@ -5,26 +5,54 @@
     24
   ],
   "donor_used_cases_samples": [
-    2,
-    2
+    4,
+    4
   ],
-  "empty_insert_manifest_sha256": "a3315eed7ad00bd4f4dee4970aa3a6cb94adba44c801f9e6e6fbe0ffaeb47b70",
-  "free_bytes": 188914618368,
+  "empty_insert_manifest_sha256": "e1037bb260a2c88ab95f347918cfd35a48dbbd6759cd59a92487eadb56c11049",
+  "free_bytes": 188909711360,
   "gpu_model_forward_run": false,
   "groups": [
     "DWI_Split_Insert",
     "DWI_Split_Swap"
   ],
   "gt_accessed": false,
+  "historical_split_first_300": {
+    "cached_pair_cases": [
+      "0009808605.nii.gz",
+      "0018806748.nii.gz",
+      "0032182222.nii.gz",
+      "0032229283.nii.gz",
+      "0033235247.nii.gz",
+      "0033655986.nii.gz"
+    ],
+    "expected_insert_auxiliary_updates_per_group": 13,
+    "steps_checked": 300,
+    "training_log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_dual_lora_20261227/experiments/DWI_P_Split/attempt-001/training.jsonl",
+    "trigger_steps": [
+      3,
+      9,
+      38,
+      74,
+      76,
+      129,
+      159,
+      186,
+      188,
+      189,
+      200,
+      243,
+      262
+    ]
+  },
   "lab_dirs": {
     "DWI_Split_Insert": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_empty_insert_20261227/experiments/DWI_Split_Insert/attempt-001",
     "DWI_Split_Swap": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_empty_insert_20261227/experiments/DWI_Split_Swap/attempt-001"
   },
-  "legal_pair_coverage": 0.1,
-  "legal_pairs": 2,
+  "legal_pair_coverage": 0.3,
+  "legal_pairs": 6,
   "minimum_free_bytes": 42949672960,
   "pair_manifest_sha256": "1f69c233689c5aae3b8add1341cb19e5bfc13eb7bdf81036184673a5408b84d4",
-  "placebo_checks": 2,
+  "placebo_checks": 5,
   "placebo_pass_fraction": 0.0,
   "raw_empty_train_cases": 20,
   "run_root": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_empty_insert_20261227",

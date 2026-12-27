@@ -11,6 +11,7 @@ import argparse
 import csv
 import fcntl
 import hashlib
+import itertools
 import json
 import os
 import sys
@@ -334,6 +335,60 @@ def _candidate_origins(y: np.ndarray, eligible: np.ndarray, footprint: np.ndarra
     return result
 
 
+def _footprints_overlap(footprint: np.ndarray, origin_a, origin_b) -> bool:
+    """Check translated supports without allocating two full-window masks."""
+    extent = np.asarray(footprint.shape, dtype=np.int64)
+    start_a, start_b = np.asarray(origin_a, dtype=np.int64), np.asarray(origin_b, dtype=np.int64)
+    start = np.maximum(start_a, start_b)
+    stop = np.minimum(start_a + extent, start_b + extent)
+    if np.any(start >= stop):
+        return False
+    slice_a = tuple(slice(int(start[axis] - start_a[axis]), int(stop[axis] - start_a[axis]))
+                    for axis in range(3))
+    slice_b = tuple(slice(int(start[axis] - start_b[axis]), int(stop[axis] - start_b[axis]))
+                    for axis in range(3))
+    return bool(np.any(np.asarray(footprint, dtype=bool)[slice_a] &
+                       np.asarray(footprint, dtype=bool)[slice_b]))
+
+
+def _next_prechecked_pair(pool: dict, failures: dict) -> dict | None:
+    """Return a randomized legal pair before charging the raw-model score budget."""
+    origins = pool["origins"]
+    while pool["pair_cursor"] < len(pool["pair_indices"]):
+        first, second = pool["pair_indices"][pool["pair_cursor"]]
+        pool["pair_cursor"] += 1
+        origin_a, origin_b = origins[int(first)], origins[int(second)]
+        if _footprints_overlap(pool["footprint"], origin_a, origin_b):
+            failures["overlapping_candidate_placement"] = failures.get(
+                "overlapping_candidate_placement", 0) + 1
+            continue
+
+        position_stats = pool["position_ring_std"]
+        for origin in (origin_a, origin_b):
+            if origin not in position_stats:
+                extent = np.asarray(pool["footprint"].shape, dtype=np.int64)
+                slices = tuple(slice(origin[axis], origin[axis] + int(extent[axis])) for axis in range(3))
+                mask = np.zeros(pool["window_eligible"].shape, dtype=bool)
+                mask[slices] = pool["footprint"]
+                position_stats[origin] = _ring_std(
+                    pool["y"], mask, pool["window_eligible"], pool["spacing"],
+                    pool["radius_mm"], pool["minimum_ring"],
+                )
+        std_a, std_b = position_stats[origin_a], position_stats[origin_b]
+        donor_std = float(pool["donor_std"])
+        if (std_a is None or std_b is None or not np.isfinite(donor_std) or donor_std <= 1e-8):
+            failures["degenerate_background_ring"] = failures.get("degenerate_background_ring", 0) + 1
+            continue
+        scale = (0.5 * (float(std_a) + float(std_b))) / donor_std
+        if not np.isfinite(scale) or scale <= 0:
+            failures["invalid_intensity_scale"] = failures.get("invalid_intensity_scale", 0) + 1
+            continue
+        return {"origin_a": origin_a, "origin_b": origin_b,
+                "ring_std_a": float(std_a), "ring_std_b": float(std_b),
+                "intensity_scale": float(scale)}
+    return None
+
+
 def _place_pair(y: np.ndarray, residual: np.ndarray, footprint: np.ndarray,
                 origin_a, origin_b, alpha: float) -> tuple[np.ndarray, np.ndarray]:
     weak_a, weak_b = translated_pair_images(y, residual * float(alpha), footprint,
@@ -342,19 +397,30 @@ def _place_pair(y: np.ndarray, residual: np.ndarray, footprint: np.ndarray,
 
 
 def _try_pair(runtime, embeddings, y: np.ndarray, residual: np.ndarray, footprint: np.ndarray,
-              core: np.ndarray, origin_a, origin_b, alphas: tuple[float, ...]) -> dict | None:
+              core: np.ndarray, origin_a, origin_b, alphas: tuple[float, ...], *,
+              raw_zero_logits: tuple[np.ndarray, ...] | None = None) -> dict | None:
     strong_a, strong_b = _place_pair(y, residual, footprint, origin_a, origin_b, 1.0)
     extent = np.asarray(core.shape, dtype=np.int64)
     mask_a, mask_b = np.zeros(y.shape, dtype=bool), np.zeros(y.shape, dtype=bool)
     slices_a = tuple(slice(int(origin_a[axis]), int(origin_a[axis]) + int(extent[axis])) for axis in range(3))
     slices_b = tuple(slice(int(origin_b[axis]), int(origin_b[axis]) + int(extent[axis])) for axis in range(3))
     mask_a[slices_a], mask_b[slices_b] = core, core
-    raw_zero_rows = _raw_prompt_responses(runtime, embeddings, y, (mask_a, mask_b))
     strong_a_rows = _raw_prompt_responses(runtime, embeddings, strong_a, (mask_a,))
     strong_b_rows = _raw_prompt_responses(runtime, embeddings, strong_b, (mask_b,))
     strong_a_scores, strong_a_prob = _scores_and_probabilities(strong_a_rows)
     strong_b_scores, strong_b_prob = _scores_and_probabilities(strong_b_rows)
-    zero_scores, _zero_probabilities = _scores_and_probabilities(raw_zero_rows)
+    if raw_zero_logits is None:
+        raw_zero_rows = _raw_prompt_responses(runtime, embeddings, y, (mask_a, mask_b))
+        zero_scores, _zero_probabilities = _scores_and_probabilities(raw_zero_rows)
+    else:
+        if len(raw_zero_logits) != len(embeddings):
+            raise ValueError("Cached raw-zero logits differ from the fixed HCC prompt count")
+        zero_scores = []
+        for logits in raw_zero_logits:
+            if np.asarray(logits).shape != y.shape:
+                raise ValueError("Cached raw-zero logits differ from the current window geometry")
+            zero_scores.append([float(np.asarray(logits)[mask_a].mean(dtype=np.float64)),
+                                float(np.asarray(logits)[mask_b].mean(dtype=np.float64))])
     for alpha in alphas:
         weak_a, weak_b = _place_pair(y, residual, footprint, origin_a, origin_b, float(alpha))
         weak_a_rows = _raw_prompt_responses(runtime, embeddings, weak_a, (mask_a, mask_b))
@@ -597,8 +663,22 @@ def build_cache(config_path: Path, gpu: int = 0) -> dict:
             failures = {}
             attempt_count = 0
             maximum_pairs = int(build_config["candidate_pairs_per_case"])
-            for donor_attempt in range(min(int(build_config["donor_retries"]), len(donors))):
-                candidate_donor = donors[donor_order[(case_index - 1 + donor_attempt) % len(donors)]]
+            window_inputs = []
+            for window_index, slicer in enumerate(slicers):
+                window_eligible = eligible[slicer]
+                y = volume[(0, *slicer)].detach().cpu().numpy().astype(np.float32, copy=False)
+                window_inputs.append({"window_index": window_index, "slicer": slicer,
+                                      "y": y, "window_eligible": window_eligible})
+
+            # Prepare bounded, randomized donor/window pools. Score one pair
+            # per pool per round, so early donor or window ordering cannot
+            # exhaust the raw-model budget on a single source/location.
+            pools_by_donor = {}
+            donor_sequence = [donor_order[(case_index - 1 + donor_attempt) % len(donors)]
+                              for donor_attempt in range(min(int(build_config["donor_retries"]), len(donors)))]
+            pair_scan_limit = max(64, maximum_pairs * 8)
+            for donor_index in donor_sequence:
+                candidate_donor = donors[donor_index]
                 try:
                     residual, footprint, core = _resample_donor(
                         candidate_donor["residual"], candidate_donor["footprint"], candidate_donor["core"],
@@ -606,77 +686,111 @@ def build_cache(config_path: Path, gpu: int = 0) -> dict:
                 except ValueError:
                     failures["resample_erased_support"] = failures.get("resample_erased_support", 0) + 1
                     continue
-                for window_index, slicer in enumerate(slicers):
-                    window_valid = valid[slicer]
-                    window_eligible = eligible[slicer]
-                    y = volume[(0, *slicer)].detach().cpu().numpy().astype(np.float32, copy=False)
+                donor_pools = []
+                for window in window_inputs:
+                    window_eligible, y = window["window_eligible"], window["y"]
                     if not np.any(window_eligible):
                         failures["window_has_no_eligible_liver_background"] = failures.get(
                             "window_has_no_eligible_liver_background", 0) + 1
                         continue
-                    origins = _candidate_origins(y, window_eligible, footprint, core, case_rng,
-                                                 int(build_config["candidate_origins_per_window"]))
+                    origins = _candidate_origins(
+                        y, window_eligible, footprint, core, case_rng,
+                        int(build_config["candidate_origins_per_window"]),
+                    )
                     if len(origins) < 2:
                         failures["fewer_than_two_legal_origins"] = failures.get(
                             "fewer_than_two_legal_origins", 0) + 1
                         continue
-                    donor_std = candidate_donor["donor_std"]
-                    for first in range(len(origins)):
-                        for second in range(first + 1, len(origins)):
-                            if attempt_count >= maximum_pairs:
-                                break
-                            attempt_count += 1
-                            origin_a, origin_b = origins[first], origins[second]
-                            extent = np.asarray(footprint.shape, dtype=np.int64)
-                            mask_a = np.zeros_like(window_eligible, dtype=bool)
-                            mask_b = np.zeros_like(window_eligible, dtype=bool)
-                            slice_a = tuple(slice(origin_a[axis], origin_a[axis] + extent[axis]) for axis in range(3))
-                            slice_b = tuple(slice(origin_b[axis], origin_b[axis] + extent[axis]) for axis in range(3))
-                            mask_a[slice_a] = footprint
-                            mask_b[slice_b] = footprint
-                            if np.any(mask_a & mask_b):
-                                continue
-                            std_a = _ring_std(y, mask_a, window_eligible, tuple(geometry["spacing"]), radius, minimum_ring)
-                            std_b = _ring_std(y, mask_b, window_eligible, tuple(geometry["spacing"]), radius, minimum_ring)
-                            if std_a is None or std_b is None or not np.isfinite(donor_std) or donor_std <= 1e-8:
-                                failures["degenerate_background_ring"] = failures.get("degenerate_background_ring", 0) + 1
-                                continue
-                            scale = (0.5 * (std_a + std_b)) / donor_std
-                            if not np.isfinite(scale) or scale <= 0:
-                                failures["invalid_intensity_scale"] = failures.get("invalid_intensity_scale", 0) + 1
-                                continue
-                            scaled_residual = (residual * np.float32(scale)).astype(np.float32, copy=False)
-                            pair = _try_pair(runtime, hcc_embeddings, y, scaled_residual, footprint,
-                                             core, origin_a, origin_b, alpha_order)
-                            if pair is None:
-                                failures["no_shared_prompt_strength"] = failures.get("no_shared_prompt_strength", 0) + 1
-                                continue
-                            # Retain only the first effective pair for this empty recipient.
-                            selected = {**pair, "residual": scaled_residual, "footprint": footprint,
-                                        "core": core, "origin_a": origin_a, "origin_b": origin_b,
-                                        "window": _window_tuple(slicer), "window_index": window_index,
-                                        "intensity_scale": float(scale), "ring_std_a": float(std_a),
-                                        "ring_std_b": float(std_b), "donor_std": float(donor_std),
-                                        "donor_case_id": candidate_donor["case_id"],
-                                        "donor_sample_id": candidate_donor["sample_id"],
-                                        "source_donor": candidate_donor,
-                                        "candidate_attempts": attempt_count}
-                            used_donors.add((candidate_donor["case_id"], candidate_donor["sample_id"]))
-                            break
-                        if attempt_count >= maximum_pairs:
-                            break
-                        if selected is not None:
-                            break
-                    if selected is not None:
+                    all_pairs = list(itertools.combinations(range(len(origins)), 2))
+                    pair_order = case_rng.permutation(len(all_pairs))[:min(pair_scan_limit, len(all_pairs))]
+                    donor_pools.append({
+                        "donor_index": donor_index, "donor": candidate_donor,
+                        "residual": residual, "footprint": footprint, "core": core,
+                        "donor_std": candidate_donor["donor_std"],
+                        "window_index": window["window_index"], "slicer": window["slicer"],
+                        "y": y, "window_eligible": window_eligible,
+                        "spacing": tuple(float(value) for value in geometry["spacing"]),
+                        "radius_mm": radius, "minimum_ring": minimum_ring,
+                        "origins": origins,
+                        "pair_indices": [all_pairs[int(index)] for index in pair_order],
+                        "pair_cursor": 0, "position_ring_std": {},
+                    })
+                case_rng.shuffle(donor_pools)
+                if donor_pools:
+                    pools_by_donor[donor_index] = donor_pools
+
+            ordered_pools = []
+            max_windows_per_donor = max((len(rows) for rows in pools_by_donor.values()), default=0)
+            for window_round in range(max_windows_per_donor):
+                for donor_index in donor_sequence:
+                    donor_pools = pools_by_donor.get(donor_index, [])
+                    if window_round < len(donor_pools):
+                        ordered_pools.append(donor_pools[window_round])
+
+            raw_zero_logits_cache = {}
+            raw_zero_cache_hits = raw_zero_cache_misses = 0
+            scored_donors, scored_windows = set(), set()
+            while attempt_count < maximum_pairs:
+                any_candidate_scored = False
+                for pool in ordered_pools:
+                    prechecked = _next_prechecked_pair(pool, failures)
+                    if prechecked is None:
+                        continue
+                    any_candidate_scored = True
+                    attempt_count += 1
+                    window_index = pool["window_index"]
+                    if window_index in raw_zero_logits_cache:
+                        raw_zero_cache_hits += 1
+                    else:
+                        raw_zero_logits_cache[window_index] = tuple(
+                            _raw_prompt_logits(runtime, embedding, pool["y"])
+                            for embedding in hcc_embeddings
+                        )
+                        raw_zero_cache_misses += 1
+                    scored_donors.add((pool["donor"]["case_id"], int(pool["donor"]["sample_id"])))
+                    scored_windows.add(int(pool["window_index"]))
+                    scaled_residual = (
+                        pool["residual"] * np.float32(prechecked["intensity_scale"])
+                    ).astype(np.float32, copy=False)
+                    pair = _try_pair(
+                        runtime, hcc_embeddings, pool["y"], scaled_residual,
+                        pool["footprint"], pool["core"],
+                        prechecked["origin_a"], prechecked["origin_b"], alpha_order,
+                        raw_zero_logits=raw_zero_logits_cache[window_index],
+                    )
+                    if pair is None:
+                        failures["no_shared_prompt_strength"] = failures.get(
+                            "no_shared_prompt_strength", 0) + 1
+                    else:
+                        candidate_donor = pool["donor"]
+                        selected = {
+                            **pair, "residual": scaled_residual,
+                            "footprint": pool["footprint"], "core": pool["core"],
+                            "origin_a": prechecked["origin_a"],
+                            "origin_b": prechecked["origin_b"],
+                            "window": _window_tuple(pool["slicer"]),
+                            "window_index": pool["window_index"],
+                            "intensity_scale": prechecked["intensity_scale"],
+                            "ring_std_a": prechecked["ring_std_a"],
+                            "ring_std_b": prechecked["ring_std_b"],
+                            "donor_std": float(pool["donor_std"]),
+                            "donor_case_id": candidate_donor["case_id"],
+                            "donor_sample_id": candidate_donor["sample_id"],
+                            "source_donor": candidate_donor,
+                            "candidate_attempts": attempt_count,
+                        }
+                        used_donors.add((candidate_donor["case_id"], candidate_donor["sample_id"]))
                         break
-                    if attempt_count >= maximum_pairs:
+                    if selected is not None or attempt_count >= maximum_pairs:
                         break
-                if selected is not None:
-                    break
-                if attempt_count >= maximum_pairs:
+                if selected is not None or not any_candidate_scored:
                     break
             case_diag = {"case_id": case.name, "raw_empty_prediction": True,
                          "eligible_voxels": int(eligible.sum()), "candidate_attempts": attempt_count,
+                         "raw_zero_cache_hits": raw_zero_cache_hits,
+                         "raw_zero_cache_misses": raw_zero_cache_misses,
+                         "scored_donor_samples": len(scored_donors),
+                         "scored_windows": sorted(scored_windows),
                          "failure_reasons": failures, "legal_pair": selected is not None,
                          "donor_case_id": selected["donor_case_id"] if selected else None,
                          "donor_sample_id": selected["donor_sample_id"] if selected else None,
@@ -692,6 +806,9 @@ def build_cache(config_path: Path, gpu: int = 0) -> dict:
                          "donor_std": selected["donor_std"] if selected else None}
             case_diagnostics[case.name] = case_diag
             if selected is not None:
+                slicer = slicers[selected["window_index"]]
+                window_eligible = eligible[slicer]
+                y = volume[(0, *slicer)].detach().cpu().numpy().astype(np.float32, copy=False)
                 source_donor = selected["source_donor"]
                 placebo, placebo_failure = _placebo_payload(
                     source_donor,
@@ -779,6 +896,17 @@ def build_cache(config_path: Path, gpu: int = 0) -> dict:
                    "unique_donor_samples_used": len(used_donors),
                    "unique_donor_cases_used": len({case_id for case_id, _ in used_donors}),
                    "candidate_attempts": int(sum(row["candidate_attempts"] for row in case_diagnostics.values())),
+                   "pre_score_rejections": {
+                       reason: int(sum(row["failure_reasons"].get(reason, 0)
+                                       for row in case_diagnostics.values()))
+                       for reason in ("overlapping_candidate_placement", "degenerate_background_ring",
+                                      "invalid_intensity_scale", "fewer_than_two_legal_origins",
+                                      "window_has_no_eligible_liver_background", "resample_erased_support")
+                   },
+                   "raw_zero_response_cache_hits": int(sum(
+                       row.get("raw_zero_cache_hits", 0) for row in case_diagnostics.values())),
+                   "raw_zero_response_cache_misses": int(sum(
+                       row.get("raw_zero_cache_misses", 0) for row in case_diagnostics.values())),
                    "placebo_checks": placebo_checks, "placebo_passes": placebo_passes,
                    "placebo_pass_fraction": (placebo_passes / placebo_checks if placebo_checks else None),
                    "placebo_failure_reasons": placebo_failure_reasons,
