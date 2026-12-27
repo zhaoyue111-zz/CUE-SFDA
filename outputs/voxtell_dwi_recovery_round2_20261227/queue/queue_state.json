@@ -1,0 +1,186 @@
+{
+  "code_identity": "61895dc8797e4f36f0aaba20e9fb1dcff29c7df8fe84fb10882ce7e5f1b90d0b",
+  "failures": [],
+  "jobs": {
+    "dwi_near_weak_cache": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/dwi_near_assets.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/dwi_recovery_round2.yaml",
+        "--gpu",
+        "0"
+      ],
+      "duration_seconds": 225.03186011314392,
+      "exit_code": 0,
+      "finished_at": 1798301912.0005238,
+      "gpu": 1,
+      "group": null,
+      "last_progress": 1798301909.4313645,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_recovery_round2_20261227/queue/logs/dwi_near_weak_cache.log",
+      "phase": "cache_preflight",
+      "reason": null,
+      "started_at": 1798301686.9686637,
+      "status": "completed"
+    },
+    "dwi_p_best_volume_topk": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/dwi_topk_analysis.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/dwi_recovery_round2.yaml",
+        "--gpu",
+        "0"
+      ],
+      "duration_seconds": 265.0343096256256,
+      "exit_code": 0,
+      "finished_at": 1798312133.675927,
+      "gpu": 0,
+      "group": null,
+      "last_progress": 1798312129.0835812,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_recovery_round2_20261227/queue/logs/dwi_p_best_volume_topk.log",
+      "phase": "offline_validation_analysis",
+      "reason": null,
+      "started_at": 1798311868.6416173,
+      "status": "completed"
+    },
+    "dwi_round2_DWI_Anchor_retry0": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/train_group.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/dwi_recovery_round2.yaml",
+        "--group",
+        "DWI_Anchor",
+        "--lab-dir",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_recovery_round2_20261227/experiments/DWI_Anchor/attempt-001"
+      ],
+      "duration_seconds": 9376.524607658386,
+      "exit_code": 0,
+      "finished_at": 1798311288.5324771,
+      "gpu": 0,
+      "group": "DWI_Anchor",
+      "last_progress": 1798311172.856392,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_recovery_round2_20261227/queue/logs/dwi_round2_DWI_Anchor_retry0.log",
+      "phase": "dwi_round2",
+      "reason": null,
+      "started_at": 1798301912.0078695,
+      "status": "completed"
+    },
+    "dwi_round2_DWI_Near_retry0": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/train_group.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/dwi_recovery_round2.yaml",
+        "--group",
+        "DWI_Near",
+        "--lab-dir",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_recovery_round2_20261227/experiments/DWI_Near/attempt-001"
+      ],
+      "duration_seconds": 9766.561069726944,
+      "exit_code": 0,
+      "finished_at": 1798311678.5749018,
+      "gpu": 1,
+      "group": "DWI_Near",
+      "last_progress": 1798311557.2406015,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_recovery_round2_20261227/queue/logs/dwi_round2_DWI_Near_retry0.log",
+      "phase": "dwi_round2",
+      "reason": null,
+      "started_at": 1798301912.013832,
+      "status": "completed"
+    },
+    "dwi_round2_preflight": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/dwi_round2_preflight.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/dwi_recovery_round2.yaml"
+      ],
+      "duration_seconds": 5.007272481918335,
+      "exit_code": 0,
+      "finished_at": 1798301686.9605772,
+      "gpu": 0,
+      "group": null,
+      "last_progress": 1798301683.3417933,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_recovery_round2_20261227/queue/logs/dwi_round2_preflight.log",
+      "phase": "cache_preflight",
+      "reason": null,
+      "started_at": 1798301681.9533048,
+      "status": "completed"
+    },
+    "dwi_round2_report": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/report_dwi_round2.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/dwi_recovery_round2.yaml"
+      ],
+      "duration_seconds": 5.008397817611694,
+      "exit_code": 0,
+      "finished_at": 1798312138.6910307,
+      "gpu": 0,
+      "group": null,
+      "last_progress": 1798312133.7505896,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_recovery_round2_20261227/queue/logs/dwi_round2_report.log",
+      "phase": "report_generation",
+      "reason": null,
+      "started_at": 1798312133.682633,
+      "status": "completed"
+    },
+    "independent_best_DWI_Anchor": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/evaluate_group_best.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/dwi_recovery_round2.yaml",
+        "--lab-dir",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_recovery_round2_20261227/experiments/DWI_Anchor/attempt-001",
+        "--gpu",
+        "0"
+      ],
+      "duration_seconds": 175.03421664237976,
+      "exit_code": 0,
+      "finished_at": 1798311858.6250508,
+      "gpu": 0,
+      "group": "DWI_Anchor",
+      "last_progress": 1798311853.044344,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_recovery_round2_20261227/queue/logs/independent_best_DWI_Anchor.log",
+      "phase": "independent_best_validation",
+      "reason": null,
+      "started_at": 1798311683.5908341,
+      "status": "completed"
+    },
+    "independent_best_DWI_Near": {
+      "command": [
+        "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_dual/evaluate_group_best.py",
+        "--config",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/dwi_recovery_round2.yaml",
+        "--lab-dir",
+        "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_recovery_round2_20261227/experiments/DWI_Near/attempt-001",
+        "--gpu",
+        "0"
+      ],
+      "duration_seconds": 180.03947019577026,
+      "exit_code": 0,
+      "finished_at": 1798311863.635744,
+      "gpu": 1,
+      "group": "DWI_Near",
+      "last_progress": 1798311858.6053426,
+      "log": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_recovery_round2_20261227/queue/logs/independent_best_DWI_Near.log",
+      "phase": "independent_best_validation",
+      "reason": null,
+      "started_at": 1798311683.596274,
+      "status": "completed"
+    }
+  },
+  "physical_gpus": [
+    0,
+    1
+  ],
+  "protocol": "dwi_round2",
+  "python": "/home/ubuntu/anaconda3/envs/voxtell/bin/python3.12",
+  "run_id": "voxtell_dwi_recovery_round2_20261227",
+  "updated_at": 1798312138.6984155
+}

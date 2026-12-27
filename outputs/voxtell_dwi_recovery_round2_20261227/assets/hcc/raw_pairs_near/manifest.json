@@ -1,0 +1,503 @@
+{
+  "bisection_steps": 5,
+  "builder_code_hashes": {
+    "scripts/voxtell_dual/dwi_near_assets.py": "baae2787979d5107388fef596ec6cd9cfdefc5f27949ff7d5eb868d7c491c55d",
+    "src/cue_sfda/engine/dwi_variant_training.py": "74c878e12eea2f047d997db6e6dfc5aab83bdfd82adf4949923ea94af7bb78de"
+  },
+  "case_count": 101,
+  "cases": {
+    "0000155006.nii.gz": {
+      "sample_count": 0,
+      "sha256": "9851b3ee12bbc0fa78d15d87e0127645280685b35741ee19346eebf6ca198ba1"
+    },
+    "0000321625.nii.gz": {
+      "sample_count": 0,
+      "sha256": "f50dea1d4848f3da2beea54d56b53f4b37650a2687eab6909d93bb049df9a578"
+    },
+    "0000480919.nii.gz": {
+      "sample_count": 1,
+      "sha256": "5ab1093a06fd79ea95905356b43b24902aca74dacbd82837ceb2a3b619e60153"
+    },
+    "0000503556.nii.gz": {
+      "sample_count": 0,
+      "sha256": "d5b22d17e5c793163e6c69eccbddc2f211651195f07cadf807ffb77b53f444e8"
+    },
+    "0000801631.nii.gz": {
+      "sample_count": 1,
+      "sha256": "3a152650b41f0361720b2fe84512119d1c98e0c848561455e32d48b32da52daa"
+    },
+    "0001439686.nii.gz": {
+      "sample_count": 0,
+      "sha256": "a24a273ae0e2d2dcc2120081213a4ae2e54ef4b1bbbd5ce3054c032d6fb94f04"
+    },
+    "0001491294.nii.gz": {
+      "sample_count": 1,
+      "sha256": "ff9425dbd634c924de0a3c6a54da95e1208a29ad86cc204187277830afe160bf"
+    },
+    "0001679853.nii.gz": {
+      "sample_count": 0,
+      "sha256": "e4d712ec390111228bb449b2ad7cc88850a581b0e46c9a3d497674b8a8e8b24d"
+    },
+    "0002088892.nii.gz": {
+      "sample_count": 0,
+      "sha256": "a65cbd22590a1fc692046b6c69a54ff1befc14f37b4b83141fc498a14c615acc"
+    },
+    "0002265234.nii.gz": {
+      "sample_count": 0,
+      "sha256": "13c24c628cbdcd44ad708294144df76ae6bd4ff3bf6a8f238df4c88580936749"
+    },
+    "0002453066.nii.gz": {
+      "sample_count": 0,
+      "sha256": "58415febaa261ff6c3f659ffbec70e95ba3ec3ee1045f873efda9d690c631a89"
+    },
+    "0002855133.nii.gz": {
+      "sample_count": 0,
+      "sha256": "8a4596765c2812358839c49ef12412c3df9c5e184a1ebe4ea2e8065ffa1c5126"
+    },
+    "0003081296.nii.gz": {
+      "sample_count": 0,
+      "sha256": "122cd4e374eacc812455f8b7f072565582246252bbca84fb8b524d11f0eef1fd"
+    },
+    "0004918328.nii.gz": {
+      "sample_count": 0,
+      "sha256": "7b7e02c0d175585478ecb69380b4655217ad56419a7a81bdacd72fe888102f0e"
+    },
+    "0006150559.nii.gz": {
+      "sample_count": 0,
+      "sha256": "6a887456d66008f674f8c15aef51d9f7c282ce8a18877219ac607e41436fe488"
+    },
+    "0006317240.nii.gz": {
+      "sample_count": 0,
+      "sha256": "413cb1ed46ad8d46d3c0d72a7ebc77b3adc96ba6c17f846f1dc80bf247fbe00c"
+    },
+    "0006410698.nii.gz": {
+      "sample_count": 0,
+      "sha256": "23b6562ce6a462b61116b3891f324324f14ebf5e77bf13910e7ceafcf350f221"
+    },
+    "0007059954.nii.gz": {
+      "sample_count": 0,
+      "sha256": "375a3ffd201cb438c694c01ac0ddc5197d44917287f39e8514deb0fc4870973d"
+    },
+    "0007994390.nii.gz": {
+      "sample_count": 0,
+      "sha256": "df4b930bd3eeeacedbb22848f062246164f4b90c9b76183bf8378b1e6838d52a"
+    },
+    "0008006851.nii.gz": {
+      "sample_count": 0,
+      "sha256": "f82989b429328cee023447c9632a1a59bd4569a07df37a2903260c01818aec81"
+    },
+    "0008266836.nii.gz": {
+      "sample_count": 0,
+      "sha256": "4e7d555f1c8586edfeb41695bf7ead7e02bd8fe9ad6ab7684f2d37bf84055ec8"
+    },
+    "0008386298.nii.gz": {
+      "sample_count": 1,
+      "sha256": "20b5676c5e76e594c48625fe2e38fc6bebcc6bd8ab3401024b11309e2938847b"
+    },
+    "0008446207.nii.gz": {
+      "sample_count": 0,
+      "sha256": "222b73365c74a48448b7cb5dbfac69591e9ac89aae31f970b5deedf4c13c572d"
+    },
+    "0008877866.nii.gz": {
+      "sample_count": 1,
+      "sha256": "2c229034ed718dfc7a93340fcf9510278b4a4826af74d7edff52376222bdc4f1"
+    },
+    "0009011272.nii.gz": {
+      "sample_count": 0,
+      "sha256": "3f1e50a16ddadd30af34248add088037bb08f03fdf2094fab6cbe792ff3c27f8"
+    },
+    "0009699253.nii.gz": {
+      "sample_count": 0,
+      "sha256": "97da16f2abe4f15dc94779cddc9325de6d9a0b4c0befc37df04a9d6425b2c8c7"
+    },
+    "0009772348.nii.gz": {
+      "sample_count": 0,
+      "sha256": "e8f3ce5d6f448162b00b786e7a811cfe767a8105de951128af9704a372a1c5d0"
+    },
+    "0009808605.nii.gz": {
+      "sample_count": 0,
+      "sha256": "11ef53816dc64bcab749c36438bcb59bd4d8adb7053f9575cd2668aa55a2f12e"
+    },
+    "0009818705.nii.gz": {
+      "sample_count": 0,
+      "sha256": "70225f593dc0a2ce03d169fbb03f2d9532a9d3340dfe1f6f54e625b20717fbfb"
+    },
+    "0010325750.nii.gz": {
+      "sample_count": 0,
+      "sha256": "46b604b1990874520ce7cc1baf9d8fc58cc686fcee12c8e9b095583cf1a0b8a3"
+    },
+    "0010392655.nii.gz": {
+      "sample_count": 0,
+      "sha256": "323611265e73d69249b767e0b1e6c133e88d39b965dc4b460873ef251f84fe2e"
+    },
+    "0010909045.nii.gz": {
+      "sample_count": 0,
+      "sha256": "1673bf9d99787b354647088de5101a242250d3d9201b895205dfede9a1aa2d45"
+    },
+    "0011024068.nii.gz": {
+      "sample_count": 0,
+      "sha256": "98b5f3b27148a5cf89117860c737be3dd5586d0607259018046932f4095a7282"
+    },
+    "0011295982.nii.gz": {
+      "sample_count": 0,
+      "sha256": "21433807e7c8fdbc0c7100c850022008c826dd4846035cf91eace9bcc6c9a13a"
+    },
+    "0011880319.nii.gz": {
+      "sample_count": 0,
+      "sha256": "bbeeb3c6def4c05196f09408b1bff75b85a204306012589423b6903ea4b705d7"
+    },
+    "0013263151.nii.gz": {
+      "sample_count": 0,
+      "sha256": "9d2bbd6ce9e2e97dfb99f855264ba033f383ebe6751f98f0157cbcd1d000b1c0"
+    },
+    "0013482554.nii.gz": {
+      "sample_count": 1,
+      "sha256": "c0b24fe41d1d1114a3a8f05cdcd1d71ed45210a7f9e3b28238d87d48afa41610"
+    },
+    "0013837968.nii.gz": {
+      "sample_count": 0,
+      "sha256": "eda6ffe8d539a9148f670e11778c8225952015dcec0c3057faa4c6ab4037cd82"
+    },
+    "0014186880.nii.gz": {
+      "sample_count": 0,
+      "sha256": "e3004283925fde2b20e8c83438980bb46861507e8a945a0c88de1db5e9ba179d"
+    },
+    "0015026134.nii.gz": {
+      "sample_count": 0,
+      "sha256": "9a11d7363621ce8c9792c7cefd9faa92dd0a4d4c7147b2afdefc21f91af22879"
+    },
+    "0015474563.nii.gz": {
+      "sample_count": 1,
+      "sha256": "9683163ade52bd8b01ec44199442c68734cabe407911d2681d43a4f37710787e"
+    },
+    "0015743530.nii.gz": {
+      "sample_count": 0,
+      "sha256": "dab2c6e5602558ba7a3dae441bc5c9d7406c554cabad8ac07ff0498479cb5bac"
+    },
+    "0015855177.nii.gz": {
+      "sample_count": 1,
+      "sha256": "1d9f178f72d9f4eb8e0aa3140f3cb87e57b59f48561df233605abb733fda74ae"
+    },
+    "0015953398.nii.gz": {
+      "sample_count": 0,
+      "sha256": "1c165550201e5d3c86eb65e439b2b50b365bd2ed4219c3ae5db032709a5afc07"
+    },
+    "0015978449.nii.gz": {
+      "sample_count": 0,
+      "sha256": "32f423565002b8a5ab1f1ed9fc471d0a72d5777816a309f2d96850d235271a5b"
+    },
+    "0015988711.nii.gz": {
+      "sample_count": 1,
+      "sha256": "cb6c0fe51cf2866b0310ffdb44794b40080784f59235a72fcc4ec6ed874c5853"
+    },
+    "0016011685.nii.gz": {
+      "sample_count": 0,
+      "sha256": "f2ae09ceaafe11ff423aa56d956edca8ace8c8b65c31c47d4645a31e2a8c0f74"
+    },
+    "0016167739.nii.gz": {
+      "sample_count": 0,
+      "sha256": "647c56de28fcaf726d04930acb0c14cef2872c94ed749cb063ae03459f096f40"
+    },
+    "0016224160.nii.gz": {
+      "sample_count": 0,
+      "sha256": "88bfc0bed912fe4a7b581ab711d55915fe6cd49145dad63b4e894dcd43c278b3"
+    },
+    "0016377191.nii.gz": {
+      "sample_count": 1,
+      "sha256": "8a8e0e51847f40d89646e15aafa713dec19ae3eb11a1f2eb27a8f5b05bb9cce0"
+    },
+    "0016804070.nii.gz": {
+      "sample_count": 1,
+      "sha256": "e5dae38646b1c40fefd188748989213b5165672d3f5ef0d925b82b5976adb0c6"
+    },
+    "0016980775.nii.gz": {
+      "sample_count": 0,
+      "sha256": "ddfc211ee6bac352a3ac539ee1496be61b66409dc78b5e46236dbff8c35d6d16"
+    },
+    "0017174204.nii.gz": {
+      "sample_count": 0,
+      "sha256": "0436a9cf304ebd66dbb6cb48fcbceef2bae5d194efec73466cb021c752a55b74"
+    },
+    "0017224470.nii.gz": {
+      "sample_count": 0,
+      "sha256": "bd30451999557b3066c0bed6928f56c1828a037d28282c91b3fd7a874b660177"
+    },
+    "0017351674.nii.gz": {
+      "sample_count": 0,
+      "sha256": "c7db3e3fa7be3ab61fcaebbeaaa76d543d674edadc4115f14c2e4e40131622de"
+    },
+    "0017354579.nii.gz": {
+      "sample_count": 0,
+      "sha256": "85c571a212ccd0db1f17c45634afb0d30975e6135c08e5d8479e5bda68230d3a"
+    },
+    "0017405680.nii.gz": {
+      "sample_count": 0,
+      "sha256": "3675222d61347ab864d63a6b3eb14bb8eaa0c7568bee7a617c7ed918537199a1"
+    },
+    "0017452826.nii.gz": {
+      "sample_count": 0,
+      "sha256": "150ffe77af676eced4f86fbffa38f06a59c4f6cb2083bd3768416073e8e057d5"
+    },
+    "0017484860.nii.gz": {
+      "sample_count": 1,
+      "sha256": "9a7c638f5f130170acec6ab27f7e38e6d0fd499f9fdfd180e62435e3c9dbfbb9"
+    },
+    "0017554294.nii.gz": {
+      "sample_count": 0,
+      "sha256": "f00c8069151a6d2aa2ab31a293ff7fe925d83a4265049b54c6a45c56564a69a9"
+    },
+    "0017686511.nii.gz": {
+      "sample_count": 1,
+      "sha256": "91adb152756105e7766839b512147d674b02fdc506b3e0c536f418c1995bf7cb"
+    },
+    "0017805624.nii.gz": {
+      "sample_count": 1,
+      "sha256": "9c936e5e751b3240365790c09038f2a962d5d569d0b027af378dfc110ae780cf"
+    },
+    "0017811498.nii.gz": {
+      "sample_count": 0,
+      "sha256": "2998d9f3901657c8eec0538bdfe0942b34bef3844370965a0ac19e6d6ffaa545"
+    },
+    "0017815612.nii.gz": {
+      "sample_count": 0,
+      "sha256": "597dc65df1ec5e17f6e84673b7640d5ad39c5861b5d454aa5e80a579c4787ca9"
+    },
+    "0018022330.nii.gz": {
+      "sample_count": 0,
+      "sha256": "197285eea0feefb2cfbda3e9a9accfdaff0f716e49533440d20796b23466d2a4"
+    },
+    "0018122332.nii.gz": {
+      "sample_count": 0,
+      "sha256": "1d8f6f1fbac6fcca760b4f87ad9df801bcb8849b024eb5d94015e6c57e3893f8"
+    },
+    "0018128083.nii.gz": {
+      "sample_count": 0,
+      "sha256": "040de3762eb6e57ca30edcbb8a448bd39a975be0078e7dd11e450c60c507449e"
+    },
+    "0018199637.nii.gz": {
+      "sample_count": 0,
+      "sha256": "94403009ebad5e8a57cb8e56dfaaa7f04dae71a4268aeb3a7268b3e97217c80f"
+    },
+    "0018289026.nii.gz": {
+      "sample_count": 0,
+      "sha256": "8bda91a749ddf723d6a8a7772ef1412b0bf1bb0f3b767b2112657a8ab28c8854"
+    },
+    "0018290394.nii.gz": {
+      "sample_count": 0,
+      "sha256": "08336cf41cc853fd0040f3ffeb0532b5dd1c2e679563e491295b369f76bb0ac3"
+    },
+    "0018411622.nii.gz": {
+      "sample_count": 0,
+      "sha256": "9a8ae1d05a58f1ae5e2ef9c96e910bdc1d24d6571c7859b0073410af1c1d657f"
+    },
+    "0018689853.nii.gz": {
+      "sample_count": 0,
+      "sha256": "043cf8b28199a381d4a4d71df6e4081c32cd16c67f5a2141c57626a40716d76a"
+    },
+    "0018806748.nii.gz": {
+      "sample_count": 0,
+      "sha256": "c98458c741ce8df9262b8024e7ade4999608607fee0a25acc312688b05b0ae10"
+    },
+    "0019209571.nii.gz": {
+      "sample_count": 1,
+      "sha256": "b0b700404e69f95fcd84af13459676955e5bc560606b4ce704a6a9f57fc2b34a"
+    },
+    "0019218185.nii.gz": {
+      "sample_count": 0,
+      "sha256": "1ac78f00a7d098b126f764a6237541ea1b081c3a0d3e186e57aa1ad7ece0411f"
+    },
+    "0019227930.nii.gz": {
+      "sample_count": 0,
+      "sha256": "520d75e20d9a4bdd6315517b3b061f8556ab6245250d543071fc0134346272ad"
+    },
+    "0019873347.nii.gz": {
+      "sample_count": 0,
+      "sha256": "6522085fda3cfdbfdc60e125619baced93d0b009ef20f9ed184d4f4ac9733272"
+    },
+    "0019971803.nii.gz": {
+      "sample_count": 0,
+      "sha256": "0833f2bdb8628f8bb10b0dd65a2e4c9ba4ebb9c01971e7e67a4bb89b61b66e40"
+    },
+    "0020946113.nii.gz": {
+      "sample_count": 0,
+      "sha256": "44d6e5dd0235bb34eb227bb0cb2c9866adc2b0bacd37bbe0e3481262f7ad4f0f"
+    },
+    "0021127910.nii.gz": {
+      "sample_count": 2,
+      "sha256": "9aee8bbc954270288b506b3661f291bf7a48e7c468ce70a5c94fd0f9939c4679"
+    },
+    "0032174364.nii.gz": {
+      "sample_count": 1,
+      "sha256": "5744e28b373b0a9708dfa3f61ba1bdac9a1dbddc75a8a41396004c1cdf550ab8"
+    },
+    "0032182222.nii.gz": {
+      "sample_count": 0,
+      "sha256": "6b9cae7169ff916d1cca407ad15adfa5009b1e28d86ef9905d9deea7a8cf11df"
+    },
+    "0032229283.nii.gz": {
+      "sample_count": 0,
+      "sha256": "eb50cb03ee3b36c2af3756254710bfb99d49c04471a644e2549a3c3f82b166f9"
+    },
+    "0032257210.nii.gz": {
+      "sample_count": 1,
+      "sha256": "572c3c99388a2caa99dfcc93823b9bf74946399940d420e8ea2fbce4408566ee"
+    },
+    "0032540537.nii.gz": {
+      "sample_count": 0,
+      "sha256": "2c0d37cbe1d2c756ee1c08b0bd44a2687b74cd7d073110f147267b6ae5b0bfdb"
+    },
+    "0032677922.nii.gz": {
+      "sample_count": 0,
+      "sha256": "eded679d368216b5c0f57bcbbf86d2d20294138420c036cc6e7139bd47e85974"
+    },
+    "0032710370.nii.gz": {
+      "sample_count": 0,
+      "sha256": "04e7534fd0d628c2c928015c7fde4599ccd19cded062ff3a16b67812644adacb"
+    },
+    "0032812091.nii.gz": {
+      "sample_count": 0,
+      "sha256": "f7da0512ddc190eeea4fe5845f63d0516c18fd78de0c363d722636b4524e12b1"
+    },
+    "0032834064.nii.gz": {
+      "sample_count": 0,
+      "sha256": "1fc786394643582b9261653a06da99f5061d0adaf6f2b9774d3c778cb19671e3"
+    },
+    "0032929968.nii.gz": {
+      "sample_count": 1,
+      "sha256": "6d37e1e1b503d4b5bbe75b0843d33eb24797a90aba3826635b034a4e816dc064"
+    },
+    "0032961497.nii.gz": {
+      "sample_count": 1,
+      "sha256": "350ea1a2ca0e55f9c9bc9a1967afde019d1c653098ffae4b3ba92f0035adede0"
+    },
+    "0033052451.nii.gz": {
+      "sample_count": 1,
+      "sha256": "d3cdca910377ecb9dc26d52993077ec62a5c3255bf237006a955aa358636c5be"
+    },
+    "0033102538.nii.gz": {
+      "sample_count": 0,
+      "sha256": "1a75b60d4de11ad95f5146a1085630af6312a8c9b251fa4a0c1d9924b186d72e"
+    },
+    "0033164178.nii.gz": {
+      "sample_count": 1,
+      "sha256": "a02d6aaecbc3e069cfe51e59cc172ec98050f951cc45442eddfd5b0e6820c5c1"
+    },
+    "0033235247.nii.gz": {
+      "sample_count": 0,
+      "sha256": "9b93ae90ea5dc63f7202ecfc9235166bf68497041337c16c869f09b7e9f2a192"
+    },
+    "0033315871.nii.gz": {
+      "sample_count": 0,
+      "sha256": "f094f0e7068c27c9c377d1a7aa3e3d4e17bf2bd1db46794c73c102c744e35673"
+    },
+    "0033498429.nii.gz": {
+      "sample_count": 0,
+      "sha256": "dc18181becd096f1fa6d1fb12fd6b3c398079e69d454faf65d29ad3e06113a7e"
+    },
+    "0033655986.nii.gz": {
+      "sample_count": 0,
+      "sha256": "dbff61c59368739cc59772ba32932a15aec0c644e82a5d423a54b6c9722fc587"
+    },
+    "0033923781.nii.gz": {
+      "sample_count": 0,
+      "sha256": "e575c924ecb6cd726a5ec4af5ec192f2da28082cf5fc5d15f42879c8079d2251"
+    },
+    "0034092512.nii.gz": {
+      "sample_count": 1,
+      "sha256": "68c43b29ad15b475780033715f09a5625bde50a56536177234a5831b953f29e7"
+    },
+    "0034131385.nii.gz": {
+      "sample_count": 0,
+      "sha256": "aa479393609766f4c7a37a7fe2e285488332a6d7dc2576ac60b5afab8e52f499"
+    }
+  },
+  "created_at_unix": 1798301909.4259698,
+  "gt_used": false,
+  "high_case_count": 59,
+  "pair_manifest_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw_pairs/manifest.json",
+  "pair_manifest_sha256": "1f69c233689c5aae3b8add1341cb19e5bfc13eb7bdf81036184673a5408b84d4",
+  "pair_schema": "cue-sfda-same-location-pairs-v1",
+  "prompts": [
+    "liver cancer",
+    "liver tumor",
+    "HCC",
+    "hepatocellular carcinoma"
+  ],
+  "sample_count": 24,
+  "schema": "cue-sfda-dwi-near-weak-cache-v1",
+  "search_contract": "five midpoint probes on [a_old,1]; candidates include a_old; no global monotonicity assumed",
+  "source": "frozen_raw",
+  "source_model_identity": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+  "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "status": "ready",
+  "summary": {
+    "alpha_after": {
+      "count": 90,
+      "max": 0.953125,
+      "mean": 0.49835069444444446,
+      "median": 0.5,
+      "min": 0.25
+    },
+    "alpha_before": {
+      "count": 90,
+      "max": 0.75,
+      "mean": 0.36944444444444446,
+      "median": 0.25,
+      "min": 0.25
+    },
+    "changed_count": 82,
+    "margin_after": {
+      "count": 90,
+      "max": 29.300808941876447,
+      "mean": 10.797286494833724,
+      "median": 10.443452697626853,
+      "min": 0.8767677589699073
+    },
+    "margin_before": {
+      "count": 90,
+      "max": 68.00448495370371,
+      "mean": 24.996311066057903,
+      "median": 24.46321540634119,
+      "min": 2.795124407167788
+    },
+    "placebo_comparisons": 24,
+    "placebo_equivalent_after": 0,
+    "placebo_equivalent_before": 0,
+    "placebo_equivalent_fraction_after": 0.0,
+    "placebo_equivalent_fraction_before": 0.0,
+    "placebo_response_after": {
+      "count": 24,
+      "max": 1.6594512195121922,
+      "mean": -0.7059506954026427,
+      "median": -0.4650960723448936,
+      "min": -3.09765093054925
+    },
+    "placebo_response_before": {
+      "count": 24,
+      "max": 2.7099085365853597,
+      "mean": -0.7170538468616425,
+      "median": -0.5329716905748025,
+      "min": -3.7297681203931212
+    },
+    "raw_s_after": {
+      "count": 90,
+      "max": -0.05606794837567446,
+      "mean": -2.2337599544029128,
+      "median": -1.3583994156275039,
+      "min": -10.80974581803134
+    },
+    "raw_s_before": {
+      "count": 90,
+      "max": -0.4511022214536314,
+      "mean": -30.631809096851256,
+      "median": -27.484432050272034,
+      "min": -92.33478180473372
+    },
+    "selection_count": 90,
+    "unchanged_count": 8,
+    "unchanged_fraction": 0.0888888888888889
+  },
+  "task": "hcc",
+  "train_case_count": 101,
+  "valid_score_contract": "s(0)<s(a)<=0<s(1); maximize s(a), ties choose larger a; no improvement keeps a_old"
+}

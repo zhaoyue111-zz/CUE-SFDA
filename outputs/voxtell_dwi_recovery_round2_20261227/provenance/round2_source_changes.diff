@@ -1,0 +1,2870 @@
+--- 953408c/scripts/voxtell_dual/archive_dwi_round2.py
++++ worktree/scripts/voxtell_dual/archive_dwi_round2.py
+@@ -0,0 +1,160 @@
++#!/usr/bin/env python3
++"""Archive round-two code, config and immutable input identities before launch."""
++from __future__ import annotations
++
++import argparse
++import difflib
++import hashlib
++import json
++import shutil
++import subprocess
++import sys
++from pathlib import Path
++
++import yaml
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "src"))
++sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
++
++from dwi_round2_preflight import preflight  # noqa: E402
++from train_group import archive_code_snapshot, source_snapshot_files  # noqa: E402
++from cue_sfda.engine.dwi_variant_training import absolute_without_symlinks  # noqa: E402
++
++
++def sha256(path: Path) -> str:
++    digest = hashlib.sha256()
++    with Path(path).open("rb") as stream:
++        for block in iter(lambda: stream.read(1024 * 1024), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def atomic_json(path: Path, payload: dict) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    temporary = path.with_name(path.name + f".{__import__('os').getpid()}.writing")
++    try:
++        temporary.write_text(json.dumps(payload, ensure_ascii=False, sort_keys=True,
++                                        indent=2, allow_nan=False) + "\n", encoding="utf-8")
++        checked = json.loads(temporary.read_text(encoding="utf-8"))
++        if checked != payload:
++            raise IOError("Round-two archive verification failed")
++        temporary.replace(path)
++    finally:
++        if temporary.exists() and not temporary.is_symlink():
++            temporary.unlink()
++
++
++def archive(config_path: Path) -> dict:
++    config_path = Path(config_path).resolve()
++    checks = preflight(config_path)
++    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
++    run_root = Path(config["experiment"]["run_root"]).expanduser()
++    if not run_root.is_absolute():
++        run_root = ROOT / run_root
++    run_root = absolute_without_symlinks(run_root)
++    provenance = run_root / "provenance"
++    provenance.mkdir(parents=True, exist_ok=True)
++    external_root = Path(config["model"]["voxtell_root"]).expanduser().resolve()
++    code_files = source_snapshot_files(config_path, external_root)
++    code_hashes = {str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path): sha256(path)
++                   for path in code_files}
++    snapshot = archive_code_snapshot(ROOT, code_files, code_hashes, run_root)
++    baseline_path = Path(config["baseline"]["report"]).expanduser()
++    if not baseline_path.is_absolute():
++        baseline_path = ROOT / baseline_path
++    baseline_path = baseline_path.resolve()
++    baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
++    baseline_root = Path(baseline["run_root"]).expanduser().resolve()
++    input_paths = {
++        "raw_checkpoint": Path(config["model"]["model_dir"]).expanduser() / "checkpoint_final.pth",
++        "split": Path(config["data"]["split_json"]).expanduser(),
++        "raw_supervision_manifest": Path(config["assets"]["raw_supervision_dir"]).expanduser() / "manifest.json",
++        "raw_view_manifest": Path(config["assets"]["raw_train_manifest"]).expanduser(),
++        "pair_manifest": Path(config["paired_training"]["cache_dir"]).expanduser() / "manifest.json",
++        "baseline_report": baseline_path,
++    }
++    for group in ("DWI_J", "DWI_R", "DWI_P"):
++        lab = baseline_root / "experiments" / group / "attempt-001"
++        input_paths[f"{group}_resolved_config"] = lab / "resolved_config.json"
++        input_paths[f"{group}_best"] = lab / "checkpoints/best.ckpt"
++        input_paths[f"{group}_latest"] = lab / "checkpoints/latest.ckpt"
++        input_paths[f"{group}_step0"] = lab / "step0_identity.json"
++    input_hashes = {}
++    for key, path in input_paths.items():
++        path = path.resolve()
++        if path.is_symlink() or not path.is_file():
++            raise FileNotFoundError(f"Round-two archive input missing or unsafe: {path}")
++        input_hashes[key] = {"path": str(path), "sha256": sha256(path), "bytes": path.stat().st_size}
++
++    diff_lines = []
++    source_changes = []
++    for path in code_files:
++        try:
++            relative = str(path.relative_to(ROOT))
++        except ValueError:
++            continue
++        current = path.read_text(encoding="utf-8").splitlines(keepends=True)
++        baseline_result = subprocess.run(
++            ["git", "show", f"953408c:{relative}"], cwd=ROOT,
++            capture_output=True, check=False,
++        )
++        if baseline_result.returncode == 0:
++            previous_text = baseline_result.stdout.decode("utf-8")
++            status = "modified" if previous_text.splitlines(keepends=True) != current else "unchanged"
++        else:
++            previous_text = ""
++            status = "added"
++        source_changes.append({"path": relative, "status_vs_953408c": status,
++                               "current_sha256": sha256(path),
++                               "baseline_sha256": (hashlib.sha256(baseline_result.stdout).hexdigest()
++                                                   if baseline_result.returncode == 0 else None)})
++        if status != "unchanged":
++            diff_lines.extend(difflib.unified_diff(
++                previous_text.splitlines(keepends=True), current,
++                fromfile=f"953408c/{relative}", tofile=f"worktree/{relative}",
++            ))
++    diff_path = provenance / "round2_source_changes.diff"
++    diff_temp = diff_path.with_name(diff_path.name + f".{__import__('os').getpid()}.writing")
++    diff_temp.write_text("".join(diff_lines), encoding="utf-8")
++    diff_temp.replace(diff_path)
++    config_copy = provenance / "dwi_recovery_round2.yaml"
++    shutil.copy2(config_path, config_copy)
++    manifest = {
++        "schema": "cue-sfda-dwi-round2-provenance-v1", "status": "archived_prelaunch",
++        "baseline_commit": "953408c", "config_path": str(config_path),
++        "config_sha256": sha256(config_path), "config_archive": str(config_copy),
++        "config_archive_sha256": sha256(config_copy),
++        "source_snapshot_dir": str(snapshot),
++        "source_snapshot_identity": snapshot.name,
++        "source_snapshot_manifest_sha256": sha256(snapshot / "source_manifest.json"),
++        "source_files": source_changes,
++        "source_diff_path": str(diff_path), "source_diff_sha256": sha256(diff_path),
++        "preflight": checks,
++        "read_only_inputs": input_hashes,
++        "groups": ["DWI_Anchor", "DWI_Near"],
++        "gpu_assignment": {"DWI_Anchor": 0, "DWI_Near": 1},
++        "full_training_started": False,
++    }
++    atomic_json(provenance / "round2_source_manifest.json", manifest)
++    return manifest
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--config", type=Path, required=True)
++    args = parser.parse_args()
++    manifest = archive(args.config)
++    config = yaml.safe_load(args.config.resolve().read_text(encoding="utf-8"))
++    run_root = Path(config["experiment"]["run_root"]).expanduser()
++    if not run_root.is_absolute():
++        run_root = ROOT / run_root
++    print(json.dumps({"status": manifest["status"], "snapshot": manifest["source_snapshot_identity"],
++                      "config_sha256": manifest["config_sha256"],
++                      "source_diff_sha256": manifest["source_diff_sha256"],
++                      "provenance": str(run_root / "provenance" / "round2_source_manifest.json")}, sort_keys=True))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- 953408c/scripts/voxtell_dual/dwi_near_assets.py
++++ worktree/scripts/voxtell_dual/dwi_near_assets.py
+@@ -0,0 +1,399 @@
++#!/usr/bin/env python3
++"""Build hash-bound offline DWI_Near strength and matched-placebo selections."""
++from __future__ import annotations
++
++import argparse
++import fcntl
++import json
++import os
++import sys
++import time
++from pathlib import Path
++
++import numpy as np
++import torch
++import yaml
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "src"))
++sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
++
++from assets import _paired_placebo_domain, _runtime, keyed_seed, sha256  # noqa: E402
++from cue_sfda.dataset_io import TargetVolumeStore, load_split  # noqa: E402
++from cue_sfda.engine.dwi_variant_training import (  # noqa: E402
++    NEAR_BISECTION_STEPS, NEAR_CACHE_SCHEMA, NearWeakCache, absolute_without_symlinks, atomic_json,
++    choose_near_alpha,
++)
++from cue_sfda.engine.paired_training import (  # noqa: E402
++    PAIR_CACHE_SCHEMA, PairedTrainingCache, local_background_replacement,
++    supported_core,
++)
++from cue_sfda.modeling.lora import lora_disabled  # noqa: E402
++
++
++def as_patch(value: np.ndarray, device: torch.device) -> torch.Tensor:
++    return torch.from_numpy(np.ascontiguousarray(value, dtype=np.float32)).to(device)[None, None]
++
++
++def score_one(runtime, embedding, patch: np.ndarray, mask: np.ndarray) -> float:
++    patch_tensor = as_patch(patch, runtime.device)
++    with torch.inference_mode(), lora_disabled(runtime.model):
++        with torch.autocast("cuda", dtype=torch.float16,
++                            enabled=runtime.device.type == "cuda"):
++            logits = runtime.model(patch_tensor, embedding).float()[0, 0]
++    values = logits.detach().cpu().numpy()[np.asarray(mask, dtype=bool)]
++    if values.size == 0 or not np.isfinite(values).all():
++        raise FloatingPointError("Frozen raw prompt score has empty/non-finite core")
++    return float(values.mean(dtype=np.float64))
++
++
++def score_summary(values: list[float]) -> dict:
++    array = np.asarray(values, dtype=np.float64)
++    if array.size == 0:
++        return {"count": 0, "mean": None, "median": None, "min": None, "max": None}
++    if not np.isfinite(array).all():
++        raise FloatingPointError("Non-finite values in Near cache summary")
++    return {"count": int(array.size), "mean": float(array.mean()),
++            "median": float(np.median(array)), "min": float(array.min()),
++            "max": float(array.max())}
++
++
++def build_near_cache(config_path: Path, gpu: int = 0) -> dict:
++    config_path = Path(config_path).resolve()
++    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
++    output = Path(config["near_weak_cache"]["cache_dir"]).expanduser()
++    if not output.is_absolute():
++        output = ROOT / output
++    output = absolute_without_symlinks(output)
++    run_root = Path(config["experiment"]["run_root"]).expanduser()
++    if not run_root.is_absolute():
++        run_root = ROOT / run_root
++    run_root = absolute_without_symlinks(run_root)
++    if output == run_root or run_root not in output.parents:
++        raise ValueError("Near supplement output must stay inside the new round-two run root")
++    pair_dir = Path(config["paired_training"]["cache_dir"]).expanduser().resolve()
++    pair_manifest_path = pair_dir / "manifest.json"
++    raw_dir = Path(config["assets"]["raw_supervision_dir"]).expanduser().resolve()
++    raw_manifest_path = raw_dir / "manifest.json"
++    raw_views = Path(config["assets"]["raw_train_views"]).expanduser().resolve()
++    raw_views_manifest_path = raw_views / "experiment_manifest.json"
++    for path in (pair_manifest_path, raw_manifest_path, raw_views_manifest_path):
++        if path.is_symlink() or not path.is_file():
++            raise FileNotFoundError(f"Near cache dependency missing or unsafe: {path}")
++    pair_manifest = json.loads(pair_manifest_path.read_text(encoding="utf-8"))
++    raw_manifest = json.loads(raw_manifest_path.read_text(encoding="utf-8"))
++    view_manifest = json.loads(raw_views_manifest_path.read_text(encoding="utf-8"))
++    pair_builder = {
++        "scripts/voxtell_dual/assets.py": sha256(ROOT / "scripts/voxtell_dual/assets.py"),
++        "src/cue_sfda/engine/paired_training.py": sha256(ROOT / "src/cue_sfda/engine/paired_training.py"),
++    }
++    split_path = Path(config["data"]["split_json"]).expanduser().resolve()
++    prompts = list(config["prompts"]["hcc"])
++    if (pair_manifest.get("schema") != PAIR_CACHE_SCHEMA or pair_manifest.get("status") != "ready" or
++            pair_manifest.get("gt_used") is not False or pair_manifest.get("task") != "hcc" or
++            pair_manifest.get("source") != "raw" or pair_manifest.get("builder_code_hashes") != pair_builder or
++            pair_manifest.get("source_model_identity") != raw_manifest.get("source_model_identity") or
++            pair_manifest.get("source_model_identity") != view_manifest.get("model_identity") or
++            pair_manifest.get("split_sha256") != sha256(split_path) or
++            pair_manifest.get("raw_supervision_manifest_sha256") != sha256(raw_manifest_path) or
++            pair_manifest.get("raw_view_manifest_sha256") != sha256(raw_views_manifest_path) or
++            pair_manifest.get("prompts") != prompts):
++        raise ValueError("Original DWI pair cache failed raw model/split/prompt/source hash checks")
++    train_cases, validation_cases = load_split(config["data"]["image_dir"], str(split_path))
++    if len(train_cases) != 101 or len(validation_cases) != 44:
++        raise ValueError("DWI_Near requires Train101 and Validation44")
++    expected_high = {case.name for case in train_cases
++                     if case.name in set(pair_manifest.get("high_train_cases", []))}
++    if expected_high != set(pair_manifest.get("high_train_cases", [])) or len(expected_high) != 59:
++        raise ValueError("Original pair cache high-route cases differ from Train101")
++    pair_cache = PairedTrainingCache(
++        pair_dir, train_cases, expected_model_identity=str(pair_manifest["source_model_identity"]),
++        prompts=prompts, split_sha256=sha256(split_path),
++    )
++    pair_manifest_hash = sha256(pair_manifest_path)
++    output.mkdir(parents=True, exist_ok=True)
++    if output.is_symlink():
++        raise ValueError(f"Refusing symlink Near output directory: {output}")
++    lock_path = output / ".near_assets.lock"
++    with lock_path.open("a+") as lock:
++        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
++        old_manifest = output / "manifest.json"
++        if old_manifest.is_file() and not old_manifest.is_symlink():
++            try:
++                NearWeakCache(output, pair_manifest_sha256=pair_manifest_hash,
++                              source_model_identity=str(pair_manifest["source_model_identity"]),
++                              split_sha256=sha256(split_path), prompts=prompts,
++                              allow_no_change=True)
++                payload = json.loads(old_manifest.read_text(encoding="utf-8"))
++                print(json.dumps({"status": "reused", "near_status": payload["status"],
++                                  "manifest_sha256": sha256(old_manifest),
++                                  "summary": payload.get("summary", {})}, sort_keys=True))
++                return payload
++            except (OSError, ValueError, KeyError, json.JSONDecodeError):
++                pass
++        # Remove only abandoned writes inside this newly allocated supplement cache.
++        removed = []
++        for parent, dirs, files in os.walk(output, topdown=True, followlinks=False):
++            parent_path = Path(parent)
++            dirs[:] = [name for name in dirs if not (parent_path / name).is_symlink()]
++            for name in files:
++                candidate = parent_path / name
++                if name.endswith(".writing") and not candidate.is_symlink() and candidate.is_file():
++                    size = candidate.stat(follow_symlinks=False).st_size
++                    candidate.unlink()
++                    removed.append({"path": str(candidate.relative_to(output)), "bytes": size})
++
++        torch.cuda.set_device(int(gpu))
++        runtime, embeddings, model_identity, _ = _runtime(
++            config, "hcc", output / "prompt_cache", "raw", None,
++        )
++        if model_identity != pair_manifest["source_model_identity"]:
++            raise ValueError("Frozen raw runtime identity differs from original pair cache")
++        store = TargetVolumeStore(tuple(int(value) for value in config["data"]["patch_size"]), cache_size=1)
++        pair_diagnostics_path = pair_dir / "diagnostics.json"
++        if pair_diagnostics_path.is_symlink() or not pair_diagnostics_path.is_file():
++            raise FileNotFoundError("Original pair cache lacks its placebo diagnostics")
++        original_placebo = json.loads(pair_diagnostics_path.read_text(encoding="utf-8"))
++        placebo_by_region = {(row["case_id"], int(row["region_id"])): row
++                             for row in original_placebo.get("placebo_score_deltas", [])}
++        radius = float(config["paired_training"]["background_radius_mm"])
++        feather = float(config["paired_training"]["feather_width_mm"])
++        minimum_bg = int(config["paired_training"]["minimum_background_voxels"])
++        case_records = {}
++        all_a_before, all_a_after = [], []
++        all_s_before, all_s_after = [], []
++        all_m_before, all_m_after = [], []
++        placebo_before, placebo_after = [], []
++        placebo_equivalent_before = placebo_equivalent_after = placebo_compared = 0
++        changed_count = selection_count = 0
++        for case_index, case in enumerate(sorted(train_cases, key=lambda row: row.name), start=1):
++            samples = pair_cache.samples(case.name)
++            sample_rows = []
++            if samples:
++                case_stem = case.name.removesuffix(".nii.gz")
++                view_path = raw_views / "probabilities" / f"{case_stem}.npz"
++                if not view_path.is_file():
++                    view_path = raw_views / f"{case_stem}.npz"
++                supervision_path = raw_dir / "supervision" / f"{case_stem}.npz"
++                for path in (view_path, supervision_path):
++                    if path.is_symlink() or not path.is_file():
++                        raise FileNotFoundError(f"Near cache raw dependency missing or unsafe: {path}")
++                with np.load(view_path, allow_pickle=False) as archive:
++                    original = archive["original"].astype(np.float32, copy=False).squeeze()
++                    image_views = archive["image_views"].astype(np.float32, copy=False)
++                    prompt_views = archive["prompt_views"].astype(np.float32, copy=False)
++                    view_meta = json.loads(str(archive["metadata"].item()))
++                with np.load(supervision_path, allow_pickle=False) as archive:
++                    reliable_fg = archive["reliable_fg"].astype(bool, copy=False)
++                    reliable_bg = archive["reliable_bg"].astype(bool, copy=False)
++                    valid = archive["valid"].astype(bool, copy=False)
++                    supervision_meta = json.loads(str(archive["metadata"].item()))
++                if (view_meta.get("case_id") not in {case.name, case_stem} or
++                        view_meta.get("model_identity") != model_identity or
++                        view_meta.get("source") != "raw" or view_meta.get("lora_enabled") is not False or
++                        view_meta.get("prompts") != prompts or supervision_meta.get("case_id") != case.name or
++                        supervision_meta.get("checkpoint_sha256") != model_identity or
++                        supervision_meta.get("gt_used") is not False or
++                        image_views.shape != (10, *original.shape) or prompt_views.shape != (4, *original.shape)):
++                    raise ValueError(f"Raw cache metadata/shape mismatch in {case.name}")
++                roi = tuple(slice(int(a), int(b)) for a, b in supervision_meta["roi_slicer"])
++                components = supported_core(
++                    original, prompt_views, image_views, reliable_fg[roi],
++                    threshold=float(config["method"]["probability_threshold"]),
++                )
++                volume, slicers, geometry = store.sliding_window_with_geometry(
++                    case, float(config["data"]["tile_step_size"])
++                )
++                if (tuple(geometry["padded_shape"]) != tuple(valid.shape) or
++                        tuple(geometry["roi_slicer"]) != roi):
++                    raise ValueError(f"Raw padded geometry differs from pair cache for {case.name}")
++                padded_prediction = np.zeros(valid.shape, dtype=bool)
++                padded_prediction[roi] = original >= float(config["method"]["probability_threshold"])
++                by_id = {sample.sample_id: sample for sample in samples}
++                if list(sorted(by_id)) != list(range(len(samples))):
++                    raise ValueError(f"Original pair sample IDs are not contiguous for {case.name}")
++                for sample in samples:
++                    region_index = int(sample.metadata["region_id"]) - 1
++                    if region_index < 0 or region_index >= len(components):
++                        raise ValueError(f"Pair region index is outside raw component order: {case.name}")
++                    component_roi, core_roi = components[region_index]
++                    full_domain = np.zeros(valid.shape, dtype=bool)
++                    full_core = np.zeros(valid.shape, dtype=bool)
++                    full_domain[roi], full_core[roi] = component_roi, core_roi
++                    rankings = [(int(full_core[slicer].sum()), index, slicer)
++                                for index, slicer in enumerate(slicers)]
++                    _, window_index, slicer = max(rankings, default=(0, -1, None),
++                                                  key=lambda row: (row[0], -row[1]))
++                    expected_window = tuple((int(axis.start), int(axis.stop)) for axis in slicer)
++                    if expected_window != sample.window or window_index != int(sample.metadata["window_index"]):
++                        raise ValueError(f"Pair window no longer matches raw sampling for {case.name}/{sample.sample_id}")
++                    core = full_core[slicer]
++                    domain = full_domain[slicer]
++                    x1 = volume[(0, *slicer)].detach().cpu().numpy().astype(np.float32, copy=False)
++                    x0 = sample.x0
++                    if not np.array_equal(core, sample.core):
++                        raise ValueError(f"Pair core differs from raw supported component: {case.name}/{sample.sample_id}")
++                    alpha_old = float(sample.alpha)
++                    selection = {}
++                    for prompt_index in sample.prompt_indices:
++                        s0 = float(sample.raw_s0[prompt_index])
++                        s1 = float(sample.raw_s1[prompt_index])
++                        s_old = float(sample.raw_sa[prompt_index])
++                        if not (s0 < s_old <= 0.0 < s1):
++                            raise ValueError(f"Original weak-score ordering failed for {case.name}/{sample.sample_id}/{prompt_index}")
++                        def score_at(alpha: float) -> float:
++                            mixed = x0 + float(alpha) * (x1 - x0)
++                            return score_one(runtime, embeddings[prompt_index], mixed, core)
++                        old_score_check = score_at(alpha_old)
++                        if not np.isclose(old_score_check, s_old, rtol=0.0, atol=1e-4):
++                            raise ValueError(f"Frozen raw score at original alpha mismatches cache for {case.name}/{sample.sample_id}/{prompt_index}")
++                        chosen = choose_near_alpha(alpha_old, s0, s1, s_old, score_at)
++                        alpha_new, s_new = float(chosen["alpha"]), float(chosen["score"])
++                        margin_old = 0.5 * (s1 - s_old)
++                        margin_new = 0.5 * (s1 - s_new)
++                        selection[str(prompt_index)] = {
++                            "alpha": alpha_new, "score": s_new, "s0": s0, "s1": s1,
++                            "score_old": s_old, "margin": margin_new,
++                            "margin_old": margin_old, "changed": bool(chosen["changed"]),
++                            "candidates": chosen["candidates"],
++                        }
++                        all_a_before.append(alpha_old); all_a_after.append(alpha_new)
++                        all_s_before.append(s_old); all_s_after.append(s_new)
++                        all_m_before.append(margin_old); all_m_after.append(margin_new)
++                        selection_count += 1
++                        changed_count += int(chosen["changed"])
++
++                    # Reconstruct the same keyed background placebo from the original cache builder.
++                    stable_patch = reliable_bg[slicer] & valid[slicer]
++                    all_domains_patch = padded_prediction[slicer]
++                    placebo_rng = np.random.default_rng(keyed_seed(
++                        int(config["experiment"]["seed"]), "hcc", "raw_pair_placebo",
++                        case.name, region_index,
++                    ))
++                    placebo = _paired_placebo_domain(stable_patch & ~all_domains_patch, domain, placebo_rng)
++                    placebo_record = {"available": False, "reason": "no_deterministic_stable_placebo"}
++                    original_placebo_record = placebo_by_region.get((case.name, region_index + 1))
++                    if placebo is not None:
++                        placebo_edit = local_background_replacement(
++                            x1, placebo, stable_patch, all_domains_patch, valid[slicer],
++                            tuple(float(v) for v in geometry["spacing"]),
++                            background_radius_mm=radius, feather_width_mm=feather,
++                            minimum_background_voxels=minimum_bg,
++                        )
++                        if placebo_edit is not None:
++                            placebo_x0, _, _ = placebo_edit
++                            p0 = score_one(runtime, embeddings[0], x1, placebo)
++                            p_old = score_one(runtime, embeddings[0],
++                                              placebo_x0 + alpha_old * (x1 - placebo_x0), placebo)
++                            p_new = score_one(runtime, embeddings[0],
++                                              placebo_x0 + float(selection["0"]["alpha"]) *
++                                              (x1 - placebo_x0), placebo)
++                            delta_old, delta_new = p0 - p_old, p0 - p_new
++                            if original_placebo_record is None:
++                                raise ValueError(f"Original placebo diagnostics missing for {case.name}/{region_index + 1}")
++                            if not np.isclose(delta_old, float(original_placebo_record["main_prompt_placebo_delta"]),
++                                              rtol=0.0, atol=1e-3):
++                                raise ValueError(f"Rebuilt original placebo response mismatches diagnostics for {case.name}/{region_index + 1}")
++                            lesion_old = float(sample.raw_s1[0]) - float(sample.raw_sa[0])
++                            lesion_new = float(sample.raw_s1[0]) - float(selection["0"]["score"])
++                            eq_old = abs(delta_old) >= float(config["paired_training"]["placebo_equivalent_ratio"]) * abs(lesion_old)
++                            eq_new = abs(delta_new) >= float(config["paired_training"]["placebo_equivalent_ratio"]) * abs(lesion_new)
++                            placebo_before.append(delta_old); placebo_after.append(delta_new)
++                            placebo_equivalent_before += int(eq_old)
++                            placebo_equivalent_after += int(eq_new)
++                            placebo_compared += 1
++                            placebo_record = {
++                                "available": True, "prompt_index": 0,
++                                "alpha_before": alpha_old,
++                                "alpha_after": float(selection["0"]["alpha"]),
++                                "raw_placebo_s0": float(p0),
++                                "raw_placebo_sa_before": float(p_old),
++                                "raw_placebo_sa_after": float(p_new),
++                                "placebo_response_before": float(delta_old),
++                                "placebo_response_after": float(delta_new),
++                                "lesion_response_before": float(lesion_old),
++                                "lesion_response_after": float(lesion_new),
++                                "equivalent_before": bool(eq_old), "equivalent_after": bool(eq_new),
++                            }
++                    sample_rows.append({"sample_id": int(sample.sample_id),
++                                        "region_id": int(sample.metadata["region_id"]),
++                                        "window_index": int(sample.metadata["window_index"]),
++                                        "prompt_indices": list(sample.prompt_indices),
++                                        "alpha_old": alpha_old,
++                                        "prompt_selections": selection,
++                                        "placebo_response": placebo_record})
++            case_payload = {"case_id": case.name, "gt_used": False, "samples": sample_rows}
++            case_path = output / "cases" / f"{case.name.removesuffix('.nii.gz')}.json"
++            atomic_json(case_path, case_payload)
++            case_records[case.name] = {"sample_count": len(sample_rows), "sha256": sha256(case_path)}
++            print(json.dumps({"phase": "dwi_near_cache", "case_index": case_index,
++                              "case_count": len(train_cases), "case_id": case.name,
++                              "sample_count": len(sample_rows)}, sort_keys=True), flush=True)
++        changed_fraction = (changed_count / selection_count) if selection_count else 0.0
++        summary = {
++            "selection_count": selection_count, "changed_count": changed_count,
++            "unchanged_count": selection_count - changed_count,
++            "unchanged_fraction": (1.0 - changed_fraction) if selection_count else 1.0,
++            "alpha_before": score_summary(all_a_before), "alpha_after": score_summary(all_a_after),
++            "raw_s_before": score_summary(all_s_before), "raw_s_after": score_summary(all_s_after),
++            "margin_before": score_summary(all_m_before), "margin_after": score_summary(all_m_after),
++            "placebo_comparisons": placebo_compared,
++            "placebo_response_before": score_summary(placebo_before),
++            "placebo_response_after": score_summary(placebo_after),
++            "placebo_equivalent_before": placebo_equivalent_before,
++            "placebo_equivalent_after": placebo_equivalent_after,
++            "placebo_equivalent_fraction_before": (placebo_equivalent_before / placebo_compared
++                                                    if placebo_compared else None),
++            "placebo_equivalent_fraction_after": (placebo_equivalent_after / placebo_compared
++                                                   if placebo_compared else None),
++        }
++        manifest = {
++            "schema": NEAR_CACHE_SCHEMA,
++            "status": "no_change" if changed_count == 0 else "ready",
++            "gt_used": False, "source": "frozen_raw", "task": "hcc",
++            "pair_manifest_path": str(pair_manifest_path),
++            "pair_manifest_sha256": pair_manifest_hash,
++            "pair_schema": pair_manifest["schema"],
++            "source_model_identity": model_identity,
++            "split_sha256": sha256(split_path), "prompts": prompts,
++            "bisection_steps": NEAR_BISECTION_STEPS,
++            "search_contract": "five midpoint probes on [a_old,1]; candidates include a_old; no global monotonicity assumed",
++            "valid_score_contract": "s(0)<s(a)<=0<s(1); maximize s(a), ties choose larger a; no improvement keeps a_old",
++            "builder_code_hashes": {
++                "scripts/voxtell_dual/dwi_near_assets.py": sha256(Path(__file__).resolve()),
++                "src/cue_sfda/engine/dwi_variant_training.py": sha256(ROOT / "src/cue_sfda/engine/dwi_variant_training.py"),
++            },
++            "cases": case_records,
++            "case_count": len(case_records), "train_case_count": len(train_cases),
++            "high_case_count": len(expected_high), "sample_count": sum(row["sample_count"] for row in case_records.values()),
++            "summary": summary,
++            "created_at_unix": time.time(),
++        }
++        atomic_json(output / "manifest.json", manifest)
++        cleanup_path = output / "cleanup.jsonl"
++        with cleanup_path.open("a", encoding="utf-8") as stream:
++            stream.write(json.dumps({"objects": removed, "reason": "near-cache atomic write retry cleanup",
++                                     "released_bytes": sum(row["bytes"] for row in removed),
++                                     "retained": ["manifest.json", "cases/*.json"]}, sort_keys=True) + "\n")
++            stream.flush(); os.fsync(stream.fileno())
++        print(json.dumps({"status": manifest["status"], "manifest_sha256": sha256(output / "manifest.json"),
++                          "summary": summary}, sort_keys=True, allow_nan=False))
++        return manifest
++
++
++def near_cache_exit_code(status: str) -> int:
++    """Both a usable cache and an intentional duplicate-training skip succeed."""
++    return 0 if status in {"ready", "no_change"} else 1
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--config", type=Path, required=True)
++    parser.add_argument("--gpu", type=int, default=0)
++    args = parser.parse_args()
++    result = build_near_cache(args.config, args.gpu)
++    return near_cache_exit_code(str(result.get("status", "")))
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- 953408c/scripts/voxtell_dual/dwi_round2_preflight.py
++++ worktree/scripts/voxtell_dual/dwi_round2_preflight.py
+@@ -0,0 +1,169 @@
++#!/usr/bin/env python3
++"""Read-only preflight for the isolated DWI_Anchor/DWI_Near round."""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import shutil
++import sys
++from pathlib import Path
++
++import yaml
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "src"))
++
++from cue_sfda.dataset_io import load_split  # noqa: E402
++from cue_sfda.engine.paired_training import PAIR_CACHE_SCHEMA  # noqa: E402
++
++
++def sha256(path: Path) -> str:
++    digest = hashlib.sha256()
++    with Path(path).open("rb") as stream:
++        for block in iter(lambda: stream.read(1024 * 1024), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def preflight(config_path: Path) -> dict:
++    config_path = Path(config_path).resolve()
++    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
++    new_root = Path(config["experiment"]["run_root"]).expanduser()
++    if not new_root.is_absolute():
++        new_root = ROOT / new_root
++    new_root = new_root.resolve()
++    baseline_report_path = Path(config["baseline"]["report"]).expanduser()
++    if not baseline_report_path.is_absolute():
++        baseline_report_path = ROOT / baseline_report_path
++    baseline_report_path = baseline_report_path.resolve()
++    if baseline_report_path.is_symlink() or not baseline_report_path.is_file():
++        raise FileNotFoundError(f"DWI baseline report missing or unsafe: {baseline_report_path}")
++    baseline_report = json.loads(baseline_report_path.read_text(encoding="utf-8"))
++    old_root = Path(baseline_report["run_root"]).expanduser().resolve()
++    if new_root == old_root or new_root in old_root.parents or old_root in new_root.parents:
++        raise ValueError("Round-two output root must be isolated from the read-only first-round root")
++    split_path = Path(config["data"]["split_json"]).expanduser().resolve()
++    train, validation = load_split(config["data"]["image_dir"], str(split_path))
++    if len(train) != 101 or len(validation) != 44:
++        raise ValueError(f"DWI protocol requires Train101/Validation44, got {len(train)}/{len(validation)}")
++    if config["experiment"]["seed"] != 42 or config["experiment"]["max_steps"] != 600:
++        raise ValueError("DWI round-two seed/iteration ceiling differs from task.md")
++    expected_steps = [0, 5, 10, 20, 30, *range(60, 601, 30)]
++    if config["experiment"]["validation_steps"] != expected_steps:
++        raise ValueError("DWI round-two validation schedule differs from task.md")
++    if config["prompts"]["hcc"] != ["liver cancer", "liver tumor", "HCC", "hepatocellular carcinoma"]:
++        raise ValueError("DWI prompt order differs from the fixed original pair cache")
++    raw_dir = Path(config["assets"]["raw_supervision_dir"]).expanduser().resolve()
++    raw_views = Path(config["assets"]["raw_train_views"]).expanduser().resolve()
++    pair_dir = Path(config["paired_training"]["cache_dir"]).expanduser().resolve()
++    manifests = {"raw_supervision": raw_dir / "manifest.json",
++                 "raw_views": raw_views / "experiment_manifest.json",
++                 "pair_cache": pair_dir / "manifest.json"}
++    if any(path.is_symlink() or not path.is_file() for path in manifests.values()):
++        raise FileNotFoundError("Read-only raw or pair cache manifest is missing/unsafe")
++    raw_manifest = json.loads(manifests["raw_supervision"].read_text(encoding="utf-8"))
++    view_manifest = json.loads(manifests["raw_views"].read_text(encoding="utf-8"))
++    pair_manifest = json.loads(manifests["pair_cache"].read_text(encoding="utf-8"))
++    expected_builder_hashes = {
++        "scripts/voxtell_dual/assets.py": sha256(ROOT / "scripts/voxtell_dual/assets.py"),
++        "src/cue_sfda/engine/paired_training.py": sha256(ROOT / "src/cue_sfda/engine/paired_training.py"),
++    }
++    if (raw_manifest.get("status") != "complete" or raw_manifest.get("source") != "raw" or
++            raw_manifest.get("gt_used") is not False or view_manifest.get("status") != "complete" or
++            view_manifest.get("source") != "raw" or pair_manifest.get("schema") != PAIR_CACHE_SCHEMA or
++            pair_manifest.get("status") != "ready" or pair_manifest.get("gt_used") is not False or
++            pair_manifest.get("builder_code_hashes") != expected_builder_hashes or
++            raw_manifest.get("source_model_identity") != view_manifest.get("model_identity") or
++            pair_manifest.get("source_model_identity") != raw_manifest.get("source_model_identity") or
++            pair_manifest.get("split_sha256") != sha256(split_path) or
++            pair_manifest.get("raw_supervision_manifest_sha256") != sha256(manifests["raw_supervision"]) or
++            pair_manifest.get("raw_view_manifest_sha256") != sha256(manifests["raw_views"]) or
++            pair_manifest.get("prompts") != config["prompts"]["hcc"]):
++        raise ValueError("Original raw/paired cache identity or builder hashes failed")
++    if len(pair_manifest.get("high_train_cases", [])) != 59:
++        raise ValueError("Original pair cache must retain the frozen High Train59 route")
++    diag_path = pair_dir / "diagnostics.json"
++    diagnostics = json.loads(diag_path.read_text(encoding="utf-8"))
++    unique_cases = {row["case_id"] for row in diagnostics.get("raw_core_scores", [])}
++    if (int(diagnostics.get("usable_regions", -1)) != 24 or len(unique_cases) != 23 or
++            sum(int(value) for value in diagnostics.get("prompt_coverage", {}).values()) != 90):
++        raise ValueError("Original fixed 23-case/24-region/90-prompt contract differs")
++    step0_hashes = {}
++    source_snapshots = {}
++    config_hashes = {}
++    for group in ("DWI_J", "DWI_R", "DWI_P"):
++        lab = old_root / "experiments" / group / "attempt-001"
++        for name in ("resolved_config.json", "step0_identity.json", "done.json", "training.jsonl"):
++            path = lab / name
++            if path.is_symlink() or not path.is_file():
++                raise FileNotFoundError(f"Original {group} evidence missing or unsafe: {path}")
++        resolved = json.loads((lab / "resolved_config.json").read_text(encoding="utf-8"))
++        step0 = json.loads((lab / "step0_identity.json").read_text(encoding="utf-8"))
++        done = json.loads((lab / "done.json").read_text(encoding="utf-8"))
++        expected_pair_hash = sha256(manifests["pair_cache"])
++        if (resolved.get("group") != group or resolved.get("paired_training_manifest_sha256") != expected_pair_hash or
++                resolved.get("local_dice", {}).get("raw_model_identity") != pair_manifest["source_model_identity"] or
++                resolved.get("local_dice", {}).get("split_sha256") != sha256(split_path) or
++                resolved.get("source_snapshot_identity") != "c9213cd3ca4debc4140e9f5f13f6fd13e93853b7d0497d85e3f536e7fd2f5371" or
++                done.get("status") != "completed" or done.get("config_hash") != resolved.get("config_hash") or
++                done.get("asset_hash") != resolved.get("asset_hash") or
++                step0.get("status") != "passed" or step0.get("max_abs_logit_diff") != 0.0):
++            raise ValueError(f"Original {group} resolved config/step-0/asset identity mismatch")
++        checkpoint = lab / "checkpoints" / "best.ckpt"
++        latest = lab / "checkpoints" / "latest.ckpt"
++        for path in (checkpoint, latest):
++            if path.is_symlink() or not path.is_file():
++                raise FileNotFoundError(f"Original {group} checkpoint missing or unsafe: {path}")
++        if (sha256(checkpoint) != done.get("best_checkpoint_sha256") or
++                sha256(latest) != done.get("latest_checkpoint_sha256")):
++            raise ValueError(f"Original {group} best/latest hash differs from done marker")
++        step0_hashes[group] = step0["initial_trainable_sha256"]
++        source_snapshots[group] = resolved["source_snapshot_identity"]
++        config_hashes[group] = resolved["config_hash"]
++    if len(set(step0_hashes.values())) != 1:
++        raise ValueError("Original J/R/P groups do not share the same seed-42 step-0 LoRA")
++    sequences = {}
++    logs = {}
++    for group in ("DWI_J", "DWI_R", "DWI_P"):
++        path = old_root / "experiments" / group / "attempt-001" / "training.jsonl"
++        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
++        logs[group] = rows
++        sequences[group] = [(row.get("case_id"), row.get("partner_case_id")) for row in rows[:300]]
++    if not (sequences["DWI_J"] == sequences["DWI_R"] == sequences["DWI_P"]):
++        raise ValueError("Original J/R/P main/partner sampling prefixes differ")
++    free = shutil.disk_usage(ROOT).free
++    if free < 40 * 1024**3:
++        raise OSError(f"Less than 40 GiB free on project filesystem: {free}")
++    result = {
++        "status": "passed", "config": str(config_path), "new_run_root": str(new_root),
++        "baseline_run_root": str(old_root), "old_run_read_only": True,
++        "groups": ["DWI_Anchor", "DWI_Near"], "physical_gpus": [0, 1],
++        "train_cases": len(train), "validation_cases": len(validation),
++        "split_sha256": sha256(split_path),
++        "raw_model_identity": pair_manifest["source_model_identity"],
++        "raw_view_manifest_sha256": sha256(manifests["raw_views"]),
++        "raw_supervision_manifest_sha256": sha256(manifests["raw_supervision"]),
++        "pair_manifest_sha256": sha256(manifests["pair_cache"]),
++        "pair_regions": int(diagnostics["usable_regions"]), "pair_unique_cases": len(unique_cases),
++        "effective_region_prompt_combinations": int(sum(diagnostics["prompt_coverage"].values())),
++        "original_config_hashes": config_hashes, "original_source_snapshots": source_snapshots,
++        "step0_trainable_sha256": step0_hashes,
++        "common_sampling_prefix_case_partner_count": 300,
++        "output_free_bytes": free,
++        "validation_steps": expected_steps, "gt_opened": False,
++    }
++    print(json.dumps(result, sort_keys=True, allow_nan=False))
++    return result
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--config", type=Path, required=True)
++    args = parser.parse_args()
++    preflight(args.config)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- 953408c/scripts/voxtell_dual/dwi_topk_analysis.py
++++ worktree/scripts/voxtell_dual/dwi_topk_analysis.py
+@@ -0,0 +1,354 @@
++#!/usr/bin/env python3
++"""Offline Validation44 ranking at each historical DWI_P-best foreground volume."""
++from __future__ import annotations
++
++import argparse
++import csv
++import gc
++import json
++import sys
++import tempfile
++from pathlib import Path
++
++import numpy as np
++import torch
++import yaml
++from nnunetv2.imageio.nibabel_reader_writer import NibabelIOWithReorient
++from nnunetv2.preprocessing.cropping.cropping import crop_to_nonzero
++from nnunetv2.preprocessing.normalization.default_normalization_schemes import ZScoreNormalization
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "src"))
++sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
++
++from cue_sfda.dataset_io import load_split  # noqa: E402
++from cue_sfda.engine.dwi_variant_training import atomic_json  # noqa: E402
++from cue_sfda.engine.paired_training import PAIR_GROUPS  # noqa: E402
++from cue_sfda.engine.dwi_variant_training import DWI_VARIANT_GROUPS  # noqa: E402
++from cue_sfda.evaluation import predict_volume  # noqa: E402
++from cue_sfda.modeling import build_runtime, load_prompt_embedding  # noqa: E402
++from cue_sfda.modeling.lora import load_lora_state_dict, load_trainable_parameter_state_dict  # noqa: E402
++from evaluate_group_best import sha256, select_parameters  # noqa: E402
++
++
++def load_float_predictor(config: dict, lab: Path, group: str, gpu: int):
++    """Load one group's model. Callers release it before loading the next group."""
++    resolved_path = lab / "resolved_config.json"
++    best_path = lab / "checkpoints" / "best.ckpt"
++    done_path = lab / "done.json"
++    for path in (resolved_path, best_path, done_path):
++        if path.is_symlink() or not path.is_file():
++            raise FileNotFoundError(f"Top-K requires a safe completed best-weight input: {path}")
++    resolved = json.loads(resolved_path.read_text(encoding="utf-8"))
++    done = json.loads(done_path.read_text(encoding="utf-8"))
++    payload = torch.load(best_path, map_location="cpu", weights_only=False)
++    if (done.get("status") != "completed" or done.get("best_checkpoint_sha256") != sha256(best_path) or
++            resolved.get("group") != group or payload.get("kind") != "best_inference_checkpoint" or
++            payload.get("config_hash") != resolved.get("config_hash") or
++            payload.get("asset_hash") != resolved.get("asset_hash")):
++        raise ValueError(f"Top-K group/best checkpoint identity mismatch: {group}")
++    torch.cuda.set_device(int(gpu))
++    prompt = resolved["prompts"]["hcc"][0]
++    prompt_cache = lab / "prompt_cache"
++    load_prompt_embedding(resolved, prompt, prompt_cache, torch.device("cuda:0"))
++    runtime = build_runtime(resolved, prompt_cache)
++    setattr(runtime, "_rank", int(config["model"]["rank"]))
++    setattr(runtime, "_alpha", float(config["model"]["alpha"]))
++    select_parameters(runtime, group)
++    load_lora_state_dict(runtime.model, payload["student_lora_state"])
++    load_trainable_parameter_state_dict(runtime.model, payload.get("student_trainable_state", {}))
++    runtime.model.eval()
++    return resolved, runtime, payload, best_path
++
++
++def bbox_to_slices(bounding_box) -> tuple[slice, ...]:
++    """Convert nnUNet's [start, end] bounds to a NumPy index tuple."""
++    result = []
++    for axis in bounding_box:
++        if isinstance(axis, slice):
++            if axis.start is None or axis.stop is None:
++                raise ValueError("Non-bounded crop slice is not valid for the Top-K analysis")
++            start, end = axis.start, axis.stop
++        else:
++            if len(axis) != 2:
++                raise ValueError(f"Expected [start, end] crop bound, got {axis!r}")
++            start, end = axis
++        result.append(slice(int(start), int(end)))
++    if not result:
++        raise ValueError("Empty nonzero crop bounding box")
++    return tuple(result)
++
++
++def valid_crop_mask(native_shape: tuple[int, ...], bounding_box) -> np.ndarray:
++    valid = np.zeros(tuple(int(value) for value in native_shape), dtype=bool)
++    valid[bbox_to_slices(bounding_box)] = True
++    return valid
++
++
++def normalize_label_shape(label: np.ndarray, native_shape: tuple[int, ...]) -> np.ndarray:
++    """Remove the singleton segmentation-channel dimension returned by nnUNet."""
++    target = np.asarray(label)
++    native_shape = tuple(int(value) for value in native_shape)
++    if target.ndim == len(native_shape) + 1 and target.shape[0] == 1:
++        target = target[0]
++    if tuple(target.shape) != native_shape:
++        raise ValueError(f"Validation label shape {target.shape} differs from native image {native_shape}")
++    return target
++
++
++def choose_topk(probability: np.ndarray, valid: np.ndarray, k: int) -> tuple[np.ndarray, dict]:
++    values = np.asarray(probability, dtype=np.float32).ravel()
++    valid_indices = np.flatnonzero(np.asarray(valid, dtype=bool).ravel())
++    valid_values = values[valid_indices]
++    if (not np.isfinite(valid_values).all() or np.any((valid_values < 0.0) | (valid_values > 1.0)) or
++            int(k) < 0 or int(k) > valid_indices.size):
++        raise ValueError("Top-K received invalid probabilities or an out-of-range K")
++    selected = np.zeros(values.shape, dtype=bool)
++    if int(k) == 0:
++        return selected.reshape(probability.shape), {"cutoff": None, "cutoff_ties": 0,
++                                                     "selected_cutoff_ties": 0}
++    # Primary descending probability; exact ties resolve by ascending native flat index.
++    order = np.lexsort((valid_indices, -valid_values))
++    selected_indices = valid_indices[order[:int(k)]]
++    selected[selected_indices] = True
++    cutoff = float(valid_values[order[int(k) - 1]])
++    ties = int(np.count_nonzero(valid_values == cutoff))
++    above = int(np.count_nonzero(valid_values > cutoff))
++    return selected.reshape(probability.shape), {"cutoff": cutoff, "cutoff_ties": ties,
++                                                 "selected_cutoff_ties": int(k) - above}
++
++
++def read_metrics(path: Path) -> list[dict]:
++    if path.is_symlink() or not path.is_file():
++        raise FileNotFoundError(f"Historical P-best metrics missing or unsafe: {path}")
++    with path.open("r", newline="", encoding="utf-8") as stream:
++        rows = list(csv.DictReader(stream))
++    if len(rows) != 44 or len({str(row.get("case", "")) for row in rows}) != 44:
++        raise ValueError("Historical DWI_P best metrics must contain 44 unique Validation44 cases")
++    if any("predicted_voxels" not in row for row in rows):
++        raise ValueError("Historical DWI_P metrics do not record per-case prediction volumes")
++    return rows
++
++
++def historical_p_volumes(baseline_root: Path) -> tuple[dict[str, int], dict[str, str], str]:
++    lab = baseline_root / "experiments/DWI_P/attempt-001"
++    metrics_path = lab / "validation/best_reload/metrics_per_case.csv"
++    seal_path = lab / "validation/best_reload/sealed_predictions.json"
++    done_path = lab / "done.json"
++    for path in (seal_path, done_path):
++        if path.is_symlink() or not path.is_file():
++            raise FileNotFoundError(f"Historical DWI_P best evidence missing or unsafe: {path}")
++    rows = read_metrics(metrics_path)
++    done = json.loads(done_path.read_text(encoding="utf-8"))
++    seal = json.loads(seal_path.read_text(encoding="utf-8"))
++    if (done.get("status") != "completed" or seal.get("step") != done.get("best_iteration") or
++            seal.get("case_count") != 44 or len(seal.get("cases", [])) != 44):
++        raise ValueError("Historical DWI_P best prediction seal does not match its completed best step")
++    sealed = {str(row["case_id"]): str(row["sha256"]) for row in seal["cases"]}
++    volumes = {}
++    hashes = {}
++    for row in rows:
++        case_id = str(row["case"])
++        if case_id not in sealed or row.get("prediction_sha256") != sealed[case_id]:
++            raise ValueError(f"Historical DWI_P metric/seal mismatch for {case_id}")
++        volumes[case_id] = int(row["predicted_voxels"])
++        hashes[case_id] = sealed[case_id]
++    if set(volumes) != set(sealed):
++        raise ValueError("Historical DWI_P metric and prediction case IDs differ")
++    return volumes, hashes, sha256(metrics_path)
++
++
++def check_p_best_volume(probability: np.ndarray, valid: np.ndarray, historical_volume: int,
++                        threshold: float, case_id: str) -> dict:
++    full_volume = int(np.count_nonzero(np.asarray(probability) >= float(threshold)))
++    valid_volume = int(np.count_nonzero((np.asarray(probability) >= float(threshold)) &
++                                        np.asarray(valid, dtype=bool)))
++    if full_volume != int(historical_volume) or valid_volume != int(historical_volume):
++        raise ValueError(
++            f"Recomputed DWI_P-best foreground volume differs from history for {case_id}: "
++            f"historical={historical_volume}, full={full_volume}, valid={valid_volume}"
++        )
++    return {"historical_predicted_voxels": int(historical_volume),
++            "recomputed_full_grid_voxels": full_volume,
++            "recomputed_valid_space_voxels": valid_volume,
++            "matches_historical": True}
++
++
++def score_topk_masks(groups: list[str], cases, mask_root: Path, k_by_case: dict[str, int],
++                     tie_details: dict[str, dict], gt_root: Path, reader, config: dict) -> tuple[list[dict], dict]:
++    rows = []
++    for case_index, case in enumerate(sorted(cases, key=lambda item: item.name), start=1):
++        image, properties = reader.read_images([str(case.image_path)])
++        native_shape = tuple(int(value) for value in image.shape[1:])
++        _, _, bounding_box = crop_to_nonzero(image, None)
++        valid = valid_crop_mask(native_shape, bounding_box)
++        gt_path = gt_root / case.name
++        if gt_path.is_symlink() or not gt_path.is_file():
++            raise FileNotFoundError(f"Missing Validation44 label for offline scoring: {gt_path}")
++        label, _ = reader.read_seg(str(gt_path))
++        target = normalize_label_shape(label, native_shape) == int(config["evaluation"]["label_value"])
++        case_groups = {}
++        k = int(k_by_case[case.name])
++        for group in groups:
++            path = mask_root / group / f"{case.name.removesuffix('.nii.gz')}.npz"
++            with np.load(path, allow_pickle=False) as archive:
++                selected = archive["selected"].astype(bool, copy=False)
++                valid_voxels = int(archive["valid_voxels"].item())
++            if selected.shape != native_shape:
++                raise ValueError(f"Top-K mask shape differs from native image for {group}/{case.name}")
++            if np.any(selected & ~valid) or valid_voxels != int(valid.sum()):
++                raise ValueError(f"Top-K mask escaped or disagrees with the shared valid space for {group}/{case.name}")
++            tp = int(np.count_nonzero(selected & target & valid))
++            gt_count = int(np.count_nonzero(target & valid))
++            fp, fn = int(k - tp), int(gt_count - tp)
++            dice = (2 * tp + 1e-7) / (k + gt_count + 1e-7)
++            case_groups[group] = {
++                "topk_k": k, "topk_tp": tp, "topk_fp": fp, "topk_fn": fn,
++                "topk_dice": float(dice), "topk_precision": (tp + 1e-7) / (k + 1e-7),
++                "topk_recall": (tp + 1e-7) / (gt_count + 1e-7),
++                "valid_voxels": valid_voxels, "target_voxels_valid": gt_count,
++                **tie_details[group][case.name],
++            }
++        rows.append({"case_id": case.name, "groups": case_groups})
++        print(json.dumps({"phase": "dwi_p_best_volume_topk", "case_index": case_index,
++                          "case_count": len(cases), "case_id": case.name, "k": k}, sort_keys=True), flush=True)
++    summaries = {}
++    for group in groups:
++        group_rows = [row["groups"][group] for row in rows]
++        summaries[group] = {
++            "case_count": len(group_rows),
++            "mean_topk_dice": float(np.mean([row["topk_dice"] for row in group_rows])),
++            "mean_topk_precision": float(np.mean([row["topk_precision"] for row in group_rows])),
++            "mean_topk_recall": float(np.mean([row["topk_recall"] for row in group_rows])),
++            "tp": int(sum(row["topk_tp"] for row in group_rows)),
++            "fp": int(sum(row["topk_fp"] for row in group_rows)),
++            "fn": int(sum(row["topk_fn"] for row in group_rows)),
++            "tie_cases": int(sum(row["cutoff_ties"] > 1 for row in group_rows)),
++        }
++    return rows, summaries
++
++
++def build_analysis(config_path: Path, gpu: int = 0) -> dict:
++    config_path = Path(config_path).resolve()
++    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
++    baseline_path = Path(config["baseline"]["report"]).expanduser()
++    if not baseline_path.is_absolute():
++        baseline_path = ROOT / baseline_path
++    baseline_path = baseline_path.resolve()
++    if baseline_path.is_symlink() or not baseline_path.is_file():
++        raise FileNotFoundError(f"Read-only DWI baseline report is missing: {baseline_path}")
++    baseline_report = json.loads(baseline_path.read_text(encoding="utf-8"))
++    baseline_root = Path(baseline_report["run_root"]).expanduser().resolve()
++    run_root = Path(config["experiment"]["run_root"]).expanduser()
++    if not run_root.is_absolute():
++        run_root = ROOT / run_root
++    run_root = run_root.resolve()
++    groups = ["DWI_J", "DWI_R", "DWI_P", "DWI_Anchor"]
++    near_lab = run_root / "experiments" / "DWI_Near" / "attempt-001"
++    near_done = near_lab / "done.json"
++    if near_done.is_file() and not near_done.is_symlink():
++        if json.loads(near_done.read_text(encoding="utf-8")).get("status") == "completed":
++            groups.append("DWI_Near")
++    labs = {group: (baseline_root if group in PAIR_GROUPS else run_root) / "experiments" / group / "attempt-001"
++            for group in groups}
++    validation_train, validation = load_split(config["data"]["image_dir"], config["data"]["split_json"])
++    del validation_train
++    if len(validation) != 44:
++        raise ValueError(f"Top-K analysis requires Validation44, got {len(validation)}")
++    p_volumes, p_sealed_hashes, p_metrics_hash = historical_p_volumes(baseline_root)
++    if set(p_volumes) != {case.name for case in validation}:
++        raise ValueError("Historical DWI_P best volumes do not match the configured Validation44 IDs")
++    reader = NibabelIOWithReorient()
++    normalizer = ZScoreNormalization(intensityproperties={})
++    threshold = float(config["evaluation"]["threshold"])
++    gt_root = Path(config["data"]["tumor_gt_dir"]).expanduser().resolve()
++    best_hashes = {}
++    p_volume_checks = {}
++    tie_details = {group: {} for group in groups}
++    report_dir = run_root / "report"
++    report_dir.mkdir(parents=True, exist_ok=True)
++
++    # A single model is created, used for all 44 cases, and released before the next group.
++    # Only binary Top-K masks are kept on disk; five 3D models are never resident together.
++    with tempfile.TemporaryDirectory(prefix=".dwi_topk_work_", dir=report_dir) as temporary:
++        mask_root = Path(temporary)
++        for group in groups:
++            lab = labs[group]
++            resolved, runtime, payload, best_path = load_float_predictor(config, lab, group, gpu)
++            best_hashes[group] = sha256(best_path)
++            group_dir = mask_root / group
++            group_dir.mkdir(parents=True, exist_ok=True)
++            try:
++                for case_index, case in enumerate(sorted(validation, key=lambda item: item.name), start=1):
++                    image, properties = reader.read_images([str(case.image_path)])
++                    _, _, bounding_box = crop_to_nonzero(image, None)
++                    bbox = bbox_to_slices(bounding_box)
++                    valid = valid_crop_mask(tuple(int(value) for value in image.shape[1:]), bbox)
++                    probability = predict_volume(
++                        runtime, image, normalizer, resolved, case=case,
++                        spacing_mm=tuple(float(value) for value in properties.get("spacing", ())),
++                    )
++                    if probability.shape != valid.shape:
++                        raise ValueError(f"Native probability geometry mismatch for {group}/{case.name}")
++                    k = int(p_volumes[case.name])
++                    if group == "DWI_P":
++                        p_volume_checks[case.name] = check_p_best_volume(
++                            probability, valid, k, threshold, case.name
++                        )
++                        p_volume_checks[case.name]["historical_prediction_sha256"] = p_sealed_hashes[case.name]
++                    selected, tie = choose_topk(probability, valid, k)
++                    path = group_dir / f"{case.name.removesuffix('.nii.gz')}.npz"
++                    with path.open("wb") as stream:
++                        np.savez_compressed(stream, selected=selected.astype(np.uint8, copy=False),
++                                            valid_voxels=np.asarray(int(valid.sum()), dtype=np.int64))
++                    tie_details[group][case.name] = tie
++                    del probability, selected, valid, image
++                    if case_index % 10 == 0:
++                        print(json.dumps({"phase": "dwi_p_best_volume_topk_inference", "group": group,
++                                          "case_index": case_index, "case_count": len(validation)}, sort_keys=True),
++                              flush=True)
++            finally:
++                del runtime, resolved, payload
++                gc.collect()
++                if torch.cuda.is_available():
++                    torch.cuda.empty_cache()
++
++        rows, group_summaries = score_topk_masks(
++            groups, validation, mask_root, p_volumes, tie_details, gt_root, reader, config
++        )
++    result = {
++        "schema": "cue-sfda-dwi-p-best-volume-topk-v2", "status": "complete",
++        "config": str(config_path), "baseline_report": str(baseline_path),
++        "baseline_report_sha256": sha256(baseline_path),
++        "split": "Validation44", "split_sha256": sha256(Path(config["data"]["split_json"])),
++        "source_volume_group": "DWI_P", "source_volume_checkpoint_sha256": best_hashes["DWI_P"],
++        "historical_p_metrics_sha256": p_metrics_hash,
++        "groups": groups, "best_checkpoint_sha256": best_hashes,
++        "threshold_for_p_best_volume": threshold,
++        "p_best_volume_historical_crosscheck": {
++            "case_count": len(p_volume_checks), "all_match": len(p_volume_checks) == 44,
++            "cases": p_volume_checks,
++        },
++        "valid_space": "native voxel grid inside the original nonzero crop bounding box; same mask for every group",
++        "tie_rule": "descending float32 probability; exact ties resolved by ascending native D/H/W flat index",
++        "used_for_training_or_model_selection": False,
++        "summary": group_summaries, "cases": rows,
++    }
++    destination = report_dir / "p_best_volume_topk.json"
++    atomic_json(destination, result)
++    result["output_path"] = str(destination)
++    print(json.dumps({"output_path": str(destination), "summary": group_summaries}, sort_keys=True))
++    return result
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--config", type=Path, required=True)
++    parser.add_argument("--gpu", type=int, default=0)
++    args = parser.parse_args()
++    build_analysis(args.config, args.gpu)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- 953408c/scripts/voxtell_dual/dwi_variant_checks.py
++++ worktree/scripts/voxtell_dual/dwi_variant_checks.py
+@@ -0,0 +1,208 @@
++#!/usr/bin/env python3
++"""Small CPU checks for DWI_Anchor and DWI_Near contracts."""
++from __future__ import annotations
++
++import json
++import sys
++import tempfile
++from pathlib import Path
++
++import torch
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "src"))
++sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
++
++from cue_sfda.engine.dwi_variant_training import (  # noqa: E402
++    NEAR_CACHE_SCHEMA, NearWeakCache, anchor_control_loss,
++    choose_near_alpha, dwi_variant_pair_component, sha256,
++    verify_historical_step0_parity,
++)
++from cue_sfda.engine.paired_training import pair_loss, recovery_loss  # noqa: E402
++from dwi_near_assets import near_cache_exit_code  # noqa: E402
++from dwi_topk_analysis import (  # noqa: E402
++    bbox_to_slices, check_p_best_volume, choose_topk, normalize_label_shape, valid_crop_mask,
++)
++
++
++def check() -> dict:
++    checks = {}
++    calls = []
++    def improving_score(alpha: float) -> float:
++        calls.append(alpha)
++        return alpha - 0.8
++    selected = choose_near_alpha(0.5, -1.0, 1.0, -0.3, improving_score)
++    assert len(calls) == 5 and len(selected["candidates"]) == 6
++    assert selected["score"] > -0.3 and -1.0 < selected["score"] <= 0.0
++    checks["near_runs_exactly_five_bisection_probes"] = True
++
++    unchanged = choose_near_alpha(0.5, -1.0, 1.0, -0.1, lambda _a: -0.2)
++    assert unchanged["alpha"] == 0.5 and not unchanged["changed"]
++    checks["near_keeps_original_when_no_candidate_improves"] = True
++
++    tied = choose_near_alpha(0.5, -1.0, 1.0, -0.5, lambda _a: -0.5)
++    assert tied["alpha"] == 0.5
++    checks["near_tie_does_not_replace_original_without_improvement"] = True
++    assert near_cache_exit_code("ready") == 0 and near_cache_exit_code("no_change") == 0
++    assert near_cache_exit_code("invalid") != 0
++    checks["near_no_change_is_a_successful_skip"] = True
++
++    # When Near is forced to the original a and s(a), its loss and gradients
++    # must be bitwise the same formula as P's pair term.
++    weak_a = torch.tensor([[-0.12, 0.08, -0.2, 0.01]], requires_grad=True)
++    ctrl_a = torch.tensor([[0.02, -0.04, 0.0, 0.06]], requires_grad=True)
++    weak_b = weak_a.detach().clone().requires_grad_(True)
++    ctrl_b = ctrl_a.detach().clone().requires_grad_(True)
++    refs = (torch.tensor([0.9]), torch.tensor([-0.1]), torch.tensor([-0.3]))
++    loss_p, _ = pair_loss(weak_a, ctrl_a, *refs)
++    loss_near, _ = dwi_variant_pair_component("DWI_Near", weak_b, ctrl_b, *refs)
++    loss_p.backward(); loss_near.backward()
++    assert torch.equal(loss_p.detach(), loss_near.detach())
++    assert torch.equal(weak_a.grad, weak_b.grad) and torch.equal(ctrl_a.grad, ctrl_b.grad)
++    checks["near_forced_old_strength_matches_p_loss_and_gradients"] = True
++
++    raw_s0 = torch.tensor([-0.25, 0.4])
++    control = torch.tensor([[-0.15, -0.35], [0.2, 0.6]], requires_grad=True)
++    anchor, details = anchor_control_loss(control, raw_s0)
++    # g0 is [0,0], so its absolute drift penalty is exactly zero.
++    assert torch.equal(anchor.detach(), torch.tensor(0.0))
++    assert details["g_control_abs_mean"] == 0.0
++    checks["anchor_is_zero_at_raw_control_response"] = True
++
++    weak = torch.zeros((1, 3), requires_grad=True)
++    ctrl = torch.full((1, 3), 0.2, requires_grad=True)
++    anchor, _ = dwi_variant_pair_component("DWI_Anchor", weak, ctrl,
++                                           torch.tensor([1.0]), torch.tensor([0.0]),
++                                           torch.tensor([-0.2]))
++    anchor.backward()
++    assert weak.grad is None
++    assert torch.all(ctrl.grad > 0)
++    checks["anchor_penalizes_control_drift_without_weak_branch_gradient"] = True
++
++    # With the anchor coefficient disabled, Anchor reduces exactly to R's
++    # weak-image recovery objective and contributes no control gradient.
++    logits_a = torch.tensor([[-0.1, 0.2, 0.4]], requires_grad=True)
++    logits_r = logits_a.detach().clone().requires_grad_(True)
++    control_a = torch.tensor([[0.3, -0.2, 0.1]], requires_grad=True)
++    target = torch.tensor([[0.7, 0.2, 0.9]])
++    rec_a = recovery_loss(logits_a, target)
++    rec_r = recovery_loss(logits_r, target)
++    zero_anchor, _ = anchor_control_loss(control_a, torch.tensor([0.5]), weight=0.0)
++    (rec_a + zero_anchor).backward(); rec_r.backward()
++    assert torch.equal(rec_a.detach() + zero_anchor.detach(), rec_r.detach())
++    assert torch.equal(logits_a.grad, logits_r.grad) and control_a.grad is not None
++    assert torch.equal(control_a.grad, torch.zeros_like(control_a.grad))
++    checks["anchor_without_anchor_term_matches_r_loss_and_gradient"] = True
++
++    # Small differentiable forward/backward smoke for both new auxiliary terms.
++    for group in ("DWI_Anchor", "DWI_Near"):
++        student = torch.nn.Linear(3, 1, bias=True)
++        optimizer = torch.optim.SGD(student.parameters(), lr=1e-2)
++        x0 = torch.tensor([[0.1, 0.2, -0.1], [0.0, 0.3, 0.2]])
++        x1 = torch.tensor([[0.4, -0.2, 0.3], [0.3, 0.1, -0.2]])
++        alpha = 0.6
++        weak_logits = student(x0 + alpha * (x1 - x0))
++        control_logits = student(x0)
++        soft_target = torch.tensor([[0.55], [0.45]])
++        rec = torch.nn.functional.binary_cross_entropy_with_logits(weak_logits, soft_target)
++        pair, _ = dwi_variant_pair_component(
++            group, weak_logits, control_logits, torch.tensor([0.5, 0.6]),
++            torch.tensor([-0.2, -0.1]), torch.tensor([-0.1, -0.05]),
++        )
++        total = rec + pair
++        before = [parameter.detach().clone() for parameter in student.parameters()]
++        total.backward()
++        assert all(parameter.grad is not None and torch.isfinite(parameter.grad).all()
++                   for parameter in student.parameters())
++        optimizer.step()
++        assert any(not torch.equal(parameter.detach(), old)
++                   for parameter, old in zip(student.parameters(), before, strict=True))
++    checks["anchor_and_near_small_forward_backward_updates_are_finite"] = True
++
++    with tempfile.TemporaryDirectory(prefix="dwi-near-contract-") as temp:
++        cache = Path(temp)
++        case_dir = cache / "cases"
++        case_dir.mkdir()
++        case_path = case_dir / "case-a.json"
++        case_payload = {"case_id": "case-a.nii.gz", "gt_used": False,
++                        "samples": [{"sample_id": 0, "prompt_selections": {
++                            "0": {"alpha": 0.6, "score": -0.1, "s0": -1.0,
++                                  "s1": 1.0, "margin": 0.55}}}]}
++        case_path.write_text(json.dumps(case_payload), encoding="utf-8")
++        manifest = {"schema": NEAR_CACHE_SCHEMA, "status": "ready", "gt_used": False,
++                    "pair_manifest_sha256": "pair-hash", "source_model_identity": "model-hash",
++                    "split_sha256": "split-hash", "prompts": ["p0"],
++                    "builder_code_hashes": {
++                        "scripts/voxtell_dual/dwi_near_assets.py": sha256(ROOT / "scripts/voxtell_dual/dwi_near_assets.py"),
++                        "src/cue_sfda/engine/dwi_variant_training.py": sha256(ROOT / "src/cue_sfda/engine/dwi_variant_training.py"),
++                    },
++                    "cases": {"case-a.nii.gz": {"sample_count": 1, "sha256": sha256(case_path)}}}
++        (cache / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
++        near = NearWeakCache(cache, pair_manifest_sha256="pair-hash",
++                             source_model_identity="model-hash", split_sha256="split-hash",
++                             prompts=["p0"])
++        chosen = near.selection("case-a.nii.gz", 0, (0,))
++        assert chosen[0]["alpha"] == 0.6 and chosen[0]["margin"] == 0.55
++        try:
++            NearWeakCache(cache, pair_manifest_sha256="wrong", source_model_identity="model-hash",
++                          split_sha256="split-hash", prompts=["p0"])
++        except ValueError:
++            pass
++        else:
++            raise AssertionError("mismatched original pair cache hash was accepted")
++    checks["near_cache_hash_binding_and_prompt_lookup"] = True
++
++    probability = torch.tensor([0.5, 0.5, 0.9, 0.4]).numpy()
++    valid = torch.tensor([True, True, True, True]).numpy()
++    selected, tie = choose_topk(probability, valid, 2)
++    assert selected.tolist() == [True, False, True, False]
++    assert tie["cutoff_ties"] == 2 and tie["selected_cutoff_ties"] == 1
++    checks["p_best_volume_topk_uses_fixed_flat_index_ties"] = True
++
++    bbox = bbox_to_slices([(1, 3), (0, 2), (2, 4)])
++    valid_crop = valid_crop_mask((4, 3, 5), bbox)
++    assert valid_crop.sum() == 8 and valid_crop[1, 0, 2] and not valid_crop[0, 0, 2]
++    label = normalize_label_shape(torch.ones((1, 4, 3, 5)).numpy(), (4, 3, 5))
++    assert label.shape == (4, 3, 5)
++    checks["topk_crop_tuple_and_singleton_label_shape"] = True
++
++    p_probability = torch.tensor([0.9, 0.2, 0.8, 0.1]).numpy()
++    p_valid = torch.tensor([True, True, True, False]).numpy()
++    volume_check = check_p_best_volume(p_probability, p_valid, 2, 0.5, "synthetic.nii.gz")
++    assert volume_check["matches_historical"] and volume_check["recomputed_valid_space_voxels"] == 2
++    try:
++        check_p_best_volume(p_probability, p_valid, 1, 0.5, "synthetic.nii.gz")
++    except ValueError:
++        pass
++    else:
++        raise AssertionError("P-best historical volume mismatch was accepted")
++    checks["topk_p_best_volume_is_crosschecked_against_history"] = True
++
++    old_prediction_hashes = {f"case-{index:02d}.nii.gz": f"{index + 1:064x}" for index in range(44)}
++    old_history = {group: ("a" * 64, old_prediction_hashes.copy())
++                   for group in ("DWI_J", "DWI_R", "DWI_P")}
++    parity = verify_historical_step0_parity("DWI_Anchor", "a" * 64,
++                                            old_prediction_hashes.copy(), old_history)
++    assert parity["checked_before_first_parameter_update"] and parity["status"] == "passed"
++    changed_hashes = old_prediction_hashes.copy()
++    changed_hashes["case-00.nii.gz"] = "b" * 64
++    try:
++        verify_historical_step0_parity("DWI_Near", "a" * 64, changed_hashes, old_history)
++    except ValueError:
++        pass
++    else:
++        raise AssertionError("Historical step-zero prediction mismatch was accepted")
++    checks["new_groups_require_historical_step0_parameter_and_prediction_parity"] = True
++
++    training_source = (ROOT / "src/cue_sfda/engine/local_dice_training.py").read_text(encoding="utf-8")
++    builder_source = (ROOT / "scripts/voxtell_dual/dwi_near_assets.py").read_text(encoding="utf-8")
++    if "_backward_paired_auxiliary(" not in training_source:
++        raise AssertionError("main replay or label-free Near preprocessing contract is missing")
++    if any(token in builder_source for token in ("tumor_gt_dir", "liver_gt_dir", "read_seg(")):
++        raise AssertionError("Near preprocessing has a Validation44/GT access path")
++    checks["main_branch_stays_single_and_near_cache_is_label_free"] = True
++    return checks
++
++
++if __name__ == "__main__":
++    print(json.dumps(check(), sort_keys=True))
+--- 953408c/scripts/voxtell_dual/evaluate_group_best.py
++++ worktree/scripts/voxtell_dual/evaluate_group_best.py
+@@ -20,6 +20,7 @@
+ 
+ from cue_sfda.dataset_io import load_split
+ from cue_sfda.engine.paired_training import PAIR_GROUPS
++from cue_sfda.engine.dwi_variant_training import DWI_VARIANT_GROUPS
+ from cue_sfda.modeling import build_runtime, load_prompt_embedding
+ from cue_sfda.modeling.lora import load_lora_state_dict, load_trainable_parameter_state_dict
+ from train_group import evaluate_node, select_parameters, sha256
+@@ -143,8 +144,8 @@
+         raise FileNotFoundError("Independent best reload needs a safe resolved config and best.ckpt")
+     resolved = json.loads(resolved_path.read_text(encoding="utf-8"))
+     group = str(resolved.get("group", ""))
+-    if group not in PAIR_GROUPS or resolved.get("source_reconstruction", {}).get("uses_current_code_as_original") is not False:
+-        raise ValueError("Independent reload only accepts explicitly reconstructed DWI_J/R/P groups")
++    if group not in (PAIR_GROUPS | DWI_VARIANT_GROUPS) or resolved.get("source_reconstruction", {}).get("uses_current_code_as_original") is not False:
++        raise ValueError("Independent reload only accepts explicitly reconstructed raw-initialized DWI groups")
+     payload = torch.load(best_path, map_location="cpu", weights_only=False)
+     if (payload.get("kind") != "best_inference_checkpoint" or
+             payload.get("config_hash") != resolved.get("config_hash") or
+--- 953408c/scripts/voxtell_dual/report_dwi_round2.py
++++ worktree/scripts/voxtell_dual/report_dwi_round2.py
+@@ -0,0 +1,313 @@
++#!/usr/bin/env python3
++"""Summarize the two second-round DWI variants beside immutable J/R/P results."""
++from __future__ import annotations
++
++import argparse
++import csv
++import json
++import math
++from pathlib import Path
++
++import yaml
++
++ROOT = Path(__file__).resolve().parents[2]
++GROUPS_BASE = ("DWI_J", "DWI_R", "DWI_P")
++GROUPS_NEW = ("DWI_Anchor", "DWI_Near")
++
++
++def read_json(path: Path) -> dict:
++    return json.loads(path.read_text(encoding="utf-8"))
++
++
++def read_csv(path: Path) -> list[dict]:
++    with path.open("r", newline="", encoding="utf-8") as stream:
++        return list(csv.DictReader(stream))
++
++
++def mean(rows: list[dict], key: str) -> float | None:
++    values = [float(row[key]) for row in rows if row.get(key) not in (None, "")]
++    return float(sum(values) / len(values)) if values else None
++
++
++def count(rows: list[dict], predicate) -> int:
++    return sum(int(bool(predicate(row))) for row in rows)
++
++
++def summarize(rows: list[dict]) -> dict:
++    if len(rows) != 44 or len({row.get("case") for row in rows}) != 44:
++        raise ValueError("Round-two report requires 44 unique Validation44 cases per group")
++    groups = {
++        "all": rows,
++        "high_quality_23": [row for row in rows if row.get("frozen_quality_group") == "high"],
++        "low_quality_21": [row for row in rows if row.get("frozen_quality_group") == "low"],
++        "raw_initial_empty_13": [row for row in rows if int(float(row.get("w_initial_empty_prediction", 0))) == 1],
++        "raw_initial_zero_hit_19": [row for row in rows if int(float(row.get("w_initial_zero_hit", 0))) == 1],
++        "raw_initial_hit_25": [row for row in rows if int(float(row.get("w_initial_hit", 0))) == 1],
++    }
++    expected_counts = {"high_quality_23": 23, "low_quality_21": 21,
++                       "raw_initial_empty_13": 13, "raw_initial_zero_hit_19": 19,
++                       "raw_initial_hit_25": 25}
++    if any(len(groups[name]) != expected for name, expected in expected_counts.items()):
++        raise ValueError("Frozen subgroup counts differ from the original DWI report")
++    return {
++        name: {"case_count": len(subset), "mean_dice": mean(subset, "dice"),
++               "mean_precision": mean(subset, "precision"), "mean_recall": mean(subset, "recall"),
++               "tp": int(sum(int(float(row.get("tp", 0))) for row in subset)),
++               "fp": int(sum(int(float(row.get("fp", 0))) for row in subset)),
++               "fn": int(sum(int(float(row.get("fn", 0))) for row in subset)),
++               "hit_cases": count(subset, lambda row: float(row.get("tp", 0)) > 0)}
++        for name, subset in groups.items()
++    }
++
++
++def summarize_regions(rows: list[dict]) -> dict:
++    result = {}
++    for region in ("R_bg", "U", "R_fg"):
++        fields = ("new_fp", "eliminated_fp", "recovered_tp", "lost_tp", "net_prediction_delta")
++        result[region] = {
++            field: int(sum(int(float(row.get(f"region_{region}_{field}", 0))) for row in rows))
++            for field in fields
++        }
++    return result
++
++
++def paired_delta(candidate: list[dict], reference: list[dict]) -> dict:
++    left = {row["case"]: row for row in candidate}
++    right = {row["case"]: row for row in reference}
++    if set(left) != set(right) or len(left) != 44:
++        raise ValueError("Paired Validation44 case IDs differ")
++    dice_delta = [float(left[key]["dice"]) - float(right[key]["dice"]) for key in sorted(left)]
++    fp_delta = [int(float(left[key]["fp"])) - int(float(right[key]["fp"])) for key in sorted(left)]
++    tp_delta = [int(float(left[key]["tp"])) - int(float(right[key]["tp"])) for key in sorted(left)]
++    return {
++        "mean_dice_delta": float(sum(dice_delta) / len(dice_delta)),
++        "case_dice_better": sum(value > 1e-12 for value in dice_delta),
++        "case_dice_equal": sum(abs(value) <= 1e-12 for value in dice_delta),
++        "case_dice_worse": sum(value < -1e-12 for value in dice_delta),
++        "delta_tp": int(sum(tp_delta)), "delta_fp": int(sum(fp_delta)),
++        "cases_with_fewer_fp": sum(value < 0 for value in fp_delta),
++        "cases_with_more_fp": sum(value > 0 for value in fp_delta),
++        "cases_with_lost_tp": sum(value < 0 for value in tp_delta),
++        "cases_with_gained_tp": sum(value > 0 for value in tp_delta),
++    }
++
++
++def build_report(config_path: Path) -> dict:
++    config_path = Path(config_path).resolve()
++    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
++    run_root = Path(config["experiment"]["run_root"]).expanduser()
++    if not run_root.is_absolute():
++        run_root = ROOT / run_root
++    run_root = run_root.resolve()
++    baseline_path = Path(config["baseline"]["report"]).expanduser()
++    if not baseline_path.is_absolute():
++        baseline_path = ROOT / baseline_path
++    baseline_path = baseline_path.resolve()
++    baseline = read_json(baseline_path)
++    baseline_root = Path(baseline["run_root"]).expanduser().resolve()
++    pair_cache = Path(config["paired_training"]["cache_dir"]).expanduser()
++    if not pair_cache.is_absolute():
++        pair_cache = ROOT / pair_cache
++    pair_cache = pair_cache.resolve()
++    pair_cache_diagnostics = read_json(pair_cache / "diagnostics.json")
++    groups = list(GROUPS_BASE)
++    near_done = run_root / "experiments/DWI_Near/attempt-001/done.json"
++    if near_done.is_file() and not near_done.is_symlink() and read_json(near_done).get("status") == "completed":
++        groups.extend(GROUPS_NEW)
++    else:
++        groups.append("DWI_Anchor")
++    metrics, done_records, independent_records = {}, {}, {}
++    curves, fixed_local_dice = {}, {}
++    variant_training_diagnostics = {}
++    for group in groups:
++        root = baseline_root if group in GROUPS_BASE else run_root
++        lab = root / "experiments" / group / "attempt-001"
++        for relative in ("done.json", "independent_validation/best_reload.json",
++                         "checkpoints/best.ckpt", "checkpoints/latest.ckpt",
++                         "validation/best_reload/metrics_per_case.csv", "fixed_local_dice.json"):
++            path = lab / relative
++            if path.is_symlink() or not path.is_file():
++                raise FileNotFoundError(f"Round-two report input missing or unsafe: {path}")
++        done = read_json(lab / "done.json")
++        independent = read_json(lab / "independent_validation/best_reload.json")
++        if done.get("status") != "completed" or independent.get("status") != "complete":
++            raise ValueError(f"Group lacks completed best/latest and independent best reload: {group}")
++        rows = read_csv(lab / "validation/best_reload/metrics_per_case.csv")
++        if int(independent.get("case_count", 0)) != 44:
++            raise ValueError(f"Group independent best was not scored on Validation44: {group}")
++        metrics[group] = {"rows": rows, "summary": summarize(rows)}
++        done_records[group] = done
++        independent_records[group] = independent
++        fixed_local_dice[group] = read_json(lab / "fixed_local_dice.json")
++        metrics[group]["region_changes"] = summarize_regions(rows)
++        curve = []
++        for path in sorted((lab / "validation/nodes").glob("step_*.json")):
++            node = read_json(path)
++            if node.get("status") != "committed":
++                continue
++            summary = node.get("summary", {})
++            curve.append({"step": int(node["step"]), "mean_dice": summary.get("mean_dice"),
++                          "mean_precision": summary.get("mean_precision"), "mean_recall": summary.get("mean_recall"),
++                          "tp": summary.get("tp"), "fp": summary.get("fp"), "fn": summary.get("fn"),
++                          "collapse_stop_evidence": node.get("collapse_stop_evidence")})
++        curves[group] = curve
++        if group in GROUPS_NEW:
++            values = []
++            with (lab / "training.jsonl").open("r", encoding="utf-8") as stream:
++                for line in stream:
++                    item = json.loads(line)
++                    auxiliary = item.get("paired_auxiliary")
++                    if auxiliary:
++                        values.append(auxiliary)
++            variant_training_diagnostics[group] = {
++                "auxiliary_updates": len(values),
++                "mean_loss_rec": (sum(float(row["loss_rec"]) for row in values) / len(values) if values else None),
++                "mean_loss_pair_component": (sum(float(row["loss_pair"]) for row in values) / len(values) if values else None),
++                "mean_alpha_by_prompt": (sum(sum(map(float, row.get("alpha_by_prompt", []))) /
++                                               max(len(row.get("alpha_by_prompt", [])), 1)
++                                               for row in values) / len(values) if values else None),
++                "mean_margin_by_prompt": (sum(sum(map(float, row.get("margin_by_prompt", []))) /
++                                                max(len(row.get("margin_by_prompt", [])), 1)
++                                                for row in values) / len(values) if values else None),
++            }
++
++    comparisons = {}
++    direct_pairs = (
++        ("DWI_Anchor_minus_DWI_R", "DWI_Anchor", "DWI_R"),
++        ("DWI_P_minus_DWI_Anchor", "DWI_P", "DWI_Anchor"),
++    )
++    for label, candidate, reference in direct_pairs:
++        comparisons[label] = paired_delta(metrics[candidate]["rows"], metrics[reference]["rows"])
++    for group in groups:
++        if group in GROUPS_BASE:
++            continue
++        for reference in ("DWI_J", "DWI_P"):
++            comparisons[f"{group}_minus_{reference}"] = paired_delta(metrics[group]["rows"], metrics[reference]["rows"])
++    candidate_screen = {}
++    for group in groups:
++        if group in GROUPS_BASE:
++            continue
++        overall = metrics[group]["summary"]["all"]["mean_dice"]
++        low = metrics[group]["summary"]["low_quality_21"]["mean_dice"]
++        high = metrics[group]["summary"]["high_quality_23"]["mean_dice"]
++        j_overall = metrics["DWI_J"]["summary"]["all"]["mean_dice"]
++        j_low = metrics["DWI_J"]["summary"]["low_quality_21"]["mean_dice"]
++        j_high = metrics["DWI_J"]["summary"]["high_quality_23"]["mean_dice"]
++        candidate_screen[group] = {
++            "overall_delta_vs_J": overall - j_overall,
++            "low_delta_vs_J": low - j_low,
++            "high_delta_vs_J": high - j_high,
++            "passes_existing_screen": bool(overall - j_overall >= 0.010 and low > j_low and high - j_high >= -0.005),
++            "overall_delta_vs_P_0_389366": overall - 0.389366,
++            "low_delta_vs_P_0_255147": low - 0.255147,
++            "high_delta_vs_P_0_511914": high - 0.511914,
++            "initial_empty_hit_cases": metrics[group]["summary"]["raw_initial_empty_13"]["hit_cases"],
++            "initial_empty_hit_denominator": 13,
++            "initial_empty_hit_reference_P": metrics["DWI_P"]["summary"]["raw_initial_empty_13"]["hit_cases"],
++        }
++    topk_path = run_root / "report/p_best_volume_topk.json"
++    if topk_path.is_symlink() or not topk_path.is_file():
++        raise FileNotFoundError(f"P-best-volume offline top-k output missing: {topk_path}")
++    topk = read_json(topk_path)
++    near_manifest_path = Path(config["near_weak_cache"]["cache_dir"]).expanduser()
++    if not near_manifest_path.is_absolute():
++        near_manifest_path = ROOT / near_manifest_path
++    near_manifest = (read_json(near_manifest_path / "manifest.json")
++                     if (near_manifest_path / "manifest.json").is_file() and
++                     not (near_manifest_path / "manifest.json").is_symlink() else None)
++    report = {
++        "schema": "cue-sfda-dwi-recovery-round2-report-v1", "status": "complete",
++        "config": str(config_path), "run_root": str(run_root),
++        "baseline_report": str(baseline_path), "baseline_report_sha256": __import__("hashlib").sha256(baseline_path.read_bytes()).hexdigest(),
++        "groups": {group: {"done": done_records[group], "independent_best": independent_records[group],
++                           "best_subgroups": metrics[group]["summary"], "curve": curves[group],
++                           "region_changes": metrics[group]["region_changes"],
++                           "fixed_local_dice": fixed_local_dice[group]}
++                   for group in groups},
++        "comparisons": comparisons, "candidate_screen_vs_J": candidate_screen,
++        "paired_cache_diagnostics": {
++            "usable_regions": int(pair_cache_diagnostics["usable_regions"]),
++            "unique_cases": len({row["case_id"] for row in pair_cache_diagnostics["raw_core_scores"]}),
++            "effective_region_prompt_combinations": int(sum(pair_cache_diagnostics["prompt_coverage"].values())),
++            "prompt_coverage": pair_cache_diagnostics["prompt_coverage"],
++            "manifest_sha256": __import__("hashlib").sha256((pair_cache / "manifest.json").read_bytes()).hexdigest(),
++        },
++        "near_weak_preflight": (near_manifest or {}).get("summary"),
++        "near_weak_status": (near_manifest or {}).get("status"),
++        "variant_training_diagnostics": variant_training_diagnostics,
++        "p_best_volume_topk": {"path": str(topk_path), "summary": topk.get("summary"),
++                               "tie_rule": topk.get("tie_rule"),
++                               "valid_space": topk.get("valid_space"),
++                               "used_for_training_or_model_selection": False},
++        "interpretation": {
++            "primary_endpoint": "each group's own best Validation44 macro Dice",
++            "screen": "relative to J: overall >= +0.010, low group strictly higher, high group no worse than -0.005",
++            "false_positive_and_hit_counts_reported_separately": True,
++            "single_seed_equivalence_claim": False,
++            "near_attribution": "DWI_Near changes weak image intensity and its paired margin together; not an isolated image-strength effect",
++        },
++    }
++    destination = run_root / "report/dwi_recovery_round2_results.json"
++    destination.parent.mkdir(parents=True, exist_ok=True)
++    temporary = destination.with_name(destination.name + f".{__import__('os').getpid()}.writing")
++    temporary.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n",
++                         encoding="utf-8")
++    temporary.replace(destination)
++    lines = ["# DWI 同位置恢复第二轮", "", "## 各自最佳 Validation44", "",
++             "| 组别 | Best step | 宏 Dice | Precision | TP | FP | FN | 初始空预测命中 |", "|---|---:|---:|---:|---:|---:|---:|---:|"]
++    for group in groups:
++        row = metrics[group]["summary"]["all"]
++        lines.append(f"| {group} | {done_records[group]['best_iteration']} | {row['mean_dice']:.6f} | "
++                     f"{row['mean_precision']:.6f} | {row['tp']} | {row['fp']} | {row['fn']} | "
++                     f"{metrics[group]['summary']['raw_initial_empty_13']['hit_cases']}/13 |")
++    lines += ["", "## 对 J 与 P 的变化", "", "| 组别 | 对 J 整体 Dice 差 | 对 J 低组差 | 对 J 高组差 | 对 P 整体 Dice 差 | 对 P 低组差 | 对 P 高组差 | 通过原筛选 |",
++              "|---|---:|---:|---:|---:|---:|---:|---|"]
++    for group, row in candidate_screen.items():
++        lines.append(f"| {group} | {row['overall_delta_vs_J']:+.6f} | {row['low_delta_vs_J']:+.6f} | "
++                     f"{row['high_delta_vs_J']:+.6f} | {row['overall_delta_vs_P_0_389366']:+.6f} | "
++                     f"{row['low_delta_vs_P_0_255147']:+.6f} | {row['high_delta_vs_P_0_511914']:+.6f} | "
++                     f"{'是' if row['passes_existing_screen'] else '否'} |")
++    lines += ["", "TP 和 FP 分开报告；Near 同时调整弱图和配套 margin，不能单独归因于图像强度。单种子结果不作等效性结论。",
++              "P 最佳点体积 Top-K 是独立排序分析，不参与训练或选模。"]
++    lines += ["", "## 固定病例分组", "",
++              "| 组别 | 子组 | 病例数 | 宏 Dice | TP | FP | FN | 命中病例 |",
++              "|---|---|---:|---:|---:|---:|---:|---:|"]
++    for group in groups:
++        for subgroup, summary in metrics[group]["summary"].items():
++            lines.append(f"| {group} | {subgroup} | {summary['case_count']} | "
++                         f"{summary['mean_dice'] if summary['mean_dice'] is not None else float('nan'):.6f} | "
++                         f"{summary['tp']} | {summary['fp']} | {summary['fn']} | {summary['hit_cases']} |")
++    lines += ["", "## R_bg / U / R_fg 区域变化", "",
++              "| 组别 | 区域 | 新增 FP | 消除 FP | 恢复 TP | 丢失 TP | 预测体积净变化 |",
++              "|---|---|---:|---:|---:|---:|---:|"]
++    for group in groups:
++        for region, values in metrics[group]["region_changes"].items():
++            lines.append(f"| {group} | {region} | {values['new_fp']} | {values['eliminated_fp']} | "
++                         f"{values['recovered_tp']} | {values['lost_tp']} | {values['net_prediction_delta']} |")
++    lines += ["", "## P 最佳点体积 Top-K", "",
++              "| 组别 | 宏 Dice | Precision | Recall | TP | FP | FN | 同分病例 |",
++              "|---|---:|---:|---:|---:|---:|---:|---:|"]
++    for group, summary in (topk.get("summary") or {}).items():
++        lines.append(f"| {group} | {summary['mean_topk_dice']:.6f} | "
++                     f"{summary['mean_topk_precision']:.6f} | {summary['mean_topk_recall']:.6f} | "
++                     f"{summary['tp']} | {summary['fp']} | {summary['fn']} | {summary['tie_cases']} |")
++    md_path = destination.with_suffix(".md")
++    md_tmp = md_path.with_name(md_path.name + f".{__import__('os').getpid()}.writing")
++    md_tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
++    md_tmp.replace(md_path)
++    report["markdown_path"] = str(md_path)
++    return report
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--config", type=Path, required=True)
++    args = parser.parse_args()
++    result = build_report(args.config)
++    print(json.dumps({"status": result["status"], "report": str(Path(result["run_root"]) / "report/dwi_recovery_round2_results.json"),
++                      "groups": list(result["groups"])}, sort_keys=True))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- 953408c/scripts/voxtell_dual/report_dwi_round2_checks.py
++++ worktree/scripts/voxtell_dual/report_dwi_round2_checks.py
+@@ -0,0 +1,136 @@
++#!/usr/bin/env python3
++"""Synthetic report-generation contract check; creates files only in a temp dir."""
++from __future__ import annotations
++
++import csv
++import json
++import sys
++import tempfile
++from pathlib import Path
++
++import yaml
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
++
++from report_dwi_round2 import build_report  # noqa: E402
++
++
++def write_json(path: Path, value: dict) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_text(json.dumps(value, sort_keys=True), encoding="utf-8")
++
++
++def make_metrics(path: Path, group_index: int) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    fields = ["case", "dice", "precision", "recall", "tp", "fp", "fn",
++              "frozen_quality_group", "w_initial_empty_prediction", "w_initial_zero_hit", "w_initial_hit"]
++    for region in ("R_bg", "U", "R_fg"):
++        fields.extend(f"region_{region}_{key}" for key in
++                      ("new_fp", "eliminated_fp", "recovered_tp", "lost_tp", "net_prediction_delta"))
++    with path.open("w", newline="", encoding="utf-8") as stream:
++        writer = csv.DictWriter(stream, fieldnames=fields)
++        writer.writeheader()
++        for index in range(44):
++            row = {
++                "case": f"case-{index:02d}.nii.gz",
++                "dice": 0.2 + 0.01 * group_index + index / 10000,
++                "precision": 0.3, "recall": 0.4, "tp": 3 + group_index,
++                "fp": 5 + group_index, "fn": 7,
++                "frozen_quality_group": "high" if index < 23 else "low",
++                "w_initial_empty_prediction": int(index < 13),
++                "w_initial_zero_hit": int(index < 19), "w_initial_hit": int(index < 25),
++            }
++            for region in ("R_bg", "U", "R_fg"):
++                row.update({
++                    f"region_{region}_new_fp": 2 + group_index,
++                    f"region_{region}_eliminated_fp": 1,
++                    f"region_{region}_recovered_tp": 3,
++                    f"region_{region}_lost_tp": 1,
++                    f"region_{region}_net_prediction_delta": 4 + group_index,
++                })
++            writer.writerow(row)
++
++
++def check() -> dict:
++    with tempfile.TemporaryDirectory(prefix="dwi-round2-report-check-") as temporary:
++        root = Path(temporary)
++        baseline_root = root / "baseline"
++        run_root = root / "round2"
++        pair_cache = root / "pair_cache"
++        near_cache = run_root / "near_cache"
++        baseline_path = root / "baseline_report.json"
++        write_json(baseline_path, {"run_root": str(baseline_root)})
++        write_json(pair_cache / "diagnostics.json", {
++            "usable_regions": 24,
++            "raw_core_scores": [{"case_id": f"train-{i:02d}.nii.gz"} for i in range(23)],
++            "prompt_coverage": {f"region-{i}": (4 if i < 18 else 3) for i in range(24)},
++        })
++        write_json(pair_cache / "manifest.json", {"schema": "synthetic-pair-cache", "status": "ready"})
++        write_json(near_cache / "manifest.json", {"status": "ready", "summary": {"changed_count": 10}})
++        groups = ("DWI_J", "DWI_R", "DWI_P", "DWI_Anchor", "DWI_Near")
++        for group_index, group in enumerate(groups):
++            group_root = baseline_root if group in {"DWI_J", "DWI_R", "DWI_P"} else run_root
++            lab = group_root / "experiments" / group / "attempt-001"
++            for relative in ("checkpoints/best.ckpt", "checkpoints/latest.ckpt"):
++                path = lab / relative
++                path.parent.mkdir(parents=True, exist_ok=True)
++                path.write_bytes(b"synthetic checkpoint placeholder")
++            write_json(lab / "done.json", {
++                "status": "completed", "best_iteration": 0,
++                "best_checkpoint_sha256": "best", "latest_checkpoint_sha256": "latest",
++            })
++            write_json(lab / "independent_validation/best_reload.json", {
++                "status": "complete", "case_count": 44,
++            })
++            write_json(lab / "fixed_local_dice.json", {"case_ids": ["case-00.nii.gz"]})
++            make_metrics(lab / "validation/best_reload/metrics_per_case.csv", group_index)
++            write_json(lab / "validation/nodes/step_0000.json", {
++                "step": 0, "status": "committed", "summary": {"mean_dice": 0.2},
++            })
++            if group in {"DWI_Anchor", "DWI_Near"}:
++                with (lab / "training.jsonl").open("w", encoding="utf-8") as stream:
++                    stream.write(json.dumps({"paired_auxiliary": {
++                        "loss_rec": 0.1, "loss_pair": 0.2,
++                        "alpha_by_prompt": [0.4, 0.5], "margin_by_prompt": [0.2, 0.3],
++                    }}) + "\n")
++        write_json(run_root / "report/p_best_volume_topk.json", {
++            "status": "complete", "summary": {
++                group: {"mean_topk_dice": 0.2, "mean_topk_precision": 0.3,
++                        "mean_topk_recall": 0.4, "tp": 4, "fp": 6, "fn": 7,
++                        "tie_cases": 1}
++                for group in groups
++            },
++            "tie_rule": "fixed", "valid_space": "native nonzero crop",
++        })
++        config_path = root / "config.yaml"
++        config_path.write_text(yaml.safe_dump({
++            "experiment": {"run_root": str(run_root)},
++            "baseline": {"report": str(baseline_path)},
++            "paired_training": {"cache_dir": str(pair_cache)},
++            "near_weak_cache": {"cache_dir": str(near_cache)},
++        }), encoding="utf-8")
++        report = build_report(config_path)
++        assert report["paired_cache_diagnostics"]["usable_regions"] == 24
++        assert report["paired_cache_diagnostics"]["unique_cases"] == 23
++        assert report["paired_cache_diagnostics"]["effective_region_prompt_combinations"] == 90
++        assert "DWI_Anchor_minus_DWI_R" in report["comparisons"]
++        assert "DWI_P_minus_DWI_Anchor" in report["comparisons"]
++        assert report["groups"]["DWI_P"]["best_subgroups"]["raw_initial_zero_hit_19"]["case_count"] == 19
++        assert report["groups"]["DWI_Anchor"]["region_changes"]["R_bg"]["new_fp"] == 44 * 5
++        assert report["variant_training_diagnostics"]["DWI_Near"]["auxiliary_updates"] == 1
++        report_path = run_root / "report/dwi_recovery_round2_results.json"
++        assert report_path.is_file() and report_path.with_suffix(".md").is_file()
++        (run_root / "experiments/DWI_Near/attempt-001/done.json").unlink()
++        write_json(near_cache / "manifest.json", {"status": "no_change", "summary": {"changed_count": 0}})
++        skipped_report = build_report(config_path)
++        assert "DWI_Near" not in skipped_report["groups"]
++        assert skipped_report["near_weak_status"] == "no_change"
++    return {"synthetic_report_generation": True,
++            "separate_pair_and_variant_diagnostics": True,
++            "direct_anchor_r_and_p_anchor_comparisons": True,
++            "fixed_subgroups_and_region_statistics": True}
++
++
++if __name__ == "__main__":
++    print(json.dumps(check(), sort_keys=True))
+--- 953408c/scripts/voxtell_dual/run_suite.py
++++ worktree/scripts/voxtell_dual/run_suite.py
+@@ -96,8 +96,15 @@
+                          "scripts/voxtell_dual/archive_dwi_source.py",
+                          "scripts/voxtell_dual/evaluate_group_best.py", "scripts/voxtell_dual/report_pair.py",
+                          "scripts/voxtell_dual/pair_contract_checks.py",
++                         "scripts/voxtell_dual/dwi_near_assets.py",
++                         "scripts/voxtell_dual/dwi_variant_checks.py",
++                         "scripts/voxtell_dual/dwi_round2_preflight.py",
++                         "scripts/voxtell_dual/archive_dwi_round2.py",
++                         "scripts/voxtell_dual/dwi_topk_analysis.py",
++                         "scripts/voxtell_dual/report_dwi_round2.py",
+                          "src/cue_sfda/modeling/voxtell.py", "src/cue_sfda/engine/local_dice_training.py",
+                          "src/cue_sfda/engine/paired_training.py", "src/cue_sfda/engine/validation_stop.py",
++                         "src/cue_sfda/engine/dwi_variant_training.py",
+                          "scripts/voxtell_single_dice/score_node.py"):
+             path = self.root / relative
+             digest.update(relative.encode()); digest.update(path.read_bytes())
+@@ -796,6 +803,82 @@
+         self.save_state()
+         return 0
+ 
++    def run_dwi_round2_protocol(self) -> int:
++        """Schedule only DWI_Anchor/DWI_Near under this config's new run root."""
++        preflight = self.add_job(
++            "dwi_round2_preflight", self.gpus[0],
++            self.command("scripts/voxtell_dual/dwi_round2_preflight.py"),
++            "cache_preflight", timeout=1800,
++        )
++        if not self.run_one(preflight):
++            self.failures.append("dwi_round2_preflight")
++            return 1
++        near_cache = Path(self.config["near_weak_cache"]["cache_dir"]).expanduser()
++        if not near_cache.is_absolute():
++            near_cache = ROOT / near_cache
++        near_manifest = near_cache / "manifest.json"
++        near_assets = self.add_job(
++            "dwi_near_weak_cache", self.gpus[1],
++            self.command("scripts/voxtell_dual/dwi_near_assets.py", "--gpu", 0),
++            "cache_preflight",
++            timeout=float(self.config.get("queue", {}).get("cache_timeout_seconds", 21600)),
++        )
++        if not self.run_one(near_assets):
++            self.failures.append("dwi_near_weak_cache")
++            return 1
++        near_status = None
++        if near_manifest.is_file() and not near_manifest.is_symlink():
++            near_status = json.loads(near_manifest.read_text(encoding="utf-8")).get("status")
++        if near_status not in {"ready", "no_change"}:
++            self.failures.append("dwi_near_weak_cache_status_invalid")
++            return 1
++        if near_status == "no_change":
++            print("[DWI_Near] all selected prompt strengths stayed at a_old; duplicate training is skipped.", flush=True)
++            groups = ["DWI_Anchor"]
++        else:
++            groups = ["DWI_Anchor", "DWI_Near"]
++        if not self.run_pair_groups(groups, phase="dwi_round2"):
++            return 130 if self.stop_requested else 1
++        if not self.verify_pair_step0_identity(groups):
++            self.failures.append("dwi_round2_step0_identity")
++            return 1
++
++        eval_jobs = []
++        for index, group in enumerate(groups):
++            lab_dir = self.run_root / "experiments" / group / "attempt-001"
++            job = self.add_job(
++                f"independent_best_{group}", self.gpus[index],
++                self.command("scripts/voxtell_dual/evaluate_group_best.py",
++                             "--lab-dir", lab_dir, "--gpu", 0),
++                "independent_best_validation", group=group,
++                timeout=float(self.config.get("queue", {}).get("cache_timeout_seconds", 21600)),
++            )
++            eval_jobs.append(job)
++            self.launch(job)
++        self.wait_for_all()
++        if self.stop_requested or any(job.status != "completed" for job in eval_jobs):
++            return 130 if self.stop_requested else 1
++
++        topk = self.add_job(
++            "dwi_p_best_volume_topk", self.gpus[0],
++            self.command("scripts/voxtell_dual/dwi_topk_analysis.py", "--gpu", 0),
++            "offline_validation_analysis",
++            timeout=float(self.config.get("queue", {}).get("cache_timeout_seconds", 21600)),
++        )
++        if not self.run_one(topk):
++            self.failures.append("dwi_p_best_volume_topk")
++            return 1
++        report = self.add_job(
++            "dwi_round2_report", self.gpus[0],
++            self.command("scripts/voxtell_dual/report_dwi_round2.py"),
++            "report_generation", timeout=3600,
++        )
++        if not self.run_one(report):
++            self.failures.append("dwi_round2_report")
++            return 1
++        self.save_state()
++        return 0
++
+     def run_group_round(self, groups: list[str], target: int):
+         pending = [group for group in groups if group not in self.failed_groups]
+         retried_groups = set()
+@@ -859,6 +942,8 @@
+     def run(self):
+         if self.args.protocol == "paired":
+             return self.run_paired_protocol()
++        if self.args.protocol == "dwi_round2":
++            return self.run_dwi_round2_protocol()
+         preflight = self.add_job("preflight", self.gpus[0],
+                                  self.command("scripts/voxtell_dual/preflight.py",
+                                               "--gpu0", self.gpus[0], "--gpu1", self.gpus[1]),
+@@ -898,7 +983,7 @@
+     parser.add_argument("--gpu1", type=int, default=int(os.environ.get("VOXTELL_GPU1", "1")))
+     parser.add_argument("--python", default=None)
+     parser.add_argument("--stall-timeout", type=float, default=None)
+-    parser.add_argument("--protocol", choices=("legacy", "paired"), default="legacy")
++    parser.add_argument("--protocol", choices=("legacy", "paired", "dwi_round2"), default="legacy")
+     args = parser.parse_args()
+     return Suite(args).run()
+ 
+--- 953408c/scripts/voxtell_dual/train_group.py
++++ worktree/scripts/voxtell_dual/train_group.py
+@@ -34,6 +34,10 @@
+ from cue_sfda.engine.otsu_ema_self_training import otsu_threshold
+ from cue_sfda.benchmark.hcdc import pairwise_uncertainty
+ from cue_sfda.engine.paired_training import PAIR_GROUPS
++from cue_sfda.engine.dwi_variant_training import (
++    DWI_VARIANT_GROUPS, NearWeakCache, absolute_without_symlinks,
++    verify_historical_step0_parity,
++)
+ from cue_sfda.engine.single_dice_guard import ReferenceResponseGuard, build_reference_bank
+ from cue_sfda.engine.otsu_ema_self_training import _restore_checkpoint
+ from cue_sfda.engine.validation_stop import (
+@@ -64,6 +68,7 @@
+ STOP_REQUESTED = False
+ STOP_SIGNAL = signal.SIGINT
+ LAB_LOCK_HANDLE = None
++DWI_TRAIN_GROUPS = PAIR_GROUPS | DWI_VARIANT_GROUPS
+ 
+ 
+ class StopRequested(Exception):
+@@ -342,6 +347,7 @@
+              ROOT / "src/cue_sfda/modeling/lora.py",
+              ROOT / "src/cue_sfda/engine/local_dice_training.py",
+              ROOT / "src/cue_sfda/engine/paired_training.py",
++             ROOT / "src/cue_sfda/engine/dwi_variant_training.py",
+              ROOT / "src/cue_sfda/engine/validation_stop.py",
+              ROOT / "src/cue_sfda/engine/single_dice.py",
+              ROOT / "src/cue_sfda/engine/single_dice_guard.py",
+@@ -473,7 +479,7 @@
+ 
+ def select_parameters(runtime, group: str):
+     source = runtime.model.source_model
+-    if group in {"M", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"} | PAIR_GROUPS:
++    if group in {"M", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"} | DWI_TRAIN_GROUPS:
+         for index in range(1, 5):
+             count = inject_linear_lora(source.project_to_decoder_channels[index],
+                                        int(runtime._rank), float(runtime._alpha))
+@@ -493,7 +499,7 @@
+             selected = ".project_to_decoder_channels.0." in name and ".lora_" in name
+         elif group == "M":
+             selected = any(f".project_to_decoder_channels.{index}." in name for index in range(1, 5)) and ".lora_" in name
+-        elif group in {"J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"} | PAIR_GROUPS:
++        elif group in {"J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ"} | DWI_TRAIN_GROUPS:
+             selected = (".project_to_decoder_channels.0." in name or
+                         any(f".project_to_decoder_channels.{index}." in name for index in range(1, 5))) and ".lora_" in name
+         if selected:
+@@ -629,7 +635,7 @@
+ def validation_reference_cache_args(config: dict) -> list[str]:
+     """Build optional W-cache arguments for the isolated validation scorer."""
+     local = config.get("local_dice", {})
+-    if local.get("night_variant") not in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} | PAIR_GROUPS:
++    if local.get("night_variant") not in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} | DWI_TRAIN_GROUPS:
+         return []
+     supervision_dir = local.get("cache_dir")
+     view_dir = local.get("view_cache_dir")
+@@ -638,7 +644,7 @@
+     result = ["--w-supervision-dir", str(supervision_dir),
+               "--w-view-dir", str(view_dir),
+               "--image-dir", str(config["data"]["image_dir"])]
+-    if local.get("night_variant") in PAIR_GROUPS:
++    if local.get("night_variant") in DWI_TRAIN_GROUPS:
+         result.append("--volume-matched-w-topk")
+     return result
+ 
+@@ -779,14 +785,14 @@
+     task = "liver" if group.startswith("Liver_") else "hcc"
+     needs_forward_context = group in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ", "A1", "A2", "A3", "BR0", "BR1", "BR2"}
+     strict_decline_stop = group in {"BR0", "BR1", "BR2"}
+-    paired_collapse_stop = group in PAIR_GROUPS
++    paired_collapse_stop = group in DWI_TRAIN_GROUPS
+     prompts = list(base["prompts"][task])
+-    lab_dir_groups = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} | PAIR_GROUPS
++    lab_dir_groups = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} | DWI_TRAIN_GROUPS
+     if group in lab_dir_groups:
+         selected_lab_dir = args.lab_dir or (Path(os.environ["LAB_DIR"]) if os.environ.get("LAB_DIR") else None)
+         if selected_lab_dir is None:
+             raise ValueError(f"{group} requires an explicit --lab-dir or LAB_DIR")
+-        if group in PAIR_GROUPS:
++        if group in DWI_TRAIN_GROUPS:
+             configured_run_root = Path(base["experiment"]["run_root"]).expanduser()
+             if not configured_run_root.is_absolute():
+                 configured_run_root = ROOT / configured_run_root
+@@ -800,7 +806,7 @@
+     output.mkdir(parents=True, exist_ok=True)
+     for subdir in ("checkpoints", "validation", "logs"):
+         (output / subdir).mkdir(parents=True, exist_ok=True)
+-    if group in PAIR_GROUPS:
++    if group in DWI_TRAIN_GROUPS:
+         acquire_lab_lock(output)
+         cleanup_result = cleanup_uncommitted_writes(
+             output, "retry startup after previous process has released the LAB_DIR lock"
+@@ -821,8 +827,10 @@
+     train_cases, validation_cases = load_split(base["data"]["image_dir"], base["data"]["split_json"])
+     if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
+         route_dir = Path(base["assets"]["w_supervision_dir"]).resolve()
++    elif group in DWI_TRAIN_GROUPS and base.get("assets", {}).get("raw_supervision_dir"):
++        route_dir = Path(base["assets"]["raw_supervision_dir"]).expanduser().resolve()
+     else:
+-        source_kind = "raw" if group.startswith("Liver_") or group in PAIR_GROUPS or group == "W_rebuilt" else "W"
++        source_kind = "raw" if group.startswith("Liver_") or group in DWI_TRAIN_GROUPS or group == "W_rebuilt" else "W"
+         route_dir = Path(base["experiment"]["run_root"]) / "assets" / task / source_kind
+     cache_dir = route_dir / "supervision"
+     route, quality = read_route(route_dir / "case_route.csv", train_cases)
+@@ -833,8 +841,9 @@
+     if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
+         view_dir = Path(base["assets"]["w_view_dir"]).resolve()
+     else:
+-        view_kind = "raw_views" if group.startswith("Liver_") or group in PAIR_GROUPS else "W_views"
+-        view_dir = (Path(base["assets"]["raw_train_views"]).resolve() if group == "W_rebuilt"
++        view_kind = "raw_views" if group.startswith("Liver_") or group in DWI_TRAIN_GROUPS else "W_views"
++        view_dir = (Path(base["assets"]["raw_train_views"]).expanduser().resolve()
++                    if group == "W_rebuilt" or group in DWI_TRAIN_GROUPS
+                     else Path(base["experiment"]["run_root"]) / "assets" / task / view_kind)
+     # Staged view directories contain complete Train101 + Validation44 entries.
+     if task == "hcc" and group == "W_rebuilt":
+@@ -932,6 +941,32 @@
+         resolved["paired_training_manifest_sha256"] = sha256(pair_manifest_path)
+         resolved["local_dice"]["raw_model_identity"] = manifest["source_model_identity"]
+         resolved["local_dice"]["split_sha256"] = sha256(Path(base["data"]["split_json"]))
++        if group == "DWI_Near":
++            near_cfg = base.get("near_weak_cache", {})
++            near_dir = Path(near_cfg.get("cache_dir", "")).expanduser()
++            if not near_dir.is_absolute():
++                near_dir = ROOT / near_dir
++            near_dir = absolute_without_symlinks(near_dir)
++            configured_run_root = Path(base["experiment"]["run_root"]).expanduser()
++            if not configured_run_root.is_absolute():
++                configured_run_root = ROOT / configured_run_root
++            configured_run_root = absolute_without_symlinks(configured_run_root)
++            if near_dir == configured_run_root or configured_run_root not in near_dir.parents:
++                raise ValueError("DWI_Near supplement must stay in this round's isolated run root")
++            near_manifest_path = near_dir / "manifest.json"
++            if near_manifest_path.is_symlink() or not near_manifest_path.is_file():
++                raise FileNotFoundError(f"DWI_Near supplemental cache missing or unsafe: {near_manifest_path}")
++            near_cache = NearWeakCache(
++                near_dir, pair_manifest_sha256=resolved["paired_training_manifest_sha256"],
++                source_model_identity=manifest["source_model_identity"],
++                split_sha256=sha256(Path(base["data"]["split_json"])),
++                prompts=prompts, allow_no_change=True,
++            )
++            if near_cache.manifest.get("status") == "no_change":
++                raise ValueError("All DWI_Near prompt strengths are unchanged; skip duplicate training")
++            resolved["near_weak_cache"] = {"cache_dir": str(near_dir),
++                                            "manifest_sha256": near_cache.asset_hash,
++                                            "summary": near_cache.manifest.get("summary", {})}
+     if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
+         resolved["initialization_hash"] = sha256(Path(base["assets"]["reference_checkpoint"]))
+     code_files = source_snapshot_files(args.config.resolve(), Path(base["model"]["voxtell_root"]))
+@@ -958,6 +993,8 @@
+                               if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"} else None,
+                               "paired_manifest_sha256": sha256(Path(base["paired_training"]["cache_dir"]) / "manifest.json")
+                               if paired_collapse_stop else None,
++                              "near_weak_manifest_sha256": (resolved.get("near_weak_cache", {}).get("manifest_sha256")
++                                                             if group == "DWI_Near" else None),
+                               "source_model": manifest["source_model_identity"],
+                               "evidence_manifest": sha256(evidence_manifest) if evidence_manifest else None})
+     try:
+@@ -1002,7 +1039,7 @@
+     setattr(runtime, "_rank", int(base["model"]["rank"]))
+     setattr(runtime, "_alpha", float(base["model"]["alpha"]))
+     reference_payload = None
+-    if group != "W_rebuilt" and not group.startswith("Liver_") and group not in PAIR_GROUPS:
++    if group != "W_rebuilt" and not group.startswith("Liver_") and group not in DWI_TRAIN_GROUPS:
+         w_path = Path(base["assets"]["reference_checkpoint"]).resolve()
+         if not w_path.is_file():
+             raise FileNotFoundError(f"Common W_rebuilt checkpoint unavailable: {w_path}")
+@@ -1057,9 +1094,9 @@
+             existing_identity = json.loads(identity_path.read_text(encoding="utf-8"))
+         except json.JSONDecodeError:
+             existing_identity = None
+-    expected_identity_comparison = "raw_lora_disabled_vs_seed42_new_lora_enabled" if group in PAIR_GROUPS else None
++    expected_identity_comparison = "raw_lora_disabled_vs_seed42_new_lora_enabled" if group in DWI_TRAIN_GROUPS else None
+     if (not isinstance(existing_identity, dict) or existing_identity.get("status") != "passed" or
+-            (group in PAIR_GROUPS and existing_identity.get("comparison") != expected_identity_comparison)):
++            (group in DWI_TRAIN_GROUPS and existing_identity.get("comparison") != expected_identity_comparison)):
+         identity = verify_step0_identity(experiment, train_cases, output, group)
+         logger.info("step0 identity group=%s status=%s max_abs=%s", group,
+                     identity["status"], identity.get("max_abs_logit_diff"))
+@@ -1110,7 +1147,7 @@
+         total_elapsed = float(latest_extra.get("total_elapsed_seconds", 0.0))
+         last_successful = int(payload.get("successful_optimizer_steps", 0))
+         attempted_case_iterations = int(latest_extra.get("attempted_case_iterations", step))
+-        if group in PAIR_GROUPS:
++        if group in DWI_TRAIN_GROUPS:
+             restore_pair_resume_metadata(experiment, payload)
+         else:
+             experiment.teacher_prompt_forwards = int(latest_extra.get("teacher_prompt_forwards", 0))
+@@ -1134,7 +1171,7 @@
+             record = json.loads(row_path.read_text(encoding="utf-8"))
+             if not np.isclose(float(record["mean_dice"]), float(latest_extra["validation_dice"]), atol=1e-12, rtol=0):
+                 raise ValueError("Committed validation record and latest checkpoint metrics differ")
+-        if group in PAIR_GROUPS:
++        if group in DWI_TRAIN_GROUPS:
+             reconciliation = reconcile_training_log(output, attempted_case_iterations)
+             logger.info("resume training log reconciled rows=%d removed=%d duplicate_attempts=%d",
+                         reconciliation["rows_kept"], reconciliation["rows_removed"],
+@@ -1143,7 +1180,7 @@
+                     step, validation_step, best_iteration, best_dice)
+     elif best_path.exists():
+         raise ValueError("best exists without latest; refusing to guess a training state")
+-    elif group in PAIR_GROUPS:
++    elif group in DWI_TRAIN_GROUPS:
+         training_log = output / "training.jsonl"
+         if training_log.is_symlink():
+             raise ValueError(f"Unsafe DWI training log path: {training_log}")
+@@ -1250,6 +1287,11 @@
+             atomic_json(output / "validation" / "nodes" / "step_0000.json", record)
+             validation_step = 0
+ 
++        if group in DWI_VARIANT_GROUPS:
++            parity = verify_dwi_round2_historical_step0(output, base, group)
++            logger.info("historical step-zero parity passed before first update: group=%s cases=%d",
++                        group, parity["validation_case_count"])
++
+         if group == "G0" and step == 0:
+             run_g0_gradient_conflict_probe(
+                 experiment, runtime, train_cases, route, output, seed, 0, logger
+@@ -1270,7 +1312,7 @@
+                 stop_reason = "interrupted"
+                 break
+             attempted_case_iterations += 1
+-            if group in PAIR_GROUPS:
++            if group in DWI_TRAIN_GROUPS:
+                 case = train_cases[int(torch.randint(len(train_cases), (1,), generator=experiment.generator).item())]
+             else:
+                 draw = float(torch.rand((), generator=experiment.generator).item())
+@@ -1451,14 +1493,14 @@
+             atomic_json(output / "status.json", {"status": "partial", "reason": stop_reason,
+                                                   "step": step, "config_hash": config_hash,
+                                                   "asset_hash": asset_hash})
+-            if group in PAIR_GROUPS:
++            if group in DWI_TRAIN_GROUPS:
+                 cleanup_uncommitted_writes(output, "group phase interrupted at a safe boundary")
+             return 128 + (signal.SIGINT if STOP_REQUESTED else signal.SIGTERM)
+         if stop_reason == "round_pause":
+             atomic_json(output / "status.json", {"status": "partial", "reason": stop_reason,
+                                                   "step": step, "resume_from_latest": True,
+                                                   "config_hash": config_hash, "asset_hash": asset_hash})
+-            if group in PAIR_GROUPS:
++            if group in DWI_TRAIN_GROUPS:
+                 cleanup_uncommitted_writes(output, "group phase paused with latest.ckpt verified")
+             logger.info("round pause group=%s step=%d; latest is resumable", group, step)
+             return 0
+@@ -1497,7 +1539,7 @@
+                 "total_elapsed_seconds": total_elapsed, "config_hash": config_hash,
+                 "asset_hash": asset_hash, "best_checkpoint_sha256": sha256(best_path),
+                 "latest_checkpoint_sha256": sha256(latest_path)}
+-        if group in PAIR_GROUPS:
++        if group in DWI_TRAIN_GROUPS:
+             cleanup_uncommitted_writes(output, "group phase completed after result and weight verification")
+         atomic_json(done_path, done)
+         atomic_json(output / "status.json", {"status": "completed", **done})
+@@ -1509,7 +1551,7 @@
+         atomic_json(output / "status.json", {"status": "partial", "reason": "interrupted",
+                                               "step": step, "resume_from_latest": True,
+                                               "config_hash": config_hash, "asset_hash": asset_hash})
+-        if group in PAIR_GROUPS:
++        if group in DWI_TRAIN_GROUPS:
+             try:
+                 cleanup_uncommitted_writes(output, "safe stop exception; valid latest checkpoint retained")
+             except Exception:
+@@ -1537,7 +1579,7 @@
+                                               "step": step, "config_hash": config_hash,
+                                               "asset_hash": asset_hash})
+         logger.exception("group failed")
+-        if group in PAIR_GROUPS:
++        if group in DWI_TRAIN_GROUPS:
+             try:
+                 cleanup_uncommitted_writes(output, "failed phase; traceback and valid checkpoints retained")
+             except Exception:
+@@ -1578,7 +1620,7 @@
+     current_state = lora_state_dict(experiment.model)
+     experiment.model.eval()
+     experiment._set_gate_context(arrays, slicers[0], str(arrays.get("assigned_branch", "low")))
+-    if group in PAIR_GROUPS:
++    if group in DWI_TRAIN_GROUPS:
+         with torch.inference_mode(), lora_disabled(experiment.model), experiment._autocast():
+             raw_logits = experiment.model(patch, experiment.prompt_embeddings[0]).float()
+         experiment._set_gate_context(arrays, slicers[0], str(arrays.get("assigned_branch", "low")))
+@@ -1596,16 +1638,16 @@
+             initial_logits = experiment.model(patch, experiment.prompt_embeddings[0]).float()
+     experiment.model.clear_forward_context()
+     difference = float((reference_logits - initial_logits).abs().max().cpu())
+-    tolerance = 1e-5 if group in PAIR_GROUPS else 0.05
++    tolerance = 1e-5 if group in DWI_TRAIN_GROUPS else 0.05
+     if not np.isfinite(difference) or difference > tolerance:
+         raise RuntimeError(f"Step-0 identity failed for {group}: max logit difference={difference}")
+     result = {"schema": "cue-sfda-step0-identity-v2", "status": "passed", "case_id": case.name,
+-              "comparison": "raw_lora_disabled_vs_seed42_new_lora_enabled" if group in PAIR_GROUPS else "reference_vs_initial_student",
++              "comparison": "raw_lora_disabled_vs_seed42_new_lora_enabled" if group in DWI_TRAIN_GROUPS else "reference_vs_initial_student",
+               "max_abs_logit_diff": difference,
+               "max_abs_logit_tolerance": tolerance,
+               "raw_disabled_logits_sha256": hashlib.sha256(
+                   reference_logits.detach().float().cpu().contiguous().numpy().tobytes()
+-              ).hexdigest() if group in PAIR_GROUPS else None,
++              ).hexdigest() if group in DWI_TRAIN_GROUPS else None,
+               "initial_enabled_logits_sha256": hashlib.sha256(
+                   initial_logits.detach().float().cpu().contiguous().numpy().tobytes()
+               ).hexdigest(),
+@@ -1621,12 +1663,77 @@
+     return result
+ 
+ 
++def verify_dwi_round2_historical_step0(output: Path, config: dict, group: str) -> dict:
++    """Gate the first optimizer update on J/R/P parameter and Validation44 parity."""
++    if group not in DWI_VARIANT_GROUPS:
++        raise ValueError(f"Historical DWI step-zero gate called for unrelated group: {group}")
++
++    def read_step0_seal(path: Path, expected_group: str) -> dict[str, str]:
++        if path.is_symlink() or not path.is_file():
++            raise FileNotFoundError(f"Step-zero prediction seal is missing or unsafe: {path}")
++        seal = json.loads(path.read_text(encoding="utf-8"))
++        rows = seal.get("cases", [])
++        if seal.get("step") != 0 or seal.get("case_count") != 44 or len(rows) != 44:
++            raise ValueError(f"{expected_group} does not have a complete Validation44 step-zero seal")
++        result = {str(row.get("case_id", "")): str(row.get("sha256", "")) for row in rows}
++        if len(result) != 44 or "" in result or any(len(value) != 64 for value in result.values()):
++            raise ValueError(f"{expected_group} has malformed or duplicate step-zero prediction hashes")
++        return result
++
++    current_identity_path = output / "step0_identity.json"
++    if current_identity_path.is_symlink() or not current_identity_path.is_file():
++        raise FileNotFoundError(f"Current step-zero identity is missing or unsafe: {current_identity_path}")
++    current_identity = json.loads(current_identity_path.read_text(encoding="utf-8"))
++    if (current_identity.get("status") != "passed" or
++            current_identity.get("comparison") != "raw_lora_disabled_vs_seed42_new_lora_enabled"):
++        raise ValueError(f"Current {group} seed-42 raw initialization check did not pass")
++    current_seal = output / "validation/runs/step_0000/sealed_predictions.json"
++    current_hashes = read_step0_seal(current_seal, group)
++
++    baseline_path = Path(config["baseline"]["report"]).expanduser()
++    if not baseline_path.is_absolute():
++        baseline_path = ROOT / baseline_path
++    if baseline_path.is_symlink() or not baseline_path.is_file():
++        raise FileNotFoundError(f"Historical DWI baseline report is missing or unsafe: {baseline_path}")
++    baseline_report = json.loads(baseline_path.read_text(encoding="utf-8"))
++    baseline_root = Path(baseline_report["run_root"]).expanduser().resolve()
++    historical = {}
++    historical_paths = {}
++    for historical_group in ("DWI_J", "DWI_R", "DWI_P"):
++        lab = baseline_root / "experiments" / historical_group / "attempt-001"
++        identity_path = lab / "step0_identity.json"
++        if identity_path.is_symlink() or not identity_path.is_file():
++            raise FileNotFoundError(f"Historical {historical_group} step-zero identity is missing: {identity_path}")
++        identity = json.loads(identity_path.read_text(encoding="utf-8"))
++        if (identity.get("status") != "passed" or
++                identity.get("comparison") != "raw_lora_disabled_vs_seed42_new_lora_enabled"):
++            raise ValueError(f"Historical {historical_group} raw initialization check did not pass")
++        seal_path = lab / "validation/runs/step_0000/sealed_predictions.json"
++        historical[historical_group] = (
++            str(identity.get("initial_trainable_sha256", "")),
++            read_step0_seal(seal_path, historical_group),
++        )
++        historical_paths[historical_group] = {
++            "identity_path": str(identity_path), "identity_sha256": sha256(identity_path),
++            "prediction_manifest_path": str(seal_path), "prediction_manifest_sha256": sha256(seal_path),
++        }
++    parity = verify_historical_step0_parity(
++        group, str(current_identity.get("initial_trainable_sha256", "")), current_hashes,
++        historical,
++    )
++    parity["historical_evidence"] = historical_paths
++    parity["current_prediction_manifest_path"] = str(current_seal)
++    parity["current_prediction_manifest_sha256"] = sha256(current_seal)
++    atomic_json(output / "step0_historical_parity.json", parity)
++    return parity
++
++
+ def main():
+     parser = argparse.ArgumentParser()
+     parser.add_argument("--config", type=Path, default=ROOT / "configs/voxtell_dual/base.yaml")
+     parser.add_argument("--group", required=True,
+                         choices=("W_rebuilt", "B0", "M", "F", "J", "GU", "GQ", "GE", "GE_FN",
+-                                 "Liver_J", "Liver_GQ", "DWI_J", "DWI_R", "DWI_P",
++                                 "Liver_J", "Liver_GQ", "DWI_J", "DWI_R", "DWI_P", "DWI_Anchor", "DWI_Near",
+                                  "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
+                                  "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"))
+     parser.add_argument("--lab-dir", type=Path,
+--- 953408c/src/cue_sfda/engine/local_dice_training.py
++++ worktree/src/cue_sfda/engine/local_dice_training.py
+@@ -32,6 +32,11 @@
+     pair_loss as same_location_pair_loss,
+     recovery_loss as weak_image_recovery_loss,
+ )
++from cue_sfda.engine.dwi_variant_training import (
++    DWI_VARIANT_GROUPS,
++    NearWeakCache,
++    dwi_variant_pair_component,
++)
+ from cue_sfda.modeling.boundary_relocation import (
+     boundary_relocation_loss,
+     boundary_support_from_views,
+@@ -49,7 +54,7 @@
+     "C1_protected_context",
+ }
+ MLMP_VARIANTS = {"B0", "W_rebuilt", "M", "F", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ",
+-                 "DWI_J", "DWI_R", "DWI_P",
++                 "DWI_J", "DWI_R", "DWI_P", "DWI_Anchor", "DWI_Near",
+                  "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2",
+                  "B", "C", "D", "E", "S_BCE"}
+ SINGLE_DICE_VARIANTS = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
+@@ -68,7 +73,8 @@
+     admits FN/FP-only patches.  The loss computation remains N1 unchanged.
+     """
+     high_valid = bool(high_foreground_valid) or (
+-        night_variant in PAIR_GROUPS and int(reliable_background_voxels) >= int(minimum_voxels)
++        night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS) and
++        int(reliable_background_voxels) >= int(minimum_voxels)
+     )
+     return high_valid, bool(high_valid or low_candidate_valid)
+ 
+@@ -220,8 +226,10 @@
+         self._region_records_written: set[str] = set()
+         self.single_dice_guard: ReferenceResponseGuard | None = None
+         self.paired_cache: PairedTrainingCache | None = None
++        self.near_weak_cache: NearWeakCache | None = None
+         self.paired_visit_counts: dict[str, int] = {}
+-        self.paired_method = self.night_variant in PAIR_METHODS
++        self.paired_method = (self.night_variant in PAIR_METHODS or
++                              self.night_variant in DWI_VARIANT_GROUPS)
+         if self.paired_method:
+             paired_config = config.get("paired_training", {})
+             self.paired_cache = PairedTrainingCache(
+@@ -229,6 +237,15 @@
+                 expected_model_identity=str(config["local_dice"]["raw_model_identity"]),
+                 prompts=self.prompts,
+                 split_sha256=str(config["local_dice"]["split_sha256"]),
++            )
++        if self.night_variant == "DWI_Near":
++            near_config = config.get("near_weak_cache", {})
++            self.near_weak_cache = NearWeakCache(
++                near_config["cache_dir"],
++                pair_manifest_sha256=str(config["paired_training_manifest_sha256"]),
++                source_model_identity=str(config["local_dice"]["raw_model_identity"]),
++                split_sha256=str(config["local_dice"]["split_sha256"]),
++                prompts=self.prompts,
+             )
+ 
+     def _cache(self, case):
+@@ -267,8 +284,9 @@
+                 with view_path.open("rb") as stream:
+                     view_sha = hashlib.file_digest(stream, "sha256").hexdigest()
+                 view_identity = view_meta.get("model_identity", view_meta.get("model_checkpoint_sha256"))
+-                expected_view_source = "raw" if self.night_variant in PAIR_GROUPS else "W"
+-                expected_lora_enabled = self.night_variant not in PAIR_GROUPS
++                is_raw_pair = self.night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS)
++                expected_view_source = "raw" if is_raw_pair else "W"
++                expected_lora_enabled = not is_raw_pair
+                 if view_identity is None:
+                     recorded = view_meta.get("model_checkpoint")
+                     raw_path = Path(self.config["model"]["model_dir"]).resolve() / "checkpoint_final.pth"
+@@ -673,15 +691,20 @@
+             raise ValueError(f"Cached paired core is empty for {case.name}")
+         if not np.isfinite(float(sample.alpha)) or not 0.0 < float(sample.alpha) < 1.0:
+             raise ValueError(f"Cached alpha is invalid for {case.name}")
+-        xa = x0 + float(sample.alpha) * (x1 - x0)
+         prompt_ids = tuple(int(index) for index in sample.prompt_indices)
+         if not prompt_ids or 0 not in prompt_ids:
+             raise ValueError(f"Cached pair does not include the main prompt for {case.name}")
++        near_selection = (self.near_weak_cache.selection(case.name, sample.sample_id, prompt_ids)
++                          if self.near_weak_cache is not None else {})
+         raw_s1 = torch.as_tensor([sample.raw_s1[index] for index in prompt_ids],
+                                  dtype=torch.float32, device=self.device)
+         raw_s0 = torch.as_tensor([sample.raw_s0[index] for index in prompt_ids],
+                                  dtype=torch.float32, device=self.device)
+-        raw_sa = torch.as_tensor([sample.raw_sa[index] for index in prompt_ids],
++        selected_alphas = [near_selection[index]["alpha"] if self.night_variant == "DWI_Near"
++                           else float(sample.alpha) for index in prompt_ids]
++        selected_scores = [near_selection[index]["score"] if self.night_variant == "DWI_Near"
++                           else float(sample.raw_sa[index]) for index in prompt_ids]
++        raw_sa = torch.as_tensor(selected_scores,
+                                  dtype=torch.float32, device=self.device)
+         targets = torch.from_numpy(np.ascontiguousarray(sample.raw_target)).to(self.device).float()
+         if targets.shape != (len(prompt_ids), int(core.sum())):
+@@ -692,17 +715,31 @@
+         pair_details = []
+         for prompt_slot, prompt_index in enumerate(prompt_ids):
+             embedding = self.prompt_embeddings[prompt_index]
++            xa = x0 + float(selected_alphas[prompt_slot]) * (x1 - x0)
+             with self._autocast():
+                 weak_logits = checkpoint(self.model, xa, embedding, use_reentrant=False).float()[0, 0].reshape(-1)[core]
+             target = targets[prompt_slot]
+             rec = weak_image_recovery_loss(weak_logits[None], target[None])
+-            if self.night_variant == "DWI_P":
++            if self.night_variant in {"DWI_P", "DWI_Anchor", "DWI_Near"}:
+                 with self._autocast():
+                     control_logits = checkpoint(self.model, x0, embedding, use_reentrant=False).float()[0, 0].reshape(-1)[core]
+-                pair_value, detail = same_location_pair_loss(
+-                    weak_logits[None], control_logits[None], raw_s1[prompt_slot:prompt_slot + 1],
+-                    raw_s0[prompt_slot:prompt_slot + 1], raw_sa[prompt_slot:prompt_slot + 1],
+-                )
++                if self.night_variant == "DWI_Near":
++                    pair_value, detail = dwi_variant_pair_component(
++                        self.night_variant, weak_logits[None], control_logits[None],
++                        raw_s1[prompt_slot:prompt_slot + 1], raw_s0[prompt_slot:prompt_slot + 1],
++                        raw_sa[prompt_slot:prompt_slot + 1],
++                    )
++                elif self.night_variant == "DWI_Anchor":
++                    pair_value, detail = dwi_variant_pair_component(
++                        self.night_variant, weak_logits[None], control_logits[None],
++                        raw_s1[prompt_slot:prompt_slot + 1], raw_s0[prompt_slot:prompt_slot + 1],
++                        raw_sa[prompt_slot:prompt_slot + 1],
++                    )
++                else:
++                    pair_value, detail = same_location_pair_loss(
++                        weak_logits[None], control_logits[None], raw_s1[prompt_slot:prompt_slot + 1],
++                        raw_s0[prompt_slot:prompt_slot + 1], raw_sa[prompt_slot:prompt_slot + 1],
++                    )
+                 pair_values.append(pair_value.detach())
+                 pair_details.append(detail)
+             else:
+@@ -718,6 +755,7 @@
+             "sample_id": int(sample.sample_id), "region_id": int(sample.metadata["region_id"]),
+             "window_index": int(sample.metadata["window_index"]),
+             "prompt_indices": list(prompt_ids), "alpha": float(sample.alpha),
++            "alpha_by_prompt": [float(value) for value in selected_alphas],
+             "core_voxels": int(core.sum()),
+             "loss_rec": float(torch.stack(rec_values).mean()),
+             "loss_pair": float(torch.stack(pair_values).mean()) if pair_values else 0.0,
+@@ -725,7 +763,11 @@
+             "student_x0_mean_logit": float(torch.stack(control_values).mean()),
+             "raw_s1": [float(sample.raw_s1[index]) for index in prompt_ids],
+             "raw_s0": [float(sample.raw_s0[index]) for index in prompt_ids],
+-            "raw_sa": [float(sample.raw_sa[index]) for index in prompt_ids],
++            "raw_sa": [float(value) for value in selected_scores],
++            "margin_by_prompt": ([float(near_selection[index]["margin"]) for index in prompt_ids]
++                                 if self.night_variant == "DWI_Near" else
++                                 [0.5 * (float(sample.raw_s1[index]) - float(sample.raw_sa[index]))
++                                  for index in prompt_ids]),
+             "pair_terms": pair_details,
+             "loss_total": float(torch.stack(rec_values).mean() + (torch.stack(pair_values).mean() if pair_values else 0.0)),
+         }
+@@ -1145,7 +1187,7 @@
+                 )
+ 
+             parameters_before = ([parameter.detach().clone() for parameter in self.runtime.trainable_parameters]
+-                                 if self.night_variant in PAIR_GROUPS else None)
++                                 if self.night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS) else None)
+             stepped, grad_norm_value, skip = finish_local_dice_optimizer_step(
+                 self.scaler, self.optimizer, self.runtime.trainable_parameters,
+                 normalization_count, float(self.config["train"]["max_grad_norm"]),
+@@ -1232,5 +1274,5 @@
+                     "main_effective_patches": int(effective),
+                     "parameter_update_l2": parameter_update_l2,
+                     "preclip_grad_norm": (float(grad_norm) if grad_norm is not None else None),
+-                } if self.night_variant in PAIR_GROUPS else None,
++                } if self.night_variant in (PAIR_GROUPS | DWI_VARIANT_GROUPS) else None,
+                 **{f"loss_{k}": v / d for k, v in sums.items()}}
+--- 953408c/src/cue_sfda/engine/dwi_variant_training.py
++++ worktree/src/cue_sfda/engine/dwi_variant_training.py
+@@ -0,0 +1,256 @@
++"""Second round DWI paired variants built on the immutable J/R/P cache.
++
++This module deliberately lives beside, rather than inside, paired_training.py:
++the latter's source hash is part of the existing read-only pair-cache contract.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++import math
++import os
++from pathlib import Path
++from typing import Callable
++
++import numpy as np
++import torch
++
++from cue_sfda.engine.paired_training import pair_loss
++
++
++DWI_VARIANT_GROUPS = {"DWI_Anchor", "DWI_Near"}
++DWI_ALL_GROUPS = {"DWI_J", "DWI_R", "DWI_P"} | DWI_VARIANT_GROUPS
++DWI_HISTORICAL_GROUPS = ("DWI_J", "DWI_R", "DWI_P")
++NEAR_BISECTION_STEPS = 5
++NEAR_CACHE_SCHEMA = "cue-sfda-dwi-near-weak-cache-v1"
++
++
++def sha256(path: Path) -> str:
++    digest = hashlib.sha256()
++    with Path(path).open("rb") as stream:
++        for block in iter(lambda: stream.read(1024 * 1024), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def absolute_without_symlinks(path: str | Path) -> Path:
++    """Return an absolute lexical path after rejecting every symlink component."""
++    candidate = Path(path).expanduser()
++    if not candidate.is_absolute():
++        candidate = Path.cwd() / candidate
++    candidate = Path(os.path.abspath(candidate))
++    current = Path(candidate.anchor)
++    for part in candidate.parts[1:]:
++        current = current / part
++        if current.is_symlink():
++            raise ValueError(f"Refusing symlink path component: {current}")
++    return candidate
++
++
++def anchor_control_loss(control_logits: torch.Tensor, raw_s0: torch.Tensor | np.ndarray | list[float],
++                        *, weight: float = 2.0) -> tuple[torch.Tensor, dict]:
++    """Return mean(2*abs(g0)) for matching prompt/core control logits."""
++    if control_logits.ndim != 2 or control_logits.shape[1] == 0:
++        raise ValueError("Anchor control logits must be [valid_prompts, core_voxels]")
++    reference = torch.as_tensor(raw_s0, dtype=torch.float32, device=control_logits.device).detach()
++    if reference.shape != (control_logits.shape[0],) or not torch.isfinite(reference).all():
++        raise ValueError("Anchor raw s(0) must be finite and match valid prompts")
++    if not torch.isfinite(control_logits).all() or not math.isfinite(float(weight)) or weight < 0:
++        raise FloatingPointError("Anchor control input or weight is non-finite/invalid")
++    g0 = control_logits.float().mean(dim=1) - reference
++    terms = float(weight) * g0.abs()
++    result = terms.mean()
++    return result, {"control_anchor_mean": float(terms.detach().mean()),
++                    "g_control_mean": float(g0.detach().mean()),
++                    "g_control_abs_mean": float(g0.detach().abs().mean())}
++
++
++def dwi_variant_pair_component(group: str, weak_logits: torch.Tensor,
++                               control_logits: torch.Tensor, raw_s1, raw_s0, raw_sa,
++                               *, anchor_weight: float = 2.0) -> tuple[torch.Tensor, dict]:
++    """Variant-specific auxiliary term; Near delegates exactly to P's loss."""
++    if group == "DWI_Anchor":
++        loss, detail = anchor_control_loss(control_logits, raw_s0, weight=anchor_weight)
++        return loss, {"hinge_mean": 0.0, **detail}
++    if group == "DWI_Near":
++        return pair_loss(weak_logits, control_logits, raw_s1, raw_s0, raw_sa)
++    raise ValueError(f"Unknown DWI second-round group: {group}")
++
++
++def verify_historical_step0_parity(group: str, initial_trainable_sha256: str,
++                                   prediction_hashes: dict[str, str],
++                                   historical: dict[str, tuple[str, dict[str, str]]]) -> dict:
++    """Require a new variant to match all historical J/R/P step-zero identities."""
++    if group not in DWI_VARIANT_GROUPS:
++        raise ValueError(f"Historical step-zero parity is only for second-round DWI groups: {group}")
++    if not isinstance(initial_trainable_sha256, str) or len(initial_trainable_sha256) != 64:
++        raise ValueError("Current DWI step-zero trainable parameter hash is missing or malformed")
++    if (not isinstance(prediction_hashes, dict) or len(prediction_hashes) != 44 or
++            any(not isinstance(key, str) or not isinstance(value, str) or len(value) != 64
++                for key, value in prediction_hashes.items())):
++        raise ValueError("Current DWI step-zero predictions must seal 44 unique case hashes")
++    if set(historical) != set(DWI_HISTORICAL_GROUPS):
++        raise ValueError("Historical parity requires exactly DWI_J, DWI_R and DWI_P")
++    historical_initial = {}
++    historical_prediction_hashes = {}
++    for historical_group in DWI_HISTORICAL_GROUPS:
++        identity_hash, prediction_map = historical[historical_group]
++        if identity_hash != initial_trainable_sha256:
++            raise ValueError(f"{group} initial parameters differ from historical {historical_group}")
++        if (not isinstance(prediction_map, dict) or len(prediction_map) != 44 or
++                any(not isinstance(key, str) or not isinstance(value, str) or len(value) != 64
++                    for key, value in prediction_map.items())):
++            raise ValueError(f"Historical {historical_group} step-zero predictions are incomplete")
++        if prediction_map != prediction_hashes:
++            raise ValueError(f"{group} Validation44 step-zero predictions differ from historical {historical_group}")
++        historical_initial[historical_group] = identity_hash
++        historical_prediction_hashes[historical_group] = hashlib.sha256(json.dumps(
++            prediction_map, sort_keys=True, separators=(",", ":")
++        ).encode("utf-8")).hexdigest()
++    return {
++        "schema": "cue-sfda-dwi-round2-step0-history-parity-v1",
++        "status": "passed", "group": group,
++        "initial_trainable_sha256": initial_trainable_sha256,
++        "historical_initial_trainable_sha256": historical_initial,
++        "validation_case_count": 44,
++        "validation_prediction_manifest_sha256": hashlib.sha256(json.dumps(
++            prediction_hashes, sort_keys=True, separators=(",", ":")
++        ).encode("utf-8")).hexdigest(),
++        "historical_prediction_manifest_sha256": historical_prediction_hashes,
++        "checked_before_first_parameter_update": True,
++    }
++
++
++def choose_near_alpha(alpha_old: float, s0: float, s1: float, s_old: float,
++                      score_at: Callable[[float], float], *, steps: int = NEAR_BISECTION_STEPS) -> dict:
++    """Run the specified five midpoint probes and choose the closest valid score."""
++    values = (float(alpha_old), float(s0), float(s1), float(s_old))
++    if not all(math.isfinite(value) for value in values):
++        raise FloatingPointError("Near weak-strength inputs must be finite")
++    alpha_old, s0, s1, s_old = values
++    if not 0.0 < alpha_old < 1.0 or not (s0 < s_old <= 0.0 < s1):
++        raise ValueError("Near search requires 0<a_old<1 and s(0)<s(a_old)<=0<s(1)")
++    if int(steps) != NEAR_BISECTION_STEPS:
++        raise ValueError("The DWI_Near protocol fixes exactly five bisection probes")
++    left, right = alpha_old, 1.0
++    candidates = [{"alpha": alpha_old, "score": s_old, "kind": "original"}]
++    for probe in range(1, NEAR_BISECTION_STEPS + 1):
++        middle = (left + right) / 2.0
++        score = float(score_at(middle))
++        if not math.isfinite(score):
++            raise FloatingPointError(f"Non-finite frozen-raw score at a={middle:.9g}")
++        candidates.append({"alpha": middle, "score": score, "kind": f"midpoint_{probe}"})
++        if score > 0.0:
++            right = middle
++        else:
++            left = middle
++    valid = [row for row in candidates if s0 < float(row["score"]) <= 0.0]
++    if not valid:
++        raise ValueError("Near search lost the original valid weak point")
++    # For an exact score tie the larger alpha is selected.
++    chosen = max(valid, key=lambda row: (float(row["score"]), float(row["alpha"])))
++    if float(chosen["score"]) <= s_old:
++        chosen = candidates[0]
++    return {"alpha": float(chosen["alpha"]), "score": float(chosen["score"]),
++            "changed": not math.isclose(float(chosen["alpha"]), alpha_old, rel_tol=0.0, abs_tol=1e-15),
++            "candidates": candidates}
++
++
++def atomic_json(path: Path, payload: dict) -> None:
++    path = Path(path)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    temporary = path.with_name(path.name + f".{os.getpid()}.writing")
++    try:
++        with temporary.open("w", encoding="utf-8") as stream:
++            json.dump(payload, stream, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
++            stream.write("\n")
++            stream.flush()
++            os.fsync(stream.fileno())
++        checked = json.loads(temporary.read_text(encoding="utf-8"))
++        if checked != payload:
++            raise IOError(f"Atomic JSON verification failed: {temporary}")
++        os.replace(temporary, path)
++    finally:
++        if temporary.is_file() and not temporary.is_symlink():
++            temporary.unlink()
++
++
++class NearWeakCache:
++    """Hash-bound read-only selections supplementing the original pair cache."""
++
++    def __init__(self, cache_dir: str | Path, *, pair_manifest_sha256: str,
++                 source_model_identity: str, split_sha256: str, prompts: list[str],
++                 allow_no_change: bool = False):
++        self.cache_dir = absolute_without_symlinks(cache_dir)
++        manifest_path = self.cache_dir / "manifest.json"
++        if self.cache_dir.is_symlink() or manifest_path.is_symlink() or not manifest_path.is_file():
++            raise FileNotFoundError(f"Near cache manifest missing or unsafe: {manifest_path}")
++        self.manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
++        project_root = Path(__file__).resolve().parents[3]
++        builder_hashes = {
++            "scripts/voxtell_dual/dwi_near_assets.py": sha256(
++                project_root / "scripts/voxtell_dual/dwi_near_assets.py"
++            ),
++            "src/cue_sfda/engine/dwi_variant_training.py": sha256(Path(__file__).resolve()),
++        }
++        status_ok = self.manifest.get("status") == "ready" or (
++            allow_no_change and self.manifest.get("status") == "no_change"
++        )
++        if (self.manifest.get("schema") != NEAR_CACHE_SCHEMA or not status_ok or
++                self.manifest.get("gt_used") is not False or
++                self.manifest.get("pair_manifest_sha256") != pair_manifest_sha256 or
++                self.manifest.get("source_model_identity") != source_model_identity or
++                self.manifest.get("split_sha256") != split_sha256 or
++                self.manifest.get("prompts") != list(prompts) or
++                self.manifest.get("builder_code_hashes") != builder_hashes):
++            raise ValueError("Near cache does not match the original pair cache/model/split/prompts")
++        self.asset_hash = sha256(manifest_path)
++        self.case_records = self.manifest.get("cases")
++        if not isinstance(self.case_records, dict):
++            raise ValueError("Near cache has no case records")
++        self._memory_case: str | None = None
++        self._memory_samples: dict[int, dict] = {}
++        for case_id, row in self.case_records.items():
++            path = self.cache_dir / "cases" / f"{case_id.removesuffix('.nii.gz')}.json"
++            if path.is_symlink() or not path.is_file() or sha256(path) != row.get("sha256"):
++                raise ValueError(f"Near supplement hash mismatch: {path}")
++
++    def samples(self, case_id: str) -> dict[int, dict]:
++        if case_id != self._memory_case:
++            row = self.case_records.get(case_id)
++            if row is None:
++                raise ValueError(f"Near cache has no registered case: {case_id}")
++            path = self.cache_dir / "cases" / f"{case_id.removesuffix('.nii.gz')}.json"
++            if path.is_symlink() or not path.is_file() or sha256(path) != row.get("sha256"):
++                raise ValueError(f"Near supplement changed after preflight: {path}")
++            payload = json.loads(path.read_text(encoding="utf-8"))
++            if payload.get("case_id") != case_id or payload.get("gt_used") is not False:
++                raise ValueError(f"Near supplement metadata mismatch: {path}")
++            samples = payload.get("samples")
++            if not isinstance(samples, list) or len(samples) != int(row.get("sample_count", -1)):
++                raise ValueError(f"Near supplement sample count mismatch: {path}")
++            self._memory_samples = {int(item["sample_id"]): item for item in samples}
++            if len(self._memory_samples) != len(samples):
++                raise ValueError(f"Near supplement sample IDs are duplicated: {path}")
++            self._memory_case = case_id
++        return self._memory_samples
++
++    def selection(self, case_id: str, sample_id: int, prompt_indices: tuple[int, ...]) -> dict[int, dict]:
++        samples = self.samples(case_id)
++        if int(sample_id) not in samples:
++            raise ValueError(f"Near supplement missing sample {case_id}/{sample_id}")
++        row = samples[int(sample_id)]
++        selected = row.get("prompt_selections", {})
++        expected = {str(int(index)) for index in prompt_indices}
++        if set(selected) != expected:
++            raise ValueError(f"Near prompt map differs from the original cache for {case_id}/{sample_id}")
++        result = {}
++        for key, value in selected.items():
++            alpha, score, margin = (float(value[name]) for name in ("alpha", "score", "margin"))
++            if not all(math.isfinite(item) for item in (alpha, score, margin)) or not 0.0 < alpha < 1.0:
++                raise FloatingPointError("Near cache contains non-finite or invalid selection")
++            if not math.isclose(margin, 0.5 * (float(value["s1"]) - score), rel_tol=0.0, abs_tol=1e-7):
++                raise ValueError("Near cache margin does not match its s(1) and selected s(a)")
++            result[int(key)] = {"alpha": alpha, "score": score, "margin": margin,
++                                "s0": float(value["s0"]), "s1": float(value["s1"])}
++        return result
+--- 953408c/configs/voxtell_dual/dwi_recovery_round2.yaml
++++ worktree/configs/voxtell_dual/dwi_recovery_round2.yaml
+@@ -0,0 +1,122 @@
++experiment:
++  seed: 42
++  run_id: voxtell_dwi_recovery_round2_20261227
++  run_root: outputs/voxtell_dwi_recovery_round2_20261227
++  max_steps: 600
++  validation_steps: [0, 5, 10, 20, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600]
++  ema_decay: 0.99
++  ema_update_every_successful_steps: 100
++  save_every: 1
++  max_grad_norm: 1.0
++  amp: true
++  amp_init_scale: 128.0
++
++queue:
++  stall_timeout_seconds: 7200
++  cache_timeout_seconds: 21600
++  terminate_grace_seconds: 300
++
++data:
++  image_dir: /data/hilab/datasets/WCH_MRI145/DWI/images
++  split_json: /data/hilab/datasets/WCH_MRI145/DWI/split.json
++  tumor_gt_dir: /data/hilab/datasets/WCH_MRI145/DWI/labels
++  liver_gt_dir: /data/hilab/datasets/WCH_MRI145/DWI/liver
++  patch_size: [192, 192, 192]
++  tile_step_size: 0.5
++  label_value: 1
++
++model:
++  voxtell_root: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk
++  model_dir: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model
++  text_encoder: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B
++  rank: 8
++  alpha: 16.0
++  dropout: 0.0
++  amp: true
++  amp_init_scale: 128.0
++
++prompts:
++  hcc: [liver cancer, liver tumor, HCC, hepatocellular carcinoma]
++
++method:
++  image_view_count: 10
++  num_views: 10
++  mixup_alpha: 0.75
++  style_mix_probability: 0.75
++  noise_std: 0.08
++  gamma_range: [0.7, 1.5]
++  brightness_range: [0.8, 1.2]
++  blur_probability: 0.5
++  uncertainty_view_mode: combined
++  probability_threshold: 0.5
++  local_dice_epsilon: 1.0e-6
++  foreground_kernel: 1
++  background_kernel: 5
++  reliability_image_weight: 0.2
++  reliability_prompt_weight: 0.8
++  reliability_cross_weight: 0.0
++  quality_image_weight: 0.8
++  quality_prompt_weight: 0.2
++  high_case_count: 59
++  low_case_count: 42
++  high_sampling_probability: 0.5
++  gate_new_evidence_votes: 2
++  organ_prior_radius_mm: 12.0
++  shifted_grid_fraction: 0.5
++
++train:
++  tile_step_size: 0.5
++  max_grad_norm: 1.0
++  learning_rate: 1.0e-5
++  weight_decay: 1.0e-4
++  high_bce_weight: 1.0
++  high_dice_weight: 1.0
++  low_bce_weight: 1.0
++  low_dice_weight: 1.0
++  minimum_pseudo_foreground_voxels: 8
++
++evaluation:
++  tile_step_size: 0.5
++  threshold: 0.5
++  label_value: 1
++  gt_path: /data/hilab/datasets/WCH_MRI145/DWI/labels
++
++ema_self_training:
++  variant: P1
++  ema_decay: 0.99
++  ema_update_every_successful_steps: 100
++  pixel_pe_cache_dir: outputs/voxtell_dwi_recovery_round2_20261227/assets/hcc/shared
++
++local_dice:
++  night_variant: DWI_J
++  max_consecutive_amp_overflows: 8
++  max_iterations: 600
++  evaluation_every: 30
++  cache_dir: outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw/supervision
++  view_cache_dir: outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw_views/probabilities
++
++paired_training:
++  cache_dir: outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw_pairs
++  alpha_candidates: [0.75, 0.5, 0.25]
++  background_radius_mm: 12.0
++  feather_width_mm: 3.0
++  minimum_background_voxels: 64
++  placebo_equivalent_ratio: 0.8
++  placebo_widespread_fraction: 0.5
++
++near_weak_cache:
++  cache_dir: outputs/voxtell_dwi_recovery_round2_20261227/assets/hcc/raw_pairs_near
++
++baseline:
++  report: outputs/voxtell_dwi_same_location_20261226/report/same_location_results.json
++
++assets:
++  raw_train_views: outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw_views
++  raw_train_manifest: outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw_views/experiment_manifest.json
++  raw_supervision_dir: outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw
++  raw_prompt_cache: /home/ubuntu/zy/pythoncode/sfda/backup/CUE-SFDA-Stage1/analysis/hierarchical_uncertainty/stage1_image_level/prompt_cache_fp16
++
++analysis:
++  target_prompts: [liver cancer, liver tumor, HCC, hepatocellular carcinoma]
++  fixed_local_dice_case_rule: lexicographically-first-four-validation-case-ids-resolved-before-step0
++  report_region_changes: [R_bg, U, R_fg]
+--- 953408c/task.md
++++ worktree/task.md
+@@ -1,21 +1,15 @@
+-VoxTell DWI｜在同一位置区分弱病灶响应与背景漂移
+-目的与起点
+-在 CUE-SFDA / cross-modal-consensus-reconstruction 按现有调度约定实现、检查和执行。保留旧结果，不启动旧队列。验证一件事：高质量病例能否提供“原本可见、减弱后漏检”的训练样本，使单个模型在真实低质量病例上恢复病灶，同时少扩大背景？
++VoxTell DWI 下一轮 · 保住漏检恢复，减少额外误检
++在 CUE-SFDA 的 cross-modal-consensus-reconstruction 分支，以 953408c 的 task.md、configs/voxtell_dual/dwi_same_location.yaml 及 outputs/voxtell_dwi_same_location_20261226 为准。只实现两组、做必要的预检和小样本测试、提供双卡启动与恢复命令。暂不启动完整训练。旧结果、原任务、缓存只读，禁用旧队列。新建独立输出目录，每卡独立 LAB_DIR。
++固定条件
++复核 J/R/P 的 resolved_config、运行源码哈希、资产、step 0 与采样序列。可比时复用原结果，不重训。原缓存依赖构建代码哈希，尽量新增独立模块和补充缓存，绑定原缓存哈希、模型、病例、窗口、区域、提示与新配置。不得绕过校验。
+ 
+-先找 20261226-000910--87f6e232 的实际运行快照。两组 resolved_config.json 中 code_revision 为 snapshot-f5f107b80ae9c2252a100f6d277ce8887ed5cbc249bbe86e977a6dd50b5f0cd9。用 code_hashes 校验 local_dice_training.py、train_group.py、assets.py 及依赖。GitHub e9884e4 的这三份文件与记录不一致。保留原目录，另建工作副本。缺快照则依据该轮 task.md、resolved_config、预检和日志恢复共用路径，标明重建，不能直接冒充原组。归档本次完整可复现源码或补丁、配置与哈希。
+-
+-沿用上轮任务文件中的监控和保存要求。以 LD-Joint 为共同配方。WCH_MRI145 DWI，Train101 无标签，Validation44 仅评分，训练不可读 GT。raw VoxTell + 同一新 LoRA、seed42，不加载任何历史适配权重。原图+10增强和四提示 liver cancer、liver tumor、HCC、hepatocellular carcinoma。保持原 Local Dice 前景1³/背景5³、图文0.2/0.8、分类 Otsu、病例图文0.8/0.2、固定 R/U 与 N1 候选。均匀采样，第一步启用 N1，EMA 0.99 每100成功步，优化器、梯度裁剪、主分支均不动。仅训练时加以下辅助任务，推理仍用单模型、主提示、0.5、整卷滑窗。
+-用 Train101 构造同位置配对样本
+-1. 仅用初始高质量病例。取主提示原始预测的 3D 连通域，在域内取 R_fg 且至少 3/4 文本和过半图像增强支持的核心 K。无有效核心跳过。不得把 K 当真实标注或把整块 R_bg 当负类。低质量病例保留 Joint 的原训练，绝不强造阳性。
+-2. 固定原空间、同一窗口。用该域外邻近、跨视图稳定的 R_bg 有效组织估计局部背景，排除其他预测域和 padding。用邻域平滑插值并匹配残差纹理生成背景替代版本 x0，不作全零遮挡。只在域内及窄过渡带用同一羽化掩膜混合，记录物理宽度与实现。邻域不足跳过。原图记 x1，弱图 xa=x0+a(x1−x0)。x0 是编辑对照，不能断言无病灶。
+-3. 固定 raw 在同一窗口离线评估，a 按 0.75、0.5、0.25 依次试，保留第一个主提示核心平均 logit 从正降到非正且 s1>sa>s0 的版本，s 为 K 内平均 logit。保留有原始强响应、弱图失检且满足该顺序的提示。不同组共用同一缓存和原始随机序列。先报可用病例、区域、提示覆盖和 s 分布。另对稳定背景做相同编辑的假干预检查，排查模型仅靠编辑边缘识别。若没有可用配对、出现非有限数或假干预普遍产生同等响应，保留诊断，不把无效干预当成正式实验。
+-4. 每次访问有合格区域的病例，按固定顺序轮换一个区域，取一个对应窗口。辅助训练只用该窗口，不把编辑写入主分支。冻结 raw 参考只读缓存，不能用后续学生重筛。辅助损失对核心体素和有效提示取均值，每病例至多加一次，按病例合并后再统一裁剪更新。显存紧张可串行前后向、重算，不能改变有效权重。
+-三个对照
+-- J 原 Joint。若有与运行快照一致的源码、配方、step0和采样回放证据，可复用历史 J。否则重新跑 J，并以同代码的 J 为对照。
+-- R 在 J 上加弱图恢复。每个有效提示用冻结原图在 K 的逐体素软概率作目标，计算弱图 logits 的 BCE。总损失 L_J + L_rec。
+-- P 在 R 上加同位置差分约束。令 g(x)=学生在 K 的平均 logit−冻结 raw 在同图同位置同提示的平均 logit。每提示 m=0.5×(s1−sa)，固定无梯度。L_pair=mean[relu(m−(g(xa)−g(x0)))+2|g(x0)|]。总损失 L_J + L_rec + L_pair。前项限制共同抬升带来的虚假收益，后项把对照锚定在 raw，避免单靠压低对照获得净收益。监测是否仅靠压低 x0 满足目标。R 同样记录 x0 响应，禁止对它反传。所有常数预先固定，不扫参。
+-双卡独立 LAB_DIR。需重跑 J 时先 J/R，再 P。小批测试关辅助时与 J 一致、有效梯度、双图同幅加常数不能改善差分项、单独压低原本无漂移的对照不能降低配对损失、跳过逻辑、无 GT 泄漏和断点恢复。记录裁剪前梯度及实际更新。辅助随机数独立，主病例、partner、窗口、增强一致。每组最多600次病例迭代。在 0、5、10、20、30 及之后每 30 步整卷验证，沿用联合崩溃停训，无 patience。相对历史最佳 b、前一节点 p，当前 t 同时满足 Dice_t<Dice_p、Dice_t≤0.9 Dice_b、Precision_t≤0.9 Precision_b、FP_t≥1.5 FP_b 且增加时停。全空且此前命中也停。故障单列。
+-判读
+-各自独立重载 best，主指标 Validation44 宏 Dice。报告固定初始高23/低21、空13、零命中19、已命中25的 Dice 与命中数，R_bg 和 U 恢复 TP/新增 FP，R_fg 消除 FP/丢失 TP。另报每例同预测体积下 raw Top-K 对照，只用于诊断排序。逐节点记录固定4例 Local Dice 与 Otsu，保存 step 和模型哈希。写清非零梯度按病例迭代还是 patch 计数。
+-
+-先看 R−J，再看 P−R。若 P 只改善合成样本、只压低对照或真实低组没有受益，不支持迁移。若只推迟崩溃而峰值不升，记为稳定性收益。候选方法比 J 提升至少0.01且低组提高、高组降幅不超过0.005，才建议后续多种子复验。这是研发筛选标准，不是显著性检验。本轮不追加种子，不拼接检查点。历史单模型0.383108仅作目标参考。归档中文结论、曲线、配对统计、耗时和复现入口。+保留 DWI Train101 无标签、Validation44 仅评估选模。raw VoxTell + 新 LoRA、seed 42、四提示、10 个增强，沿用 J 的 Local Dice、N1、EMA、采样、梯度裁剪和优化器。保持主病例、partner、窗口、增强随机数和配对轮换顺序。沿用原 23 例、24 个区域、90 个有效区域与提示组合。每次至多一个区域，不因提示数增加更新次数。禁止加载适配权重初始化，禁止全局压制 R_bg。
++两卡各一组
++1. GPU 0 · DWI_Anchor。沿用 P 原弱图和损失，唯独去掉差分 hinge。总损失为 L_J + L_rec + mean(2 abs(g0))。g0 为同一提示、同一核心 K 上学生与 raw 的编辑对照平均 logit 之差。Anchor 对 R 检验锚定增量，P 对 Anchor 检验加入差分项的增量。
++2. GPU 1 · DWI_Near。沿用 P，改变弱图强度选择。对原有效提示分别离线搜索。保持原图 x1、编辑对照 x0、核心 K、软目标和窗口。令 xa=x0+a(x1−x0)，s(a) 为冻结 raw 在 K 上该提示的平均 logit。核对 s(0)<s(a旧)≤0<s(1)。从 [a旧,1] 二分 5 次，s(中点)>0 则移右端至中点，否则移左端。候选含原点 a旧 和所有试过的中点。取满足 s(0)<s(a)≤0 且最接近 0 的 s(a)，并列取较大 a，未改善保留原值。仅在已试点选取，不假设全局单调。非有限值报错。全部未改变则跳过重复训练。
++Near 的每个提示必须使用对应 xa 和新 s(a)，重算 m=0.5×(s(1)−s(a))，其余 P 公式不变。按原有效提示数平均，显存不足可串行累积，主辅合并后统一裁剪、一次更新。报告 a、s(a)、m 的前后分布与未变比例。此对照同时改变弱图及其配套间隔，不能单独归因于图像强度。
++检查与交付
++- 测试关闭辅助等价 J、Anchor 去锚等价 R、Near 强制旧 a 时损失与梯度对齐 P。检查提示索引、对照梯度、无 GT 泄漏、主分支回放、缓存失配拒绝及断点续训。预检沿用原背景假干预，记录新强度下对应的假干预响应。
++- 沿用原联合崩溃停训，无固定 patience，最多 600 步。第 0、5、10、20、30 步及此后每 30 步验证。单学生、主提示、0.5 阈值、整卷滑窗。各自独立重载最佳点，禁拼接。给出启动、恢复、复评、汇总脚本和实际检查结果，归档源码差异、配置与哈希。
++- 汇总沿用原分组、分区 TP/FP、曲线和配对日志。额外用 P 最佳点每例前景体积作为统一体素数，在同一有效空间对各组浮点输出取 Top-K，固定同分处理，仅作离线排序分析。缺历史分数时从对应最佳权重复推，无法取得则注明缺项。该项不参与训练、选模或推理。
++- 主比较各自最佳 Validation44 宏 Dice。保留相对 J 的原筛选标准，整体至少增加 0.010、低组提高、高组下降不超过 0.005。另报相对 P 的整体 0.389366、高组 0.511914、低组 0.255147、初始空预测 8/13 命中是否保住。区分少误检与少命中，单种子不作等效性结论。不扫参，不自动追加种子。

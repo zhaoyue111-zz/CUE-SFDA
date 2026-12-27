@@ -1,0 +1,133 @@
+{
+  "case_ids": [
+    "0000661245.nii.gz",
+    "0001547059.nii.gz",
+    "0002365751.nii.gz",
+    "0002452267.nii.gz"
+  ],
+  "cases": [
+    {
+      "background_kernel": 5,
+      "case_id": "0000661245.nii.gz",
+      "classes": {
+        "background": {
+          "mean_uncertainty": 4.667389930546051e-06,
+          "otsu_status": "otsu",
+          "otsu_threshold": 0.010854827698494773,
+          "reliable_fraction": 0.9998383429632256,
+          "voxels": 1150584
+        },
+        "foreground": {
+          "mean_uncertainty": null,
+          "otsu_status": "empty",
+          "otsu_threshold": null,
+          "reliable_fraction": null,
+          "voxels": 0
+        }
+      },
+      "foreground_kernel": 1,
+      "prediction_fields_sha256": "a18e87172fee815094283a235cdc1edc74bf8ba03738fcb45a8bff37b425d4d5",
+      "reliability_weights": {
+        "image": 0.2,
+        "prompt": 0.8
+      },
+      "sliding_window_count": 2,
+      "step": 10,
+      "student_model_sha256": "c304017928df441bfc7669ddd6ce86b4b0e0df0302e1a3dd3adf7dbc308e14d1",
+      "student_trainable_sha256": "5469d1d56b28d6d5893174ea3341cc89b4fc84da191f4fd490d9eabdd018d5b9"
+    },
+    {
+      "background_kernel": 5,
+      "case_id": "0001547059.nii.gz",
+      "classes": {
+        "background": {
+          "mean_uncertainty": 7.090474537108094e-05,
+          "otsu_status": "otsu",
+          "otsu_threshold": 0.01987258336157538,
+          "reliable_fraction": 0.9988043234364482,
+          "voxels": 1599931
+        },
+        "foreground": {
+          "mean_uncertainty": 0.5973818302154541,
+          "otsu_status": "otsu",
+          "otsu_threshold": 0.5855939224711619,
+          "reliable_fraction": 0.463768115942029,
+          "voxels": 69
+        }
+      },
+      "foreground_kernel": 1,
+      "prediction_fields_sha256": "f81b6b1bae9a9f364f1f272b26e85afd83a8f4660cb1b54d66c73cbab1754f6d",
+      "reliability_weights": {
+        "image": 0.2,
+        "prompt": 0.8
+      },
+      "sliding_window_count": 4,
+      "step": 10,
+      "student_model_sha256": "c304017928df441bfc7669ddd6ce86b4b0e0df0302e1a3dd3adf7dbc308e14d1",
+      "student_trainable_sha256": "5469d1d56b28d6d5893174ea3341cc89b4fc84da191f4fd490d9eabdd018d5b9"
+    },
+    {
+      "background_kernel": 5,
+      "case_id": "0002365751.nii.gz",
+      "classes": {
+        "background": {
+          "mean_uncertainty": 5.4265299695543945e-05,
+          "otsu_status": "otsu",
+          "otsu_threshold": 0.01148215014836751,
+          "reliable_fraction": 0.998457790929318,
+          "voxels": 1460243
+        },
+        "foreground": {
+          "mean_uncertainty": 0.03997449576854706,
+          "otsu_status": "otsu",
+          "otsu_threshold": 0.25860365806147456,
+          "reliable_fraction": 0.9349433218334154,
+          "voxels": 2029
+        }
+      },
+      "foreground_kernel": 1,
+      "prediction_fields_sha256": "fe5aad13bebdf384e83e1ecf43562948f09fa44b6645fdbc99f34ce765c6b361",
+      "reliability_weights": {
+        "image": 0.2,
+        "prompt": 0.8
+      },
+      "sliding_window_count": 4,
+      "step": 10,
+      "student_model_sha256": "c304017928df441bfc7669ddd6ce86b4b0e0df0302e1a3dd3adf7dbc308e14d1",
+      "student_trainable_sha256": "5469d1d56b28d6d5893174ea3341cc89b4fc84da191f4fd490d9eabdd018d5b9"
+    },
+    {
+      "background_kernel": 5,
+      "case_id": "0002452267.nii.gz",
+      "classes": {
+        "background": {
+          "mean_uncertainty": 5.197897189646028e-05,
+          "otsu_status": "otsu",
+          "otsu_threshold": 0.060664276708848774,
+          "reliable_fraction": 0.9997356544165055,
+          "voxels": 2791800
+        },
+        "foreground": {
+          "mean_uncertainty": null,
+          "otsu_status": "empty",
+          "otsu_threshold": null,
+          "reliable_fraction": null,
+          "voxels": 0
+        }
+      },
+      "foreground_kernel": 1,
+      "prediction_fields_sha256": "bea0f1cdc949872d9bb57bc0b80ff9438638e2ca33d5387498066f2ffc620a16",
+      "reliability_weights": {
+        "image": 0.2,
+        "prompt": 0.8
+      },
+      "sliding_window_count": 9,
+      "step": 10,
+      "student_model_sha256": "c304017928df441bfc7669ddd6ce86b4b0e0df0302e1a3dd3adf7dbc308e14d1",
+      "student_trainable_sha256": "5469d1d56b28d6d5893174ea3341cc89b4fc84da191f4fd490d9eabdd018d5b9"
+    }
+  ],
+  "selection_rule": "fixed IDs; per-node current-student predictions; no training-mask writes",
+  "source": "current student with deterministic original+10 image views+4 prompt views; no ground truth read",
+  "step": 10
+}

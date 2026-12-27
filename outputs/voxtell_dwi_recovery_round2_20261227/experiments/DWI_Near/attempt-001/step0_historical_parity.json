@@ -1,0 +1,41 @@
+{
+  "checked_before_first_parameter_update": true,
+  "current_prediction_manifest_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_recovery_round2_20261227/experiments/DWI_Near/attempt-001/validation/runs/step_0000/sealed_predictions.json",
+  "current_prediction_manifest_sha256": "7b5d19546e845d3d3fa1cfc9be8ea5723bfa02e563240d237742322dceeeeea7",
+  "group": "DWI_Near",
+  "historical_evidence": {
+    "DWI_J": {
+      "identity_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_J/attempt-001/step0_identity.json",
+      "identity_sha256": "fd3a05568f6185507baa81da9e1ca03b530e8ab35a12e5a2eeaa5ba63e6157a1",
+      "prediction_manifest_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_J/attempt-001/validation/runs/step_0000/sealed_predictions.json",
+      "prediction_manifest_sha256": "024d7002dec9724dbc28f86d8ce46e41f95b5ead532bcdba0466808d56ec2d4c"
+    },
+    "DWI_P": {
+      "identity_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_P/attempt-001/step0_identity.json",
+      "identity_sha256": "fd3a05568f6185507baa81da9e1ca03b530e8ab35a12e5a2eeaa5ba63e6157a1",
+      "prediction_manifest_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_P/attempt-001/validation/runs/step_0000/sealed_predictions.json",
+      "prediction_manifest_sha256": "de43d8a99cc3ded7db0778bb5b47473694df31e59bbcdbbf2ee828954ddea3c1"
+    },
+    "DWI_R": {
+      "identity_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_R/attempt-001/step0_identity.json",
+      "identity_sha256": "fd3a05568f6185507baa81da9e1ca03b530e8ab35a12e5a2eeaa5ba63e6157a1",
+      "prediction_manifest_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_R/attempt-001/validation/runs/step_0000/sealed_predictions.json",
+      "prediction_manifest_sha256": "0387a4509ea530e04a3d9bb015b2552f17a511212972ef8935f0fbea585c8d73"
+    }
+  },
+  "historical_initial_trainable_sha256": {
+    "DWI_J": "1a7ed2b795cf6447c46c347564cc52dc7b82a8abc0b6c7f33b56383aecd7e1ae",
+    "DWI_P": "1a7ed2b795cf6447c46c347564cc52dc7b82a8abc0b6c7f33b56383aecd7e1ae",
+    "DWI_R": "1a7ed2b795cf6447c46c347564cc52dc7b82a8abc0b6c7f33b56383aecd7e1ae"
+  },
+  "historical_prediction_manifest_sha256": {
+    "DWI_J": "acedf548b93f54b5521c3dcc079f413524ab0ca16babac44ebc8eb8fd32e11bd",
+    "DWI_P": "acedf548b93f54b5521c3dcc079f413524ab0ca16babac44ebc8eb8fd32e11bd",
+    "DWI_R": "acedf548b93f54b5521c3dcc079f413524ab0ca16babac44ebc8eb8fd32e11bd"
+  },
+  "initial_trainable_sha256": "1a7ed2b795cf6447c46c347564cc52dc7b82a8abc0b6c7f33b56383aecd7e1ae",
+  "schema": "cue-sfda-dwi-round2-step0-history-parity-v1",
+  "status": "passed",
+  "validation_case_count": 44,
+  "validation_prediction_manifest_sha256": "acedf548b93f54b5521c3dcc079f413524ab0ca16babac44ebc8eb8fd32e11bd"
+}

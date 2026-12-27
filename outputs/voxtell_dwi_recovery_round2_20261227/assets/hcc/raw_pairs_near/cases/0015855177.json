@@ -1,0 +1,160 @@
+{
+  "case_id": "0015855177.nii.gz",
+  "gt_used": false,
+  "samples": [
+    {
+      "alpha_old": 0.75,
+      "placebo_response": {
+        "alpha_after": 0.7578125,
+        "alpha_before": 0.75,
+        "available": true,
+        "equivalent_after": false,
+        "equivalent_before": false,
+        "lesion_response_after": 5.344108864113137,
+        "lesion_response_before": 5.590248814335576,
+        "placebo_response_after": -0.06006595477386867,
+        "placebo_response_before": -0.05912374371859386,
+        "prompt_index": 0,
+        "raw_placebo_s0": -30.569409547738694,
+        "raw_placebo_sa_after": -30.509343592964825,
+        "raw_placebo_sa_before": -30.5102858040201
+      },
+      "prompt_indices": [
+        0,
+        2,
+        3
+      ],
+      "prompt_selections": {
+        "0": {
+          "alpha": 0.7578125,
+          "candidates": [
+            {
+              "alpha": 0.75,
+              "kind": "original",
+              "score": -0.4511022214536314
+            },
+            {
+              "alpha": 0.875,
+              "kind": "midpoint_1",
+              "score": 3.4197059913917824
+            },
+            {
+              "alpha": 0.8125,
+              "kind": "midpoint_2",
+              "score": 1.696889806676794
+            },
+            {
+              "alpha": 0.78125,
+              "kind": "midpoint_3",
+              "score": 0.7871161566840278
+            },
+            {
+              "alpha": 0.765625,
+              "kind": "midpoint_4",
+              "score": 0.24373315881799767
+            },
+            {
+              "alpha": 0.7578125,
+              "kind": "midpoint_5",
+              "score": -0.20496227123119212
+            }
+          ],
+          "changed": true,
+          "margin": 2.6720544320565685,
+          "margin_old": 2.795124407167788,
+          "s0": -20.628038194444443,
+          "s1": 5.139146592881945,
+          "score": -0.20496227123119212,
+          "score_old": -0.4511022214536314
+        },
+        "2": {
+          "alpha": 0.953125,
+          "candidates": [
+            {
+              "alpha": 0.75,
+              "kind": "original",
+              "score": -10.77003761574074
+            },
+            {
+              "alpha": 0.875,
+              "kind": "midpoint_1",
+              "score": -3.7862843760737666
+            },
+            {
+              "alpha": 0.9375,
+              "kind": "midpoint_2",
+              "score": -0.7602154767071759
+            },
+            {
+              "alpha": 0.96875,
+              "kind": "midpoint_3",
+              "score": 0.6907656634295428
+            },
+            {
+              "alpha": 0.953125,
+              "kind": "midpoint_4",
+              "score": -0.08034148039641203
+            },
+            {
+              "alpha": 0.9609375,
+              "kind": "midpoint_5",
+              "score": 0.2587990230984158
+            }
+          ],
+          "changed": true,
+          "margin": 0.8767677589699073,
+          "margin_old": 6.221615826642072,
+          "s0": -24.80150462962963,
+          "s1": 1.6731940375434027,
+          "score": -0.08034148039641203,
+          "score_old": -10.77003761574074
+        },
+        "3": {
+          "alpha": 0.9375,
+          "candidates": [
+            {
+              "alpha": 0.75,
+              "kind": "original",
+              "score": -13.163194444444445
+            },
+            {
+              "alpha": 0.875,
+              "kind": "midpoint_1",
+              "score": -4.350423177083333
+            },
+            {
+              "alpha": 0.9375,
+              "kind": "midpoint_2",
+              "score": -0.39410075434932
+            },
+            {
+              "alpha": 0.96875,
+              "kind": "midpoint_3",
+              "score": 1.5615002667462383
+            },
+            {
+              "alpha": 0.953125,
+              "kind": "midpoint_4",
+              "score": 0.49222366898148145
+            },
+            {
+              "alpha": 0.9453125,
+              "kind": "midpoint_5",
+              "score": 0.13519753350151908
+            }
+          ],
+          "changed": true,
+          "margin": 1.63916305259422,
+          "margin_old": 8.023709897641783,
+          "s0": -28.98900462962963,
+          "s1": 2.8842253508391202,
+          "score": -0.39410075434932,
+          "score_old": -13.163194444444445
+        }
+      },
+      "region_id": 1,
+      "sample_id": 0,
+      "window_index": 0
+    }
+  ]
+}

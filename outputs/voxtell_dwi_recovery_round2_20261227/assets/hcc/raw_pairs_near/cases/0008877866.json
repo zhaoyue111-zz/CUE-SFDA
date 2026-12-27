@@ -1,0 +1,203 @@
+{
+  "case_id": "0008877866.nii.gz",
+  "gt_used": false,
+  "samples": [
+    {
+      "alpha_old": 0.25,
+      "placebo_response": {
+        "alpha_after": 0.4609375,
+        "alpha_before": 0.25,
+        "available": true,
+        "equivalent_after": false,
+        "equivalent_before": false,
+        "lesion_response_after": 19.32919286263956,
+        "lesion_response_before": 42.70736908783784,
+        "placebo_response_after": -2.936501842751845,
+        "placebo_response_before": -3.7297681203931212,
+        "prompt_index": 0,
+        "raw_placebo_s0": -33.39853347665848,
+        "raw_placebo_sa_after": -30.462031633906633,
+        "raw_placebo_sa_before": -29.668765356265357
+      },
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "prompt_selections": {
+        "0": {
+          "alpha": 0.4609375,
+          "candidates": [
+            {
+              "alpha": 0.25,
+              "kind": "original",
+              "score": -25.30411739864865
+            },
+            {
+              "alpha": 0.625,
+              "kind": "midpoint_1",
+              "score": 9.531434182862977
+            },
+            {
+              "alpha": 0.4375,
+              "kind": "midpoint_2",
+              "score": -5.062072341506545
+            },
+            {
+              "alpha": 0.53125,
+              "kind": "midpoint_3",
+              "score": 4.977659606933594
+            },
+            {
+              "alpha": 0.484375,
+              "kind": "midpoint_4",
+              "score": 0.8232773239548142
+            },
+            {
+              "alpha": 0.4609375,
+              "kind": "midpoint_5",
+              "score": -1.9259411734503669
+            }
+          ],
+          "changed": true,
+          "margin": 9.66459643131978,
+          "margin_old": 21.35368454391892,
+          "s0": -32.90580658783784,
+          "s1": 17.40325168918919,
+          "score": -1.9259411734503669,
+          "score_old": -25.30411739864865
+        },
+        "1": {
+          "alpha": 0.390625,
+          "candidates": [
+            {
+              "alpha": 0.25,
+              "kind": "original",
+              "score": -19.60053875897382
+            },
+            {
+              "alpha": 0.625,
+              "kind": "midpoint_1",
+              "score": 15.530726870974979
+            },
+            {
+              "alpha": 0.4375,
+              "kind": "midpoint_2",
+              "score": 3.9246234790698904
+            },
+            {
+              "alpha": 0.34375,
+              "kind": "midpoint_3",
+              "score": -9.26561271048881
+            },
+            {
+              "alpha": 0.390625,
+              "kind": "midpoint_4",
+              "score": -2.829106413351523
+            },
+            {
+              "alpha": 0.4140625,
+              "kind": "midpoint_5",
+              "score": 0.692383472339527
+            }
+          ],
+          "changed": true,
+          "margin": 12.30076750935735,
+          "margin_old": 20.686483682168497,
+          "s0": -29.690350506756758,
+          "s1": 21.772428605363174,
+          "score": -2.829106413351523,
+          "score_old": -19.60053875897382
+        },
+        "2": {
+          "alpha": 0.5078125,
+          "candidates": [
+            {
+              "alpha": 0.25,
+              "kind": "original",
+              "score": -25.66125422297297
+            },
+            {
+              "alpha": 0.625,
+              "kind": "midpoint_1",
+              "score": 6.869614894970043
+            },
+            {
+              "alpha": 0.4375,
+              "kind": "midpoint_2",
+              "score": -8.964688069111592
+            },
+            {
+              "alpha": 0.53125,
+              "kind": "midpoint_3",
+              "score": 1.595949987463049
+            },
+            {
+              "alpha": 0.484375,
+              "kind": "midpoint_4",
+              "score": -3.099576795423353
+            },
+            {
+              "alpha": 0.5078125,
+              "kind": "midpoint_5",
+              "score": -0.5349905065588049
+            }
+          ],
+          "changed": true,
+          "margin": 7.99847554387273,
+          "margin_old": 20.561607402079815,
+          "s0": -32.1441089527027,
+          "s1": 15.461960581186656,
+          "score": -0.5349905065588049,
+          "score_old": -25.66125422297297
+        },
+        "3": {
+          "alpha": 0.5078125,
+          "candidates": [
+            {
+              "alpha": 0.25,
+              "kind": "original",
+              "score": -23.206915118243245
+            },
+            {
+              "alpha": 0.625,
+              "kind": "midpoint_1",
+              "score": 6.845907180373733
+            },
+            {
+              "alpha": 0.4375,
+              "kind": "midpoint_2",
+              "score": -9.752000221046242
+            },
+            {
+              "alpha": 0.53125,
+              "kind": "midpoint_3",
+              "score": 0.6261791577210297
+            },
+            {
+              "alpha": 0.484375,
+              "kind": "midpoint_4",
+              "score": -4.050611949611355
+            },
+            {
+              "alpha": 0.5078125,
+              "kind": "midpoint_5",
+              "score": -1.4811506116712416
+            }
+          ],
+          "changed": true,
+          "margin": 9.358955032761033,
+          "margin_old": 20.221837286047034,
+          "s0": -30.67096706081081,
+          "s1": 17.236759453850823,
+          "score": -1.4811506116712416,
+          "score_old": -23.206915118243245
+        }
+      },
+      "region_id": 1,
+      "sample_id": 0,
+      "window_index": 1
+    }
+  ]
+}
