@@ -38,6 +38,7 @@ from cue_sfda.engine.dwi_variant_training import (
     NearWeakCache,
     dwi_variant_pair_component,
 )
+from cue_sfda.engine.dwi_feature_training import DWI_FEATURE_GROUPS, DWIFeatureCache, feature_region_loss
 from cue_sfda.engine.empty_insert_training import (
     EMPTY_INSERT_GROUPS, EmptyInsertCache, empty_insert_position_loss,
 )
@@ -235,6 +236,19 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self.paired_visit_counts: dict[str, int] = {}
         self.empty_insert_cache: EmptyInsertCache | None = None
         self.empty_insert_visit_counts: dict[str, int] = {}
+        self.feature_cache: DWIFeatureCache | None = None
+        self.feature_visit_counts: dict[str, int] = {}
+        feature_reference = config.get("dwi_feature", {}).get("gradient_reference", {})
+        if self.night_variant in DWI_FEATURE_GROUPS and not feature_reference:
+            raise ValueError("Feature training requires a hash-bound P-Split gradient reference")
+        reference_norm = float(feature_reference.get("reference_norm", 0.0))
+        reference_case_count = int(feature_reference.get("case_count", 0))
+        if (self.night_variant in DWI_FEATURE_GROUPS and
+                (not np.isfinite(reference_norm) or reference_norm <= 0 or reference_case_count <= 0)):
+            raise ValueError("Feature training has an invalid fixed gradient reference")
+        self.feature_main_gradient_sum = reference_norm * reference_case_count
+        self.feature_main_gradient_count = reference_case_count
+        self.feature_main_gradient_observations = 0
         self.paired_method = (self.night_variant in PAIR_METHODS or
                               self.night_variant in DWI_VARIANT_GROUPS or
                               self.night_variant in DWI_DUAL_LORA_GROUPS)
@@ -264,6 +278,15 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 split_sha256=str(config["local_dice"]["split_sha256"]),
                 prompts=self.prompts,
                 expected_empty_cases=set(config["local_dice"]["raw_empty_prediction_case_ids"]),
+            )
+        if self.night_variant in DWI_FEATURE_GROUPS:
+            feature_config = config.get("dwi_feature", {})
+            self.feature_cache = DWIFeatureCache(
+                feature_config["cache_dir"],
+                pair_manifest_sha256=str(config["paired_training_manifest_sha256"]),
+                source_model_identity=str(config["local_dice"]["raw_model_identity"]),
+                split_sha256=str(config["local_dice"]["split_sha256"]),
+                prompts=self.prompts,
             )
 
     def _cache(self, case):
@@ -454,20 +477,31 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         )
         configure_lora_route(self.model, enabled=enabled, trainable=trainable)
 
-    def training_region_masks(self, case, arrays, slicer, reliable, fn, fp):
-        if self.night_variant != "GE_FN":
-            return reliable, fn, fp
+    def training_region_masks(self, case, arrays, slicer, reliable, fn, fp, reliable_bg):
+        details = None
         route = str(arrays.get("assigned_branch", "low"))
-        if route != "low" or "evidence" not in arrays:
-            return reliable, fn, fp
-        reliable_bg = self._mask_patch(arrays, "reliable_bg", slicer)
-        evidence = self._mask_patch(arrays, "evidence", slicer)
-        conflict = fn | fp
-        selected = reliable_bg & evidence & ~conflict
-        if bool(selected.any()):
-            reliable = reliable & ~selected
-            fn = fn | selected
-        return reliable, fn, fp
+        if self.night_variant == "GE_FN":
+            if route != "low" or "evidence" not in arrays:
+                return reliable, fn, fp, reliable_bg, details
+            evidence = self._mask_patch(arrays, "evidence", slicer)
+            conflict = fn | fp
+            selected = reliable_bg & evidence & ~conflict
+            if bool(selected.any()):
+                reliable = reliable & ~selected
+                fn = fn | selected
+            return reliable, fn, fp, reliable_bg, details
+        if self.night_variant != "DWI_Split_Feature_Conflict" or route != "low":
+            return reliable, fn, fp, reliable_bg, details
+        candidate = self._feature_patch(case, slicer, "positive_candidate").bool()
+        removed = reliable_bg & candidate
+        reliable_bg = reliable_bg & ~candidate
+        reliable = reliable & ~removed
+        details = {"positive_candidate_voxels": int(candidate.sum().detach()),
+                   "reliable_background_before": int((reliable_bg | removed).sum().detach()),
+                   "reliable_background_removed": int(removed.sum().detach()),
+                   "reliable_background_after": int(reliable_bg.sum().detach()),
+                   "changed_n1_background": bool(removed.any())}
+        return reliable, fn, fp, reliable_bg, details
 
     def _base_view(self, image, partner_image, case_name: str, patch_index: int):
         """Generate a common augmentation from its fixed input position.
@@ -499,6 +533,27 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
     def _int_patch(self, arrays, key, slicer):
         x = np.ascontiguousarray(arrays[key][tuple(slicer)])
         return torch.from_numpy(x.astype(np.int32, copy=False)).to(self.device)[None, None]
+
+    def _feature_patch(self, case, slicer, key):
+        if self.feature_cache is None:
+            raise RuntimeError("Feature evidence was requested without a validated feature cache")
+        arrays = self.feature_cache.arrays(case.name)
+        metadata = self.feature_cache.metadata(case.name)
+        roi = tuple(slice(int(axis[0]), int(axis[1])) for axis in metadata["roi_slicer"])
+        patch_shape = tuple(int(axis.stop - axis.start) for axis in slicer)
+        if key not in arrays:
+            raise KeyError(f"Feature evidence cache is missing {key}: {case.name}")
+        patch = np.zeros(patch_shape, dtype=arrays[key].dtype)
+        source_slices, target_slices = [], []
+        for patch_axis, roi_axis in zip(slicer, roi, strict=True):
+            start = max(int(patch_axis.start), int(roi_axis.start))
+            stop = min(int(patch_axis.stop), int(roi_axis.stop))
+            if stop <= start:
+                return torch.from_numpy(patch).to(self.device)[None, None]
+            source_slices.append(slice(start - int(roi_axis.start), stop - int(roi_axis.start)))
+            target_slices.append(slice(start - int(patch_axis.start), stop - int(patch_axis.start)))
+        patch[tuple(target_slices)] = arrays[key][tuple(source_slices)]
+        return torch.from_numpy(np.ascontiguousarray(patch)).to(self.device)[None, None]
 
     def _views_patch(self, arrays, key, slicer):
         if key != "frozen_views":
@@ -808,6 +863,99 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             raise FloatingPointError(f"Non-finite same-location auxiliary loss in {case.name}")
         return result
 
+    def _backward_feature_auxiliary(self, case, volume, slicers, normalization_count: int,
+                                    before_snapshot: dict[str, torch.Tensor],
+                                    reference_main_gradient_norm: float | None):
+        """Apply one fixed feature-guided low-case window through Recovery LoRA only."""
+        if self.feature_cache is None:
+            return None
+        arrays = self.feature_cache.arrays(case.name)
+        metadata = self.feature_cache.metadata(case.name)
+        if str(arrays.get("assigned_branch", metadata.get("route", "low"))) != "low":
+            return None
+        if reference_main_gradient_norm is None or reference_main_gradient_norm <= 0:
+            return {"skipped": "no_nonempty_low_main_gradient_reference",
+                    "reference_main_gradient_norm": reference_main_gradient_norm}
+        candidates = []
+        masks_by_index = {}
+        for index, slicer in enumerate(slicers):
+            positive = self._feature_patch(case, slicer, "positive_candidate").bool()
+            negative = self._feature_patch(case, slicer, "negative_candidate").bool()
+            if bool(positive.any() or negative.any()):
+                candidates.append(index)
+                masks_by_index[index] = (positive, negative)
+        if not candidates:
+            return {"skipped": "no_confident_feature_region",
+                    "reference_main_gradient_norm": reference_main_gradient_norm}
+        visit = int(self.feature_visit_counts.get(case.name, 0))
+        index = candidates[visit % len(candidates)]
+        self.feature_visit_counts[case.name] = visit + 1
+        slicer = slicers[index]
+        positive, negative = masks_by_index[index]
+        positive_target = self._feature_patch(case, slicer, "positive_confidence").float()
+        negative_target = 1.0 - self._feature_patch(case, slicer, "negative_confidence").float()
+        image = self._patch(volume, slicer)
+        self.model.train()
+        # The Base route remains active for the matching Split function, while
+        # only Recovery parameters receive this new auxiliary gradient.
+        configure_lora_route(self.model, enabled=("base", "recovery"), trainable=("recovery",))
+        prompt_details = []
+        try:
+            prompt_count = len(self.prompt_embeddings)
+            for embedding in self.prompt_embeddings:
+                self.model.clear_forward_context()
+                with self._autocast():
+                    logits = checkpoint(self.model, image, embedding, use_reentrant=False).float()
+                loss, details = feature_region_loss(
+                    logits, positive, negative, positive_target, negative_target,
+                )
+                prompt_details.append(details)
+                if details["active"]:
+                    self.scaler.scale(
+                        loss * float(max(normalization_count, 1)) / prompt_count
+                    ).backward()
+            active_details = [detail for detail in prompt_details if detail["active"]]
+            if not active_details:
+                return {"skipped": "empty_feature_loss", **details}
+        finally:
+            self._configure_dual_lora_route("low", paired=True)
+        self.student_prompt_forwards += prompt_count
+        after_snapshot = self._dual_lora_gradient_snapshot()
+        divisor = float(self.scaler.get_scale()) * max(int(normalization_count), 1)
+        delta_norms = self._dual_lora_gradient_delta_norms(
+            before_snapshot, after_snapshot, divisor=divisor,
+        )
+        raw_norm = float(delta_norms["recovery"])
+        fraction = float(self.config["dwi_feature"].get("max_gradient_fraction", 0.10))
+        if not np.isfinite(fraction) or fraction <= 0 or fraction > 1:
+            raise ValueError("Feature gradient fraction must be in (0, 1]")
+        target_norm = float(reference_main_gradient_norm) * fraction
+        multiplier = min(1.0, target_norm / max(raw_norm, 1e-12))
+        if multiplier < 1.0:
+            named = dict(self.model.named_parameters())
+            for name, current in after_snapshot.items():
+                if ".recovery_lora_" not in name:
+                    continue
+                parameter = named[name]
+                previous = before_snapshot.get(name)
+                previous_device = (torch.zeros_like(parameter.grad, dtype=torch.float32)
+                                   if previous is None else previous.to(parameter.grad.device))
+                parameter.grad.copy_((previous_device + (parameter.grad.detach().float() - previous_device) * multiplier)
+                                     .to(dtype=parameter.grad.dtype))
+        details = dict(active_details[-1])
+        for key in ("loss", "positive_loss", "negative_loss"):
+            values = [float(detail[key]) for detail in active_details if detail.get(key) is not None]
+            details[key] = float(np.mean(values)) if values else None
+        details.update({"window_index": int(index), "visit_index": visit,
+                        "prompt_count": int(prompt_count),
+                        "prompt_losses": [detail["loss"] for detail in prompt_details],
+                        "raw_feature_gradient_norm": raw_norm,
+                        "weighted_feature_gradient_norm": raw_norm * multiplier,
+                        "reference_nonempty_low_main_gradient_norm": float(reference_main_gradient_norm),
+                        "max_gradient_fraction": fraction, "gradient_multiplier": float(multiplier),
+                        "feature_parameter_route": "Recovery-only"})
+        return details
+
     def _backward_empty_insert_auxiliary(self, case, volume, slicers, normalization_count: int):
         """Backprop the fixed two-location objective on an initially empty Train case."""
         if self.empty_insert_cache is None:
@@ -951,6 +1099,10 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         reliable_supervision_voxels = reliable_fg_supervision_voxels = reliable_bg_supervision_voxels = 0
         low_fg_candidate_voxels = low_bg_candidate_voxels = 0
         reliable_background_only_patches = 0
+        feature_conflict_candidate_voxels = 0
+        feature_conflict_removed_voxels = 0
+        feature_conflict_n1_loss_delta = 0.0
+        feature_conflict_changed_patches = 0
         candidate_windows = standard_candidate_windows = auxiliary_only_candidate_windows = 0
         region_supervision_calls = style_forward_count = 0
         cross_prompt_supported_voxels = 0
@@ -1019,9 +1171,14 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 candidate_windows += 1
                 standard_candidate_windows += int(standard_supported)
                 auxiliary_only_candidate_windows += int(auxiliary_supported and not standard_supported)
-            reliable, fn, fp = self.training_region_masks(
-                case, arrays, slicer, reliable, fn, fp
+            reliable_before_feature_conflict = reliable
+            reliable, fn, fp, reliable_bg, conflict_details = self.training_region_masks(
+                case, arrays, slicer, reliable, fn, fp, reliable_bg
             )
+            if conflict_details is not None:
+                feature_conflict_candidate_voxels += conflict_details["positive_candidate_voxels"]
+                feature_conflict_removed_voxels += conflict_details["reliable_background_removed"]
+                feature_conflict_changed_patches += int(conflict_details["changed_n1_background"])
             high_foreground_valid = (
                 int((target >= threshold).sum()) >= minimum and
                 int((reliable_fg & (target >= threshold)).sum()) >= minimum
@@ -1158,6 +1315,17 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     1.0, 1.0, mixture_log_p=log_p, mixture_log_1mp=log_1mp,
                     allow_low_without_high=True,
                 )
+                if (conflict_details is not None and
+                        conflict_details["reliable_background_removed"] > 0):
+                    before_losses = compute_refreshed_patch_losses(
+                        "N1", probability, target, reliable_before_feature_conflict,
+                        cross_low_fg, cross_low_bg, high_valid, threshold, 1.0, 1.0,
+                        mixture_log_p=log_p, mixture_log_1mp=log_1mp,
+                        allow_low_without_high=True,
+                    )
+                    feature_conflict_n1_loss_delta += float(
+                        (before_losses["loss_high"] - losses["loss_high"]).detach()
+                    )
                 high_loss = losses["loss_high"]
                 if self.night_variant == "I1_interval":
                     q = float(self.quality_q_by_case.get(case.name, 0.0))
@@ -1286,13 +1454,40 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             student_view = probability = log_p = log_1mp = bce_element = None
             high_loss = low_loss = style_loss = total = None
             partner_image = uncertainty = valid_weight = None
-        main_gradient_snapshot = (self._dual_lora_gradient_snapshot()
-                                  if self.night_variant in EMPTY_INSERT_GROUPS else {})
+        feature_main_gradient_norm = None
+        feature_main_gradient_reference = None
+        if self.night_variant in DWI_FEATURE_GROUPS:
+            main_gradient_snapshot = self._dual_lora_gradient_snapshot()
+            feature_main_gradient_norm = self._dual_lora_gradient_delta_norms(
+                {}, main_gradient_snapshot,
+                divisor=float(self.scaler.get_scale()) * max(effective, 1),
+            )["recovery"]
+            feature_metadata = self.feature_cache.metadata(case.name)
+            if (str(arrays.get("assigned_branch", "low")) == "low" and
+                    bool(feature_metadata.get("raw_nonempty", False)) and
+                    np.isfinite(feature_main_gradient_norm) and feature_main_gradient_norm > 0):
+                self.feature_main_gradient_observations += 1
+            feature_main_gradient_reference = float(
+                self.config["dwi_feature"]["gradient_reference"]["reference_norm"]
+            )
+        else:
+            main_gradient_snapshot = (self._dual_lora_gradient_snapshot()
+                                      if self.night_variant in EMPTY_INSERT_GROUPS else {})
         paired_record = self._backward_paired_auxiliary(
             case, volume, slicers, max(effective, 1)
         ) if self.paired_method else None
         paired_gradient_snapshot = (self._dual_lora_gradient_snapshot()
                                     if self.night_variant in EMPTY_INSERT_GROUPS else {})
+        feature_record = None
+        if self.night_variant in DWI_FEATURE_GROUPS:
+            paired_gradient_snapshot = self._dual_lora_gradient_snapshot()
+            feature_record = self._backward_feature_auxiliary(
+                case, volume, slicers, max(effective, 1), paired_gradient_snapshot,
+                feature_main_gradient_reference,
+            )
+            feature_gradient_snapshot = self._dual_lora_gradient_snapshot()
+        else:
+            feature_gradient_snapshot = {}
         empty_insert_record = (self._backward_empty_insert_auxiliary(
             case, volume, slicers, max(effective, 1)
         ) if self.night_variant in EMPTY_INSERT_GROUPS else None)
@@ -1306,6 +1501,8 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         dual_lora_update_l2 = {"base": 0.0, "recovery": 0.0}
         guard_metrics = None
         normalization_count = effective if effective > 0 else (1 if paired_record is not None else 0)
+        if feature_record is not None and feature_record.get("active"):
+            normalization_count = max(normalization_count, 1)
         if empty_insert_record is not None and normalization_count == 0:
             normalization_count = 1
         insert_gradient_diagnostics = None
@@ -1504,7 +1701,24 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 "base_recovery_update_l2": (dual_lora_update_l2
                                              if self.night_variant in DWI_DUAL_LORA_GROUPS else None),
                 "paired_auxiliary": paired_record,
+                "feature_auxiliary": feature_record,
+                "feature_main_gradient_norm": feature_main_gradient_norm,
+                "feature_main_gradient_reference_norm": feature_main_gradient_reference,
+                "feature_gradient_reference_count": int(self.feature_main_gradient_count),
+                "feature_gradient_reference_sum": float(self.feature_main_gradient_sum),
+                "feature_gradient_reference_observations": int(self.feature_main_gradient_observations),
+                "feature_gradient_delta_norms": (
+                    self._dual_lora_gradient_delta_norms(
+                        paired_gradient_snapshot, feature_gradient_snapshot,
+                        divisor=float(self.scaler.get_scale()) * max(normalization_count, 1),
+                    ) if self.night_variant in DWI_FEATURE_GROUPS and feature_record is not None and
+                    feature_record.get("active") else None
+                ),
                 "empty_insert_auxiliary": empty_insert_record,
+                "feature_conflict_candidate_voxels": int(feature_conflict_candidate_voxels),
+                "feature_conflict_removed_voxels": int(feature_conflict_removed_voxels),
+                "feature_conflict_n1_loss_delta": float(feature_conflict_n1_loss_delta),
+                "feature_conflict_changed_patches": int(feature_conflict_changed_patches),
                 "empty_insert_gradient_diagnostics": insert_gradient_diagnostics,
                 "paired_update": {
                     "normalization_count": int(normalization_count),

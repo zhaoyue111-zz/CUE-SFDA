@@ -38,6 +38,9 @@ from cue_sfda.engine.dwi_variant_training import (
     DWI_DUAL_LORA_GROUPS, DWI_VARIANT_GROUPS, NearWeakCache, absolute_without_symlinks,
     verify_historical_step0_parity,
 )
+from cue_sfda.engine.dwi_feature_training import (
+    DWI_FEATURE_GROUPS, DWIFeatureCache, fixed_gradient_reference,
+)
 from cue_sfda.engine.empty_insert_training import EMPTY_INSERT_GROUPS, EmptyInsertCache
 from cue_sfda.engine.single_dice_guard import ReferenceResponseGuard, build_reference_bank
 from cue_sfda.engine.otsu_ema_self_training import _restore_checkpoint
@@ -233,11 +236,36 @@ def restore_pair_resume_metadata(experiment, checkpoint_payload: dict) -> dict:
     if not isinstance(insert_visits, dict) or any(int(value) < 0 for value in insert_visits.values()):
         raise ValueError("latest.ckpt has invalid empty-insert pair rotation state")
     experiment.empty_insert_visit_counts = {str(key): int(value) for key, value in insert_visits.items()}
+    feature_visits = extra.get("feature_visit_counts", {})
+    if not isinstance(feature_visits, dict) or any(int(value) < 0 for value in feature_visits.values()):
+        raise ValueError("latest.ckpt has invalid local-feature case rotation state")
+    experiment.feature_visit_counts = {str(key): int(value) for key, value in feature_visits.items()}
+    feature_gradient_sum = float(extra.get("feature_main_gradient_sum", 0.0))
+    feature_gradient_count = int(extra.get("feature_main_gradient_count", 0))
+    if (not np.isfinite(feature_gradient_sum) or feature_gradient_sum < 0 or
+            feature_gradient_count < 0):
+        raise ValueError("latest.ckpt has invalid local-feature gradient reference state")
+    if experiment.night_variant in DWI_FEATURE_GROUPS:
+        expected_sum = float(experiment.feature_main_gradient_sum)
+        expected_count = int(experiment.feature_main_gradient_count)
+        if (not np.isclose(feature_gradient_sum, expected_sum, rtol=1e-12, atol=1e-12) or
+                feature_gradient_count != expected_count):
+            raise ValueError("latest.ckpt uses a different fixed P-Split gradient reference")
+    experiment.feature_main_gradient_sum = feature_gradient_sum
+    experiment.feature_main_gradient_count = feature_gradient_count
+    feature_observations = int(extra.get("feature_main_gradient_observations", 0))
+    if feature_observations < 0:
+        raise ValueError("latest.ckpt has invalid local-feature gradient observation count")
+    experiment.feature_main_gradient_observations = feature_observations
     return {"paired_visit_counts": dict(experiment.paired_visit_counts),
             "teacher_prompt_forwards": experiment.teacher_prompt_forwards,
             "student_prompt_forwards": experiment.student_prompt_forwards,
             "amp_overflow_count": experiment.amp_overflow_count,
-            "empty_insert_visit_counts": dict(experiment.empty_insert_visit_counts)}
+            "empty_insert_visit_counts": dict(experiment.empty_insert_visit_counts),
+            "feature_visit_counts": dict(experiment.feature_visit_counts),
+            "feature_main_gradient_sum": experiment.feature_main_gradient_sum,
+            "feature_main_gradient_count": experiment.feature_main_gradient_count,
+            "feature_main_gradient_observations": experiment.feature_main_gradient_observations}
 
 
 def acquire_lab_lock(output: Path):
@@ -357,6 +385,7 @@ def source_snapshot_files(config_path: Path, external_root: Path) -> tuple[Path,
              ROOT / "src/cue_sfda/engine/local_dice_training.py",
              ROOT / "src/cue_sfda/engine/paired_training.py",
              ROOT / "src/cue_sfda/engine/dwi_variant_training.py",
+             ROOT / "src/cue_sfda/engine/dwi_feature_training.py",
              ROOT / "src/cue_sfda/engine/empty_insert_training.py",
              ROOT / "src/cue_sfda/engine/validation_stop.py",
              ROOT / "src/cue_sfda/engine/single_dice.py",
@@ -602,6 +631,11 @@ def write_latest(experiment, path: Path, step: int, state: dict):
         "stage": str(experiment.night_variant),
         "paired_visit_counts": dict(getattr(experiment, "paired_visit_counts", {})),
         "empty_insert_visit_counts": dict(getattr(experiment, "empty_insert_visit_counts", {})),
+        "feature_visit_counts": dict(getattr(experiment, "feature_visit_counts", {})),
+        "feature_main_gradient_sum": float(getattr(experiment, "feature_main_gradient_sum", 0.0)),
+        "feature_main_gradient_count": int(getattr(experiment, "feature_main_gradient_count", 0)),
+        "feature_main_gradient_observations": int(
+            getattr(experiment, "feature_main_gradient_observations", 0)),
     })
     if getattr(experiment, "validation_stop", None) is not None:
         extra["early_stop_state"] = experiment.validation_stop.state_dict()
@@ -1068,6 +1102,66 @@ def train(args):
                 "objective": ("Split_Insert: y0 controls at both positions" if group == "DWI_Split_Insert"
                               else "Split_Swap: opposite weak image controls at current core"),
             }
+        if group in DWI_FEATURE_GROUPS:
+            feature_config = base.get("dwi_feature", {})
+            feature_dir = Path(feature_config.get("cache_dir", "")).expanduser()
+            if not feature_dir.is_absolute():
+                feature_dir = ROOT / feature_dir
+            feature_dir = absolute_without_symlinks(feature_dir)
+            feature_cache = DWIFeatureCache(
+                feature_dir, pair_manifest_sha256=resolved["paired_training_manifest_sha256"],
+                source_model_identity=manifest["source_model_identity"],
+                split_sha256=sha256(Path(base["data"]["split_json"])), prompts=prompts,
+            )
+            feature_manifest = feature_cache.manifest
+            expected_feature_builders = {
+                "scripts/voxtell_dual/dwi_feature_assets.py": sha256(
+                    ROOT / "scripts/voxtell_dual/dwi_feature_assets.py"),
+                "src/cue_sfda/engine/dwi_feature_training.py": sha256(
+                    ROOT / "src/cue_sfda/engine/dwi_feature_training.py"),
+            }
+            raw_view_manifest = Path(base["assets"]["raw_train_manifest"]).expanduser().resolve()
+            route_rows_path = route_dir / "case_route.csv"
+            case_ids = {case.name for case in train_cases + validation_cases}
+            prompt_cache_dir = Path(base["assets"]["frozen_prompt_cache"]).expanduser()
+            if not prompt_cache_dir.is_absolute():
+                prompt_cache_dir = ROOT / prompt_cache_dir
+            prompt_cache_dir = absolute_without_symlinks(prompt_cache_dir)
+            prompt_cache_hashes = feature_manifest.get("prompt_cache_hashes", {})
+            expected_prompt_cache_names = set(prompts) | set(base["dwi_feature"]["organ_prompts"])
+            prompt_cache_matches = set(prompt_cache_hashes) == expected_prompt_cache_names
+            if prompt_cache_matches:
+                for prompt, record in prompt_cache_hashes.items():
+                    prompt_path = prompt_cache_dir / str(record.get("path", ""))
+                    if (prompt_path.is_symlink() or not prompt_path.is_file() or
+                            sha256(prompt_path) != record.get("sha256")):
+                        prompt_cache_matches = False
+                        break
+            reference_lab = Path(feature_config["split_best_lab"]).expanduser()
+            if not reference_lab.is_absolute():
+                reference_lab = ROOT / reference_lab
+            expected_gradient_reference = fixed_gradient_reference(reference_lab, route_rows_path)
+            if feature_manifest.get("gradient_reference") != expected_gradient_reference:
+                raise ValueError("Local-feature cache P-Split gradient reference is stale or altered")
+            if (feature_manifest.get("builder_code_hashes") != expected_feature_builders or
+                    feature_manifest.get("raw_supervision_manifest_sha256") != sha256(cache_manifest) or
+                    feature_manifest.get("raw_view_manifest_sha256") != sha256(raw_view_manifest) or
+                    feature_manifest.get("raw_route_sha256") != sha256(route_rows_path) or
+                    feature_manifest.get("config_sha256") != sha256(args.config.resolve()) or
+                    not prompt_cache_matches or
+                    set(feature_manifest.get("cases", {})) != case_ids or
+                    feature_manifest.get("geometry_contract", {}).get("patch_size") != list(base["data"]["patch_size"]) or
+                    float(feature_manifest.get("geometry_contract", {}).get("tile_step_size", -1)) !=
+                    float(base["data"]["tile_step_size"])):
+                raise ValueError("Local-feature cache raw assets, builder version, split coverage, or geometry differ")
+            resolved["dwi_feature"] = {
+                "cache_dir": str(feature_dir), "manifest_sha256": feature_cache.asset_hash,
+                "summary": feature_manifest.get("summary", {}),
+                "thresholds": feature_manifest.get("head", {}).get("thresholds", {}),
+                "max_view_spread": float(feature_manifest.get("max_view_spread", -1)),
+                "max_gradient_fraction": float(feature_config.get("max_gradient_fraction", 0.10)),
+                "gradient_reference": expected_gradient_reference,
+            }
     if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         resolved["initialization_hash"] = sha256(Path(base["assets"]["reference_checkpoint"]))
     code_files = source_snapshot_files(args.config.resolve(), Path(base["model"]["voxtell_root"]))
@@ -1098,6 +1192,8 @@ def train(args):
                                                              if group == "DWI_Near" else None),
                               "empty_insert_manifest_sha256": (resolved.get("empty_insert_training", {}).get("manifest_sha256")
                                                                 if group in EMPTY_INSERT_GROUPS else None),
+                              "dwi_feature_manifest_sha256": (resolved.get("dwi_feature", {}).get("manifest_sha256")
+                                                               if group in DWI_FEATURE_GROUPS else None),
                               "source_model": manifest["source_model_identity"],
                               "evidence_manifest": sha256(evidence_manifest) if evidence_manifest else None})
     try:
@@ -1639,6 +1735,17 @@ def train(args):
                 "paired_cache_manifest_sha256": resolved.get("paired_training_manifest_sha256"),
                 "empty_insert_cache_manifest_sha256": resolved.get("empty_insert_training", {}).get("manifest_sha256"),
                 "empty_insert_pair_visits": dict(experiment.empty_insert_visit_counts),
+                "feature_cache_manifest_sha256": resolved.get("dwi_feature", {}).get("manifest_sha256"),
+                "feature_case_visits": dict(experiment.feature_visit_counts),
+                "feature_main_gradient_reference": {
+                    "sum": float(experiment.feature_main_gradient_sum),
+                    "count": int(experiment.feature_main_gradient_count),
+                    "mean": (float(experiment.feature_main_gradient_sum / experiment.feature_main_gradient_count)
+                             if experiment.feature_main_gradient_count else None),
+                    "observed_low_nonempty_train_cases": int(
+                        experiment.feature_main_gradient_observations),
+                    "source": resolved.get("dwi_feature", {}).get("gradient_reference"),
+                },
                 "ema_update_count": experiment.teacher.update_count,
                 "teacher_prompt_forwards": experiment.teacher_prompt_forwards,
                 "student_prompt_forwards": experiment.student_prompt_forwards,
@@ -1897,6 +2004,7 @@ def main():
                                  "Liver_J", "Liver_GQ", "DWI_J", "DWI_R", "DWI_P", "DWI_Anchor", "DWI_Near",
                                  "DWI_P_Split", "DWI_P_Isolate",
                                  "DWI_Split_Insert", "DWI_Split_Swap",
+                                 "DWI_Split_Feature", "DWI_Split_Feature_Conflict",
                                  "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
                                  "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"))
     parser.add_argument("--lab-dir", type=Path,

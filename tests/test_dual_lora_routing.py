@@ -71,6 +71,12 @@ def test_dual_lora_routing_and_adamw_isolation_with_ema_checkpoint(tmp_path):
     assert dual_lora_route_for_case("DWI_P_Isolate", "high") == (("base",), ("base",))
     assert dual_lora_route_for_case("DWI_P_Split", "high", paired=True) == (
         ("base", "recovery"), ("recovery",))
+    for group in ("DWI_Split_Feature", "DWI_Split_Feature_Conflict"):
+        assert dual_lora_route_for_case(group, "high") == (("base",), ("base",))
+        assert dual_lora_route_for_case(group, "low") == (
+            ("base", "recovery"), ("base", "recovery"))
+        assert dual_lora_route_for_case(group, "low", paired=True) == (
+            ("base", "recovery"), ("recovery",))
 
     # High-quality real case: Base receives gradients; Recovery is absent.
     configure_lora_route(model, enabled=("base",), trainable=("base",))
@@ -105,7 +111,28 @@ def test_dual_lora_routing_and_adamw_isolation_with_ema_checkpoint(tmp_path):
     model(x_isolate).square().mean().backward()
     assert all(parameter.grad is None for _name, parameter in component_parameters(model, "base"))
     assert any(parameter.grad is not None for _name, parameter in component_parameters(model, "recovery"))
+
     assert x_isolate.grad is not None and torch.isfinite(x_isolate.grad).all()
+    optimizer.step()
+    assert not changed(model, "base", base_before)
+    assert changed(model, "recovery", recovery_before)
+
+    # The real-image feature auxiliary follows the same Recovery-only route.
+    from cue_sfda.engine.dwi_feature_training import feature_region_loss
+    configure_lora_route(model, enabled=("base", "recovery"), trainable=("recovery",))
+    optimizer.zero_grad(set_to_none=True)
+    base_before = component_snapshot(model, "base")
+    recovery_before = component_snapshot(model, "recovery")
+    feature_logits = model(x[:1, :1]).reshape(1, 1, 1, 1, 4)
+    positive = torch.tensor([[[[[True, True, False, False]]]]])
+    negative = ~positive
+    targets = torch.full_like(feature_logits, 0.9)
+    negative_targets = torch.full_like(feature_logits, 0.1)
+    feature_loss, _ = feature_region_loss(feature_logits, positive, negative,
+                                          targets, negative_targets)
+    feature_loss.backward()
+    assert all(parameter.grad is None for _name, parameter in component_parameters(model, "base"))
+    assert any(parameter.grad is not None for _name, parameter in component_parameters(model, "recovery"))
     optimizer.step()
     assert not changed(model, "base", base_before)
     assert changed(model, "recovery", recovery_before)

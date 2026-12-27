@@ -210,7 +210,8 @@ def configure_lora_route(
 def dual_lora_route_for_case(group: str, quality_branch: str, *, paired: bool = False
                              ) -> tuple[tuple[str, ...], tuple[str, ...]]:
     """Return the fixed dual-LoRA route for a frozen quality branch."""
-    if group not in {"DWI_P_Split", "DWI_P_Isolate", "DWI_Split_Insert", "DWI_Split_Swap"}:
+    if group not in {"DWI_P_Split", "DWI_P_Isolate", "DWI_Split_Insert", "DWI_Split_Swap",
+                     "DWI_Split_Feature", "DWI_Split_Feature_Conflict"}:
         raise ValueError(f"Not a dual-LoRA P group: {group}")
     if paired:
         return ("base", "recovery"), ("recovery",)
@@ -218,7 +219,8 @@ def dual_lora_route_for_case(group: str, quality_branch: str, *, paired: bool = 
         return ("base",), ("base",)
     if quality_branch != "low":
         raise ValueError(f"Unknown frozen DWI quality route: {quality_branch!r}")
-    if group in {"DWI_P_Split", "DWI_Split_Insert", "DWI_Split_Swap"}:
+    if group in {"DWI_P_Split", "DWI_Split_Insert", "DWI_Split_Swap",
+                 "DWI_Split_Feature", "DWI_Split_Feature_Conflict"}:
         return ("base", "recovery"), ("base", "recovery")
     return ("base", "recovery"), ("recovery",)
 

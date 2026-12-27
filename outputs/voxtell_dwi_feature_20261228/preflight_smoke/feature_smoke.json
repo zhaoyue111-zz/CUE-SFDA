@@ -1,0 +1,49 @@
+{
+  "case_id": "0010325750.nii.gz",
+  "feature_shapes": [
+    [
+      32,
+      192,
+      192,
+      192
+    ],
+    [
+      64,
+      96,
+      96,
+      96
+    ]
+  ],
+  "group": "local_relative_feature",
+  "head_oof_metrics": {
+    "auprc": null,
+    "auroc": null,
+    "fold": "smoke_only"
+  },
+  "organ_support_voxels": 95183,
+  "score_finite": true,
+  "score_shape": [
+    1,
+    1,
+    192,
+    192,
+    192
+  ],
+  "status": "smoke_passed",
+  "trainable_source_parameters": 88,
+  "training_path": {
+    "backward_passed": true,
+    "base_gradient_present": false,
+    "feature_auxiliary_forward_count": 8,
+    "feature_route": "Recovery-only",
+    "multi_window_count": 2,
+    "prompt_count": 4,
+    "recovery_gradient_norm": 28.32285499572754
+  },
+  "validation_gt_read": false,
+  "window_shape": [
+    192,
+    192,
+    192
+  ]
+}
