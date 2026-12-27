@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
+from scipy import ndimage
 from nnunetv2.imageio.nibabel_reader_writer import NibabelIOWithReorient
 from nnunetv2.preprocessing.cropping.cropping import crop_to_nonzero
 from nnunetv2.preprocessing.normalization.default_normalization_schemes import ZScoreNormalization
@@ -24,14 +25,18 @@ sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
 from cue_sfda.dataset_io import load_split  # noqa: E402
 from cue_sfda.engine.dwi_variant_training import atomic_json  # noqa: E402
 from cue_sfda.engine.paired_training import PAIR_GROUPS  # noqa: E402
-from cue_sfda.engine.dwi_variant_training import DWI_VARIANT_GROUPS  # noqa: E402
+from cue_sfda.engine.dwi_variant_training import DWI_DUAL_LORA_GROUPS  # noqa: E402
 from cue_sfda.evaluation import predict_volume  # noqa: E402
 from cue_sfda.modeling import build_runtime, load_prompt_embedding  # noqa: E402
-from cue_sfda.modeling.lora import load_lora_state_dict, load_trainable_parameter_state_dict  # noqa: E402
+from cue_sfda.modeling.lora import (  # noqa: E402
+    configure_lora_route, dual_lora_route_for_case, load_lora_state_dict,
+    load_trainable_parameter_state_dict,
+)
 from evaluate_group_best import sha256, select_parameters  # noqa: E402
 
 
-def load_float_predictor(config: dict, lab: Path, group: str, gpu: int):
+def load_float_predictor(config: dict, lab: Path, group: str, gpu: int,
+                         *, checkpoint_group: str | None = None):
     """Load one group's model. Callers release it before loading the next group."""
     resolved_path = lab / "resolved_config.json"
     best_path = lab / "checkpoints" / "best.ckpt"
@@ -42,8 +47,9 @@ def load_float_predictor(config: dict, lab: Path, group: str, gpu: int):
     resolved = json.loads(resolved_path.read_text(encoding="utf-8"))
     done = json.loads(done_path.read_text(encoding="utf-8"))
     payload = torch.load(best_path, map_location="cpu", weights_only=False)
+    checkpoint_group = checkpoint_group or group
     if (done.get("status") != "completed" or done.get("best_checkpoint_sha256") != sha256(best_path) or
-            resolved.get("group") != group or payload.get("kind") != "best_inference_checkpoint" or
+            resolved.get("group") != checkpoint_group or payload.get("kind") != "best_inference_checkpoint" or
             payload.get("config_hash") != resolved.get("config_hash") or
             payload.get("asset_hash") != resolved.get("asset_hash")):
         raise ValueError(f"Top-K group/best checkpoint identity mismatch: {group}")
@@ -54,11 +60,25 @@ def load_float_predictor(config: dict, lab: Path, group: str, gpu: int):
     runtime = build_runtime(resolved, prompt_cache)
     setattr(runtime, "_rank", int(config["model"]["rank"]))
     setattr(runtime, "_alpha", float(config["model"]["alpha"]))
-    select_parameters(runtime, group)
+    select_parameters(runtime, checkpoint_group)
     load_lora_state_dict(runtime.model, payload["student_lora_state"])
     load_trainable_parameter_state_dict(runtime.model, payload.get("student_trainable_state", {}))
     runtime.model.eval()
-    return resolved, runtime, payload, best_path
+    return resolved, runtime, payload, best_path, checkpoint_group
+
+
+def route_for_topk(runtime, resolved: dict, group: str, checkpoint_group: str,
+                   case_id: str, route_by_case: dict[str, str]) -> None:
+    if checkpoint_group not in DWI_DUAL_LORA_GROUPS:
+        return
+    branch = route_by_case.get(case_id)
+    if branch not in {"high", "low"}:
+        raise ValueError(f"Top-K case has no frozen dual-LoRA route: {case_id}")
+    if group == "DWI_P_Split_BaseOnly" and branch == "low":
+        configure_lora_route(runtime.model, enabled=("base",), trainable=())
+        return
+    enabled, trainable = dual_lora_route_for_case(checkpoint_group, branch)
+    configure_lora_route(runtime.model, enabled=enabled, trainable=trainable)
 
 
 def bbox_to_slices(bounding_box) -> tuple[slice, ...]:
@@ -228,6 +248,30 @@ def score_topk_masks(groups: list[str], cases, mask_root: Path, k_by_case: dict[
     return rows, summaries
 
 
+def component_false_positive_metrics(prediction: np.ndarray, target: np.ndarray,
+                                     valid: np.ndarray) -> dict:
+    pred = np.asarray(prediction, dtype=bool) & np.asarray(valid, dtype=bool)
+    gt = np.asarray(target, dtype=bool) & np.asarray(valid, dtype=bool)
+    if pred.shape != gt.shape or gt.shape != np.asarray(valid).shape:
+        raise ValueError("Component FP masks must share one native geometry")
+    labels, count = ndimage.label(pred, structure=ndimage.generate_binary_structure(3, 1))
+    intersecting = disjoint = intersecting_voxels = disjoint_voxels = 0
+    for component_id in range(1, int(count) + 1):
+        component = labels == component_id
+        voxels = int(component.sum())
+        if np.any(component & gt):
+            intersecting += 1
+            intersecting_voxels += voxels
+        else:
+            disjoint += 1
+            disjoint_voxels += voxels
+    return {"prediction_components": int(count),
+            "gt_intersecting_components": intersecting,
+            "fully_disjoint_fp_components": disjoint,
+            "gt_intersecting_component_voxels": intersecting_voxels,
+            "fully_disjoint_fp_component_voxels": disjoint_voxels}
+
+
 def build_analysis(config_path: Path, gpu: int = 0) -> dict:
     config_path = Path(config_path).resolve()
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
@@ -243,14 +287,28 @@ def build_analysis(config_path: Path, gpu: int = 0) -> dict:
     if not run_root.is_absolute():
         run_root = ROOT / run_root
     run_root = run_root.resolve()
-    groups = ["DWI_J", "DWI_R", "DWI_P", "DWI_Anchor"]
-    near_lab = run_root / "experiments" / "DWI_Near" / "attempt-001"
-    near_done = near_lab / "done.json"
-    if near_done.is_file() and not near_done.is_symlink():
-        if json.loads(near_done.read_text(encoding="utf-8")).get("status") == "completed":
-            groups.append("DWI_Near")
-    labs = {group: (baseline_root if group in PAIR_GROUPS else run_root) / "experiments" / group / "attempt-001"
-            for group in groups}
+    dual_root = Path(config.get("comparison", {}).get(
+        "dual_lora_run_root", "outputs/voxtell_dwi_dual_lora_20261227")).expanduser()
+    if not dual_root.is_absolute():
+        dual_root = ROOT / dual_root
+    dual_root = dual_root.resolve()
+    groups = ["DWI_P", "DWI_P_Split_BaseOnly", "DWI_P_Split", "DWI_P_Isolate"]
+    missing_new_groups = []
+    for candidate in ("DWI_Split_Insert", "DWI_Split_Swap"):
+        done_path = run_root / "experiments" / candidate / "attempt-001" / "done.json"
+        if (done_path.is_file() and not done_path.is_symlink() and
+                json.loads(done_path.read_text(encoding="utf-8")).get("status") == "completed"):
+            groups.append(candidate)
+        else:
+            missing_new_groups.append(candidate)
+    labs = {
+        "DWI_P": baseline_root / "experiments/DWI_P/attempt-001",
+        "DWI_P_Split_BaseOnly": dual_root / "experiments/DWI_P_Split/attempt-001",
+        "DWI_P_Split": dual_root / "experiments/DWI_P_Split/attempt-001",
+        "DWI_P_Isolate": dual_root / "experiments/DWI_P_Isolate/attempt-001",
+        "DWI_Split_Insert": run_root / "experiments/DWI_Split_Insert/attempt-001",
+        "DWI_Split_Swap": run_root / "experiments/DWI_Split_Swap/attempt-001",
+    }
     validation_train, validation = load_split(config["data"]["image_dir"], config["data"]["split_json"])
     del validation_train
     if len(validation) != 44:
@@ -263,6 +321,9 @@ def build_analysis(config_path: Path, gpu: int = 0) -> dict:
     threshold = float(config["evaluation"]["threshold"])
     gt_root = Path(config["data"]["tumor_gt_dir"]).expanduser().resolve()
     best_hashes = {}
+    probability_hashes = {group: {} for group in groups}
+    dual_route_by_case = {}
+    component_details = {group: {} for group in groups}
     p_volume_checks = {}
     tie_details = {group: {} for group in groups}
     report_dir = run_root / "report"
@@ -274,8 +335,20 @@ def build_analysis(config_path: Path, gpu: int = 0) -> dict:
         mask_root = Path(temporary)
         for group in groups:
             lab = labs[group]
-            resolved, runtime, payload, best_path = load_float_predictor(config, lab, group, gpu)
+            checkpoint_group = "DWI_P_Split" if group == "DWI_P_Split_BaseOnly" else group
+            resolved, runtime, payload, best_path, checkpoint_group = load_float_predictor(
+                config, lab, group, gpu, checkpoint_group=checkpoint_group,
+            )
             best_hashes[group] = sha256(best_path)
+            if checkpoint_group in DWI_DUAL_LORA_GROUPS:
+                route_path = Path(resolved["local_dice"]["cache_dir"]).resolve().parent / "case_route.csv"
+                if route_path.is_symlink() or not route_path.is_file():
+                    raise FileNotFoundError(f"Frozen route missing for {group}: {route_path}")
+                with route_path.open("r", newline="", encoding="utf-8") as stream:
+                    route_by_case = {row["case_id"]: row["assigned_branch"] for row in csv.DictReader(stream)}
+                dual_route_by_case.update(route_by_case)
+            else:
+                route_by_case = {}
             group_dir = mask_root / group
             group_dir.mkdir(parents=True, exist_ok=True)
             try:
@@ -284,12 +357,22 @@ def build_analysis(config_path: Path, gpu: int = 0) -> dict:
                     _, _, bounding_box = crop_to_nonzero(image, None)
                     bbox = bbox_to_slices(bounding_box)
                     valid = valid_crop_mask(tuple(int(value) for value in image.shape[1:]), bbox)
+                    route_for_topk(runtime, resolved, group, checkpoint_group, case.name, route_by_case)
                     probability = predict_volume(
                         runtime, image, normalizer, resolved, case=case,
                         spacing_mm=tuple(float(value) for value in properties.get("spacing", ())),
                     )
                     if probability.shape != valid.shape:
                         raise ValueError(f"Native probability geometry mismatch for {group}/{case.name}")
+                    probability_hashes[group][case.name] = hashlib.sha256(
+                        np.ascontiguousarray(probability, dtype=np.float32).tobytes()
+                    ).hexdigest()
+                    label, _ = reader.read_seg(str(gt_root / case.name))
+                    target = normalize_label_shape(label, tuple(int(value) for value in image.shape[1:])) == int(
+                        config["evaluation"]["label_value"])
+                    component_details[group][case.name] = component_false_positive_metrics(
+                        probability >= threshold, target, valid,
+                    )
                     k = int(p_volumes[case.name])
                     if group == "DWI_P":
                         p_volume_checks[case.name] = check_p_best_volume(
@@ -316,14 +399,32 @@ def build_analysis(config_path: Path, gpu: int = 0) -> dict:
         rows, group_summaries = score_topk_masks(
             groups, validation, mask_root, p_volumes, tie_details, gt_root, reader, config
         )
+    high_cases = sorted(case_id for case_id, branch in dual_route_by_case.items()
+                        if branch == "high" and case_id in probability_hashes.get("DWI_P_Split", {}))
+    high_base_only_differences = {
+        case_id: probability_hashes["DWI_P_Split_BaseOnly"][case_id] !=
+                 probability_hashes["DWI_P_Split"][case_id]
+        for case_id in high_cases
+    }
+    if len(high_cases) != 23 or any(high_base_only_differences.values()):
+        raise RuntimeError("Base-only replay changed a high-route Split prediction")
     result = {
         "schema": "cue-sfda-dwi-p-best-volume-topk-v2", "status": "complete",
         "config": str(config_path), "baseline_report": str(baseline_path),
         "baseline_report_sha256": sha256(baseline_path),
         "split": "Validation44", "split_sha256": sha256(Path(config["data"]["split_json"])),
         "source_volume_group": "DWI_P", "source_volume_checkpoint_sha256": best_hashes["DWI_P"],
+        "not_run_groups": missing_new_groups,
         "historical_p_metrics_sha256": p_metrics_hash,
         "groups": groups, "best_checkpoint_sha256": best_hashes,
+        "float_prediction_sha256": probability_hashes,
+        "connected_component_fp_offline": component_details,
+        "base_only_high_route_replay": {
+            "case_count": len(high_cases),
+            "exact_float_prediction_match_cases": sum(not value for value in high_base_only_differences.values()),
+            "all_exact": not any(high_base_only_differences.values()),
+            "case_differences": high_base_only_differences,
+        },
         "threshold_for_p_best_volume": threshold,
         "p_best_volume_historical_crosscheck": {
             "case_count": len(p_volume_checks), "all_match": len(p_volume_checks) == 44,

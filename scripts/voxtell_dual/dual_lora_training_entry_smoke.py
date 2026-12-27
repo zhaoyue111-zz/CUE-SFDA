@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import csv
 import json
 import logging
 import random
@@ -20,6 +21,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
 
 from cue_sfda.dataset_io import TargetVolumeStore, load_split
+from cue_sfda.engine.empty_insert_training import EMPTY_INSERT_GROUPS, EmptyInsertCache
 from cue_sfda.engine.local_dice_training import LocalDiceExperiment, _CheckpointedModule
 from cue_sfda.engine.otsu_ema_self_training import _restore_checkpoint
 from cue_sfda.modeling import build_runtime, load_prompt_embedding
@@ -41,15 +43,16 @@ def npz_path(cache_dir: Path, case_id: str) -> Path:
     return cache_dir / f"{case_id.removesuffix('.nii.gz')}.npz"
 
 
-def effective_slicer(store: TargetVolumeStore, cache_dir: Path, case, tile_step: float,
-                     minimum: int, *, require_candidate: bool = False
-                     ) -> tuple[torch.Tensor, tuple[slice, slice, slice]] | None:
-    """Select one real window admitted by the unchanged dual-group N1 mask gate."""
+def effective_slicers(store: TargetVolumeStore, cache_dir: Path, case, tile_step: float,
+                      minimum: int, *, require_candidate: bool = False,
+                      limit: int = 2) -> tuple[torch.Tensor, list[tuple[slice, slice, slice]]] | None:
+    """Select real windows admitted by the unchanged dual-group N1 mask gate."""
     with np.load(npz_path(cache_dir, case.name), allow_pickle=False) as archive:
         reliable_bg = archive["reliable_bg"].astype(bool, copy=False)
         fn = archive["fn"].astype(bool, copy=False)
         fp = archive["fp"].astype(bool, copy=False)
     volume, slicers = store.sliding_window(case, tile_step)
+    selected = []
     for slicer in slicers:
         region = tuple(slicer)
         bg_count = int(reliable_bg[region].sum())
@@ -57,8 +60,10 @@ def effective_slicer(store: TargetVolumeStore, cache_dir: Path, case, tile_step:
         if (bg_count >= minimum or candidate_count > 0) and (
             not require_candidate or candidate_count > 0
         ):
-            return volume, slicer
-    return None
+            selected.append(slicer)
+            if len(selected) >= int(limit):
+                break
+    return (volume, selected) if selected else None
 
 
 def same_value(left, right) -> bool:
@@ -105,6 +110,7 @@ def checkpoint_roundtrip(experiment, checkpoint_extra: dict) -> dict:
     expected_view = experiment.views.generator.get_state().clone()
     expected_view_python = experiment.views.python_generator.getstate()
     expected_pairs = dict(experiment.paired_visit_counts)
+    expected_insert_pairs = dict(experiment.empty_insert_visit_counts)
     expected_steps = int(experiment.successful_steps)
 
     with tempfile.TemporaryDirectory(prefix="dual-lora-training-entry-") as directory:
@@ -133,6 +139,7 @@ def checkpoint_roundtrip(experiment, checkpoint_extra: dict) -> dict:
         experiment.views.generator.manual_seed(999)
         experiment.views.python_generator.seed(999)
         experiment.paired_visit_counts = {}
+        experiment.empty_insert_visit_counts = {}
 
         restored_iteration = _restore_checkpoint(experiment, path)
         pair_resume = restore_pair_resume_metadata(experiment, payload)
@@ -171,6 +178,9 @@ def checkpoint_roundtrip(experiment, checkpoint_extra: dict) -> dict:
             raise AssertionError("Trainer checkpoint did not restore the EMA update counter")
         if experiment.paired_visit_counts != expected_pairs or pair_resume["paired_visit_counts"] != expected_pairs:
             raise AssertionError("Trainer checkpoint did not restore P pair rotation state")
+        if (experiment.empty_insert_visit_counts != expected_insert_pairs or
+                pair_resume["empty_insert_visit_counts"] != expected_insert_pairs):
+            raise AssertionError("Trainer checkpoint did not restore empty-insert pair rotation state")
         return {"status": "passed", "iteration": restored_iteration,
                 "lora_parameter_count": len(expected_lora),
                 "ema_parameter_count": len(expected_teacher),
@@ -178,7 +188,8 @@ def checkpoint_roundtrip(experiment, checkpoint_extra: dict) -> dict:
                 "scheduler_and_scaler_restored": True,
                 "case_sampler_view_and_global_rng_restored": True,
                 "ema_update_count": int(experiment.teacher.update_count),
-                "paired_visit_counts": expected_pairs}
+                "paired_visit_counts": expected_pairs,
+                "empty_insert_visit_counts": expected_insert_pairs}
 
 
 def run_group(config: dict, group: str, output_path: Path, device: torch.device) -> dict:
@@ -214,6 +225,30 @@ def run_group(config: dict, group: str, output_path: Path, device: torch.device)
     raw_manifest = json.loads((raw_root / "manifest.json").read_text(encoding="utf-8"))
     train_cases, _validation_cases = load_split(config["data"]["image_dir"], config["data"]["split_json"])
     route, quality = read_route(raw_root / "case_route.csv", train_cases)
+    empty_case_ids = set()
+    if group in EMPTY_INSERT_GROUPS:
+        with (raw_root / "case_route.csv").open("r", newline="", encoding="utf-8") as stream:
+            empty_case_ids = {row["case_id"] for row in csv.DictReader(stream)
+                              if row.get("split") == "train" and
+                              int(row.get("empty_prediction", "-1")) == 1}
+        if len(empty_case_ids) != 20:
+            raise AssertionError(f"New Insert/Swap route must have 20 raw-empty cases; got {len(empty_case_ids)}")
+        insert_dir = Path(config["empty_insert"]["cache_dir"]).expanduser()
+        if not insert_dir.is_absolute():
+            insert_dir = ROOT / insert_dir
+        insert_dir = insert_dir.resolve()
+        pair_manifest_path = Path(config["paired_training"]["cache_dir"]).expanduser().resolve() / "manifest.json"
+        insert_cache = EmptyInsertCache(
+            insert_dir, pair_manifest_sha256=sha256(pair_manifest_path),
+            source_model_identity=raw_manifest["source_model_identity"],
+            split_sha256=sha256(Path(config["data"]["split_json"]).expanduser().resolve()),
+            prompts=prompts, expected_empty_cases=empty_case_ids,
+        )
+        group_config["paired_training_manifest_sha256"] = sha256(pair_manifest_path)
+        group_config["local_dice"]["raw_empty_prediction_case_ids"] = sorted(empty_case_ids)
+        group_config["empty_insert_training"] = {
+            "cache_dir": str(insert_dir), "manifest_sha256": insert_cache.asset_hash,
+        }
     group_config["local_dice"].update({
         "night_variant": group,
         "cache_dir": str(raw_root / "supervision"),
@@ -237,18 +272,20 @@ def run_group(config: dict, group: str, output_path: Path, device: torch.device)
     if experiment.night_variant != group or experiment.config.get("group") != group:
         raise AssertionError("Formal LocalDiceExperiment received inconsistent group identity")
 
-    high_cases = [case for case in train_cases if route[case.name] == "high"]
-    low_cases = [case for case in train_cases if route[case.name] == "low"]
+    high_cases = [case for case in train_cases if route[case.name] == "high" and
+                  (group not in EMPTY_INSERT_GROUPS or case.name not in empty_case_ids)]
+    low_cases = [case for case in train_cases if route[case.name] == "low" and
+                 (group not in EMPTY_INSERT_GROUPS or case.name not in empty_case_ids)]
     high_case = None
     high_slicer = None
     for candidate in high_cases:
         if experiment.paired_cache.samples(candidate.name):
             continue
-        found = effective_slicer(experiment.store, Path(experiment.cache_dir), candidate,
-                                 experiment.tile_step_size,
-                                 int(group_config["method"].get("min_pseudo_foreground_voxels", 8)),
-                                 require_candidate=True)
-        if found is not None:
+        found = effective_slicers(experiment.store, Path(experiment.cache_dir), candidate,
+                                  experiment.tile_step_size,
+                                  int(group_config["method"].get("min_pseudo_foreground_voxels", 8)),
+                                  require_candidate=True, limit=2)
+        if found is not None and len(found[1]) >= 2:
             _volume, high_slicer = found
             high_case = candidate
             break
@@ -257,10 +294,10 @@ def run_group(config: dict, group: str, output_path: Path, device: torch.device)
     low_case = None
     low_slicer = None
     for candidate in low_cases:
-        found = effective_slicer(experiment.store, Path(experiment.cache_dir), candidate,
-                                 experiment.tile_step_size,
-                                 int(group_config["method"].get("min_pseudo_foreground_voxels", 8)),
-                                 require_candidate=True)
+        found = effective_slicers(experiment.store, Path(experiment.cache_dir), candidate,
+                                  experiment.tile_step_size,
+                                  int(group_config["method"].get("min_pseudo_foreground_voxels", 8)),
+                                  require_candidate=True, limit=2)
         if found is not None:
             low_case, low_slicer = candidate, found[1]
             break
@@ -303,8 +340,10 @@ def run_group(config: dict, group: str, output_path: Path, device: torch.device)
     def install_window(case, selected):
         def one_window(requested_case, tile_step):
             volume, windows = store_sliding_window(requested_case, tile_step)
-            chosen = selected if requested_case.name == case.name else windows[0]
-            return volume, [chosen]
+            chosen = selected if requested_case.name == case.name else [windows[0]]
+            if not isinstance(chosen, list):
+                chosen = [chosen]
+            return volume, chosen
         experiment.store.sliding_window = one_window
 
     records = {}
@@ -342,6 +381,8 @@ def run_group(config: dict, group: str, output_path: Path, device: torch.device)
             instrumented_pair_update.last_gradient_delta = None
             experiment._backward_paired_auxiliary = instrumented_pair_update
         record = experiment.train_iteration(case, partner)
+        if group in EMPTY_INSERT_GROUPS and record["empty_insert_auxiliary"] is not None:
+            raise AssertionError("A raw-nonempty case incorrectly received the new insert auxiliary")
         if record["optimizer_step_executed"] != 1:
             raise AssertionError(f"{label} did not execute an optimizer step: {record}")
         if int(record["student_prompt_forwards"]) - train_prompt_before < 4:
@@ -390,10 +431,52 @@ def run_group(config: dict, group: str, output_path: Path, device: torch.device)
             "parameter_update_l2": record["base_recovery_update_l2"],
             "paired_auxiliary": record["paired_auxiliary"],
             "paired_gradient_delta_norms": pair_gradient_delta if has_pair else None,
+            "window_count": len(slicer) if isinstance(slicer, list) else 1,
         }
         if not np.isfinite([records[label]["loss_high"], records[label]["loss_low"],
                             records[label]["loss_total"]]).all():
             raise FloatingPointError(f"Non-finite four-prompt N1 loss for {label}")
+
+    if len(high_slicer) < 2 or records["high_real"]["window_count"] < 2:
+        raise AssertionError("Training-entry smoke did not backpropagate across two real 192^3 windows")
+    if group in EMPTY_INSERT_GROUPS:
+        empty_case, empty_sample, empty_slicer = None, None, None
+        by_name = {case.name: case for case in train_cases}
+        for case_id in sorted(empty_case_ids):
+            sample = experiment.empty_insert_cache.sample(case_id)
+            case = by_name.get(case_id)
+            if sample is None or case is None:
+                continue
+            _volume, windows = experiment.store.sliding_window(case, experiment.tile_step_size)
+            expected = tuple((int(start), int(stop)) for start, stop in sample.window)
+            selected = next((candidate for candidate in windows if tuple(
+                (int(axis.start), int(axis.stop)) for axis in candidate) == expected), None)
+            if selected is not None:
+                empty_case, empty_sample, empty_slicer = case, sample, selected
+                break
+        if empty_case is None or empty_sample is None or empty_slicer is None:
+            raise RuntimeError("No legal cached empty-insert pair maps to an exact training window")
+        install_window(empty_case, empty_slicer)
+        experiment.set_training_step(len(cases_to_run))
+        empty_record = experiment.train_iteration(empty_case, next(
+            item for item in train_cases if item.name != empty_case.name))
+        insert_aux = empty_record["empty_insert_auxiliary"]
+        diagnostics = empty_record["empty_insert_gradient_diagnostics"]
+        if (insert_aux is None or diagnostics is None or
+                diagnostics["main_preclip_normalized"]["base"] <= 0 or
+                diagnostics["new_insert_preclip_normalized"]["recovery"] <= 0 or
+                insert_aux["control_policy"] != ("y0_at_both_positions" if group == "DWI_Split_Insert"
+                                                    else "opposite_weak_image_at_current_core") or
+                experiment.empty_insert_visit_counts.get(empty_case.name) != 1):
+            raise AssertionError("Empty-insert backward, control policy, Base main gradient, or rotation failed")
+        records["raw_empty_insert_auxiliary"] = {
+            "case_id": empty_case.name, "sample_id": empty_sample.sample_id,
+            "control_policy": insert_aux["control_policy"],
+            "insert_gradient_diagnostics": diagnostics,
+            "base_main_gradient_retained": True,
+            "empty_insert_visit_count": experiment.empty_insert_visit_counts[empty_case.name],
+            "optimizer_step_executed": int(empty_record["optimizer_step_executed"]),
+        }
 
     experiment.teacher.update()
     checkpoint_result = checkpoint_roundtrip(
@@ -425,20 +508,30 @@ def run_group(config: dict, group: str, output_path: Path, device: torch.device)
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=ROOT / "configs/voxtell_dual/dwi_dual_lora.yaml")
-    parser.add_argument("--output", type=Path,
-                        default=ROOT / "outputs/voxtell_dwi_dual_lora_20261227/preflight/dual_lora_training_entry_smoke.json")
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--gpu", type=int, default=0)
+    parser.add_argument("--groups", nargs="+", choices=(
+        "DWI_P_Split", "DWI_P_Isolate", "DWI_Split_Insert", "DWI_Split_Swap"))
     args = parser.parse_args()
     if not torch.cuda.is_available():
         raise RuntimeError("Formal dual-LoRA training-entry smoke requires CUDA")
     torch.cuda.set_device(int(args.gpu))
     device = torch.device("cuda", int(args.gpu))
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    if tuple(int(value) for value in config["data"]["patch_size"]) != (192, 192, 192):
+        raise ValueError("Formal DWI entry smoke requires the original 192^3 patch geometry")
+    if args.output is None:
+        if "empty_insert" in config:
+            args.output = ROOT / "outputs/voxtell_dwi_empty_insert_20261227/preflight/empty_insert_training_entry_smoke.json"
+        else:
+            args.output = ROOT / "outputs/voxtell_dwi_dual_lora_20261227/preflight/dual_lora_training_entry_smoke.json"
     args.output = args.output.resolve()
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    groups_to_run = args.groups or (("DWI_Split_Insert", "DWI_Split_Swap") if "empty_insert" in config else (
+        "DWI_P_Split", "DWI_P_Isolate"))
     groups = {
         group: run_group(config, group, args.output, device)
-        for group in ("DWI_P_Split", "DWI_P_Isolate")
+        for group in groups_to_run
     }
     result = {
         "schema": "cue-sfda-dual-lora-formal-training-entry-smoke-v1",

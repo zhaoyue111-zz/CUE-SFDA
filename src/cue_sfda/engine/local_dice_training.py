@@ -38,6 +38,9 @@ from cue_sfda.engine.dwi_variant_training import (
     NearWeakCache,
     dwi_variant_pair_component,
 )
+from cue_sfda.engine.empty_insert_training import (
+    EMPTY_INSERT_GROUPS, EmptyInsertCache, empty_insert_position_loss,
+)
 from cue_sfda.modeling.boundary_relocation import (
     boundary_relocation_loss,
     boundary_support_from_views,
@@ -230,6 +233,8 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         self.paired_cache: PairedTrainingCache | None = None
         self.near_weak_cache: NearWeakCache | None = None
         self.paired_visit_counts: dict[str, int] = {}
+        self.empty_insert_cache: EmptyInsertCache | None = None
+        self.empty_insert_visit_counts: dict[str, int] = {}
         self.paired_method = (self.night_variant in PAIR_METHODS or
                               self.night_variant in DWI_VARIANT_GROUPS or
                               self.night_variant in DWI_DUAL_LORA_GROUPS)
@@ -249,6 +254,16 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 source_model_identity=str(config["local_dice"]["raw_model_identity"]),
                 split_sha256=str(config["local_dice"]["split_sha256"]),
                 prompts=self.prompts,
+            )
+        if self.night_variant in EMPTY_INSERT_GROUPS:
+            insert_config = config.get("empty_insert_training", {})
+            self.empty_insert_cache = EmptyInsertCache(
+                insert_config["cache_dir"],
+                pair_manifest_sha256=str(config["paired_training_manifest_sha256"]),
+                source_model_identity=str(config["local_dice"]["raw_model_identity"]),
+                split_sha256=str(config["local_dice"]["split_sha256"]),
+                prompts=self.prompts,
+                expected_empty_cases=set(config["local_dice"]["raw_empty_prediction_case_ids"]),
             )
 
     def _cache(self, case):
@@ -793,6 +808,135 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             raise FloatingPointError(f"Non-finite same-location auxiliary loss in {case.name}")
         return result
 
+    def _backward_empty_insert_auxiliary(self, case, volume, slicers, normalization_count: int):
+        """Backprop the fixed two-location objective on an initially empty Train case."""
+        if self.empty_insert_cache is None:
+            return None
+        sample = self.empty_insert_cache.sample(case.name)
+        if sample is None:
+            return None
+        visit = int(self.empty_insert_visit_counts.get(case.name, 0))
+        self.empty_insert_visit_counts[case.name] = visit + 1
+        selected_slicer = next((slicer for slicer in slicers
+                                if tuple((int(axis.start), int(axis.stop)) for axis in slicer) == sample.window), None)
+        if selected_slicer is None:
+            raise ValueError(f"Cached insert window is outside the current training grid: {case.name}")
+        base = self._patch(volume, selected_slicer)
+        patch_shape = tuple(int(value) for value in base.shape[-3:])
+        residual = torch.from_numpy(np.ascontiguousarray(sample.residual)).to(self.device)[None, None]
+        footprint = np.asarray(sample.footprint, dtype=bool)
+        core_crop = np.asarray(sample.core, dtype=bool)
+        if residual.shape[-3:] != footprint.shape or footprint.shape != core_crop.shape:
+            raise ValueError(f"Cached insert residual/core geometry differs for {case.name}")
+        def placement(origin):
+            origin = tuple(int(value) for value in origin)
+            slices = tuple(slice(origin[axis], origin[axis] + residual.shape[-3 + axis])
+                           for axis in range(3))
+            if any(axis.start < 0 or axis.stop > patch_shape[index]
+                   for index, axis in enumerate(slices)):
+                raise ValueError(f"Cached insert extends outside its window for {case.name}")
+            footprint_full = np.zeros(patch_shape, dtype=bool)
+            core_full = np.zeros(patch_shape, dtype=bool)
+            footprint_full[slices], core_full[slices] = footprint, core_crop
+            image = base.clone()
+            image[(slice(None), slice(None), *slices)] = (
+                image[(slice(None), slice(None), *slices)] + float(sample.alpha) * residual
+            )
+            return image, torch.from_numpy(footprint_full).to(self.device).reshape(-1), \
+                torch.from_numpy(core_full).to(self.device).bool().reshape(-1)
+        weak_a, footprint_a, core_a = placement(sample.origin_a)
+        weak_b, footprint_b, core_b = placement(sample.origin_b)
+        if bool((footprint_a & footprint_b).any()) or not bool(core_a.any()) or not bool(core_b.any()):
+            raise ValueError(f"Cached insert locations overlap or have an empty core: {case.name}")
+        prompt_ids = tuple(int(index) for index in sample.prompt_indices)
+        if not prompt_ids or 0 not in prompt_ids:
+            raise ValueError(f"Cached insert pair omitted the fixed main prompt: {case.name}")
+        if sample.target_a.shape != (len(prompt_ids), int(core_a.sum())) or \
+                sample.target_b.shape != (len(prompt_ids), int(core_b.sum())):
+            raise ValueError(f"Cached insert soft targets differ from translated cores: {case.name}")
+        if self.night_variant in DWI_DUAL_LORA_GROUPS:
+            self._configure_dual_lora_route("low", paired=True)
+        self.model.clear_forward_context()
+        self.model.train()
+        rows = []
+        for prompt_slot, prompt_index in enumerate(prompt_ids):
+            embedding = self.prompt_embeddings[prompt_index]
+            with self._autocast():
+                logits_a = checkpoint(self.model, weak_a, embedding, use_reentrant=False).float()[0, 0].reshape(-1)
+                logits_b = checkpoint(self.model, weak_b, embedding, use_reentrant=False).float()[0, 0].reshape(-1)
+            if self.night_variant == "DWI_Split_Insert":
+                with self._autocast():
+                    control_logits = checkpoint(self.model, base, embedding, use_reentrant=False).float()[0, 0].reshape(-1)
+                control_a, control_b = control_logits[core_a], control_logits[core_b]
+                raw_control_a, raw_control_b = sample.raw_zero_a[prompt_slot], sample.raw_zero_b[prompt_slot]
+            elif self.night_variant == "DWI_Split_Swap":
+                control_a, control_b = logits_b[core_a], logits_a[core_b]
+                raw_control_a, raw_control_b = sample.raw_cross_a[prompt_slot], sample.raw_cross_b[prompt_slot]
+            else:
+                raise ValueError(f"Insert objective was requested for {self.night_variant}")
+            weak_core_a, weak_core_b = logits_a[core_a], logits_b[core_b]
+            target_a = torch.from_numpy(np.ascontiguousarray(sample.target_a[prompt_slot])).to(self.device)
+            target_b = torch.from_numpy(np.ascontiguousarray(sample.target_b[prompt_slot])).to(self.device)
+            margin_a = 0.5 * (sample.raw_strong_a[prompt_slot] - sample.raw_weak_a[prompt_slot])
+            margin_b = 0.5 * (sample.raw_strong_b[prompt_slot] - sample.raw_weak_b[prompt_slot])
+            loss_a, detail_a = empty_insert_position_loss(
+                weak_core_a, control_a, target_a, sample.raw_weak_a[prompt_slot],
+                raw_control_a, margin_a,
+            )
+            loss_b, detail_b = empty_insert_position_loss(
+                weak_core_b, control_b, target_b, sample.raw_weak_b[prompt_slot],
+                raw_control_b, margin_b,
+            )
+            prompt_loss = 0.5 * (loss_a + loss_b)
+            self.scaler.scale(prompt_loss * float(normalization_count) / len(prompt_ids)).backward()
+            rows.append({"prompt_index": prompt_index,
+                         "loss_a": float(loss_a.detach()), "loss_b": float(loss_b.detach()),
+                         "terms_a": detail_a, "terms_b": detail_b})
+            self.student_prompt_forwards += 3 if self.night_variant == "DWI_Split_Insert" else 2
+        result = {"sample_id": int(sample.sample_id), "visit_index": visit,
+                  "window_index": int(sample.metadata["window_index"]),
+                  "donor_case_id": sample.metadata["donor_case_id"],
+                  "donor_sample_id": int(sample.metadata["donor_sample_id"]),
+                  "origin_a": list(sample.origin_a), "origin_b": list(sample.origin_b),
+                  "prompt_indices": list(prompt_ids), "alpha": float(sample.alpha),
+                  "core_voxels_each": int(core_a.sum()),
+                  "edit_voxels_each": int(footprint_a.sum()),
+                  "control_policy": "y0_at_both_positions" if self.night_variant == "DWI_Split_Insert"
+                                   else "opposite_weak_image_at_current_core",
+                  "loss": float(np.mean([0.5 * (row["loss_a"] + row["loss_b"]) for row in rows])),
+                  "prompts": rows}
+        if not np.isfinite(result["loss"]):
+            raise FloatingPointError(f"Non-finite empty-insert objective for {case.name}")
+        return result
+
+    def _dual_lora_gradient_snapshot(self) -> dict[str, torch.Tensor]:
+        snapshot = {}
+        for name, parameter in self.model.named_parameters():
+            if ".lora_" not in name and ".recovery_lora_" not in name:
+                continue
+            if parameter.grad is not None:
+                snapshot[name] = parameter.grad.detach().float().clone()
+        return snapshot
+
+    def _dual_lora_gradient_delta_norms(self, left: dict[str, torch.Tensor],
+                                        right: dict[str, torch.Tensor],
+                                        *, divisor: float) -> dict[str, float]:
+        squares = {"base": 0.0, "recovery": 0.0}
+        names = set(left) | set(right)
+        for name in names:
+            component = "recovery" if ".recovery_lora_" in name else "base"
+            reference = left.get(name)
+            current = right.get(name)
+            if reference is None:
+                delta = current
+            elif current is None:
+                delta = -reference
+            else:
+                delta = current - reference
+            squares[component] += float(delta.square().sum().cpu())
+        scale = max(float(divisor), 1e-12)
+        return {component: float(np.sqrt(value) / scale) for component, value in squares.items()}
+
     def train_iteration(self, case, partner):
         volume, slicers = self.store.sliding_window(case, self.tile_step_size)
         partner_volume, partner_slicers = self.store.sliding_window(partner, self.tile_step_size)
@@ -1142,9 +1286,18 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             student_view = probability = log_p = log_1mp = bce_element = None
             high_loss = low_loss = style_loss = total = None
             partner_image = uncertainty = valid_weight = None
+        main_gradient_snapshot = (self._dual_lora_gradient_snapshot()
+                                  if self.night_variant in EMPTY_INSERT_GROUPS else {})
         paired_record = self._backward_paired_auxiliary(
             case, volume, slicers, max(effective, 1)
         ) if self.paired_method else None
+        paired_gradient_snapshot = (self._dual_lora_gradient_snapshot()
+                                    if self.night_variant in EMPTY_INSERT_GROUPS else {})
+        empty_insert_record = (self._backward_empty_insert_auxiliary(
+            case, volume, slicers, max(effective, 1)
+        ) if self.night_variant in EMPTY_INSERT_GROUPS else None)
+        total_gradient_snapshot = (self._dual_lora_gradient_snapshot()
+                                   if self.night_variant in EMPTY_INSERT_GROUPS else {})
         stepped = False
         adapter_gradient_norms = {}
         dual_lora_gradient_norms = {"base": 0.0, "recovery": 0.0}
@@ -1153,6 +1306,28 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         dual_lora_update_l2 = {"base": 0.0, "recovery": 0.0}
         guard_metrics = None
         normalization_count = effective if effective > 0 else (1 if paired_record is not None else 0)
+        if empty_insert_record is not None and normalization_count == 0:
+            normalization_count = 1
+        insert_gradient_diagnostics = None
+        if self.night_variant in EMPTY_INSERT_GROUPS:
+            divisor = float(self.scaler.get_scale()) * max(normalization_count, 1)
+            main_norm = self._dual_lora_gradient_delta_norms({}, main_gradient_snapshot, divisor=divisor)
+            p_norm = self._dual_lora_gradient_delta_norms(main_gradient_snapshot,
+                                                          paired_gradient_snapshot, divisor=divisor)
+            insert_norm = self._dual_lora_gradient_delta_norms(paired_gradient_snapshot,
+                                                               total_gradient_snapshot, divisor=divisor)
+            combined_norm = self._dual_lora_gradient_delta_norms({}, total_gradient_snapshot, divisor=divisor)
+            main_total = float(np.sqrt(sum(value * value for value in main_norm.values())))
+            insert_total = float(np.sqrt(sum(value * value for value in insert_norm.values())))
+            insert_gradient_diagnostics = {
+                "normalization_count": int(max(normalization_count, 1)),
+                "amp_scale": float(self.scaler.get_scale()),
+                "main_preclip_normalized": main_norm,
+                "existing_p_aux_preclip_normalized": p_norm,
+                "new_insert_preclip_normalized": insert_norm,
+                "combined_preclip_normalized": combined_norm,
+                "new_to_main_l2_ratio": insert_total / max(main_total, 1e-12),
+            }
         if normalization_count:
             self.scaler.unscale_(self.optimizer)
             grad_squares = {}
@@ -1329,6 +1504,8 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 "base_recovery_update_l2": (dual_lora_update_l2
                                              if self.night_variant in DWI_DUAL_LORA_GROUPS else None),
                 "paired_auxiliary": paired_record,
+                "empty_insert_auxiliary": empty_insert_record,
+                "empty_insert_gradient_diagnostics": insert_gradient_diagnostics,
                 "paired_update": {
                     "normalization_count": int(normalization_count),
                     "main_effective_patches": int(effective),

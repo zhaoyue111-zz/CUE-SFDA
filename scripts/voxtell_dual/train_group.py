@@ -38,6 +38,7 @@ from cue_sfda.engine.dwi_variant_training import (
     DWI_DUAL_LORA_GROUPS, DWI_VARIANT_GROUPS, NearWeakCache, absolute_without_symlinks,
     verify_historical_step0_parity,
 )
+from cue_sfda.engine.empty_insert_training import EMPTY_INSERT_GROUPS, EmptyInsertCache
 from cue_sfda.engine.single_dice_guard import ReferenceResponseGuard, build_reference_bank
 from cue_sfda.engine.otsu_ema_self_training import _restore_checkpoint
 from cue_sfda.engine.validation_stop import (
@@ -228,10 +229,15 @@ def restore_pair_resume_metadata(experiment, checkpoint_payload: dict) -> dict:
     experiment.teacher_prompt_forwards = int(extra.get("teacher_prompt_forwards", 0))
     experiment.student_prompt_forwards = int(extra.get("student_prompt_forwards", 0))
     experiment.amp_overflow_count = int(extra.get("amp_overflow_count", 0))
+    insert_visits = extra.get("empty_insert_visit_counts", {})
+    if not isinstance(insert_visits, dict) or any(int(value) < 0 for value in insert_visits.values()):
+        raise ValueError("latest.ckpt has invalid empty-insert pair rotation state")
+    experiment.empty_insert_visit_counts = {str(key): int(value) for key, value in insert_visits.items()}
     return {"paired_visit_counts": dict(experiment.paired_visit_counts),
             "teacher_prompt_forwards": experiment.teacher_prompt_forwards,
             "student_prompt_forwards": experiment.student_prompt_forwards,
-            "amp_overflow_count": experiment.amp_overflow_count}
+            "amp_overflow_count": experiment.amp_overflow_count,
+            "empty_insert_visit_counts": dict(experiment.empty_insert_visit_counts)}
 
 
 def acquire_lab_lock(output: Path):
@@ -351,6 +357,7 @@ def source_snapshot_files(config_path: Path, external_root: Path) -> tuple[Path,
              ROOT / "src/cue_sfda/engine/local_dice_training.py",
              ROOT / "src/cue_sfda/engine/paired_training.py",
              ROOT / "src/cue_sfda/engine/dwi_variant_training.py",
+             ROOT / "src/cue_sfda/engine/empty_insert_training.py",
              ROOT / "src/cue_sfda/engine/validation_stop.py",
              ROOT / "src/cue_sfda/engine/single_dice.py",
              ROOT / "src/cue_sfda/engine/single_dice_guard.py",
@@ -594,6 +601,7 @@ def write_latest(experiment, path: Path, step: int, state: dict):
         "amp_overflow_count": int(experiment.amp_overflow_count),
         "stage": str(experiment.night_variant),
         "paired_visit_counts": dict(getattr(experiment, "paired_visit_counts", {})),
+        "empty_insert_visit_counts": dict(getattr(experiment, "empty_insert_visit_counts", {})),
     })
     if getattr(experiment, "validation_stop", None) is not None:
         extra["early_stop_state"] = experiment.validation_stop.state_dict()
@@ -1013,6 +1021,53 @@ def train(args):
             resolved["near_weak_cache"] = {"cache_dir": str(near_dir),
                                             "manifest_sha256": near_cache.asset_hash,
                                             "summary": near_cache.manifest.get("summary", {})}
+        if group in EMPTY_INSERT_GROUPS:
+            insert_cfg = base.get("empty_insert", {})
+            insert_dir = Path(insert_cfg.get("cache_dir", "")).expanduser()
+            if not insert_dir.is_absolute():
+                insert_dir = ROOT / insert_dir
+            insert_dir = absolute_without_symlinks(insert_dir)
+            if insert_dir == configured_run_root or configured_run_root not in insert_dir.parents:
+                raise ValueError("Empty-insert supplement must stay in this round's isolated run root")
+            route_rows_path = route_dir / "case_route.csv"
+            with route_rows_path.open("r", newline="", encoding="utf-8") as stream:
+                route_rows = list(csv.DictReader(stream))
+            empty_cases = {row["case_id"] for row in route_rows
+                           if row.get("split") == "train" and int(row.get("empty_prediction", "-1")) == 1}
+            if len(empty_cases) != int(insert_cfg.get("empty_case_count", -1)) or len(empty_cases) != 20:
+                raise ValueError(f"DWI empty-insert groups require the fixed 20 raw-empty Train cases; got {len(empty_cases)}")
+            insert_cache = EmptyInsertCache(
+                insert_dir, pair_manifest_sha256=resolved["paired_training_manifest_sha256"],
+                source_model_identity=manifest["source_model_identity"],
+                split_sha256=sha256(Path(base["data"]["split_json"])),
+                prompts=prompts, expected_empty_cases=empty_cases,
+            )
+            raw_view_manifest = Path(base["assets"]["raw_train_manifest"]).expanduser().resolve()
+            expected_insert_builder_hashes = {
+                "scripts/voxtell_dual/dwi_empty_insert_assets.py": sha256(
+                    ROOT / "scripts/voxtell_dual/dwi_empty_insert_assets.py"),
+                "src/cue_sfda/engine/empty_insert_training.py": sha256(
+                    ROOT / "src/cue_sfda/engine/empty_insert_training.py"),
+            }
+            insert_manifest = insert_cache.manifest
+            geometry = insert_manifest.get("geometry_contract", {})
+            if (insert_manifest.get("builder_code_hashes") != expected_insert_builder_hashes or
+                    insert_manifest.get("raw_supervision_manifest_sha256") != sha256(cache_manifest) or
+                    insert_manifest.get("raw_view_manifest_sha256") != sha256(raw_view_manifest) or
+                    insert_manifest.get("raw_route_sha256") != sha256(route_rows_path) or
+                    geometry.get("patch_size") != list(base["data"]["patch_size"]) or
+                    float(geometry.get("tile_step_size", -1)) != float(base["data"]["tile_step_size"]) or
+                    geometry.get("window_padding_preserved") is not True):
+                raise ValueError("Empty-insert cache raw assets, geometry, or builder version differ")
+            if insert_cache.legal_pair_count <= 0:
+                raise ValueError("Empty-insert supplement has no legal pair; do not launch a duplicate Split run")
+            resolved["local_dice"]["raw_empty_prediction_case_ids"] = sorted(empty_cases)
+            resolved["empty_insert_training"] = {
+                "cache_dir": str(insert_dir), "manifest_sha256": insert_cache.asset_hash,
+                "summary": insert_cache.manifest.get("summary", {}),
+                "objective": ("Split_Insert: y0 controls at both positions" if group == "DWI_Split_Insert"
+                              else "Split_Swap: opposite weak image controls at current core"),
+            }
     if group in {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}:
         resolved["initialization_hash"] = sha256(Path(base["assets"]["reference_checkpoint"]))
     code_files = source_snapshot_files(args.config.resolve(), Path(base["model"]["voxtell_root"]))
@@ -1041,6 +1096,8 @@ def train(args):
                               if paired_collapse_stop else None,
                               "near_weak_manifest_sha256": (resolved.get("near_weak_cache", {}).get("manifest_sha256")
                                                              if group == "DWI_Near" else None),
+                              "empty_insert_manifest_sha256": (resolved.get("empty_insert_training", {}).get("manifest_sha256")
+                                                                if group in EMPTY_INSERT_GROUPS else None),
                               "source_model": manifest["source_model_identity"],
                               "evidence_manifest": sha256(evidence_manifest) if evidence_manifest else None})
     try:
@@ -1580,6 +1637,8 @@ def train(args):
                 "validation_history": validation_history,
                 "paired_case_visits": dict(experiment.paired_visit_counts),
                 "paired_cache_manifest_sha256": resolved.get("paired_training_manifest_sha256"),
+                "empty_insert_cache_manifest_sha256": resolved.get("empty_insert_training", {}).get("manifest_sha256"),
+                "empty_insert_pair_visits": dict(experiment.empty_insert_visit_counts),
                 "ema_update_count": experiment.teacher.update_count,
                 "teacher_prompt_forwards": experiment.teacher_prompt_forwards,
                 "student_prompt_forwards": experiment.student_prompt_forwards,
@@ -1837,6 +1896,7 @@ def main():
                         choices=("W_rebuilt", "B0", "M", "F", "J", "GU", "GQ", "GE", "GE_FN",
                                  "Liver_J", "Liver_GQ", "DWI_J", "DWI_R", "DWI_P", "DWI_Anchor", "DWI_Near",
                                  "DWI_P_Split", "DWI_P_Isolate",
+                                 "DWI_Split_Insert", "DWI_Split_Swap",
                                  "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
                                  "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"))
     parser.add_argument("--lab-dir", type=Path,

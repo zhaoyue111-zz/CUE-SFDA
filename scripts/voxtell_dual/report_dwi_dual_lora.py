@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import os
@@ -32,6 +33,14 @@ def read_rows(path: Path) -> list[dict]:
         raise FileNotFoundError(f"Missing or unsafe per-case metrics: {path}")
     with path.open("r", newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -80,12 +89,57 @@ def load_group(run_root: Path, group: str) -> tuple[dict, list[dict]]:
     lab = run_root / "experiments" / group / "attempt-001"
     done = read_json(lab / "done.json")
     independent = read_json(lab / "independent_validation/best_reload.json")
-    read_json(lab / "validation/nodes" / f"step_{int(independent['best_iteration']):04d}.json")
-    if done.get("status") != "completed" or independent.get("status") != "complete":
-        raise ValueError(f"{group} lacks a completed independent best reload")
-    rows = read_rows(lab / "validation/best_reload/metrics_per_case.csv")
+    best_path = lab / "checkpoints/best.ckpt"
+    if best_path.is_symlink() or not best_path.is_file():
+        raise FileNotFoundError(f"Missing or unsafe best checkpoint: {best_path}")
+    best_hash = file_sha256(best_path)
+    if (done.get("status") != "completed" or independent.get("status") != "complete" or
+            independent.get("group") != group or int(independent.get("case_count", 0)) != 44 or
+            done.get("best_checkpoint_sha256") != best_hash or
+            independent.get("best_checkpoint_sha256") != best_hash):
+        raise ValueError(f"{group} completion, independent reload, and best.ckpt hashes differ")
+    step = int(independent["best_iteration"])
+    training_node_record_path = lab / "validation/nodes" / f"step_{step:04d}.json"
+    training_node_record = read_json(training_node_record_path)
+    training_node = lab / training_node_record["metrics_dir"]
+    if training_node.is_symlink() or not training_node.is_dir():
+        raise FileNotFoundError(f"Selected training-node metrics are missing or unsafe: {training_node}")
+    independent_node = lab / "validation/best_reload"
+    training_seal_path = training_node / "sealed_predictions.json"
+    independent_seal_path = independent_node / "sealed_predictions.json"
+    training_seal = read_json(training_seal_path)
+    independent_seal = read_json(independent_seal_path)
+
+    def seal_hashes(seal: dict) -> dict[str, str]:
+        entries = seal.get("cases", [])
+        values = {str(entry["case_id"]): str(entry["sha256"]) for entry in entries}
+        if (int(seal.get("case_count", 0)) != 44 or len(entries) != 44 or len(values) != 44 or
+                any(len(value) != 64 for value in values.values())):
+            raise ValueError(f"{group} does not have 44 unique sealed Validation44 mask hashes")
+        return values
+
+    training_hashes, independent_hashes = seal_hashes(training_seal), seal_hashes(independent_seal)
+    if training_hashes != independent_hashes:
+        raise ValueError(f"{group} independent Validation44 masks differ from the selected training node")
+    metrics_path = independent_node / "metrics_per_case.csv"
+    summary_path = independent_node / "metrics_summary.json"
+    rows = read_rows(metrics_path)
     if len(rows) != 44 or len({row.get("case") for row in rows}) != 44:
         raise ValueError(f"{group} does not have 44 unique Validation44 metric rows")
+    if (independent.get("metrics_per_case_sha256") != file_sha256(metrics_path) or
+            independent.get("metrics_summary_sha256") != file_sha256(summary_path)):
+        raise ValueError(f"{group} independent metric hashes do not match their marker")
+    training_rows = read_rows(training_node / "metrics_per_case.csv")
+    training_by_case = {row["case"]: row for row in training_rows}
+    independent_by_case = {row["case"]: row for row in rows}
+    if set(training_by_case) != set(independent_by_case) or set(independent_by_case) != set(independent_hashes):
+        raise ValueError(f"{group} selected-node, reload, and sealed case IDs differ")
+    for case_id, row in independent_by_case.items():
+        if row.get("prediction_sha256") != independent_hashes[case_id]:
+            raise ValueError(f"{group} per-case prediction hash differs for {case_id}")
+        for metric in ("tp", "fp", "fn"):
+            if int(float(row[metric])) != int(float(training_by_case[case_id][metric])):
+                raise ValueError(f"{group} independent {metric} differs from selected node for {case_id}")
     counts = {name: sum(predicate(row) for row in rows) for name, predicate in SUBGROUPS.items()}
     expected = {"all": 44, "high_quality_23": 23, "low_quality_21": 21,
                 "raw_initial_empty_13": 13}
@@ -106,6 +160,12 @@ def load_group(run_root: Path, group: str) -> tuple[dict, list[dict]]:
         "best_validation_dice": float(independent["best_validation_dice"]),
         "best_checkpoint_path": independent["best_checkpoint_path"],
         "best_checkpoint_sha256": independent["best_checkpoint_sha256"],
+        "validation_mask_hashes_match_selected_node": True,
+        "per_case_tp_fp_fn_match_selected_node": True,
+        "per_case_evidence": {case_id: {
+            "prediction_sha256": independent_hashes[case_id],
+            **{metric: int(float(independent_by_case[case_id][metric])) for metric in ("tp", "fp", "fn")},
+        } for case_id in sorted(independent_by_case)},
         "best_subgroups": summaries,
         "curve": curve,
         "training_diagnostics": gradient_diagnostics(lab / "training.jsonl"),
@@ -142,6 +202,12 @@ def write_report(config_path: Path, output_path: Path | None = None) -> dict:
     groups, rows = {}, {}
     for group in GROUPS:
         groups[group], rows[group] = load_group(run_root, group)
+    expected_macro_dice = {"DWI_P_Split": 0.40110958448517303,
+                           "DWI_P_Isolate": 0.39042321480198366}
+    for group, expected in expected_macro_dice.items():
+        observed = groups[group]["best_subgroups"]["all"]["mean_dice"]
+        if abs(observed - expected) > 1e-12:
+            raise ValueError(f"{group} independent macro Dice {observed:.15f} differs from task anchor {expected:.15f}")
     report = {"schema": "cue-sfda-dwi-dual-lora-report-v1", "status": "complete",
               "config": str(config_path.resolve()), "run_root": str(run_root),
               "baseline_report": str(baseline_path.resolve()),
@@ -151,6 +217,8 @@ def write_report(config_path: Path, output_path: Path | None = None) -> dict:
               "groups": groups,
               "comparisons_vs_historical_p": {
                   group: paired_delta(rows[group], p_rows) for group in GROUPS},
+              "task_anchor_checks": {"expected_best_macro_dice": expected_macro_dice,
+                                     "all_matched": True},
               "goal_checks": {
                   group: {"high_quality_at_least_0_526197":
                           groups[group]["best_subgroups"]["high_quality_23"]["mean_dice"] >= 0.526197,
