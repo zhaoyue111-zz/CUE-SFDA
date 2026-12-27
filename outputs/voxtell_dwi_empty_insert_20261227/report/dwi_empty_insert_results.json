@@ -1,0 +1,4378 @@
+{
+  "config": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/dwi_empty_insert.yaml",
+  "fixed_split_best_low_strata": {
+    "split_best_hit_13": {
+      "DWI_P": {
+        "R_bg_fp": 11682,
+        "R_bg_voxels": 15108113,
+        "asd_infinite_cases": 0,
+        "case_count": 13,
+        "dice_at_least_0_3_cases": 6,
+        "finite_mean_asd": 21.06960000329205,
+        "finite_mean_hd95": 61.453847066149144,
+        "fn": 8524,
+        "fp": 13408,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 13,
+        "mean_asd": 21.06960000329205,
+        "mean_dice": 0.41216058919184734,
+        "mean_hd95": 61.453847066149144,
+        "mean_precision": 0.46476621156702164,
+        "mean_recall": 0.586907682911154,
+        "tp": 7664
+      },
+      "DWI_P_Isolate": {
+        "R_bg_fp": 11283,
+        "R_bg_voxels": 15108113,
+        "asd_infinite_cases": 0,
+        "case_count": 13,
+        "dice_at_least_0_3_cases": 6,
+        "finite_mean_asd": 23.436264056607452,
+        "finite_mean_hd95": 65.70624347491841,
+        "fn": 8605,
+        "fp": 13128,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 13,
+        "mean_asd": 23.436264056607452,
+        "mean_dice": 0.3921727949971482,
+        "mean_hd95": 65.70624347491841,
+        "mean_precision": 0.4180452729962276,
+        "mean_recall": 0.5724754878094946,
+        "tp": 7583
+      },
+      "DWI_P_Split": {
+        "R_bg_fp": 18708,
+        "R_bg_voxels": 15108113,
+        "asd_infinite_cases": 0,
+        "case_count": 13,
+        "dice_at_least_0_3_cases": 7,
+        "finite_mean_asd": 29.759891854267092,
+        "finite_mean_hd95": 114.37323133074763,
+        "fn": 7671,
+        "fp": 20420,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 13,
+        "mean_asd": 29.759891854267092,
+        "mean_dice": 0.4250896767222176,
+        "mean_hd95": 114.37323133074763,
+        "mean_precision": 0.3933823299904508,
+        "mean_recall": 0.6683116426404823,
+        "tp": 8517
+      },
+      "DWI_Split_Insert": {
+        "R_bg_fp": 14076,
+        "R_bg_voxels": 15108113,
+        "asd_infinite_cases": 0,
+        "case_count": 13,
+        "dice_at_least_0_3_cases": 6,
+        "finite_mean_asd": 25.54775322851108,
+        "finite_mean_hd95": 91.38643812157702,
+        "fn": 8732,
+        "fp": 15813,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 13,
+        "mean_asd": 25.54775322851108,
+        "mean_dice": 0.3866938171700843,
+        "mean_hd95": 91.38643812157702,
+        "mean_precision": 0.40901179785278496,
+        "mean_recall": 0.5518801883799213,
+        "tp": 7456
+      },
+      "DWI_Split_Swap": {
+        "R_bg_fp": 13330,
+        "R_bg_voxels": 15108113,
+        "asd_infinite_cases": 0,
+        "case_count": 13,
+        "dice_at_least_0_3_cases": 6,
+        "finite_mean_asd": 25.85068123688347,
+        "finite_mean_hd95": 84.95442589875262,
+        "fn": 8518,
+        "fp": 15083,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 13,
+        "mean_asd": 25.85068123688347,
+        "mean_dice": 0.384969527314049,
+        "mean_hd95": 84.95442589875262,
+        "mean_precision": 0.39999783798100946,
+        "mean_recall": 0.5591824769852098,
+        "tp": 7670
+      },
+      "R_bg_fp_matches_reference": false,
+      "actual_independent_R_bg_fp": 18708,
+      "case_ids": [
+        "0002452267.nii.gz",
+        "0008836521.nii.gz",
+        "0011255567.nii.gz",
+        "0015880526.nii.gz",
+        "0015947592.nii.gz",
+        "0016116007.nii.gz",
+        "0016141725.nii.gz",
+        "0017926194.nii.gz",
+        "0018624757.nii.gz",
+        "0019368194.nii.gz",
+        "0033185119.nii.gz",
+        "0033330770.nii.gz",
+        "0033818833.nii.gz"
+      ],
+      "expected_R_bg_fp_reference": 18717,
+      "historical_split_training_node": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_dual_lora_20261227/experiments/DWI_P_Split/attempt-001/validation/runs/step_0300/metrics_per_case.csv",
+      "independent_minus_historical": -9,
+      "net_R_bg_fp_reduction_vs_split": {
+        "DWI_Split_Insert": 4632,
+        "DWI_Split_Swap": 5378
+      },
+      "replay_drift_tolerance": 16,
+      "within_replay_drift_tolerance": true
+    },
+    "split_best_miss_8": {
+      "DWI_P": {
+        "R_bg_fp": 16253,
+        "R_bg_voxels": 14345017,
+        "asd_infinite_cases": 0,
+        "case_count": 8,
+        "dice_at_least_0_3_cases": 0,
+        "finite_mean_asd": 114.17361513225653,
+        "finite_mean_hd95": 154.98040421148883,
+        "fn": 6572,
+        "fp": 30067,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 0,
+        "mean_asd": 114.17361513225653,
+        "mean_dice": 4.5768579673098954e-11,
+        "mean_hd95": 154.98040421148883,
+        "mean_precision": 0.0,
+        "mean_recall": 9.77598674791899e-10,
+        "tp": 0
+      },
+      "DWI_P_Isolate": {
+        "R_bg_fp": 16861,
+        "R_bg_voxels": 14345017,
+        "asd_infinite_cases": 0,
+        "case_count": 8,
+        "dice_at_least_0_3_cases": 0,
+        "finite_mean_asd": 113.87715422184982,
+        "finite_mean_hd95": 160.88564690556646,
+        "fn": 6572,
+        "fp": 31106,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 0,
+        "mean_asd": 113.87715422184982,
+        "mean_dice": 7.332288131452854e-11,
+        "mean_hd95": 160.88564690556646,
+        "mean_precision": 0.0,
+        "mean_recall": 9.77598674791899e-10,
+        "tp": 0
+      },
+      "DWI_P_Split": {
+        "R_bg_fp": 30273,
+        "R_bg_voxels": 14345017,
+        "asd_infinite_cases": 0,
+        "case_count": 8,
+        "dice_at_least_0_3_cases": 0,
+        "finite_mean_asd": 124.02808777713207,
+        "finite_mean_hd95": 182.54517885066653,
+        "fn": 6572,
+        "fp": 45654,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 0,
+        "mean_asd": 124.02808777713207,
+        "mean_dice": 2.510901702835197e-11,
+        "mean_hd95": 182.54517885066653,
+        "mean_precision": 0.0,
+        "mean_recall": 9.77598674791899e-10,
+        "tp": 0
+      },
+      "DWI_Split_Insert": {
+        "R_bg_fp": 23948,
+        "R_bg_voxels": 14345017,
+        "asd_infinite_cases": 0,
+        "case_count": 8,
+        "dice_at_least_0_3_cases": 0,
+        "finite_mean_asd": 123.72487477964957,
+        "finite_mean_hd95": 180.08047468148612,
+        "fn": 6572,
+        "fp": 38645,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 0,
+        "mean_asd": 123.72487477964957,
+        "mean_dice": 3.088795994045382e-11,
+        "mean_hd95": 180.08047468148612,
+        "mean_precision": 0.0,
+        "mean_recall": 9.77598674791899e-10,
+        "tp": 0
+      },
+      "DWI_Split_Swap": {
+        "R_bg_fp": 22823,
+        "R_bg_voxels": 14345017,
+        "asd_infinite_cases": 0,
+        "case_count": 8,
+        "dice_at_least_0_3_cases": 0,
+        "finite_mean_asd": 121.88089350970057,
+        "finite_mean_hd95": 178.6394550436658,
+        "fn": 6572,
+        "fp": 37354,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 0,
+        "mean_asd": 121.88089350970057,
+        "mean_dice": 3.326385593686159e-11,
+        "mean_hd95": 178.6394550436658,
+        "mean_precision": 0.0,
+        "mean_recall": 9.77598674791899e-10,
+        "tp": 0
+      },
+      "R_bg_fp_matches_reference": false,
+      "actual_independent_R_bg_fp": 30273,
+      "case_ids": [
+        "0000661245.nii.gz",
+        "0001547059.nii.gz",
+        "0014578613.nii.gz",
+        "0018104483.nii.gz",
+        "0018430796.nii.gz",
+        "0018900524.nii.gz",
+        "0021111082.nii.gz",
+        "0032854647.nii.gz"
+      ],
+      "expected_R_bg_fp_reference": 30264,
+      "historical_split_training_node": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_dual_lora_20261227/experiments/DWI_P_Split/attempt-001/validation/runs/step_0300/metrics_per_case.csv",
+      "independent_minus_historical": 9,
+      "net_R_bg_fp_reduction_vs_split": {
+        "DWI_Split_Insert": 6325,
+        "DWI_Split_Swap": 7450
+      },
+      "replay_drift_tolerance": 16,
+      "within_replay_drift_tolerance": true
+    }
+  },
+  "goal_checks": {
+    "insert_empty_hits_at_least_8_and_mean_not_lower": false,
+    "insert_high_dice_at_least_0_526197": true,
+    "insert_low_R_bg_fp_below_48981": true,
+    "insert_low_not_below_split": false,
+    "insert_macro_dice_at_least_0_410": false,
+    "swap_empty_hits_at_least_8_and_mean_not_lower": false,
+    "swap_high_dice_at_least_0_526197": true,
+    "swap_low_R_bg_fp_below_48981": true,
+    "swap_low_not_below_split": false,
+    "swap_macro_dice_above_insert": true,
+    "swap_macro_dice_at_least_0_410": false
+  },
+  "group_metrics": {
+    "DWI_P": {
+      "best_checkpoint_sha256": "453331b08d85c56dab84f67601e82ed19a78c2dfbcb72f41c51ef4f24e971ad2",
+      "best_iteration": 300,
+      "best_validation_dice": 0.38936611279081335,
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_P/attempt-001",
+      "overall": {
+        "R_bg_fp": 53873,
+        "R_bg_voxels": 63323307,
+        "asd_infinite_cases": 0,
+        "case_count": 44,
+        "dice_at_least_0_3_cases": 21,
+        "finite_mean_asd": 44.31413369965413,
+        "finite_mean_hd95": 84.69279707705574,
+        "fn": 66168,
+        "fp": 113263,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 35,
+        "mean_asd": 44.31413369965413,
+        "mean_dice": 0.38936611279081335,
+        "mean_hd95": 84.69279707705574,
+        "mean_precision": 0.38774246231880166,
+        "mean_recall": 0.5784409489531579,
+        "tp": 107713
+      },
+      "subgroups": {
+        "all_44": {
+          "R_bg_fp": 53873,
+          "R_bg_voxels": 63323307,
+          "asd_infinite_cases": 0,
+          "case_count": 44,
+          "dice_at_least_0_3_cases": 21,
+          "finite_mean_asd": 44.31413369965413,
+          "finite_mean_hd95": 84.69279707705574,
+          "fn": 66168,
+          "fp": 113263,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 35,
+          "mean_asd": 44.31413369965413,
+          "mean_dice": 0.38936611279081335,
+          "mean_hd95": 84.69279707705574,
+          "mean_precision": 0.38774246231880166,
+          "mean_recall": 0.5784409489531579,
+          "tp": 107713
+        },
+        "high_23": {
+          "R_bg_fp": 25938,
+          "R_bg_voxels": 33870177,
+          "asd_infinite_cases": 0,
+          "case_count": 23,
+          "dice_at_least_0_3_cases": 15,
+          "finite_mean_asd": 33.15339833408403,
+          "finite_mean_hd95": 73.3799924277654,
+          "fn": 51072,
+          "fp": 69788,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 22,
+          "mean_asd": 33.15339833408403,
+          "mean_dice": 0.5119139696928531,
+          "mean_hd95": 73.3799924277654,
+          "mean_precision": 0.4790742431154778,
+          "mean_recall": 0.7748522551423109,
+          "tp": 100049
+        },
+        "low_21": {
+          "R_bg_fp": 27935,
+          "R_bg_voxels": 29453130,
+          "asd_infinite_cases": 0,
+          "case_count": 21,
+          "dice_at_least_0_3_cases": 6,
+          "finite_mean_asd": 56.537796242897564,
+          "finite_mean_hd95": 97.0830116929452,
+          "fn": 15096,
+          "fp": 43475,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 13,
+          "mean_asd": 56.537796242897564,
+          "mean_dice": 0.25514703142191264,
+          "mean_hd95": 97.0830116929452,
+          "mean_precision": 0.2877124166843467,
+          "mean_recall": 0.3633238040793234,
+          "tp": 7664
+        },
+        "low_initially_nonempty_8": {
+          "R_bg_fp": 11067,
+          "R_bg_voxels": 9974663,
+          "asd_infinite_cases": 0,
+          "case_count": 8,
+          "dice_at_least_0_3_cases": 3,
+          "finite_mean_asd": 46.63615908722455,
+          "finite_mean_hd95": 74.69585705743015,
+          "fn": 1382,
+          "fp": 24323,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 5,
+          "mean_asd": 46.63615908722455,
+          "mean_dice": 0.3594957330910339,
+          "mean_hd95": 74.69585705743015,
+          "mean_precision": 0.3301652133549773,
+          "mean_recall": 0.5054156332230114,
+          "tp": 5492
+        },
+        "raw_initial_empty_13": {
+          "R_bg_fp": 16868,
+          "R_bg_voxels": 19478467,
+          "asd_infinite_cases": 0,
+          "case_count": 13,
+          "dice_at_least_0_3_cases": 3,
+          "finite_mean_asd": 62.631111415619415,
+          "finite_mean_hd95": 110.85972223787755,
+          "fn": 13714,
+          "fp": 19152,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 8,
+          "mean_asd": 62.631111415619415,
+          "mean_dice": 0.19093244577937643,
+          "mean_hd95": 110.85972223787755,
+          "mean_precision": 0.2615876187331895,
+          "mean_recall": 0.2758826784524385,
+          "tp": 2172
+        },
+        "raw_initial_hit_25": {
+          "R_bg_fp": 25725,
+          "R_bg_voxels": 36813512,
+          "asd_infinite_cases": 0,
+          "case_count": 25,
+          "dice_at_least_0_3_cases": 17,
+          "finite_mean_asd": 23.006518621394456,
+          "finite_mean_hd95": 60.065776454666064,
+          "fn": 51345,
+          "fp": 66862,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 25,
+          "mean_asd": 23.006518621394456,
+          "mean_dice": 0.5551328279166654,
+          "mean_hd95": 60.065776454666064,
+          "mean_precision": 0.5175663657555744,
+          "mean_recall": 0.8380907403319832,
+          "tp": 103455
+        }
+      },
+      "validation_mask_sha256_by_case": {
+        "0000661245.nii.gz": "537248ead72ade57e5d00baba100482895e2684be3d8ce974cb92d4efdecb222",
+        "0001547059.nii.gz": "b814e0c51166fbc01c7027d030921e73e06b74edad5fc6a8fd67da8d4560a624",
+        "0002365751.nii.gz": "662f03cdfc5443e6d8c3789aba0fe9fd6667336d7178cc39ca57aca13c5410ef",
+        "0002452267.nii.gz": "5454c037c6da92381a8e77a8b5daba93fe9017f25bb3a5ac52f9e99b4ea04639",
+        "0008836521.nii.gz": "48e6c645353bb699261b2810b334eb7eb92baec98aa48181819a3d084d7b3fb5",
+        "0009478318.nii.gz": "0ac18bfb599358c0386ee606a6e84b6f8698f66bcd7b841aa2c8be8ec4234efd",
+        "0010724905.nii.gz": "e6799af41c6874f46cf58af19f041a4529c5c50293ad7563942018370aa2f9b3",
+        "0011255567.nii.gz": "26b84272edabe125be90b852474b70576082145e1e114e61b982784613cee56b",
+        "0013211509.nii.gz": "b4df1715d4d20c005bf457e8c6cf74a11401289850383081e0d3437b5f7b3123",
+        "0013586010.nii.gz": "782779f2bed5753107b7c1b33c1ade957a3598e5225b2f868ff185099b815034",
+        "0014578613.nii.gz": "da1877adca496aac824f9f38c38c4999e351afbc6d7a15432a5850140a5ab698",
+        "0015575075.nii.gz": "36759227c0b7395b77631a5961850d0274e11843e26ef0ef4cda41c69b76ee45",
+        "0015853256.nii.gz": "1afb2666eab8a1be65765b3c9d29e1ffed7b3e891dec0852312c92136f563090",
+        "0015868885.nii.gz": "17da4e207ca45a6a79758166b58cdb298b37b0814617915d3c678de65ca42c33",
+        "0015880526.nii.gz": "597daec3951c51aa75d1de0525983e6dbfd459f093219efa08394f2880c9e985",
+        "0015947592.nii.gz": "383420eae9b269d667a857f0eedecf9960fd60860905854304ebd45eefc02f0d",
+        "0016116007.nii.gz": "b00d5300c882cf1658209bc798621d10c72c26a94b31fba727309d11567b6fe2",
+        "0016141725.nii.gz": "87d9e3040b0d42a4a08fcb974c701036d879738e350faf312ef7db7c4bbc7fb7",
+        "0016161882.nii.gz": "5cda1bb5b5903a41f4e019e45f2caa150b139409a352b9c690e0e41eec1ecd8e",
+        "0017078287.nii.gz": "a829dcc76cc48366d8195f11243f809f58efb37f119e0d7ea7c9f99eafb1b93e",
+        "0017078538.nii.gz": "23ada5398d648392a9889bd07945fec16998eec317172175171d88e28a857cc6",
+        "0017528614.nii.gz": "5d336f226c91c1c6d625f31b6a9ad1f7ecb6f72f6b2a2a8ea3d3c80c301998be",
+        "0017850633.nii.gz": "d48a3948ff46f0ec0e3286f9c069a897441314a57de5d0221b4bab8343f5cd0b",
+        "0017926194.nii.gz": "f4618f1448b0b6c846b11db730d6b69e578a223d2d8f4c48770ed560c95f3a35",
+        "0018104483.nii.gz": "3102ff35995476682d8a20366a8682ebf460ac557459e28b68d2602f1d1b1422",
+        "0018430796.nii.gz": "69fc5c01277e985e2c21fa47e399c94340b34f8db2cdc181e015d7c3295097e8",
+        "0018552274.nii.gz": "f6f6266e742f57f02a9286c2358595c10deb77c505731e0d6ebc257009828b3e",
+        "0018624757.nii.gz": "1af23bc839a03a284eaed248fd16836bf083c35e481ca0f54d28b9e7a1351b13",
+        "0018830835.nii.gz": "51aa954f704095c7070e9a38a5a7de17d723badff290f1a263b291d28617684c",
+        "0018900524.nii.gz": "a6b15d7410d4b1f00c1b05f33dca5ea5dbec24b3cf315c2a04c773f512c2a9fe",
+        "0019368194.nii.gz": "b4646ace983e841d2068ffa85f100c2c09e1333ae355c16661638736c81dd35f",
+        "0019836454.nii.gz": "8a8b8ff2e2c07bcf20d88de4c8e0e30ec63b503a7c35a7fa3bdca415233cb6ee",
+        "0021111082.nii.gz": "8dbc860ad7bfee22c5f9df8f8b961d73051be949860c0a6d331529d07ee6b483",
+        "0032098440.nii.gz": "6acd656ad8d241bb52af8111b3962541ac2f796996102227f1714bcfc6a8ba1c",
+        "0032340293.nii.gz": "df14b937bb20dc832b87ebd28054989f2a212732299b7c0c61606d60d37178ff",
+        "0032500938.nii.gz": "17c402c143b4f1361511cd9a968253ce56390bbd9bb14bed008ea617fe65ba46",
+        "0032558055.nii.gz": "0f52f9eae74652b801f07caa9a7152cb336660193d6f282758eab69ea565fc91",
+        "0032854647.nii.gz": "a294dee0728cabd6052ebc72b75bdd6f9a3613e904cd7bebaacfe8f1cec0cf9f",
+        "0033185119.nii.gz": "8d2da99c8e4722ea9d66b297171977429d42bf10f0aedc6ab556a012b9c8b828",
+        "0033330770.nii.gz": "e943c79dbce14e0d3c61792208a07982947f8f080ad4654f1365423ce2270841",
+        "0033818833.nii.gz": "72f73fcb987a7bc60bb94f0bddba4b0186ea6ad7d8522fa745443de517699d8a",
+        "0033819949.nii.gz": "94f32d0a4b6bc722a951e2a33367321a1a1262c416bac0016e88001ea87158fd",
+        "0033973814.nii.gz": "c8e8793c53fa41cf1bd615744ae54a430fcea8d809dd888fbc81868eaf68e46e",
+        "008093816.nii.gz": "2a14ac762115a494d1a5ed9c479993529b2c916db626e5a5d8ae9101ce266124"
+      }
+    },
+    "DWI_P_Isolate": {
+      "best_checkpoint_sha256": "bd6b29a567af21b9f4d0b64a572664ae8283e24d6f7768e7256390bccd52cecb",
+      "best_iteration": 300,
+      "best_validation_dice": 0.39042321480198366,
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_dual_lora_20261227/experiments/DWI_P_Isolate/attempt-001",
+      "overall": {
+        "R_bg_fp": 47592,
+        "R_bg_voxels": 63323307,
+        "asd_infinite_cases": 0,
+        "case_count": 44,
+        "dice_at_least_0_3_cases": 23,
+        "finite_mean_asd": 42.85866954735829,
+        "finite_mean_hd95": 81.61204829474121,
+        "fn": 69250,
+        "fp": 108352,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 35,
+        "mean_asd": 42.85866954735829,
+        "mean_dice": 0.39043186882158326,
+        "mean_hd95": 81.61204829474121,
+        "mean_precision": 0.3845954827918412,
+        "mean_recall": 0.5730557681972663,
+        "tp": 104631
+      },
+      "subgroups": {
+        "all_44": {
+          "R_bg_fp": 47592,
+          "R_bg_voxels": 63323307,
+          "asd_infinite_cases": 0,
+          "case_count": 44,
+          "dice_at_least_0_3_cases": 23,
+          "finite_mean_asd": 42.85866954735829,
+          "finite_mean_hd95": 81.61204829474121,
+          "fn": 69250,
+          "fp": 108352,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 35,
+          "mean_asd": 42.85866954735829,
+          "mean_dice": 0.39043186882158326,
+          "mean_hd95": 81.61204829474121,
+          "mean_precision": 0.3845954827918412,
+          "mean_recall": 0.5730557681972663,
+          "tp": 104631
+        },
+        "high_23": {
+          "R_bg_fp": 19448,
+          "R_bg_voxels": 33870177,
+          "asd_infinite_cases": 0,
+          "case_count": 23,
+          "dice_at_least_0_3_cases": 17,
+          "finite_mean_asd": 29.134469285785627,
+          "finite_mean_hd95": 63.0288601978323,
+          "fn": 54073,
+          "fp": 64118,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 22,
+          "mean_asd": 29.134469285785627,
+          "mean_dice": 0.5252502562000069,
+          "mean_hd95": 63.0288601978323,
+          "mean_precision": 0.4994614214734803,
+          "mean_recall": 0.7727074978841526,
+          "tp": 97048
+        },
+        "low_21": {
+          "R_bg_fp": 28144,
+          "R_bg_voxels": 29453130,
+          "asd_infinite_cases": 0,
+          "case_count": 21,
+          "dice_at_least_0_3_cases": 6,
+          "finite_mean_asd": 57.88993650050931,
+          "finite_mean_hd95": 101.96506382945097,
+          "fn": 15177,
+          "fp": 44234,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 13,
+          "mean_asd": 57.88993650050931,
+          "mean_dice": 0.2427736350261671,
+          "mean_hd95": 101.96506382945097,
+          "mean_precision": 0.2587899309024267,
+          "mean_recall": 0.35438958806401044,
+          "tp": 7583
+        },
+        "low_initially_nonempty_8": {
+          "R_bg_fp": 12627,
+          "R_bg_voxels": 9974663,
+          "asd_infinite_cases": 0,
+          "case_count": 8,
+          "dice_at_least_0_3_cases": 4,
+          "finite_mean_asd": 47.17995031619961,
+          "finite_mean_hd95": 77.24950097357792,
+          "fn": 1326,
+          "fp": 26322,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 5,
+          "mean_asd": 47.17995031619961,
+          "mean_dice": 0.3583296679216703,
+          "mean_hd95": 77.24950097357792,
+          "mean_precision": 0.32320761489022054,
+          "mean_recall": 0.5130789637287931,
+          "tp": 5548
+        },
+        "raw_initial_empty_13": {
+          "R_bg_fp": 15517,
+          "R_bg_voxels": 19478467,
+          "asd_infinite_cases": 0,
+          "case_count": 13,
+          "dice_at_least_0_3_cases": 2,
+          "finite_mean_asd": 64.48069722931527,
+          "finite_mean_hd95": 117.17464097152673,
+          "fn": 13851,
+          "fp": 17912,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 8,
+          "mean_asd": 64.48069722931527,
+          "mean_dice": 0.17166223016739596,
+          "mean_hd95": 117.17464097152673,
+          "mean_precision": 0.21914827921763042,
+          "mean_recall": 0.2567345876549133,
+          "tp": 2035
+        },
+        "raw_initial_hit_25": {
+          "R_bg_fp": 19959,
+          "R_bg_voxels": 36813512,
+          "asd_infinite_cases": 0,
+          "case_count": 25,
+          "dice_at_least_0_3_cases": 20,
+          "finite_mean_asd": 19.36135560017854,
+          "finite_mean_hd95": 49.19840730866326,
+          "fn": 54338,
+          "fp": 61530,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 25,
+          "mean_asd": 19.36135560017854,
+          "mean_dice": 0.566951008556473,
+          "mean_hd95": 49.19840730866326,
+          "mean_precision": 0.5344502567203193,
+          "mean_recall": 0.8384706841533108,
+          "tp": 100462
+        }
+      },
+      "validation_mask_sha256_by_case": {
+        "0000661245.nii.gz": "8ff1404a01c807a8e8774e84dc4f87789e468b11179a05fa63a13f1a62f4446b",
+        "0001547059.nii.gz": "07f41f98763cdeccf5f044c7b95e3a3e5fcad1f9d82146350eafaad8d228b139",
+        "0002365751.nii.gz": "84834ce89da76b967f7b04f100603aba149d24d07e773869b8f1e999ad6b38f6",
+        "0002452267.nii.gz": "6b2f2ea6e9299147261952cca62c6e8fac5e06bdeada2a6fbedfe63ad65a123e",
+        "0008836521.nii.gz": "c99440a8c3249c7a4c4277488d128d3dba3a16901ea0d0594ac84860c1f77954",
+        "0009478318.nii.gz": "632bfbddb3f14112badf286fdf058bb08b4a85eaad524d80fb9273d2769430df",
+        "0010724905.nii.gz": "922ac743466d8aea6bcc6d693ad4fe6fdd45a1bf49c9ac413e5cb0b06077ec13",
+        "0011255567.nii.gz": "f09ff136e760a98b9c22963d2fd317681895209735bdb6e01b522f1e3e2baded",
+        "0013211509.nii.gz": "de11f78b3f8445f1b207c23031ebecfd4b6f963be49d9f811ec6f1ad6ac26ec4",
+        "0013586010.nii.gz": "11edd45e999d6f4e637fec1ec8fac1eedd3a0aaf6b4c95ffee67b31a4ea279ae",
+        "0014578613.nii.gz": "1247518990c963d0e5bb53e9c6b8be34c62e60e1a5e51cff65ece25b3607f2f5",
+        "0015575075.nii.gz": "8fd4b1d45d67c3973ee67fa7e69a1187a707d174e9561cfc72fe7ade57d58ea8",
+        "0015853256.nii.gz": "d2202f31b511b16615aa47e0e7a518473f4ed34d4b21c60b7c5996e6a5d8049d",
+        "0015868885.nii.gz": "9b5fddbdacea5af12d3406898b24b20b419f948e75531391c93b9a22800b94b5",
+        "0015880526.nii.gz": "3965ac93f220357d197d525b1b6a8698edebd63f548bed22ed28924012e36113",
+        "0015947592.nii.gz": "fc129ada15b323807bf9d1ee65f8046805ea0f667846d831e6a1e1c32bd2c68a",
+        "0016116007.nii.gz": "2ae569980fc0fef887a9463551dbe7cfda885f01f9c9ffa997478235ce90adef",
+        "0016141725.nii.gz": "cdc81db15c009f837ff76e721253a1be515710d7c43c90861407319bc63b470c",
+        "0016161882.nii.gz": "f2e898e9fbebd1516379b29572bf1a06e1279dccb250729b0a097e34a260aef2",
+        "0017078287.nii.gz": "94c9a5afcc607e85da5c53d3807178721058dcb2a88a46a07a240f3004d3c329",
+        "0017078538.nii.gz": "b6701fd25cd77ce5df4ce8256b17f7224cf4bcb95754eb93a4d4f38b31baee65",
+        "0017528614.nii.gz": "2c76ab0452ce6c97ec12e7d277d145cf6864f6175475dd7308f67853e5092309",
+        "0017850633.nii.gz": "9f160427bfe0ed1c5ea9936236fa13c106ba1160d00f9157f3f9f2738f620cc1",
+        "0017926194.nii.gz": "ccc85ccd92791d126e65e7a45263056b9709173adc59f25719bf311dc76c3915",
+        "0018104483.nii.gz": "c92f960d272f1ec75494c2846632c8f81363f57a2499f4225058fd5c6d897335",
+        "0018430796.nii.gz": "7e64ad3782d036531458171443a094669c3b1b4ead7b0121bc7d20a412ffb6bb",
+        "0018552274.nii.gz": "36f797d215fbbcc4539a1745280c749cf5f79d5d4dc8ca91662e0448fcb54c04",
+        "0018624757.nii.gz": "ec430d79504faccda4c70a8fd44ddbf1c20e1e766225f3530ed82dbbf2e95cf4",
+        "0018830835.nii.gz": "adf7195e62c8a90f78694d8b906ac9602beccc85d7b029da48f933481db722fd",
+        "0018900524.nii.gz": "bc9d78cce305c51704126b4e61a0378bb84bfad93bb2b7991d027b45d6692e58",
+        "0019368194.nii.gz": "5732a33726546fd1015eb5f969817e322661021ce7ed665cda489bf7ff3fb98b",
+        "0019836454.nii.gz": "0f46fad94d9de6cbe5397ea00370b7bdf06b3c3719a88c74011636e9ca343a1f",
+        "0021111082.nii.gz": "d79696b134b12dbdf654bcadb57a85df65c7a772773b4faaf73f8c59eac63d9e",
+        "0032098440.nii.gz": "06075996b12aae2c75bb8480af8bf50b549cd79ccaca572e9e8c94ae2e9ec8ae",
+        "0032340293.nii.gz": "0ac5b92b81b85c9206a7af33b83b03f35aecd1e26f3f567e269a1a3f5a724b1e",
+        "0032500938.nii.gz": "4c770186274a040e27ebdd977880aec2a5d0061783e2ad86bf708bfe2e3c4170",
+        "0032558055.nii.gz": "d031688f74afb22dae78b181f748de2c5e30bccbc2883f3eb01568fb2421e90d",
+        "0032854647.nii.gz": "dd837d922ff089d10d4897a38f775113b9aa2b1f232bc0178e3262c23aba4f00",
+        "0033185119.nii.gz": "2d016a4ed934ee2083674edf65b701f8e44a28fd3b3234c7e8558fbf577e5db8",
+        "0033330770.nii.gz": "efb1a76a9e65c94471a80677ba0faa4c5ea59764fbbff0494f326e25521ce083",
+        "0033818833.nii.gz": "f2d614742b88e613f234d6ab9196a900ae563b74ae0834a3fa0592748b0331a5",
+        "0033819949.nii.gz": "b3b89c072b9a358ad4165124ee01281da929eb3130db2d7e8bd46315bac0f608",
+        "0033973814.nii.gz": "a5968557f566b8f04fe74ffc49e305def8f6566554b4254beb818351c837560d",
+        "008093816.nii.gz": "00b9e6329b34972e85ca7e22846631136fe0aa46e5ad9310d8efb2a642d88f19"
+      }
+    },
+    "DWI_P_Split": {
+      "best_checkpoint_sha256": "348d115d3a86a0aac771fed06fec1ec31129745b345d941b1c470f214c11a243",
+      "best_iteration": 300,
+      "best_validation_dice": 0.40110958448517303,
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_dual_lora_20261227/experiments/DWI_P_Split/attempt-001",
+      "overall": {
+        "R_bg_fp": 80050,
+        "R_bg_voxels": 63323307,
+        "asd_infinite_cases": 0,
+        "case_count": 44,
+        "dice_at_least_0_3_cases": 23,
+        "finite_mean_asd": 47.970676510422464,
+        "finite_mean_hd95": 103.71652420864893,
+        "fn": 66874,
+        "fp": 140687,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 35,
+        "mean_asd": 47.970676510422464,
+        "mean_dice": 0.4010815770286645,
+        "mean_hd95": 103.71652420864893,
+        "mean_precision": 0.37505732026155625,
+        "mean_recall": 0.5997988166147219,
+        "tp": 107007
+      },
+      "subgroups": {
+        "all_44": {
+          "R_bg_fp": 80050,
+          "R_bg_voxels": 63323307,
+          "asd_infinite_cases": 0,
+          "case_count": 44,
+          "dice_at_least_0_3_cases": 23,
+          "finite_mean_asd": 47.970676510422464,
+          "finite_mean_hd95": 103.71652420864893,
+          "fn": 66874,
+          "fp": 140687,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 35,
+          "mean_asd": 47.970676510422464,
+          "mean_dice": 0.4010815770286645,
+          "mean_hd95": 103.71652420864893,
+          "mean_precision": 0.37505732026155625,
+          "mean_recall": 0.5997988166147219,
+          "tp": 107007
+        },
+        "high_23": {
+          "R_bg_fp": 31069,
+          "R_bg_voxels": 33870177,
+          "asd_infinite_cases": 0,
+          "case_count": 23,
+          "dice_at_least_0_3_cases": 16,
+          "finite_mean_asd": 31.808976962437367,
+          "finite_mean_hd95": 70.27450552502185,
+          "fn": 52631,
+          "fp": 74613,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 22,
+          "mean_asd": 31.808976962437367,
+          "mean_dice": 0.5270184170291975,
+          "mean_hd95": 70.27450552502185,
+          "mean_precision": 0.49515442615793964,
+          "mean_recall": 0.7696998508217697,
+          "tp": 98490
+        },
+        "low_21": {
+          "R_bg_fp": 48981,
+          "R_bg_voxels": 29453130,
+          "asd_infinite_cases": 0,
+          "case_count": 21,
+          "dice_at_least_0_3_cases": 7,
+          "finite_mean_asd": 65.67158553916803,
+          "finite_mean_hd95": 140.34349705262147,
+          "fn": 14243,
+          "fp": 66074,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 13,
+          "mean_asd": 65.67158553916803,
+          "mean_dice": 0.2631507522661762,
+          "mean_hd95": 140.34349705262147,
+          "mean_precision": 0.24352239475599335,
+          "mean_recall": 0.41371673153081223,
+          "tp": 8517
+        },
+        "low_initially_nonempty_8": {
+          "R_bg_fp": 20642,
+          "R_bg_voxels": 9974663,
+          "asd_infinite_cases": 0,
+          "case_count": 8,
+          "dice_at_least_0_3_cases": 4,
+          "finite_mean_asd": 55.64562914596014,
+          "finite_mean_hd95": 112.60429674818084,
+          "fn": 1428,
+          "fp": 35478,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 5,
+          "mean_asd": 55.64562914596014,
+          "mean_dice": 0.34936159498422314,
+          "mean_hd95": 112.60429674818084,
+          "mean_precision": 0.3156402823804075,
+          "mean_recall": 0.5056928686413265,
+          "tp": 5446
+        },
+        "raw_initial_empty_13": {
+          "R_bg_fp": 28339,
+          "R_bg_voxels": 19478467,
+          "asd_infinite_cases": 0,
+          "case_count": 13,
+          "dice_at_least_0_3_cases": 3,
+          "finite_mean_asd": 71.8414048580652,
+          "finite_mean_hd95": 157.41377416304647,
+          "fn": 12815,
+          "fp": 30596,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 8,
+          "mean_asd": 71.8414048580652,
+          "mean_dice": 0.21009792597814736,
+          "mean_hd95": 157.41377416304647,
+          "mean_precision": 0.19914215621789239,
+          "mean_recall": 0.3571160317704958,
+          "tp": 3071
+        },
+        "raw_initial_hit_25": {
+          "R_bg_fp": 32863,
+          "R_bg_voxels": 36813512,
+          "asd_infinite_cases": 0,
+          "case_count": 25,
+          "dice_at_least_0_3_cases": 19,
+          "finite_mean_asd": 23.41989203240144,
+          "finite_mean_hd95": 66.05888054432904,
+          "fn": 52991,
+          "fp": 73688,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 25,
+          "mean_asd": 23.41989203240144,
+          "mean_dice": 0.5656129689613599,
+          "mean_hd95": 66.05888054432904,
+          "mean_precision": 0.5278783395061741,
+          "mean_recall": 0.8339437055823352,
+          "tp": 101809
+        }
+      },
+      "validation_mask_sha256_by_case": {
+        "0000661245.nii.gz": "6545d75c6340d5f01a25129f74398cd15024f29895fba17272c8cf053f7114cd",
+        "0001547059.nii.gz": "fd2d96d55790cb71f43114719f630cca45bcd47375f6c01f5f4ec6e59df5fbf7",
+        "0002365751.nii.gz": "e8d55d63fe12ff064e39e7e43e7ba9805f548a23e3d82c4ae8aac5eab030dc8a",
+        "0002452267.nii.gz": "97d30571fd390dc7e3d7afc9143d83c0e1191d72f3b2780d1d10be2bee6407a6",
+        "0008836521.nii.gz": "0db28d4ef2ff3908beaa26533abd1edabceef3a269dc86db4b4622142b34fa55",
+        "0009478318.nii.gz": "b3f484cb84d25473b9619083bd13541f18af932d53505947780e0aedf784a06d",
+        "0010724905.nii.gz": "9c0c7b0d101eb7804a3da6c48f6959af527743268043a2876d4658fefde4db15",
+        "0011255567.nii.gz": "f2e2fa7a34990a68e665c14a160304a43c52befcf6b8637957b3f7af6920a5e3",
+        "0013211509.nii.gz": "b3b1ead5d9c539a60debaed4bc519df0c7dc50cd102cc4e316d3a63cbde90445",
+        "0013586010.nii.gz": "2d833c3ebd497ef3ce2fa3a26be7ae80966414a4093fc2203f294386ef60c756",
+        "0014578613.nii.gz": "b8d5e4d42cc65a11e0f5e8be9782850760bf3f112651e9cde5de1544bd223afe",
+        "0015575075.nii.gz": "bfd0848e9ba3b04c14fa0703e1b4bcbf99aa286337c827d2fd2def24a66e414a",
+        "0015853256.nii.gz": "46d7da58bda8a2cade2a73221d72ec9e57e1c722ab97103778174b38b2673ac9",
+        "0015868885.nii.gz": "d78383fa672f2a403619609ed40408d360ad2b718437a5c1941484343db43de3",
+        "0015880526.nii.gz": "d38587dfd05ee821c67ca103f9c8f2e29965879dfcbe2aae559948458f09e72b",
+        "0015947592.nii.gz": "29fd92818e39fb0cbd6dadb18ef45ecff8b780b9f5335c7c90e4fc4adc4c4fe0",
+        "0016116007.nii.gz": "b7332d88aae0bdc63cd232a450f69647c4b9e6c8da934f3d946978a055cf5a92",
+        "0016141725.nii.gz": "63abdce3477bf98fc342bcc561cfd38d113752a08e769f37de4a9d8f84b0be8c",
+        "0016161882.nii.gz": "32dd357776228b30d6a226d8605c974b9dfe1595bc9534a6475484cf86378376",
+        "0017078287.nii.gz": "2fc19e8c2425156537d742a3a8f060c70cdc8b99644046ef5eff64aa49c7bac6",
+        "0017078538.nii.gz": "a5114d1d2f196a78947d7feb86aa77a9ba9a01c85b65cedf3a0b74e22d15fdd8",
+        "0017528614.nii.gz": "125dbe1eee6345c6334ee73bb7eafe677f881379d23dd34f16676d560075150e",
+        "0017850633.nii.gz": "b37ea6f79c59396f7388ffd0df8bb610f71047a3791a9c29e728c9198e3abd01",
+        "0017926194.nii.gz": "3cd128d9ac8cee59f14519b41a2963064f3973cc21c4a012e756df97614f11ac",
+        "0018104483.nii.gz": "adf8295120205cd22e7c4c98dd722f5713ec36adbc5adfd23f0cb4efe80fe58c",
+        "0018430796.nii.gz": "e661c0a6bd2f14734e083340b80734507bea44c0225ce8e8b38cdda7394d2e65",
+        "0018552274.nii.gz": "1a1300752f829e2da6e4cb677fa9ec57808f04c9c50dca35dde8bdc3fa1c1a8a",
+        "0018624757.nii.gz": "4869ac8b2d708c624ed233bd05f3c9646585b7e780b9209887aa72ec318a80c9",
+        "0018830835.nii.gz": "44d8cb23c70eb5a713395fbf14fc6718fb7cf89b4805ebe2716318fe1459dda1",
+        "0018900524.nii.gz": "51f77852ee5a0643f3f42c1ca4e33a336ca781434a2aa88663d58d9e2ed20f79",
+        "0019368194.nii.gz": "25a3d5104235652c384cef9b1371aeeb182fc0c943425f388304b4addd6350f1",
+        "0019836454.nii.gz": "9bc4643c4c52be318991793f8cc52adbf447440c8bc8eee652df8a6b4a20ac7f",
+        "0021111082.nii.gz": "0bcb43e654c7cb6031579b6233bbec9257f2e5fb0dc09e96b4ab07befcab160c",
+        "0032098440.nii.gz": "762e9b861d86850dca69f6ba019338802efb4c4f54068d9d2cdeb37f2b476efd",
+        "0032340293.nii.gz": "91279f55bc2d7072b018b7ff7fd5144c3f4d389f7210fa18810a9fd8fc446601",
+        "0032500938.nii.gz": "d72e6edff8790eb54cadf05855e088be6fccef63ecd4fd30ecdc1c929a87e88e",
+        "0032558055.nii.gz": "57202aa746225ea6b795d2f5ce3182cd49b7265431695243ddf1f6643caae56a",
+        "0032854647.nii.gz": "9c986eddbd93e491a036e19cbf55d0927081b63a6b0ee6f4165ebf4af0972355",
+        "0033185119.nii.gz": "4b0a05487d8b8821b33b6bb22c0cc54b5ad2cdc71f965cb3ca231b14dc10fa34",
+        "0033330770.nii.gz": "a759105c7716e4f9de2f12ec264e8c50d0d122dd22b9fd09346de558e6dfd6a4",
+        "0033818833.nii.gz": "e23424fb604d1009665efaf41292eccea854de2b13aa3a300fd058053e310dcd",
+        "0033819949.nii.gz": "a68291ff086e619482ee0b5d9df61cccd183dcdee0de9c48cbdfe8a81bf1c54c",
+        "0033973814.nii.gz": "a132cfd172ea7faf478723b5ac4e596ceb487222863e7a8dca37efa613c6e735",
+        "008093816.nii.gz": "3926ebc5a79731f9fdc01d92d3cb5a0083fc2f0efb9018be434af2d03e89d9d4"
+      }
+    },
+    "DWI_Split_Insert": {
+      "best_checkpoint_sha256": "84a9bdbdc3a475303ac08564961a00378989ca99d14a9c415f3b875a530877f8",
+      "best_iteration": 270,
+      "best_validation_dice": 0.38970093884882645,
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_empty_insert_20261227/experiments/DWI_Split_Insert/attempt-001",
+      "overall": {
+        "R_bg_fp": 63634,
+        "R_bg_voxels": 63323307,
+        "asd_infinite_cases": 0,
+        "case_count": 44,
+        "dice_at_least_0_3_cases": 23,
+        "finite_mean_asd": 46.14176926270705,
+        "finite_mean_hd95": 93.91287869826812,
+        "fn": 71311,
+        "fp": 123090,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 35,
+        "mean_asd": 46.14176926270705,
+        "mean_dice": 0.38970093884882645,
+        "mean_hd95": 93.91287869826812,
+        "mean_precision": 0.38441379036349727,
+        "mean_recall": 0.5613604517408001,
+        "tp": 102570
+      },
+      "subgroups": {
+        "all_44": {
+          "R_bg_fp": 63634,
+          "R_bg_voxels": 63323307,
+          "asd_infinite_cases": 0,
+          "case_count": 44,
+          "dice_at_least_0_3_cases": 23,
+          "finite_mean_asd": 46.14176926270705,
+          "finite_mean_hd95": 93.91287869826812,
+          "fn": 71311,
+          "fp": 123090,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 35,
+          "mean_asd": 46.14176926270705,
+          "mean_dice": 0.38970093884882645,
+          "mean_hd95": 93.91287869826812,
+          "mean_precision": 0.38441379036349727,
+          "mean_recall": 0.5613604517408001,
+          "tp": 102570
+        },
+        "high_23": {
+          "R_bg_fp": 25610,
+          "R_bg_voxels": 33870177,
+          "asd_infinite_cases": 0,
+          "case_count": 23,
+          "dice_at_least_0_3_cases": 17,
+          "finite_mean_asd": 30.796437276142164,
+          "finite_mean_hd95": 65.36952911701772,
+          "fn": 56007,
+          "fp": 68632,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 22,
+          "mean_asd": 30.796437276142164,
+          "mean_dice": 0.5269487689517464,
+          "mean_hd95": 65.36952911701772,
+          "mean_precision": 0.5042197132133771,
+          "mean_recall": 0.7619746704276278,
+          "tp": 95114
+        },
+        "low_21": {
+          "R_bg_fp": 38024,
+          "R_bg_voxels": 29453130,
+          "asd_infinite_cases": 0,
+          "case_count": 21,
+          "dice_at_least_0_3_cases": 6,
+          "finite_mean_asd": 62.94856143846859,
+          "finite_mean_hd95": 125.17464252535191,
+          "fn": 15304,
+          "fp": 54458,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 13,
+          "mean_asd": 62.94856143846859,
+          "mean_dice": 0.23938188683134276,
+          "mean_hd95": 125.17464252535191,
+          "mean_precision": 0.2531977796231526,
+          "mean_recall": 0.3416401169885602,
+          "tp": 7456
+        },
+        "low_initially_nonempty_8": {
+          "R_bg_fp": 17491,
+          "R_bg_voxels": 9974663,
+          "asd_infinite_cases": 0,
+          "case_count": 8,
+          "dice_at_least_0_3_cases": 4,
+          "finite_mean_asd": 54.06906059750236,
+          "finite_mean_hd95": 86.11889960706887,
+          "fn": 1379,
+          "fp": 31681,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 5,
+          "mean_asd": 54.06906059750236,
+          "mean_dice": 0.3558318424152383,
+          "mean_hd95": 86.11889960706887,
+          "mean_precision": 0.32437898833245327,
+          "mean_recall": 0.5080642769037402,
+          "tp": 5495
+        },
+        "raw_initial_empty_13": {
+          "R_bg_fp": 20533,
+          "R_bg_voxels": 19478467,
+          "asd_infinite_cases": 0,
+          "case_count": 13,
+          "dice_at_least_0_3_cases": 2,
+          "finite_mean_asd": 68.41286964829398,
+          "finite_mean_hd95": 149.20894585967997,
+          "fn": 13925,
+          "fp": 22777,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 8,
+          "mean_asd": 68.41286964829398,
+          "mean_dice": 0.1677203757027917,
+          "mean_hd95": 149.20894585967997,
+          "mean_precision": 0.20939395887896758,
+          "mean_recall": 0.2392252493484494,
+          "tp": 1961
+        },
+        "raw_initial_hit_25": {
+          "R_bg_fp": 27471,
+          "R_bg_voxels": 36813512,
+          "asd_infinite_cases": 0,
+          "case_count": 25,
+          "dice_at_least_0_3_cases": 20,
+          "finite_mean_asd": 22.171106641356737,
+          "finite_mean_hd95": 53.238858707915576,
+          "fn": 56310,
+          "fp": 67841,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 25,
+          "mean_asd": 22.171106641356737,
+          "mean_dice": 0.5676396999012288,
+          "mean_hd95": 53.238858707915576,
+          "mean_precision": 0.5390222475635088,
+          "mean_recall": 0.8273926964387707,
+          "tp": 98490
+        }
+      },
+      "validation_mask_sha256_by_case": {
+        "0000661245.nii.gz": "6fadb91d6ab5f9828ab927267bc6505b07fc31736bc3f7a602bb9e9cef7a9b80",
+        "0001547059.nii.gz": "4572584aebd90730eaad4265b9d6a3e5d385dc361b47ff4558e14e5fa9b13500",
+        "0002365751.nii.gz": "fbb49f54932bb1dc82e6913c2175429603f55dbd1af4a7af2a00fb25e97258f8",
+        "0002452267.nii.gz": "462e70dc8711e5ce9376c3aa6b947ea1a326b03530e801497045a546f54c5b14",
+        "0008836521.nii.gz": "f8cfc98a1e600c821c3c6e5a120ddcb2cfcac01638cc0508399445a961b6e406",
+        "0009478318.nii.gz": "af3945014da33812ad69e6acf8ddbc89db342b84d762dd1cf16a38487d6dba90",
+        "0010724905.nii.gz": "59356e4ba863751a7e39b5638d845af9fed98f7bbc3af511f1950d404d0963e9",
+        "0011255567.nii.gz": "0721cc2aa46329220c2655c0e4ddf007cca6e6ab04f6fa0012a157f516fb2551",
+        "0013211509.nii.gz": "ba54435ddeff970e881d60bf0b2220c29bb029b7bed9e921fdaed3e39101c629",
+        "0013586010.nii.gz": "8d7def2b09277cb3ad9220005c2448afd94f0d853e64f7d4e26d73da810b3caa",
+        "0014578613.nii.gz": "b3c9e22cd59bc18ffae5423598d85abdef58dd5770667bfab223e47f76ba5df2",
+        "0015575075.nii.gz": "ce2687ef15b4dc3856b750d3aedb2db47df3220326a2b15c297f666597337bc3",
+        "0015853256.nii.gz": "66c14834343069563acd05a8fce45a0c7a36238d009e5cde1df68d5d2b8acb7f",
+        "0015868885.nii.gz": "0e3741b6dab4746fa8cc0582f1dc4eaefbd4e5faeb526ec116ac5417c14e725e",
+        "0015880526.nii.gz": "eed19a2482bd3f214f8a5ee518b1a2ea9c804d3d700c859ff614da28a64b9432",
+        "0015947592.nii.gz": "24b663fe5f23367a1cb65864fedb08cb8d4f8dedbe49078eba5ef7338590f16c",
+        "0016116007.nii.gz": "64473ddac88a2232749a73908677edf38909c6427a655dfa35a7bf551a99a502",
+        "0016141725.nii.gz": "d43a1e9593785f95f189de9f78110e121deecb7f699a0649f1de2863031cd95f",
+        "0016161882.nii.gz": "16be9c3d4e1a96baa871d5c3e66a199ad00c609b13a355e9256b423d74574b6c",
+        "0017078287.nii.gz": "7249b219f5ba4764a79b972c0d6970cd9f64d902dc4bec49581bdd37b6a45760",
+        "0017078538.nii.gz": "fcd5d668d9471105c68eb645869016222a6e5b1451079a239f5a3e2df406eab2",
+        "0017528614.nii.gz": "a796c70fa7a3cdec64e6a28e05991cd2dee02393d827fef6834d552e9e59f5a3",
+        "0017850633.nii.gz": "3f360599e69659227b48bc7d6477c70a9b9a6424e75088d0dfe04120337b42e7",
+        "0017926194.nii.gz": "e246b00558f658b6e89f98796ed7dfe1ecaedf538c115c9f2f06e241e11b4234",
+        "0018104483.nii.gz": "158e2989067cfe221d215b3d79915f19549016785ca1dffef7fcf7771171a757",
+        "0018430796.nii.gz": "943591d8aee428716b3598ed5fe2d4e5bca23e760ce088a00d7c6384987a2e0c",
+        "0018552274.nii.gz": "e682e57031f4354588a9cf10ce6f7373ef7aec04ae710e829edf53b22c6207ed",
+        "0018624757.nii.gz": "b1033b94617c113fc77df84343579295baf6a240dbad1cc0de93077e33cd7bd0",
+        "0018830835.nii.gz": "9f714284e79d0b762839ffd3abf32db5d4066d901d52d6aaa4c3cd2e96f36caa",
+        "0018900524.nii.gz": "f420b3713927d680e83f3b0e2c9b551f3260aa04db3ba6d3dc604f73dce5172c",
+        "0019368194.nii.gz": "6f40223f5e8c14cb910c08bca136d35423068b874d300a5343d2433b089fdeac",
+        "0019836454.nii.gz": "d724722854488eea5a5b3b779e4a4754fdaa1474a777464db2b783afc3b64dff",
+        "0021111082.nii.gz": "333c893b8d3182cd2695c80e25febda3d91e44dd4c0084dca39a17ec89d2e046",
+        "0032098440.nii.gz": "ff40bc1fee53f0d923fe25bcba4fc8b14b6b26af6f8e338824c39ef510a427bd",
+        "0032340293.nii.gz": "326b0a3165b5edb4533f13748346ce974dafa8e369e1cd75260d2e5da0eb16be",
+        "0032500938.nii.gz": "946fd07e7a26a45ef0c920e7fd71caf4452eccf507279a958d238c0da5483bd0",
+        "0032558055.nii.gz": "b9ec6516c21dc984216823c9e6157d55f0b5cbc4f118c45c50ab39af5dfbbb20",
+        "0032854647.nii.gz": "31a129544a11856ea51bea0b5c3e37545b6f38c80460dace3bc04dbd7c983852",
+        "0033185119.nii.gz": "99ff2956ab3dfa0c57b0ccb6236e5a992cf9e7922ca70aec53a69b3cc7591611",
+        "0033330770.nii.gz": "3cc09173bbf2aed2bee1cc4376288e2e342753fd4ed97706990e9323f26abb56",
+        "0033818833.nii.gz": "d3658793272112e19304231085dd8b28ce82278d3558e984cc4a2846713a3b82",
+        "0033819949.nii.gz": "0b6a0f1e550653fb2579b306d56c374239e4f0ebd83cb54237889dafb66c37a5",
+        "0033973814.nii.gz": "cedaa9441fe7b7eb0c13751eb8039d79d28c5a78c9863daaa54d3ee45ca737d5",
+        "008093816.nii.gz": "d1d52aecd42a6c6f6cce0f9b6fd96a25e071e7e032c4271370fdf47a6833927f"
+      }
+    },
+    "DWI_Split_Swap": {
+      "best_checkpoint_sha256": "962c4e7ccc65ef7f48239879d4f7cc67df7ad506489ef6663f437dacb0ef83a7",
+      "best_iteration": 270,
+      "best_validation_dice": 0.39006685778395095,
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_empty_insert_20261227/experiments/DWI_Split_Swap/attempt-001",
+      "overall": {
+        "R_bg_fp": 60632,
+        "R_bg_voxels": 63323307,
+        "asd_infinite_cases": 0,
+        "case_count": 44,
+        "dice_at_least_0_3_cases": 23,
+        "finite_mean_asd": 45.5114177279354,
+        "finite_mean_hd95": 91.38646793896577,
+        "fn": 69939,
+        "fp": 120431,
+        "hd95_infinite_cases": 0,
+        "hit_cases": 35,
+        "mean_asd": 45.5114177279354,
+        "mean_dice": 0.39006685778395095,
+        "mean_hd95": 91.38646793896577,
+        "mean_precision": 0.3810849601794672,
+        "mean_recall": 0.5649975374478209,
+        "tp": 103942
+      },
+      "subgroups": {
+        "all_44": {
+          "R_bg_fp": 60632,
+          "R_bg_voxels": 63323307,
+          "asd_infinite_cases": 0,
+          "case_count": 44,
+          "dice_at_least_0_3_cases": 23,
+          "finite_mean_asd": 45.5114177279354,
+          "finite_mean_hd95": 91.38646793896577,
+          "fn": 69939,
+          "fp": 120431,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 35,
+          "mean_asd": 45.5114177279354,
+          "mean_dice": 0.39006685778395095,
+          "mean_hd95": 91.38646793896577,
+          "mean_precision": 0.3810849601794672,
+          "mean_recall": 0.5649975374478209,
+          "tp": 103942
+        },
+        "high_23": {
+          "R_bg_fp": 24479,
+          "R_bg_voxels": 33870177,
+          "asd_infinite_cases": 0,
+          "case_count": 23,
+          "dice_at_least_0_3_cases": 17,
+          "finite_mean_asd": 30.060711994437746,
+          "finite_mean_hd95": 64.67310488179928,
+          "fn": 54849,
+          "fp": 67994,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 22,
+          "mean_asd": 30.060711994437746,
+          "mean_dice": 0.5286233863976125,
+          "mean_hd95": 64.67310488179928,
+          "mean_precision": 0.5029463632236275,
+          "mean_recall": 0.7648051930032871,
+          "tp": 96272
+        },
+        "low_21": {
+          "R_bg_fp": 36153,
+          "R_bg_voxels": 29453130,
+          "asd_infinite_cases": 0,
+          "case_count": 21,
+          "dice_at_least_0_3_cases": 6,
+          "finite_mean_asd": 62.4336192455757,
+          "finite_mean_hd95": 120.64396081110051,
+          "fn": 15090,
+          "fp": 52437,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 13,
+          "mean_asd": 62.4336192455757,
+          "mean_dice": 0.23831446930232142,
+          "mean_hd95": 120.64396081110051,
+          "mean_precision": 0.24761770922633927,
+          "mean_recall": 0.3461605813632628,
+          "tp": 7670
+        },
+        "low_initially_nonempty_8": {
+          "R_bg_fp": 16324,
+          "R_bg_voxels": 9974663,
+          "asd_infinite_cases": 0,
+          "case_count": 8,
+          "dice_at_least_0_3_cases": 4,
+          "finite_mean_asd": 52.755938958744935,
+          "finite_mean_hd95": 85.7008627232408,
+          "fn": 1374,
+          "fp": 30338,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 5,
+          "mean_asd": 52.755938958744935,
+          "mean_dice": 0.3594455900755756,
+          "mean_hd95": 85.7008627232408,
+          "mean_precision": 0.3272275268086764,
+          "mean_recall": 0.5093728880938231,
+          "tp": 5500
+        },
+        "raw_initial_empty_13": {
+          "R_bg_fp": 19829,
+          "R_bg_voxels": 19478467,
+          "asd_infinite_cases": 0,
+          "case_count": 13,
+          "dice_at_least_0_3_cases": 2,
+          "finite_mean_asd": 68.38911480670232,
+          "finite_mean_hd95": 142.14740578824492,
+          "fn": 13716,
+          "fp": 22099,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 8,
+          "mean_asd": 68.38911480670232,
+          "mean_dice": 0.1637722411341649,
+          "mean_hd95": 142.14740578824492,
+          "mean_precision": 0.1986270522525933,
+          "mean_recall": 0.24572223875984098,
+          "tp": 2170
+        },
+        "raw_initial_hit_25": {
+          "R_bg_fp": 25715,
+          "R_bg_voxels": 36813512,
+          "asd_infinite_cases": 0,
+          "case_count": 25,
+          "dice_at_least_0_3_cases": 20,
+          "finite_mean_asd": 21.221751946242193,
+          "finite_mean_hd95": 52.515973840957265,
+          "fn": 55155,
+          "fp": 66456,
+          "hd95_infinite_cases": 0,
+          "hit_cases": 25,
+          "mean_asd": 21.221751946242193,
+          "mean_dice": 0.5703547995585752,
+          "mean_hd95": 52.515973840957265,
+          "mean_precision": 0.538821585462572,
+          "mean_recall": 0.83061822661413,
+          "tp": 99645
+        }
+      },
+      "validation_mask_sha256_by_case": {
+        "0000661245.nii.gz": "ec9913214b7d01e59ec4031dd096dd709f76ad7c56617b7a17a12010b5b1003e",
+        "0001547059.nii.gz": "1cdc69663da4ea0e2d5b3e241cf7137c1ed418647f4c7e58e42c0eb18103975e",
+        "0002365751.nii.gz": "3aad8ceb0cd38c3008fd420e2a6abc7527c581a09f4e097943290bf51984288d",
+        "0002452267.nii.gz": "863f5c3f3a03352cbe4a50f95f1b497225cb1798d8de7dade2f12e3666905738",
+        "0008836521.nii.gz": "7487f9f37938b15c1306ae4b3789494de0acbc528ce66ec6f1d367c7a415e295",
+        "0009478318.nii.gz": "935c1ab28f059dae5dbcc1e6432ec194b5dd7a9d790fc9ab21eb4f40d1411e05",
+        "0010724905.nii.gz": "cd70a925a06d691405e717740267ea78c8fbf0976b297f7bb90a1825c3b9a306",
+        "0011255567.nii.gz": "8ad646827a66f979ce5077a8c1610558c86dd83961dc1bd6bd8004c18ee99aa9",
+        "0013211509.nii.gz": "65c90fdf34b4158e6df01082e49393df52975e91f3df765d58029f0a927707c1",
+        "0013586010.nii.gz": "3e068057d47a736a78e8d56392fafecfbd5e5204b03d36311c1f859d85739d4e",
+        "0014578613.nii.gz": "4de23a15dabdfe6db41b648c58ce588adbd6f518e64bd8f455a0a54b9b644e70",
+        "0015575075.nii.gz": "1610ea17448aecffdf22298cc9a152583eced70e7cacb257b64ac6deae08199e",
+        "0015853256.nii.gz": "26a3070e7b88a07667a3a8dee3eda4e73883a7a6dc4e4bf693a635fd3a9ead7e",
+        "0015868885.nii.gz": "e799fd66e75e85ccc5e59076954d68bf5f57c7ab69fd53eb7c4b8ede07200048",
+        "0015880526.nii.gz": "d67cf25858335496065aaed6efb4dde2d6c25f7e60c6a0c07754579b05bb5c7d",
+        "0015947592.nii.gz": "2766eacc92ccaddcb6f361c28d21475eb03c56d6f4b4a7f52fcb400f9b49f89b",
+        "0016116007.nii.gz": "31ec3a5af0cb3c698eca258ae364c317f4ebdc45929d7ca51e248ba85c8e0e65",
+        "0016141725.nii.gz": "75ce8d0496c719a60e51aaa719fec9277a68d0beff8b8214cddd2d3e87b8e16d",
+        "0016161882.nii.gz": "ad79e7379ed336802eb36da0e9787d8eb5192a7700dcd79315208aace2cd05de",
+        "0017078287.nii.gz": "3ab9e9bdac934aa76fb8162d8f56837d9ebe5be09f89edd28435a23bf10b89c7",
+        "0017078538.nii.gz": "ba9dc7bafff821f271e2f9fc01f810b0b6b3e46e5fac7d35d6fb6400d37660d0",
+        "0017528614.nii.gz": "10fe5edcd24ea23c241e670ca72a99091da24c37175df8230c1dac4cf0c7b55b",
+        "0017850633.nii.gz": "27e68af5ce57f4d4b67d41949b117362107c68b123124a5d1063de8b4d6099c4",
+        "0017926194.nii.gz": "7dfc118508bc32904ba60d0e8e9b3cbf2a94e6e18a5e7200b29e3f2c575d3c8d",
+        "0018104483.nii.gz": "c7a9cf83776ebd5b37352564c13a8e2a37d56229e1968e9048481a3088d9be22",
+        "0018430796.nii.gz": "ce3ea48a55a43b62d252093c1cda60c944226389070f895bf4e9738a862cb959",
+        "0018552274.nii.gz": "1e011a97d5c6db1394a234a4bdda11d2af2d7dc423c873dc577be95d954d6b00",
+        "0018624757.nii.gz": "3c586ded4f2e9e622db502b5ccaf52cd123636f1762e07b78c7928e4482a68ea",
+        "0018830835.nii.gz": "5d13cd2cac982c6120c0b8a9be3c51da6d1aa71313ea2793efe301654ce13c95",
+        "0018900524.nii.gz": "0eaf2ab217a36fb0999ac672c47a3d8cfaf141810ddcb66e5a9da88c2224526b",
+        "0019368194.nii.gz": "faa8c73baa5bc0303753b02bd6d2cdc91d0c8ce25e13f06e15267253f2f40e77",
+        "0019836454.nii.gz": "ac3e3539f482f061fd45c0d1dce958e72c856bcbea3e3cca18f9f5b9daf1e492",
+        "0021111082.nii.gz": "c600ca0df88232c3afe67fe49bc711a69387f8ec64be95d70ef7a4be1b199df1",
+        "0032098440.nii.gz": "177d8cc38a8af36036b75ae701874f5e72ef611252a89800f473d634af2893d9",
+        "0032340293.nii.gz": "0e4bca86b3cc881c315dcb5978aedbc6d525e7db7cc75d2863eb68c2df46db8b",
+        "0032500938.nii.gz": "81f549f3b695674ce4b05c2482a88064bd4a0ba41f24db04bdbe780408964c6d",
+        "0032558055.nii.gz": "8c87d2172c9c5bbc3110315facc379ff45d0765933e93b834a2b3e134ff44c37",
+        "0032854647.nii.gz": "bb8cfc7dcd55770b3efd349212744788c99dfc0722a7cac927069584abd34d3d",
+        "0033185119.nii.gz": "3facd88e252786d0a2d7d6c4a215cefc929e5144a5a9605b9d4b02f9fa0baabd",
+        "0033330770.nii.gz": "95f1506f039fca0b2d1c89869942e54ad57853892a0025ec16556d353a48553d",
+        "0033818833.nii.gz": "12369afcf9dec354dae95fe3e01dfc88152a8dc8cf6f22057c8854b525b0220b",
+        "0033819949.nii.gz": "2d4095dc31500e2ec02eee7df7bd3a05fdfcca3aaaf301a7d93f09e79f73a936",
+        "0033973814.nii.gz": "93611333baf6e1606fc52074a1899f21ccb8dc33ff1702ed29f3e08eb4312818",
+        "008093816.nii.gz": "eaaf83f53bb265ec5186717a0d9862168cf44837747e8fea2a098c63e14fc4fe"
+      }
+    }
+  },
+  "insert_cache": {
+    "diagnostics": {
+      "0001679853.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0001679853.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 9693,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 1,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 34
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 15,
+        "raw_zero_cache_misses": 1,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 6,
+        "scored_windows": [
+          0
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      },
+      "0009011272.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0009011272.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 53790,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 9,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 9,
+          "resample_erased_support": 1
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 12,
+        "raw_zero_cache_misses": 4,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 5,
+        "scored_windows": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      },
+      "0009808605.nii.gz": {
+        "alpha": 0.75,
+        "candidate_attempts": 1,
+        "case_id": "0009808605.nii.gz",
+        "donor_case_id": "0017484860.nii.gz",
+        "donor_sample_id": 0,
+        "donor_std": 0.25401999654173607,
+        "eligible_voxels": 71479,
+        "failure_reasons": {
+          "overlapping_candidate_placement": 4
+        },
+        "intensity_scale": 0.7012492734851322,
+        "legal_pair": true,
+        "placebo_checked": false,
+        "placebo_failure_reason": "placebo_core_alignment_failed",
+        "prompt_indices": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 0,
+        "raw_zero_cache_misses": 1,
+        "ring_std_a": 0.1610610448124297,
+        "ring_std_b": 0.1952016312387468,
+        "scored_donor_samples": 1,
+        "scored_windows": [
+          1
+        ],
+        "strong_scores_a": [
+          6.436064349009872,
+          5.071939485918148,
+          1.404734505330944,
+          2.3182354031836536
+        ],
+        "strong_scores_b": [
+          3.3776529563459605,
+          1.3275759329713037,
+          1.3774010947581088,
+          2.8130302078512033
+        ],
+        "weak_scores_a": [
+          -7.009469625533419,
+          -11.199478196172354,
+          -17.55079394487609,
+          -16.408635241749096
+        ],
+        "weak_scores_b": [
+          -15.048499749313214,
+          -23.3006205076582,
+          -20.089392345455742,
+          -15.848119640252929
+        ]
+      },
+      "0013837968.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0013837968.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 37847,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 11,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 9
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 12,
+        "raw_zero_cache_misses": 4,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 5,
+        "scored_windows": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      },
+      "0016011685.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0016011685.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 8517,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 4,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 9
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 15,
+        "raw_zero_cache_misses": 1,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 4,
+        "scored_windows": [
+          0
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      },
+      "0017174204.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0017174204.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 7785,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 2,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 15
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 15,
+        "raw_zero_cache_misses": 1,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 5,
+        "scored_windows": [
+          0
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      },
+      "0017354579.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0017354579.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 2124,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 6,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 16
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 15,
+        "raw_zero_cache_misses": 1,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 1,
+        "scored_windows": [
+          0
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      },
+      "0017452826.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0017452826.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 4672,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 2,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 17
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 15,
+        "raw_zero_cache_misses": 1,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 5,
+        "scored_windows": [
+          0
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      },
+      "0018289026.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0018289026.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 63771,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 3,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 19
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 12,
+        "raw_zero_cache_misses": 4,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 8,
+        "scored_windows": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      },
+      "0018290394.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0018290394.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 59927,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 8,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 7
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 12,
+        "raw_zero_cache_misses": 4,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 7,
+        "scored_windows": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      },
+      "0018689853.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0018689853.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 44280,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 5,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 10
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 14,
+        "raw_zero_cache_misses": 2,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 5,
+        "scored_windows": [
+          0,
+          1
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      },
+      "0018806748.nii.gz": {
+        "alpha": 0.25,
+        "candidate_attempts": 9,
+        "case_id": "0018806748.nii.gz",
+        "donor_case_id": "0032174364.nii.gz",
+        "donor_sample_id": 0,
+        "donor_std": 1.0137968921524745,
+        "eligible_voxels": 176340,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 25,
+          "no_shared_prompt_strength": 8,
+          "overlapping_candidate_placement": 32
+        },
+        "intensity_scale": 0.27403288892675126,
+        "legal_pair": true,
+        "placebo_checked": true,
+        "placebo_passed_same_filter": false,
+        "prompt_indices": [
+          0,
+          2,
+          3
+        ],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 3,
+        "raw_zero_cache_misses": 6,
+        "ring_std_a": 0.2700718190378279,
+        "ring_std_b": 0.2855555632451815,
+        "scored_donor_samples": 6,
+        "scored_windows": [
+          1,
+          3,
+          4,
+          5,
+          7,
+          8
+        ],
+        "strong_scores_a": [
+          1.696613748993658,
+          1.9039974433265148,
+          4.734060261402471
+        ],
+        "strong_scores_b": [
+          16.274409601991735,
+          16.196211517045175,
+          17.215656958418563
+        ],
+        "weak_scores_a": [
+          -43.34614879074658,
+          -36.58719440063091,
+          -41.4306650893796
+        ],
+        "weak_scores_b": [
+          -37.7063124342797,
+          -33.60035488958991,
+          -36.137897607781284
+        ]
+      },
+      "0019218185.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0019218185.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 225687,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 21,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 28
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 9,
+        "raw_zero_cache_misses": 7,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 6,
+        "scored_windows": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      },
+      "0019873347.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0019873347.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 51088,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 3,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 18
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 14,
+        "raw_zero_cache_misses": 2,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 6,
+        "scored_windows": [
+          0,
+          1
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      },
+      "0032182222.nii.gz": {
+        "alpha": 0.25,
+        "candidate_attempts": 6,
+        "case_id": "0032182222.nii.gz",
+        "donor_case_id": "0032174364.nii.gz",
+        "donor_sample_id": 0,
+        "donor_std": 1.0137968921524745,
+        "eligible_voxels": 42110,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 10,
+          "no_shared_prompt_strength": 5,
+          "overlapping_candidate_placement": 2
+        },
+        "intensity_scale": 0.3285027576544818,
+        "legal_pair": true,
+        "placebo_checked": true,
+        "placebo_passed_same_filter": false,
+        "prompt_indices": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 4,
+        "raw_zero_cache_misses": 2,
+        "ring_std_a": 0.3742288276015824,
+        "ring_std_b": 0.29184132194567997,
+        "scored_donor_samples": 3,
+        "scored_windows": [
+          0,
+          1
+        ],
+        "strong_scores_a": [
+          30.19613486842105,
+          37.57135255417957,
+          35.52359471749226,
+          33.85565015479876
+        ],
+        "strong_scores_b": [
+          17.859745368130806,
+          23.72874767197175,
+          16.040354725746177,
+          16.460623584664642
+        ],
+        "weak_scores_a": [
+          -14.997265700585332,
+          -8.400637789038313,
+          -53.67695433436533,
+          -44.6769482875387
+        ],
+        "weak_scores_b": [
+          -61.32875386996904,
+          -60.88293343653251,
+          -54.578463622291025,
+          -59.35719814241486
+        ]
+      },
+      "0032229283.nii.gz": {
+        "alpha": 0.75,
+        "candidate_attempts": 4,
+        "case_id": "0032229283.nii.gz",
+        "donor_case_id": "0032961497.nii.gz",
+        "donor_sample_id": 0,
+        "donor_std": 0.47161651955389217,
+        "eligible_voxels": 50498,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 8,
+          "no_shared_prompt_strength": 3,
+          "overlapping_candidate_placement": 2
+        },
+        "intensity_scale": 0.6227747309892044,
+        "legal_pair": true,
+        "placebo_checked": true,
+        "placebo_passed_same_filter": false,
+        "prompt_indices": [
+          0,
+          1
+        ],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 1,
+        "raw_zero_cache_misses": 3,
+        "ring_std_a": 0.28620289702021784,
+        "ring_std_b": 0.30121880517026234,
+        "scored_donor_samples": 4,
+        "scored_windows": [
+          0,
+          1,
+          3
+        ],
+        "strong_scores_a": [
+          1.1654575789792037,
+          0.933524724721345
+        ],
+        "strong_scores_b": [
+          10.286114054650561,
+          10.935157866060875
+        ],
+        "weak_scores_a": [
+          -29.47211199280218,
+          -27.014808817112698
+        ],
+        "weak_scores_b": [
+          -2.6977654495419623,
+          -2.3937519335014037
+        ]
+      },
+      "0033235247.nii.gz": {
+        "alpha": 0.25,
+        "candidate_attempts": 11,
+        "case_id": "0033235247.nii.gz",
+        "donor_case_id": "0000480919.nii.gz",
+        "donor_sample_id": 0,
+        "donor_std": 0.22554105958045298,
+        "eligible_voxels": 65032,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 6,
+          "no_shared_prompt_strength": 10,
+          "overlapping_candidate_placement": 6
+        },
+        "intensity_scale": 0.9879944108302791,
+        "legal_pair": true,
+        "placebo_checked": true,
+        "placebo_passed_same_filter": false,
+        "prompt_indices": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 8,
+        "raw_zero_cache_misses": 3,
+        "ring_std_a": 0.2367598308929934,
+        "ring_std_b": 0.2089067816634596,
+        "scored_donor_samples": 7,
+        "scored_windows": [
+          1,
+          2,
+          3
+        ],
+        "strong_scores_a": [
+          9.310409624823208,
+          13.648205145474138,
+          12.168933526400862,
+          9.468519013503503
+        ],
+        "strong_scores_b": [
+          9.256939276333513,
+          11.235493837553879,
+          7.13059555579876,
+          6.176255430024246
+        ],
+        "weak_scores_a": [
+          -28.71783405172414,
+          -29.053502155172414,
+          -25.58995150862069,
+          -26.71163793103448
+        ],
+        "weak_scores_b": [
+          -29.54832974137931,
+          -30.584779094827585,
+          -27.206761853448278,
+          -27.556061422413794
+        ]
+      },
+      "0033498429.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0033498429.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 159831,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 45,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 43
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 10,
+        "raw_zero_cache_misses": 6,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 5,
+        "scored_windows": [
+          1,
+          2,
+          4,
+          5,
+          7,
+          8
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      },
+      "0033655986.nii.gz": {
+        "alpha": 0.25,
+        "candidate_attempts": 12,
+        "case_id": "0033655986.nii.gz",
+        "donor_case_id": "0000480919.nii.gz",
+        "donor_sample_id": 0,
+        "donor_std": 0.22554105958045298,
+        "eligible_voxels": 70173,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 1,
+          "no_shared_prompt_strength": 11,
+          "overlapping_candidate_placement": 16
+        },
+        "intensity_scale": 1.3375073698066495,
+        "legal_pair": true,
+        "placebo_checked": true,
+        "placebo_passed_same_filter": false,
+        "prompt_indices": [
+          0,
+          1
+        ],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 8,
+        "raw_zero_cache_misses": 4,
+        "ring_std_a": 0.16465241788632715,
+        "ring_std_b": 0.43867324087938586,
+        "scored_donor_samples": 8,
+        "scored_windows": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "strong_scores_a": [
+          3.4757009566160755,
+          1.4706365617057533
+        ],
+        "strong_scores_b": [
+          17.57922430972736,
+          21.63970981111368
+        ],
+        "weak_scores_a": [
+          -57.38730360443623,
+          -62.74341497227357
+        ],
+        "weak_scores_b": [
+          -60.252888170055456,
+          -62.6211876155268
+        ]
+      },
+      "0033923781.nii.gz": {
+        "alpha": null,
+        "candidate_attempts": 16,
+        "case_id": "0033923781.nii.gz",
+        "donor_case_id": null,
+        "donor_sample_id": null,
+        "donor_std": null,
+        "eligible_voxels": 142539,
+        "failure_reasons": {
+          "fewer_than_two_legal_origins": 47,
+          "no_shared_prompt_strength": 16,
+          "overlapping_candidate_placement": 52
+        },
+        "intensity_scale": null,
+        "legal_pair": false,
+        "prompt_indices": [],
+        "raw_empty_prediction": true,
+        "raw_zero_cache_hits": 7,
+        "raw_zero_cache_misses": 9,
+        "ring_std_a": null,
+        "ring_std_b": null,
+        "scored_donor_samples": 3,
+        "scored_windows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "strong_scores_a": [],
+        "strong_scores_b": [],
+        "weak_scores_a": [],
+        "weak_scores_b": []
+      }
+    },
+    "manifest_sha256": "e1037bb260a2c88ab95f347918cfd35a48dbbd6759cd59a92487eadb56c11049",
+    "summary": {
+      "candidate_attempts": 267,
+      "coverage_fraction": 0.3,
+      "donor_source_cases": 23,
+      "donor_source_regions": 24,
+      "empty_train_cases": 20,
+      "legal_pairs": 6,
+      "nonempty_cases_eligible": 0,
+      "placebo_checks": 5,
+      "placebo_failure_reasons": {
+        "placebo_core_alignment_failed": 1
+      },
+      "placebo_pass_fraction": 0.0,
+      "placebo_passes": 0,
+      "pre_score_rejections": {
+        "degenerate_background_ring": 0,
+        "fewer_than_two_legal_origins": 217,
+        "invalid_intensity_scale": 0,
+        "overlapping_candidate_placement": 348,
+        "resample_erased_support": 1,
+        "window_has_no_eligible_liver_background": 0
+      },
+      "raw_zero_response_cache_hits": 201,
+      "raw_zero_response_cache_misses": 66,
+      "unique_donor_cases_used": 4,
+      "unique_donor_samples_used": 4
+    }
+  },
+  "interpretation": {
+    "R_bg_fp_net_reduction_on_split_best_hit_13": 5378,
+    "R_bg_fp_net_reduction_on_split_best_miss_8": 7450,
+    "localization_mechanism_supported": false,
+    "no_sweep_or_automatic_seed_extension": true,
+    "single_seed_requires_matched_seed_replication": true
+  },
+  "p_best_volume_topk": {
+    "base_only_high_route_replay": {
+      "all_exact": true,
+      "case_count": 23,
+      "case_differences": {
+        "0002365751.nii.gz": false,
+        "0009478318.nii.gz": false,
+        "0010724905.nii.gz": false,
+        "0013211509.nii.gz": false,
+        "0013586010.nii.gz": false,
+        "0015575075.nii.gz": false,
+        "0015853256.nii.gz": false,
+        "0015868885.nii.gz": false,
+        "0016161882.nii.gz": false,
+        "0017078287.nii.gz": false,
+        "0017078538.nii.gz": false,
+        "0017528614.nii.gz": false,
+        "0017850633.nii.gz": false,
+        "0018552274.nii.gz": false,
+        "0018830835.nii.gz": false,
+        "0019836454.nii.gz": false,
+        "0032098440.nii.gz": false,
+        "0032340293.nii.gz": false,
+        "0032500938.nii.gz": false,
+        "0032558055.nii.gz": false,
+        "0033819949.nii.gz": false,
+        "0033973814.nii.gz": false,
+        "008093816.nii.gz": false
+      },
+      "exact_float_prediction_match_cases": 23
+    },
+    "connected_component_fp_offline": {
+      "DWI_P": {
+        "0000661245.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2153,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 1
+        },
+        "0001547059.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5722,
+          "fully_disjoint_fp_components": 8,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 8
+        },
+        "0002365751.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 840,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 463,
+          "gt_intersecting_component_voxels": 2044,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0002452267.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 6,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 4479,
+          "gt_intersecting_component_voxels": 4998,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0008836521.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 3378,
+          "gt_intersecting_component_voxels": 3459,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0009478318.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 597,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 306,
+          "gt_intersecting_component_voxels": 2590,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0010724905.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 609,
+          "gt_intersecting_component_voxels": 2990,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0011255567.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 78,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 29,
+          "gt_intersecting_component_voxels": 252,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0013211509.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 100,
+          "gt_intersecting_component_voxels": 550,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0013586010.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 8616,
+          "fully_disjoint_fp_components": 6,
+          "gt_intersecting_component_fp_voxels": 89,
+          "gt_intersecting_component_voxels": 235,
+          "gt_intersecting_components": 1,
+          "prediction_components": 7
+        },
+        "0014578613.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 6690,
+          "fully_disjoint_fp_components": 27,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 27
+        },
+        "0015575075.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 4586,
+          "fully_disjoint_fp_components": 7,
+          "gt_intersecting_component_fp_voxels": 325,
+          "gt_intersecting_component_voxels": 1310,
+          "gt_intersecting_components": 1,
+          "prediction_components": 8
+        },
+        "0015853256.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 6315,
+          "fully_disjoint_fp_components": 12,
+          "gt_intersecting_component_fp_voxels": 2075,
+          "gt_intersecting_component_voxels": 3808,
+          "gt_intersecting_components": 1,
+          "prediction_components": 13
+        },
+        "0015868885.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 736,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 85,
+          "gt_intersecting_component_voxels": 2149,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0015880526.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 91,
+          "gt_intersecting_component_voxels": 328,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0015947592.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 25,
+          "fully_disjoint_fp_components": 13,
+          "gt_intersecting_component_fp_voxels": 2,
+          "gt_intersecting_component_voxels": 52,
+          "gt_intersecting_components": 2,
+          "prediction_components": 15
+        },
+        "0016116007.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 113,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 20,
+          "gt_intersecting_component_voxels": 333,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0016141725.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 62,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 306,
+          "gt_intersecting_component_voxels": 486,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0016161882.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 332,
+          "gt_intersecting_component_voxels": 3344,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0017078287.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 156,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 45,
+          "gt_intersecting_component_voxels": 170,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0017078538.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 778,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 120,
+          "gt_intersecting_component_voxels": 3275,
+          "gt_intersecting_components": 1,
+          "prediction_components": 3
+        },
+        "0017528614.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 71,
+          "fully_disjoint_fp_components": 7,
+          "gt_intersecting_component_fp_voxels": 429,
+          "gt_intersecting_component_voxels": 1843,
+          "gt_intersecting_components": 1,
+          "prediction_components": 8
+        },
+        "0017850633.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3896,
+          "fully_disjoint_fp_components": 6,
+          "gt_intersecting_component_fp_voxels": 965,
+          "gt_intersecting_component_voxels": 36559,
+          "gt_intersecting_components": 8,
+          "prediction_components": 14
+        },
+        "0017926194.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 113,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 675,
+          "gt_intersecting_component_voxels": 5476,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0018104483.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 289,
+          "fully_disjoint_fp_components": 18,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 18
+        },
+        "0018430796.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 924,
+          "fully_disjoint_fp_components": 51,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 51
+        },
+        "0018552274.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 260,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 101,
+          "gt_intersecting_component_voxels": 140,
+          "gt_intersecting_components": 1,
+          "prediction_components": 3
+        },
+        "0018624757.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 6,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 56,
+          "gt_intersecting_component_voxels": 128,
+          "gt_intersecting_components": 3,
+          "prediction_components": 4
+        },
+        "0018830835.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 4013,
+          "fully_disjoint_fp_components": 6,
+          "gt_intersecting_component_fp_voxels": 5,
+          "gt_intersecting_component_voxels": 27,
+          "gt_intersecting_components": 1,
+          "prediction_components": 7
+        },
+        "0018900524.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 206,
+          "fully_disjoint_fp_components": 11,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 11
+        },
+        "0019368194.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 382,
+          "fully_disjoint_fp_components": 31,
+          "gt_intersecting_component_fp_voxels": 174,
+          "gt_intersecting_component_voxels": 957,
+          "gt_intersecting_components": 4,
+          "prediction_components": 35
+        },
+        "0019836454.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1812,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 511,
+          "gt_intersecting_component_voxels": 2105,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0021111082.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 8172,
+          "fully_disjoint_fp_components": 8,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 8
+        },
+        "0032098440.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3382,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 4618,
+          "gt_intersecting_component_voxels": 4888,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0032340293.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 880,
+          "gt_intersecting_component_voxels": 19827,
+          "gt_intersecting_components": 2,
+          "prediction_components": 2
+        },
+        "0032500938.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 198,
+          "gt_intersecting_component_voxels": 7314,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0032558055.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1826,
+          "fully_disjoint_fp_components": 7,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 7
+        },
+        "0032854647.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5911,
+          "fully_disjoint_fp_components": 9,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 9
+        },
+        "0033185119.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 797,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 124,
+          "gt_intersecting_component_voxels": 255,
+          "gt_intersecting_components": 1,
+          "prediction_components": 3
+        },
+        "0033330770.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 282,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 2146,
+          "gt_intersecting_component_voxels": 2286,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0033818833.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 19,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 45,
+          "gt_intersecting_component_voxels": 179,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0033819949.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 59,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 393,
+          "gt_intersecting_component_voxels": 542,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0033973814.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 10963,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 2610,
+          "gt_intersecting_component_voxels": 18794,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "008093816.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5319,
+          "fully_disjoint_fp_components": 11,
+          "gt_intersecting_component_fp_voxels": 304,
+          "gt_intersecting_component_voxels": 1108,
+          "gt_intersecting_components": 1,
+          "prediction_components": 12
+        }
+      },
+      "DWI_P_Isolate": {
+        "0000661245.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2539,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 5
+        },
+        "0001547059.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 6946,
+          "fully_disjoint_fp_components": 10,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 10
+        },
+        "0002365751.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 847,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 551,
+          "gt_intersecting_component_voxels": 2138,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0002452267.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 35,
+          "fully_disjoint_fp_components": 24,
+          "gt_intersecting_component_fp_voxels": 3962,
+          "gt_intersecting_component_voxels": 4489,
+          "gt_intersecting_components": 1,
+          "prediction_components": 25
+        },
+        "0008836521.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 3299,
+          "gt_intersecting_component_voxels": 3367,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0009478318.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 67,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 343,
+          "gt_intersecting_component_voxels": 2588,
+          "gt_intersecting_components": 1,
+          "prediction_components": 3
+        },
+        "0010724905.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 678,
+          "gt_intersecting_component_voxels": 3067,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0011255567.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 143,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 32,
+          "gt_intersecting_component_voxels": 292,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0013211509.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 152,
+          "gt_intersecting_component_voxels": 615,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0013586010.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 6146,
+          "fully_disjoint_fp_components": 61,
+          "gt_intersecting_component_fp_voxels": 103,
+          "gt_intersecting_component_voxels": 249,
+          "gt_intersecting_components": 1,
+          "prediction_components": 62
+        },
+        "0014578613.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 7512,
+          "fully_disjoint_fp_components": 159,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 159
+        },
+        "0015575075.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3844,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 377,
+          "gt_intersecting_component_voxels": 1367,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0015853256.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5770,
+          "fully_disjoint_fp_components": 13,
+          "gt_intersecting_component_fp_voxels": 2094,
+          "gt_intersecting_component_voxels": 3742,
+          "gt_intersecting_components": 1,
+          "prediction_components": 14
+        },
+        "0015868885.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 758,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 114,
+          "gt_intersecting_component_voxels": 2229,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0015880526.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 122,
+          "gt_intersecting_component_voxels": 362,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0015947592.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 139,
+          "fully_disjoint_fp_components": 27,
+          "gt_intersecting_component_fp_voxels": 17,
+          "gt_intersecting_component_voxels": 81,
+          "gt_intersecting_components": 1,
+          "prediction_components": 28
+        },
+        "0016116007.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 158,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 18,
+          "gt_intersecting_component_voxels": 331,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0016141725.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 91,
+          "fully_disjoint_fp_components": 8,
+          "gt_intersecting_component_fp_voxels": 327,
+          "gt_intersecting_component_voxels": 527,
+          "gt_intersecting_components": 1,
+          "prediction_components": 9
+        },
+        "0016161882.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 446,
+          "gt_intersecting_component_voxels": 3514,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0017078287.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 72,
+          "gt_intersecting_component_voxels": 198,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0017078538.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 202,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 128,
+          "gt_intersecting_component_voxels": 2400,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0017528614.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 541,
+          "gt_intersecting_component_voxels": 1978,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0017850633.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3980,
+          "fully_disjoint_fp_components": 6,
+          "gt_intersecting_component_fp_voxels": 899,
+          "gt_intersecting_component_voxels": 36150,
+          "gt_intersecting_components": 6,
+          "prediction_components": 12
+        },
+        "0017926194.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 72,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 727,
+          "gt_intersecting_component_voxels": 5559,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0018104483.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 264,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 5
+        },
+        "0018430796.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 120,
+          "fully_disjoint_fp_components": 15,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 15
+        },
+        "0018552274.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 51,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 138,
+          "gt_intersecting_component_voxels": 183,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0018624757.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 7,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 55,
+          "gt_intersecting_component_voxels": 91,
+          "gt_intersecting_components": 3,
+          "prediction_components": 5
+        },
+        "0018830835.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 4383,
+          "gt_intersecting_component_voxels": 4401,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0018900524.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 103,
+          "fully_disjoint_fp_components": 14,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 14
+        },
+        "0019368194.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 76,
+          "fully_disjoint_fp_components": 16,
+          "gt_intersecting_component_fp_voxels": 185,
+          "gt_intersecting_component_voxels": 843,
+          "gt_intersecting_components": 1,
+          "prediction_components": 17
+        },
+        "0019836454.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1568,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 569,
+          "gt_intersecting_component_voxels": 2181,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0021111082.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 7848,
+          "fully_disjoint_fp_components": 18,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 18
+        },
+        "0032098440.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2906,
+          "fully_disjoint_fp_components": 6,
+          "gt_intersecting_component_fp_voxels": 4664,
+          "gt_intersecting_component_voxels": 4935,
+          "gt_intersecting_components": 1,
+          "prediction_components": 7
+        },
+        "0032340293.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 834,
+          "gt_intersecting_component_voxels": 17501,
+          "gt_intersecting_components": 9,
+          "prediction_components": 9
+        },
+        "0032500938.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 241,
+          "gt_intersecting_component_voxels": 7702,
+          "gt_intersecting_components": 3,
+          "prediction_components": 5
+        },
+        "0032558055.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1350,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 5
+        },
+        "0032854647.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5775,
+          "fully_disjoint_fp_components": 7,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 7
+        },
+        "0033185119.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 872,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 111,
+          "gt_intersecting_component_voxels": 218,
+          "gt_intersecting_components": 1,
+          "prediction_components": 3
+        },
+        "0033330770.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 403,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 2216,
+          "gt_intersecting_component_voxels": 2356,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0033818833.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 8,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 53,
+          "gt_intersecting_component_voxels": 189,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0033819949.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 28,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 455,
+          "gt_intersecting_component_voxels": 604,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0033973814.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 10601,
+          "fully_disjoint_fp_components": 31,
+          "gt_intersecting_component_fp_voxels": 2800,
+          "gt_intersecting_component_voxels": 19074,
+          "gt_intersecting_components": 1,
+          "prediction_components": 32
+        },
+        "008093816.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5018,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 384,
+          "gt_intersecting_component_voxels": 1199,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        }
+      },
+      "DWI_P_Split": {
+        "0000661245.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2297,
+          "fully_disjoint_fp_components": 38,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 38
+        },
+        "0001547059.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 6243,
+          "fully_disjoint_fp_components": 11,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 11
+        },
+        "0002365751.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 670,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 493,
+          "gt_intersecting_component_voxels": 2074,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0002452267.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1758,
+          "fully_disjoint_fp_components": 427,
+          "gt_intersecting_component_fp_voxels": 5967,
+          "gt_intersecting_component_voxels": 6486,
+          "gt_intersecting_components": 1,
+          "prediction_components": 428
+        },
+        "0008836521.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 10,
+          "fully_disjoint_fp_components": 8,
+          "gt_intersecting_component_fp_voxels": 3574,
+          "gt_intersecting_component_voxels": 3674,
+          "gt_intersecting_components": 1,
+          "prediction_components": 9
+        },
+        "0009478318.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 209,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 325,
+          "gt_intersecting_component_voxels": 2585,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0010724905.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 616,
+          "gt_intersecting_component_voxels": 2998,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0011255567.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 112,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 27,
+          "gt_intersecting_component_voxels": 321,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0013211509.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 110,
+          "gt_intersecting_component_voxels": 557,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0013586010.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 12600,
+          "fully_disjoint_fp_components": 539,
+          "gt_intersecting_component_fp_voxels": 95,
+          "gt_intersecting_component_voxels": 241,
+          "gt_intersecting_components": 1,
+          "prediction_components": 540
+        },
+        "0014578613.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 13933,
+          "fully_disjoint_fp_components": 435,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 435
+        },
+        "0015575075.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 4536,
+          "fully_disjoint_fp_components": 12,
+          "gt_intersecting_component_fp_voxels": 339,
+          "gt_intersecting_component_voxels": 1322,
+          "gt_intersecting_components": 1,
+          "prediction_components": 13
+        },
+        "0015853256.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 6515,
+          "fully_disjoint_fp_components": 56,
+          "gt_intersecting_component_fp_voxels": 2101,
+          "gt_intersecting_component_voxels": 3761,
+          "gt_intersecting_components": 1,
+          "prediction_components": 57
+        },
+        "0015868885.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 748,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 105,
+          "gt_intersecting_component_voxels": 2217,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0015880526.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 103,
+          "gt_intersecting_component_voxels": 338,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0015947592.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 165,
+          "fully_disjoint_fp_components": 36,
+          "gt_intersecting_component_fp_voxels": 1,
+          "gt_intersecting_component_voxels": 45,
+          "gt_intersecting_components": 1,
+          "prediction_components": 37
+        },
+        "0016116007.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 199,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 33,
+          "gt_intersecting_component_voxels": 357,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0016141725.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 65,
+          "fully_disjoint_fp_components": 10,
+          "gt_intersecting_component_fp_voxels": 248,
+          "gt_intersecting_component_voxels": 441,
+          "gt_intersecting_components": 1,
+          "prediction_components": 11
+        },
+        "0016161882.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 382,
+          "gt_intersecting_component_voxels": 3432,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0017078287.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 23,
+          "fully_disjoint_fp_components": 14,
+          "gt_intersecting_component_fp_voxels": 64,
+          "gt_intersecting_component_voxels": 190,
+          "gt_intersecting_components": 1,
+          "prediction_components": 15
+        },
+        "0017078538.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 770,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 133,
+          "gt_intersecting_component_voxels": 3292,
+          "gt_intersecting_components": 3,
+          "prediction_components": 6
+        },
+        "0017528614.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 75,
+          "fully_disjoint_fp_components": 17,
+          "gt_intersecting_component_fp_voxels": 422,
+          "gt_intersecting_component_voxels": 1828,
+          "gt_intersecting_components": 1,
+          "prediction_components": 18
+        },
+        "0017850633.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3959,
+          "fully_disjoint_fp_components": 59,
+          "gt_intersecting_component_fp_voxels": 871,
+          "gt_intersecting_component_voxels": 36043,
+          "gt_intersecting_components": 6,
+          "prediction_components": 65
+        },
+        "0017926194.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 866,
+          "fully_disjoint_fp_components": 71,
+          "gt_intersecting_component_fp_voxels": 667,
+          "gt_intersecting_component_voxels": 5410,
+          "gt_intersecting_components": 1,
+          "prediction_components": 72
+        },
+        "0018104483.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1285,
+          "fully_disjoint_fp_components": 147,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 147
+        },
+        "0018430796.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3508,
+          "fully_disjoint_fp_components": 127,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 127
+        },
+        "0018552274.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 100,
+          "gt_intersecting_component_voxels": 138,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0018624757.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 21,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 111,
+          "gt_intersecting_component_voxels": 241,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0018830835.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 435,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 2964,
+          "gt_intersecting_component_voxels": 2979,
+          "gt_intersecting_components": 2,
+          "prediction_components": 4
+        },
+        "0018900524.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 996,
+          "fully_disjoint_fp_components": 80,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 80
+        },
+        "0019368194.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2231,
+          "fully_disjoint_fp_components": 230,
+          "gt_intersecting_component_fp_voxels": 401,
+          "gt_intersecting_component_voxels": 1805,
+          "gt_intersecting_components": 1,
+          "prediction_components": 231
+        },
+        "0019836454.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2608,
+          "fully_disjoint_fp_components": 190,
+          "gt_intersecting_component_fp_voxels": 520,
+          "gt_intersecting_component_voxels": 2106,
+          "gt_intersecting_components": 1,
+          "prediction_components": 191
+        },
+        "0021111082.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 10607,
+          "fully_disjoint_fp_components": 101,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 101
+        },
+        "0032098440.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3265,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 4460,
+          "gt_intersecting_component_voxels": 4731,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0032340293.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 826,
+          "gt_intersecting_component_voxels": 18699,
+          "gt_intersecting_components": 11,
+          "prediction_components": 11
+        },
+        "0032500938.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 27,
+          "fully_disjoint_fp_components": 6,
+          "gt_intersecting_component_fp_voxels": 199,
+          "gt_intersecting_component_voxels": 7316,
+          "gt_intersecting_components": 1,
+          "prediction_components": 7
+        },
+        "0032558055.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1379,
+          "fully_disjoint_fp_components": 11,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 11
+        },
+        "0032854647.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 6777,
+          "fully_disjoint_fp_components": 8,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 8
+        },
+        "0033185119.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 846,
+          "fully_disjoint_fp_components": 6,
+          "gt_intersecting_component_fp_voxels": 276,
+          "gt_intersecting_component_voxels": 528,
+          "gt_intersecting_components": 1,
+          "prediction_components": 7
+        },
+        "0033330770.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 460,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 2212,
+          "gt_intersecting_component_voxels": 2352,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0033818833.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 35,
+          "fully_disjoint_fp_components": 18,
+          "gt_intersecting_component_fp_voxels": 40,
+          "gt_intersecting_component_voxels": 174,
+          "gt_intersecting_components": 1,
+          "prediction_components": 19
+        },
+        "0033819949.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 382,
+          "gt_intersecting_component_voxels": 531,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0033973814.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 12703,
+          "fully_disjoint_fp_components": 250,
+          "gt_intersecting_component_fp_voxels": 2672,
+          "gt_intersecting_component_voxels": 18848,
+          "gt_intersecting_components": 1,
+          "prediction_components": 251
+        },
+        "008093816.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5601,
+          "fully_disjoint_fp_components": 42,
+          "gt_intersecting_component_fp_voxels": 305,
+          "gt_intersecting_component_voxels": 1099,
+          "gt_intersecting_components": 1,
+          "prediction_components": 43
+        }
+      },
+      "DWI_P_Split_BaseOnly": {
+        "0000661245.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1402,
+          "fully_disjoint_fp_components": 142,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 142
+        },
+        "0001547059.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 4449,
+          "fully_disjoint_fp_components": 19,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 19
+        },
+        "0002365751.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 670,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 493,
+          "gt_intersecting_component_voxels": 2074,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0002452267.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5809,
+          "fully_disjoint_fp_components": 942,
+          "gt_intersecting_component_fp_voxels": 1021,
+          "gt_intersecting_component_voxels": 1547,
+          "gt_intersecting_components": 1,
+          "prediction_components": 943
+        },
+        "0008836521.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 154,
+          "fully_disjoint_fp_components": 79,
+          "gt_intersecting_component_fp_voxels": 2395,
+          "gt_intersecting_component_voxels": 2431,
+          "gt_intersecting_components": 2,
+          "prediction_components": 81
+        },
+        "0009478318.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 209,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 325,
+          "gt_intersecting_component_voxels": 2585,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0010724905.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 616,
+          "gt_intersecting_component_voxels": 2998,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0011255567.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 29,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 6,
+          "gt_intersecting_component_voxels": 23,
+          "gt_intersecting_components": 4,
+          "prediction_components": 9
+        },
+        "0013211509.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 110,
+          "gt_intersecting_component_voxels": 557,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0013586010.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 12600,
+          "fully_disjoint_fp_components": 539,
+          "gt_intersecting_component_fp_voxels": 95,
+          "gt_intersecting_component_voxels": 241,
+          "gt_intersecting_components": 1,
+          "prediction_components": 540
+        },
+        "0014578613.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 15303,
+          "fully_disjoint_fp_components": 640,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 640
+        },
+        "0015575075.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 4536,
+          "fully_disjoint_fp_components": 12,
+          "gt_intersecting_component_fp_voxels": 339,
+          "gt_intersecting_component_voxels": 1322,
+          "gt_intersecting_components": 1,
+          "prediction_components": 13
+        },
+        "0015853256.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 6515,
+          "fully_disjoint_fp_components": 56,
+          "gt_intersecting_component_fp_voxels": 2101,
+          "gt_intersecting_component_voxels": 3761,
+          "gt_intersecting_components": 1,
+          "prediction_components": 57
+        },
+        "0015868885.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 748,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 105,
+          "gt_intersecting_component_voxels": 2217,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0015880526.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 131,
+          "gt_intersecting_component_voxels": 374,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0015947592.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 348,
+          "fully_disjoint_fp_components": 60,
+          "gt_intersecting_component_fp_voxels": 4,
+          "gt_intersecting_component_voxels": 45,
+          "gt_intersecting_components": 2,
+          "prediction_components": 62
+        },
+        "0016116007.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 98,
+          "fully_disjoint_fp_components": 7,
+          "gt_intersecting_component_fp_voxels": 9,
+          "gt_intersecting_component_voxels": 281,
+          "gt_intersecting_components": 1,
+          "prediction_components": 8
+        },
+        "0016141725.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 74,
+          "fully_disjoint_fp_components": 9,
+          "gt_intersecting_component_fp_voxels": 252,
+          "gt_intersecting_component_voxels": 409,
+          "gt_intersecting_components": 1,
+          "prediction_components": 10
+        },
+        "0016161882.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 382,
+          "gt_intersecting_component_voxels": 3432,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0017078287.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 23,
+          "fully_disjoint_fp_components": 14,
+          "gt_intersecting_component_fp_voxels": 64,
+          "gt_intersecting_component_voxels": 190,
+          "gt_intersecting_components": 1,
+          "prediction_components": 15
+        },
+        "0017078538.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 770,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 133,
+          "gt_intersecting_component_voxels": 3292,
+          "gt_intersecting_components": 3,
+          "prediction_components": 6
+        },
+        "0017528614.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 75,
+          "fully_disjoint_fp_components": 17,
+          "gt_intersecting_component_fp_voxels": 422,
+          "gt_intersecting_component_voxels": 1828,
+          "gt_intersecting_components": 1,
+          "prediction_components": 18
+        },
+        "0017850633.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3959,
+          "fully_disjoint_fp_components": 59,
+          "gt_intersecting_component_fp_voxels": 871,
+          "gt_intersecting_component_voxels": 36043,
+          "gt_intersecting_components": 6,
+          "prediction_components": 65
+        },
+        "0017926194.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 389,
+          "fully_disjoint_fp_components": 67,
+          "gt_intersecting_component_fp_voxels": 700,
+          "gt_intersecting_component_voxels": 5496,
+          "gt_intersecting_components": 1,
+          "prediction_components": 68
+        },
+        "0018104483.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 847,
+          "fully_disjoint_fp_components": 315,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 315
+        },
+        "0018430796.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 995,
+          "fully_disjoint_fp_components": 153,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 153
+        },
+        "0018552274.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 100,
+          "gt_intersecting_component_voxels": 138,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0018624757.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 60,
+          "fully_disjoint_fp_components": 37,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 37
+        },
+        "0018830835.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 435,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 2964,
+          "gt_intersecting_component_voxels": 2979,
+          "gt_intersecting_components": 2,
+          "prediction_components": 4
+        },
+        "0018900524.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 580,
+          "fully_disjoint_fp_components": 115,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 115
+        },
+        "0019368194.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1156,
+          "fully_disjoint_fp_components": 277,
+          "gt_intersecting_component_fp_voxels": 47,
+          "gt_intersecting_component_voxels": 278,
+          "gt_intersecting_components": 2,
+          "prediction_components": 279
+        },
+        "0019836454.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2608,
+          "fully_disjoint_fp_components": 190,
+          "gt_intersecting_component_fp_voxels": 520,
+          "gt_intersecting_component_voxels": 2106,
+          "gt_intersecting_components": 1,
+          "prediction_components": 191
+        },
+        "0021111082.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 10533,
+          "fully_disjoint_fp_components": 312,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 312
+        },
+        "0032098440.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3265,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 4460,
+          "gt_intersecting_component_voxels": 4731,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0032340293.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 826,
+          "gt_intersecting_component_voxels": 18699,
+          "gt_intersecting_components": 11,
+          "prediction_components": 11
+        },
+        "0032500938.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 27,
+          "fully_disjoint_fp_components": 6,
+          "gt_intersecting_component_fp_voxels": 199,
+          "gt_intersecting_component_voxels": 7316,
+          "gt_intersecting_components": 1,
+          "prediction_components": 7
+        },
+        "0032558055.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1379,
+          "fully_disjoint_fp_components": 11,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 11
+        },
+        "0032854647.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 4521,
+          "fully_disjoint_fp_components": 21,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 21
+        },
+        "0033185119.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 135,
+          "fully_disjoint_fp_components": 29,
+          "gt_intersecting_component_fp_voxels": 20,
+          "gt_intersecting_component_voxels": 24,
+          "gt_intersecting_components": 1,
+          "prediction_components": 30
+        },
+        "0033330770.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 10,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 1839,
+          "gt_intersecting_component_voxels": 1979,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0033818833.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 217,
+          "fully_disjoint_fp_components": 88,
+          "gt_intersecting_component_fp_voxels": 55,
+          "gt_intersecting_component_voxels": 189,
+          "gt_intersecting_components": 1,
+          "prediction_components": 89
+        },
+        "0033819949.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 382,
+          "gt_intersecting_component_voxels": 531,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0033973814.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 12703,
+          "fully_disjoint_fp_components": 250,
+          "gt_intersecting_component_fp_voxels": 2672,
+          "gt_intersecting_component_voxels": 18848,
+          "gt_intersecting_components": 1,
+          "prediction_components": 251
+        },
+        "008093816.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5601,
+          "fully_disjoint_fp_components": 42,
+          "gt_intersecting_component_fp_voxels": 305,
+          "gt_intersecting_component_voxels": 1099,
+          "gt_intersecting_components": 1,
+          "prediction_components": 43
+        }
+      },
+      "DWI_Split_Insert": {
+        "0000661245.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1677,
+          "fully_disjoint_fp_components": 33,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 33
+        },
+        "0001547059.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5720,
+          "fully_disjoint_fp_components": 8,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 8
+        },
+        "0002365751.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 516,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 510,
+          "gt_intersecting_component_voxels": 2092,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0002452267.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1459,
+          "fully_disjoint_fp_components": 432,
+          "gt_intersecting_component_fp_voxels": 4048,
+          "gt_intersecting_component_voxels": 4573,
+          "gt_intersecting_components": 1,
+          "prediction_components": 433
+        },
+        "0008836521.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 8,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 3208,
+          "gt_intersecting_component_voxels": 3295,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0009478318.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 64,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 316,
+          "gt_intersecting_component_voxels": 2533,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0010724905.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 640,
+          "gt_intersecting_component_voxels": 3027,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0011255567.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 35,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 21,
+          "gt_intersecting_component_voxels": 230,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0013211509.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 130,
+          "gt_intersecting_component_voxels": 587,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0013586010.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 11205,
+          "fully_disjoint_fp_components": 551,
+          "gt_intersecting_component_fp_voxels": 96,
+          "gt_intersecting_component_voxels": 242,
+          "gt_intersecting_components": 1,
+          "prediction_components": 552
+        },
+        "0014578613.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 12788,
+          "fully_disjoint_fp_components": 424,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 424
+        },
+        "0015575075.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3942,
+          "fully_disjoint_fp_components": 9,
+          "gt_intersecting_component_fp_voxels": 356,
+          "gt_intersecting_component_voxels": 1342,
+          "gt_intersecting_components": 1,
+          "prediction_components": 10
+        },
+        "0015853256.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5709,
+          "fully_disjoint_fp_components": 54,
+          "gt_intersecting_component_fp_voxels": 2051,
+          "gt_intersecting_component_voxels": 3691,
+          "gt_intersecting_components": 1,
+          "prediction_components": 55
+        },
+        "0015868885.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 749,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 105,
+          "gt_intersecting_component_voxels": 2207,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0015880526.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 116,
+          "gt_intersecting_component_voxels": 356,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0015947592.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 91,
+          "fully_disjoint_fp_components": 20,
+          "gt_intersecting_component_fp_voxels": 1,
+          "gt_intersecting_component_voxels": 28,
+          "gt_intersecting_components": 1,
+          "prediction_components": 21
+        },
+        "0016116007.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 59,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 14,
+          "gt_intersecting_component_voxels": 314,
+          "gt_intersecting_components": 1,
+          "prediction_components": 3
+        },
+        "0016141725.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 37,
+          "fully_disjoint_fp_components": 7,
+          "gt_intersecting_component_fp_voxels": 244,
+          "gt_intersecting_component_voxels": 426,
+          "gt_intersecting_components": 1,
+          "prediction_components": 8
+        },
+        "0016161882.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 402,
+          "gt_intersecting_component_voxels": 3461,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0017078287.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 12,
+          "fully_disjoint_fp_components": 8,
+          "gt_intersecting_component_fp_voxels": 67,
+          "gt_intersecting_component_voxels": 193,
+          "gt_intersecting_components": 1,
+          "prediction_components": 9
+        },
+        "0017078538.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 299,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 127,
+          "gt_intersecting_component_voxels": 2410,
+          "gt_intersecting_components": 3,
+          "prediction_components": 7
+        },
+        "0017528614.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 23,
+          "fully_disjoint_fp_components": 13,
+          "gt_intersecting_component_fp_voxels": 457,
+          "gt_intersecting_component_voxels": 1873,
+          "gt_intersecting_components": 1,
+          "prediction_components": 14
+        },
+        "0017850633.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3882,
+          "fully_disjoint_fp_components": 54,
+          "gt_intersecting_component_fp_voxels": 830,
+          "gt_intersecting_component_voxels": 35011,
+          "gt_intersecting_components": 9,
+          "prediction_components": 63
+        },
+        "0017926194.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 783,
+          "fully_disjoint_fp_components": 72,
+          "gt_intersecting_component_fp_voxels": 676,
+          "gt_intersecting_component_voxels": 5474,
+          "gt_intersecting_components": 1,
+          "prediction_components": 73
+        },
+        "0018104483.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 836,
+          "fully_disjoint_fp_components": 144,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 144
+        },
+        "0018430796.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2468,
+          "fully_disjoint_fp_components": 123,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 123
+        },
+        "0018552274.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 108,
+          "gt_intersecting_component_voxels": 147,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0018624757.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 51,
+          "gt_intersecting_component_voxels": 89,
+          "gt_intersecting_components": 4,
+          "prediction_components": 7
+        },
+        "0018830835.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 339,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 2773,
+          "gt_intersecting_component_voxels": 2790,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0018900524.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 784,
+          "fully_disjoint_fp_components": 58,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 58
+        },
+        "0019368194.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1886,
+          "fully_disjoint_fp_components": 228,
+          "gt_intersecting_component_fp_voxels": 177,
+          "gt_intersecting_component_voxels": 900,
+          "gt_intersecting_components": 4,
+          "prediction_components": 232
+        },
+        "0019836454.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2235,
+          "fully_disjoint_fp_components": 137,
+          "gt_intersecting_component_fp_voxels": 533,
+          "gt_intersecting_component_voxels": 2128,
+          "gt_intersecting_components": 1,
+          "prediction_components": 138
+        },
+        "0021111082.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 8816,
+          "fully_disjoint_fp_components": 92,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 92
+        },
+        "0032098440.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2974,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 4311,
+          "gt_intersecting_component_voxels": 4582,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0032340293.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 769,
+          "gt_intersecting_component_voxels": 17025,
+          "gt_intersecting_components": 14,
+          "prediction_components": 15
+        },
+        "0032500938.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 21,
+          "fully_disjoint_fp_components": 6,
+          "gt_intersecting_component_fp_voxels": 208,
+          "gt_intersecting_component_voxels": 7410,
+          "gt_intersecting_components": 1,
+          "prediction_components": 7
+        },
+        "0032558055.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1182,
+          "fully_disjoint_fp_components": 8,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 8
+        },
+        "0032854647.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5556,
+          "fully_disjoint_fp_components": 10,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 10
+        },
+        "0033185119.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 339,
+          "fully_disjoint_fp_components": 6,
+          "gt_intersecting_component_fp_voxels": 56,
+          "gt_intersecting_component_voxels": 108,
+          "gt_intersecting_components": 1,
+          "prediction_components": 7
+        },
+        "0033330770.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 270,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 2175,
+          "gt_intersecting_component_voxels": 2315,
+          "gt_intersecting_components": 1,
+          "prediction_components": 3
+        },
+        "0033818833.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 10,
+          "fully_disjoint_fp_components": 8,
+          "gt_intersecting_component_fp_voxels": 46,
+          "gt_intersecting_component_voxels": 181,
+          "gt_intersecting_components": 1,
+          "prediction_components": 9
+        },
+        "0033819949.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 397,
+          "gt_intersecting_component_voxels": 546,
+          "gt_intersecting_components": 1,
+          "prediction_components": 3
+        },
+        "0033973814.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 12171,
+          "fully_disjoint_fp_components": 228,
+          "gt_intersecting_component_fp_voxels": 2700,
+          "gt_intersecting_component_voxels": 18903,
+          "gt_intersecting_components": 1,
+          "prediction_components": 229
+        },
+        "008093816.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5097,
+          "fully_disjoint_fp_components": 46,
+          "gt_intersecting_component_fp_voxels": 322,
+          "gt_intersecting_component_voxels": 1122,
+          "gt_intersecting_components": 1,
+          "prediction_components": 47
+        }
+      },
+      "DWI_Split_Swap": {
+        "0000661245.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2081,
+          "fully_disjoint_fp_components": 26,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 26
+        },
+        "0001547059.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5937,
+          "fully_disjoint_fp_components": 7,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 7
+        },
+        "0002365751.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 612,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 513,
+          "gt_intersecting_component_voxels": 2095,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0002452267.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 966,
+          "fully_disjoint_fp_components": 308,
+          "gt_intersecting_component_fp_voxels": 4313,
+          "gt_intersecting_component_voxels": 4838,
+          "gt_intersecting_components": 1,
+          "prediction_components": 309
+        },
+        "0008836521.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 3392,
+          "gt_intersecting_component_voxels": 3477,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0009478318.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 66,
+          "fully_disjoint_fp_components": 4,
+          "gt_intersecting_component_fp_voxels": 329,
+          "gt_intersecting_component_voxels": 2564,
+          "gt_intersecting_components": 1,
+          "prediction_components": 5
+        },
+        "0010724905.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 643,
+          "gt_intersecting_component_voxels": 3031,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0011255567.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 85,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 25,
+          "gt_intersecting_component_voxels": 252,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0013211509.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 136,
+          "gt_intersecting_component_voxels": 592,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0013586010.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 10223,
+          "fully_disjoint_fp_components": 476,
+          "gt_intersecting_component_fp_voxels": 97,
+          "gt_intersecting_component_voxels": 243,
+          "gt_intersecting_components": 1,
+          "prediction_components": 477
+        },
+        "0014578613.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 11347,
+          "fully_disjoint_fp_components": 426,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 426
+        },
+        "0015575075.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 4013,
+          "fully_disjoint_fp_components": 9,
+          "gt_intersecting_component_fp_voxels": 358,
+          "gt_intersecting_component_voxels": 1344,
+          "gt_intersecting_components": 1,
+          "prediction_components": 10
+        },
+        "0015853256.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5824,
+          "fully_disjoint_fp_components": 34,
+          "gt_intersecting_component_fp_voxels": 2064,
+          "gt_intersecting_component_voxels": 3692,
+          "gt_intersecting_components": 1,
+          "prediction_components": 35
+        },
+        "0015868885.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 749,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 111,
+          "gt_intersecting_component_voxels": 2223,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0015880526.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 115,
+          "gt_intersecting_component_voxels": 355,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0015947592.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 124,
+          "fully_disjoint_fp_components": 26,
+          "gt_intersecting_component_fp_voxels": 1,
+          "gt_intersecting_component_voxels": 45,
+          "gt_intersecting_components": 1,
+          "prediction_components": 27
+        },
+        "0016116007.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 98,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 16,
+          "gt_intersecting_component_voxels": 319,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0016141725.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 55,
+          "fully_disjoint_fp_components": 7,
+          "gt_intersecting_component_fp_voxels": 268,
+          "gt_intersecting_component_voxels": 463,
+          "gt_intersecting_components": 1,
+          "prediction_components": 8
+        },
+        "0016161882.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 407,
+          "gt_intersecting_component_voxels": 3480,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0017078287.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 9,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 69,
+          "gt_intersecting_component_voxels": 195,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0017078538.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 361,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 133,
+          "gt_intersecting_component_voxels": 2619,
+          "gt_intersecting_components": 5,
+          "prediction_components": 7
+        },
+        "0017528614.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 8,
+          "fully_disjoint_fp_components": 6,
+          "gt_intersecting_component_fp_voxels": 471,
+          "gt_intersecting_component_voxels": 1890,
+          "gt_intersecting_components": 1,
+          "prediction_components": 7
+        },
+        "0017850633.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3874,
+          "fully_disjoint_fp_components": 31,
+          "gt_intersecting_component_fp_voxels": 838,
+          "gt_intersecting_component_voxels": 35430,
+          "gt_intersecting_components": 13,
+          "prediction_components": 44
+        },
+        "0017926194.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 468,
+          "fully_disjoint_fp_components": 40,
+          "gt_intersecting_component_fp_voxels": 678,
+          "gt_intersecting_component_voxels": 5469,
+          "gt_intersecting_components": 1,
+          "prediction_components": 41
+        },
+        "0018104483.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 554,
+          "fully_disjoint_fp_components": 94,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 94
+        },
+        "0018430796.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1888,
+          "fully_disjoint_fp_components": 93,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 93
+        },
+        "0018552274.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 113,
+          "gt_intersecting_component_voxels": 152,
+          "gt_intersecting_components": 1,
+          "prediction_components": 1
+        },
+        "0018624757.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 13,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 35,
+          "gt_intersecting_component_voxels": 56,
+          "gt_intersecting_components": 4,
+          "prediction_components": 9
+        },
+        "0018830835.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 426,
+          "fully_disjoint_fp_components": 2,
+          "gt_intersecting_component_fp_voxels": 2957,
+          "gt_intersecting_component_voxels": 2972,
+          "gt_intersecting_components": 2,
+          "prediction_components": 4
+        },
+        "0018900524.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 542,
+          "fully_disjoint_fp_components": 38,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 38
+        },
+        "0019368194.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1138,
+          "fully_disjoint_fp_components": 162,
+          "gt_intersecting_component_fp_voxels": 231,
+          "gt_intersecting_component_voxels": 1112,
+          "gt_intersecting_components": 3,
+          "prediction_components": 165
+        },
+        "0019836454.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 2013,
+          "fully_disjoint_fp_components": 69,
+          "gt_intersecting_component_fp_voxels": 538,
+          "gt_intersecting_component_voxels": 2136,
+          "gt_intersecting_components": 1,
+          "prediction_components": 70
+        },
+        "0021111082.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 9087,
+          "fully_disjoint_fp_components": 87,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 87
+        },
+        "0032098440.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 3016,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 4428,
+          "gt_intersecting_component_voxels": 4699,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0032340293.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 0,
+          "fully_disjoint_fp_components": 0,
+          "gt_intersecting_component_fp_voxels": 772,
+          "gt_intersecting_component_voxels": 17508,
+          "gt_intersecting_components": 10,
+          "prediction_components": 10
+        },
+        "0032500938.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 17,
+          "fully_disjoint_fp_components": 7,
+          "gt_intersecting_component_fp_voxels": 214,
+          "gt_intersecting_component_voxels": 7445,
+          "gt_intersecting_components": 1,
+          "prediction_components": 8
+        },
+        "0032558055.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1262,
+          "fully_disjoint_fp_components": 7,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 7
+        },
+        "0032854647.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5918,
+          "fully_disjoint_fp_components": 10,
+          "gt_intersecting_component_fp_voxels": 0,
+          "gt_intersecting_component_voxels": 0,
+          "gt_intersecting_components": 0,
+          "prediction_components": 10
+        },
+        "0033185119.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 591,
+          "fully_disjoint_fp_components": 5,
+          "gt_intersecting_component_fp_voxels": 83,
+          "gt_intersecting_component_voxels": 167,
+          "gt_intersecting_components": 1,
+          "prediction_components": 6
+        },
+        "0033330770.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 219,
+          "fully_disjoint_fp_components": 3,
+          "gt_intersecting_component_fp_voxels": 2107,
+          "gt_intersecting_component_voxels": 2247,
+          "gt_intersecting_components": 1,
+          "prediction_components": 4
+        },
+        "0033818833.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 11,
+          "fully_disjoint_fp_components": 6,
+          "gt_intersecting_component_fp_voxels": 46,
+          "gt_intersecting_component_voxels": 180,
+          "gt_intersecting_components": 1,
+          "prediction_components": 7
+        },
+        "0033819949.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 1,
+          "fully_disjoint_fp_components": 1,
+          "gt_intersecting_component_fp_voxels": 400,
+          "gt_intersecting_component_voxels": 549,
+          "gt_intersecting_components": 1,
+          "prediction_components": 2
+        },
+        "0033973814.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 11782,
+          "fully_disjoint_fp_components": 194,
+          "gt_intersecting_component_fp_voxels": 2706,
+          "gt_intersecting_component_voxels": 18910,
+          "gt_intersecting_components": 1,
+          "prediction_components": 195
+        },
+        "008093816.nii.gz": {
+          "fully_disjoint_fp_component_voxels": 5114,
+          "fully_disjoint_fp_components": 27,
+          "gt_intersecting_component_fp_voxels": 326,
+          "gt_intersecting_component_voxels": 1126,
+          "gt_intersecting_components": 1,
+          "prediction_components": 28
+        }
+      }
+    },
+    "connected_component_fp_totals": {
+      "DWI_P": {
+        "fully_disjoint_fp_component_voxels": 86175,
+        "fully_disjoint_fp_components": 292,
+        "gt_intersecting_component_fp_voxels": 27088,
+        "gt_intersecting_component_voxels": 134801,
+        "gt_intersecting_components": 49,
+        "prediction_components": 341
+      },
+      "DWI_P_Isolate": {
+        "fully_disjoint_fp_component_voxels": 76252,
+        "fully_disjoint_fp_components": 481,
+        "gt_intersecting_component_fp_voxels": 32090,
+        "gt_intersecting_component_voxels": 136720,
+        "gt_intersecting_components": 52,
+        "prediction_components": 533
+      },
+      "DWI_P_Split": {
+        "fully_disjoint_fp_component_voxels": 108544,
+        "fully_disjoint_fp_components": 2991,
+        "gt_intersecting_component_fp_voxels": 32144,
+        "gt_intersecting_component_voxels": 139159,
+        "gt_intersecting_components": 53,
+        "prediction_components": 3044
+      },
+      "DWI_P_Split_BaseOnly": {
+        "fully_disjoint_fp_component_voxels": 103239,
+        "fully_disjoint_fp_components": 4541,
+        "gt_intersecting_component_fp_voxels": 24963,
+        "gt_intersecting_component_voxels": 130063,
+        "gt_intersecting_components": 58,
+        "prediction_components": 4599
+      },
+      "DWI_Split_Insert": {
+        "fully_disjoint_fp_component_voxels": 94049,
+        "fully_disjoint_fp_components": 2818,
+        "gt_intersecting_component_fp_voxels": 29041,
+        "gt_intersecting_component_voxels": 131611,
+        "gt_intersecting_components": 64,
+        "prediction_components": 2882
+      },
+      "DWI_Split_Swap": {
+        "fully_disjoint_fp_component_voxels": 90498,
+        "fully_disjoint_fp_components": 2236,
+        "gt_intersecting_component_fp_voxels": 29933,
+        "gt_intersecting_component_voxels": 133875,
+        "gt_intersecting_components": 66,
+        "prediction_components": 2302
+      }
+    },
+    "summary": {
+      "DWI_P": {
+        "case_count": 44,
+        "fn": 66168,
+        "fp": 113263,
+        "mean_topk_dice": 0.38936611279081335,
+        "mean_topk_precision": 0.3877424623955186,
+        "mean_topk_recall": 0.5784409489531579,
+        "tie_cases": 1,
+        "tp": 107713
+      },
+      "DWI_P_Isolate": {
+        "case_count": 44,
+        "fn": 66702,
+        "fp": 113797,
+        "mean_topk_dice": 0.3821076586450287,
+        "mean_topk_precision": 0.37594656212481853,
+        "mean_topk_recall": 0.5731740517040625,
+        "tie_cases": 10,
+        "tp": 107179
+      },
+      "DWI_P_Split": {
+        "case_count": 44,
+        "fn": 66625,
+        "fp": 113720,
+        "mean_topk_dice": 0.3929075942119104,
+        "mean_topk_precision": 0.38460697282944306,
+        "mean_topk_recall": 0.5874432133359417,
+        "tie_cases": 11,
+        "tp": 107256
+      },
+      "DWI_P_Split_BaseOnly": {
+        "case_count": 44,
+        "fn": 67645,
+        "fp": 114740,
+        "mean_topk_dice": 0.35983751435172967,
+        "mean_topk_precision": 0.3396875135833,
+        "mean_topk_recall": 0.5460575844162489,
+        "tie_cases": 13,
+        "tp": 106236
+      },
+      "DWI_Split_Insert": {
+        "case_count": 44,
+        "fn": 67467,
+        "fp": 114562,
+        "mean_topk_dice": 0.3827989184743487,
+        "mean_topk_precision": 0.37065109222355885,
+        "mean_topk_recall": 0.5762167512641471,
+        "tie_cases": 16,
+        "tp": 106414
+      },
+      "DWI_Split_Swap": {
+        "case_count": 44,
+        "fn": 66951,
+        "fp": 114046,
+        "mean_topk_dice": 0.3800166150894117,
+        "mean_topk_precision": 0.37063282309872086,
+        "mean_topk_recall": 0.5724041507135914,
+        "tie_cases": 6,
+        "tp": 106930
+      }
+    },
+    "used_for_selection": false
+  },
+  "paired_comparisons": {
+    "DWI_P_Isolate_minus_DWI_P_Split": {
+      "bootstrap_replicates": 10000,
+      "bootstrap_seed": 42,
+      "case_better": 25,
+      "case_equal": 0,
+      "case_worse": 19,
+      "max_gain_case": "0002452267.nii.gz",
+      "max_gain_delta": 0.08873713267274191,
+      "mean_delta_after_removing_max_gain_case": -0.012961030088007352,
+      "mean_dice_delta": -0.010649708207081235,
+      "paired_bootstrap_95pct_ci": [
+        -0.03176105503151193,
+        0.006288539533414164
+      ]
+    },
+    "DWI_P_Split_minus_DWI_P": {
+      "bootstrap_replicates": 10000,
+      "bootstrap_seed": 42,
+      "case_better": 16,
+      "case_equal": 0,
+      "case_worse": 28,
+      "max_gain_case": "0018552274.nii.gz",
+      "max_gain_delta": 0.215108465180463,
+      "mean_delta_after_removing_max_gain_case": 0.0069853944484882255,
+      "mean_dice_delta": 0.01171546423785129,
+      "paired_bootstrap_95pct_ci": [
+        -0.004022316417471204,
+        0.029464522417589255
+      ]
+    },
+    "DWI_Split_Insert_minus_DWI_P_Split": {
+      "bootstrap_replicates": 10000,
+      "bootstrap_seed": 42,
+      "case_better": 26,
+      "case_equal": 1,
+      "case_worse": 17,
+      "max_gain_case": "0016116007.nii.gz",
+      "max_gain_delta": 0.09986198737668373,
+      "mean_delta_after_removing_max_gain_case": -0.01396767598347815,
+      "mean_dice_delta": -0.011380638179838108,
+      "paired_bootstrap_95pct_ci": [
+        -0.031397722263000485,
+        0.004481380427385502
+      ]
+    },
+    "DWI_Split_Swap_minus_DWI_P_Split": {
+      "bootstrap_replicates": 10000,
+      "bootstrap_seed": 42,
+      "case_better": 28,
+      "case_equal": 1,
+      "case_worse": 15,
+      "max_gain_case": "0016116007.nii.gz",
+      "max_gain_delta": 0.0649174060986556,
+      "mean_delta_after_removing_max_gain_case": -0.01278058262479205,
+      "mean_dice_delta": -0.011014719244713693,
+      "paired_bootstrap_95pct_ci": [
+        -0.03491970114024668,
+        0.0056115895019112315
+      ]
+    },
+    "DWI_Split_Swap_minus_DWI_Split_Insert": {
+      "bootstrap_replicates": 10000,
+      "bootstrap_seed": 42,
+      "case_better": 22,
+      "case_equal": 4,
+      "case_worse": 18,
+      "max_gain_case": "0019368194.nii.gz",
+      "max_gain_delta": 0.04504897721337686,
+      "mean_delta_after_removing_max_gain_case": -0.0006732219550675028,
+      "mean_dice_delta": 0.0003659189351244152,
+      "paired_bootstrap_95pct_ci": [
+        -0.006436615550092167,
+        0.0060506184250364945
+      ]
+    }
+  },
+  "run_root": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_empty_insert_20261227",
+  "schema": "cue-sfda-dwi-empty-insert-report-v1",
+  "status": "complete",
+  "training_diagnostics": {
+    "DWI_Split_Insert": {
+      "insert_auxiliary_updates": 13,
+      "training_rows": 300
+    },
+    "DWI_Split_Swap": {
+      "insert_auxiliary_updates": 13,
+      "training_rows": 300
+    }
+  }
+}
