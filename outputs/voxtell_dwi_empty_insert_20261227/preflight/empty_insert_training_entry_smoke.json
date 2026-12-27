@@ -9,21 +9,21 @@
           "effective_patches": 2,
           "frozen_quality_route": "high",
           "gradient_norms": {
-            "base": 39.74354060940174,
+            "base": 39.742072508495426,
             "recovery": 0.0
           },
           "gradient_present": {
             "base": true,
             "recovery": false
           },
-          "loss_high": 10.91584949195385,
-          "loss_low": 10.498087167739868,
-          "loss_total": 21.413935661315918,
+          "loss_high": 10.914085894823074,
+          "loss_low": 10.496153950691223,
+          "loss_total": 21.41023886203766,
           "optimizer_step_executed": 1,
           "paired_auxiliary": null,
           "paired_gradient_delta_norms": null,
           "parameter_update_l2": {
-            "base": 0.00527681485110694,
+            "base": 0.00527680102013223,
             "recovery": 0.0
           },
           "student_prompt_forwards": 8,
@@ -35,16 +35,16 @@
           "effective_patches": 1,
           "frozen_quality_route": "high",
           "gradient_norms": {
-            "base": 21.966066724198118,
-            "recovery": 127.81498435316986
+            "base": 21.97326719570098,
+            "recovery": 127.56410920649361
           },
           "gradient_present": {
             "base": true,
             "recovery": true
           },
-          "loss_high": 2.565365791320801,
-          "loss_low": 0.008511385880410671,
-          "loss_total": 2.5738770961761475,
+          "loss_high": 2.5657827854156494,
+          "loss_low": 0.008485986851155758,
+          "loss_total": 2.5742688179016113,
           "optimizer_step_executed": 1,
           "paired_auxiliary": {
             "alpha": 0.5,
@@ -55,9 +55,9 @@
               0.5
             ],
             "core_voxels": 541,
-            "loss_pair": 9.101961135864258,
-            "loss_rec": 8.479007720947266,
-            "loss_total": 17.580968856811523,
+            "loss_pair": 9.10059928894043,
+            "loss_rec": 8.47835636138916,
+            "loss_total": 17.578956604003906,
             "margin_by_prompt": [
               5.852831433308543,
               7.294048365735744,
@@ -66,31 +66,31 @@
             ],
             "pair_terms": [
               {
-                "control_anchor_mean": 1.6373023986816406,
-                "g_control_mean": -0.8186511993408203,
-                "g_weak_mean": 0.81479811668396,
-                "hinge_mean": 4.219382286071777,
+                "control_anchor_mean": 1.6247100830078125,
+                "g_control_mean": -0.8123550415039062,
+                "g_weak_mean": 0.8129720687866211,
+                "hinge_mean": 4.227504253387451,
                 "margin_mean": 5.8528313636779785
               },
               {
-                "control_anchor_mean": 1.1781730651855469,
-                "g_control_mean": 0.5890865325927734,
-                "g_weak_mean": -3.077725887298584,
-                "hinge_mean": 10.960861206054688,
+                "control_anchor_mean": 1.1819000244140625,
+                "g_control_mean": 0.5909500122070312,
+                "g_weak_mean": -3.0619750022888184,
+                "hinge_mean": 10.94697380065918,
                 "margin_mean": 7.294048309326172
               },
               {
-                "control_anchor_mean": 1.2413063049316406,
-                "g_control_mean": -0.6206531524658203,
-                "g_weak_mean": -1.6160707473754883,
-                "hinge_mean": 8.713430404663086,
+                "control_anchor_mean": 1.2411918640136719,
+                "g_control_mean": -0.6205959320068359,
+                "g_weak_mean": -1.6237297058105469,
+                "hinge_mean": 8.721147537231445,
                 "margin_mean": 7.718013286590576
               },
               {
-                "control_anchor_mean": 0.1936798095703125,
-                "g_control_mean": 0.09683990478515625,
-                "g_weak_mean": 0.3647928237915039,
-                "hinge_mean": 8.263710975646973,
+                "control_anchor_mean": 0.19168472290039062,
+                "g_control_mean": 0.09584236145019531,
+                "g_weak_mean": 0.36021900177001953,
+                "hinge_mean": 8.267287254333496,
                 "margin_mean": 8.53166389465332
               }
             ],
@@ -120,17 +120,17 @@
             ],
             "region_id": 3,
             "sample_id": 0,
-            "student_x0_mean_logit": -19.070470809936523,
-            "student_xa_mean_logit": -8.482888221740723,
+            "student_x0_mean_logit": -19.068666458129883,
+            "student_xa_mean_logit": -8.482465744018555,
             "window_index": 1
           },
           "paired_gradient_delta_norms": {
             "base": 0.0,
-            "recovery": 127.81497955322266
+            "recovery": 127.5641098022461
           },
           "parameter_update_l2": {
-            "base": 0.004067305271404716,
-            "recovery": 0.004833896685451199
+            "base": 0.004067405401442715,
+            "recovery": 0.004833933932271845
           },
           "student_prompt_forwards": 12,
           "teacher_prompt_forwards": 4,
@@ -141,22 +141,22 @@
           "effective_patches": 2,
           "frozen_quality_route": "low",
           "gradient_norms": {
-            "base": 30.679167264577554,
-            "recovery": 26.86158605920619
+            "base": 30.68491929430552,
+            "recovery": 26.86284615354431
           },
           "gradient_present": {
             "base": true,
             "recovery": true
           },
-          "loss_high": 0.500078409910202,
-          "loss_low": 19.48397731781006,
-          "loss_total": 19.984055519104004,
+          "loss_high": 0.5000788271427155,
+          "loss_low": 19.48374843597412,
+          "loss_total": 19.983827590942383,
           "optimizer_step_executed": 1,
           "paired_auxiliary": null,
           "paired_gradient_delta_norms": null,
           "parameter_update_l2": {
-            "base": 0.00508290114247378,
-            "recovery": 0.005265301779941667
+            "base": 0.005082806583088926,
+            "recovery": 0.005265294136472888
           },
           "student_prompt_forwards": 8,
           "teacher_prompt_forwards": 8,
@@ -164,28 +164,28 @@
         },
         "raw_empty_insert_auxiliary": {
           "base_main_gradient_retained": true,
-          "case_id": "0018689853.nii.gz",
+          "case_id": "0009808605.nii.gz",
           "control_policy": "y0_at_both_positions",
           "empty_insert_visit_count": 1,
           "insert_gradient_diagnostics": {
             "amp_scale": 128.0,
             "combined_preclip_normalized": {
-              "base": 42.42995202052002,
-              "recovery": 119.61462564587012
+              "base": 0.0011566025414039484,
+              "recovery": 124.14709465982713
             },
             "existing_p_aux_preclip_normalized": {
               "base": 0.0,
               "recovery": 0.0
             },
             "main_preclip_normalized": {
-              "base": 42.42995202052002,
-              "recovery": 34.28950772974843
+              "base": 0.0011566025414039484,
+              "recovery": 0.0010751282400301646
             },
             "new_insert_preclip_normalized": {
               "base": 0.0,
-              "recovery": 112.10288432083654
+              "recovery": 124.14708983931546
             },
-            "new_to_main_l2_ratio": 2.054921000601107,
+            "new_to_main_l2_ratio": 78617.73393371704,
             "normalization_count": 1
           },
           "optimizer_step_executed": 1,
@@ -197,7 +197,7 @@
         "ema_parameter_count": 40,
         "ema_update_count": 1,
         "empty_insert_visit_counts": {
-          "0018689853.nii.gz": 1
+          "0009808605.nii.gz": 1
         },
         "iteration": 4,
         "lora_parameter_count": 120,
@@ -214,8 +214,8 @@
       "group": "DWI_Split_Insert",
       "local_dice_variant": "DWI_Split_Insert",
       "paired_cache_sample_id": 0,
-      "peak_allocated_bytes": 7543544832,
-      "peak_reserved_bytes": 8124366848,
+      "peak_allocated_bytes": 7533177856,
+      "peak_reserved_bytes": 8772386816,
       "trainable_parameter_count": 40
     },
     "DWI_Split_Swap": {
@@ -226,21 +226,21 @@
           "effective_patches": 2,
           "frozen_quality_route": "high",
           "gradient_norms": {
-            "base": 39.74354060940174,
+            "base": 39.742072508495426,
             "recovery": 0.0
           },
           "gradient_present": {
             "base": true,
             "recovery": false
           },
-          "loss_high": 10.91584949195385,
-          "loss_low": 10.498087167739868,
-          "loss_total": 21.413935661315918,
+          "loss_high": 10.914085894823074,
+          "loss_low": 10.496153950691223,
+          "loss_total": 21.41023886203766,
           "optimizer_step_executed": 1,
           "paired_auxiliary": null,
           "paired_gradient_delta_norms": null,
           "parameter_update_l2": {
-            "base": 0.00527681485110694,
+            "base": 0.00527680102013223,
             "recovery": 0.0
           },
           "student_prompt_forwards": 8,
@@ -252,16 +252,16 @@
           "effective_patches": 1,
           "frozen_quality_route": "high",
           "gradient_norms": {
-            "base": 21.966066724198118,
-            "recovery": 127.81498435316986
+            "base": 21.97326719570098,
+            "recovery": 127.56410920649361
           },
           "gradient_present": {
             "base": true,
             "recovery": true
           },
-          "loss_high": 2.565365791320801,
-          "loss_low": 0.008511385880410671,
-          "loss_total": 2.5738770961761475,
+          "loss_high": 2.5657827854156494,
+          "loss_low": 0.008485986851155758,
+          "loss_total": 2.5742688179016113,
           "optimizer_step_executed": 1,
           "paired_auxiliary": {
             "alpha": 0.5,
@@ -272,9 +272,9 @@
               0.5
             ],
             "core_voxels": 541,
-            "loss_pair": 9.101961135864258,
-            "loss_rec": 8.479007720947266,
-            "loss_total": 17.580968856811523,
+            "loss_pair": 9.10059928894043,
+            "loss_rec": 8.47835636138916,
+            "loss_total": 17.578956604003906,
             "margin_by_prompt": [
               5.852831433308543,
               7.294048365735744,
@@ -283,31 +283,31 @@
             ],
             "pair_terms": [
               {
-                "control_anchor_mean": 1.6373023986816406,
-                "g_control_mean": -0.8186511993408203,
-                "g_weak_mean": 0.81479811668396,
-                "hinge_mean": 4.219382286071777,
+                "control_anchor_mean": 1.6247100830078125,
+                "g_control_mean": -0.8123550415039062,
+                "g_weak_mean": 0.8129720687866211,
+                "hinge_mean": 4.227504253387451,
                 "margin_mean": 5.8528313636779785
               },
               {
-                "control_anchor_mean": 1.1781730651855469,
-                "g_control_mean": 0.5890865325927734,
-                "g_weak_mean": -3.077725887298584,
-                "hinge_mean": 10.960861206054688,
+                "control_anchor_mean": 1.1819000244140625,
+                "g_control_mean": 0.5909500122070312,
+                "g_weak_mean": -3.0619750022888184,
+                "hinge_mean": 10.94697380065918,
                 "margin_mean": 7.294048309326172
               },
               {
-                "control_anchor_mean": 1.2413063049316406,
-                "g_control_mean": -0.6206531524658203,
-                "g_weak_mean": -1.6160707473754883,
-                "hinge_mean": 8.713430404663086,
+                "control_anchor_mean": 1.2411918640136719,
+                "g_control_mean": -0.6205959320068359,
+                "g_weak_mean": -1.6237297058105469,
+                "hinge_mean": 8.721147537231445,
                 "margin_mean": 7.718013286590576
               },
               {
-                "control_anchor_mean": 0.1936798095703125,
-                "g_control_mean": 0.09683990478515625,
-                "g_weak_mean": 0.3647928237915039,
-                "hinge_mean": 8.263710975646973,
+                "control_anchor_mean": 0.19168472290039062,
+                "g_control_mean": 0.09584236145019531,
+                "g_weak_mean": 0.36021900177001953,
+                "hinge_mean": 8.267287254333496,
                 "margin_mean": 8.53166389465332
               }
             ],
@@ -337,17 +337,17 @@
             ],
             "region_id": 3,
             "sample_id": 0,
-            "student_x0_mean_logit": -19.070470809936523,
-            "student_xa_mean_logit": -8.482888221740723,
+            "student_x0_mean_logit": -19.068666458129883,
+            "student_xa_mean_logit": -8.482465744018555,
             "window_index": 1
           },
           "paired_gradient_delta_norms": {
             "base": 0.0,
-            "recovery": 127.81497955322266
+            "recovery": 127.5641098022461
           },
           "parameter_update_l2": {
-            "base": 0.004067305271404716,
-            "recovery": 0.004833896685451199
+            "base": 0.004067405401442715,
+            "recovery": 0.004833933932271845
           },
           "student_prompt_forwards": 12,
           "teacher_prompt_forwards": 4,
@@ -358,22 +358,22 @@
           "effective_patches": 2,
           "frozen_quality_route": "low",
           "gradient_norms": {
-            "base": 30.679167264577554,
-            "recovery": 26.86158605920619
+            "base": 30.68491929430552,
+            "recovery": 26.86284615354431
           },
           "gradient_present": {
             "base": true,
             "recovery": true
           },
-          "loss_high": 0.500078409910202,
-          "loss_low": 19.48397731781006,
-          "loss_total": 19.984055519104004,
+          "loss_high": 0.5000788271427155,
+          "loss_low": 19.48374843597412,
+          "loss_total": 19.983827590942383,
           "optimizer_step_executed": 1,
           "paired_auxiliary": null,
           "paired_gradient_delta_norms": null,
           "parameter_update_l2": {
-            "base": 0.00508290114247378,
-            "recovery": 0.005265301779941667
+            "base": 0.005082806583088926,
+            "recovery": 0.005265294136472888
           },
           "student_prompt_forwards": 8,
           "teacher_prompt_forwards": 8,
@@ -381,28 +381,28 @@
         },
         "raw_empty_insert_auxiliary": {
           "base_main_gradient_retained": true,
-          "case_id": "0018689853.nii.gz",
+          "case_id": "0009808605.nii.gz",
           "control_policy": "opposite_weak_image_at_current_core",
           "empty_insert_visit_count": 1,
           "insert_gradient_diagnostics": {
             "amp_scale": 128.0,
             "combined_preclip_normalized": {
-              "base": 42.42995202052002,
-              "recovery": 89.44821025417393
+              "base": 0.0011566025414039484,
+              "recovery": 152.01707231823625
             },
             "existing_p_aux_preclip_normalized": {
               "base": 0.0,
               "recovery": 0.0
             },
             "main_preclip_normalized": {
-              "base": 42.42995202052002,
-              "recovery": 34.28950772974843
+              "base": 0.0011566025414039484,
+              "recovery": 0.0010751282400301646
             },
             "new_insert_preclip_normalized": {
               "base": 0.0,
-              "recovery": 80.1173847500039
+              "recovery": 152.01722586289492
             },
-            "new_to_main_l2_ratio": 1.4686053568866222,
+            "new_to_main_l2_ratio": 96266.85435558287,
             "normalization_count": 1
           },
           "optimizer_step_executed": 1,
@@ -414,7 +414,7 @@
         "ema_parameter_count": 40,
         "ema_update_count": 1,
         "empty_insert_visit_counts": {
-          "0018689853.nii.gz": 1
+          "0009808605.nii.gz": 1
         },
         "iteration": 4,
         "lora_parameter_count": 120,
@@ -431,8 +431,8 @@
       "group": "DWI_Split_Swap",
       "local_dice_variant": "DWI_Split_Swap",
       "paired_cache_sample_id": 0,
-      "peak_allocated_bytes": 7543544832,
-      "peak_reserved_bytes": 8101298176,
+      "peak_allocated_bytes": 9332623360,
+      "peak_reserved_bytes": 10615783424,
       "trainable_parameter_count": 40
     }
   },
