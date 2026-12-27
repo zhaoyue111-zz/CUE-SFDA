@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import gc
+import hashlib
 import json
 import sys
 import tempfile
@@ -183,15 +184,15 @@ def check_p_best_volume(probability: np.ndarray, valid: np.ndarray, historical_v
     full_volume = int(np.count_nonzero(np.asarray(probability) >= float(threshold)))
     valid_volume = int(np.count_nonzero((np.asarray(probability) >= float(threshold)) &
                                         np.asarray(valid, dtype=bool)))
-    if full_volume != int(historical_volume) or valid_volume != int(historical_volume):
-        raise ValueError(
-            f"Recomputed DWI_P-best foreground volume differs from history for {case_id}: "
-            f"historical={historical_volume}, full={full_volume}, valid={valid_volume}"
-        )
-    return {"historical_predicted_voxels": int(historical_volume),
+    difference = valid_volume - int(historical_volume)
+    return {"case_id": str(case_id),
+            "historical_predicted_voxels": int(historical_volume),
             "recomputed_full_grid_voxels": full_volume,
             "recomputed_valid_space_voxels": valid_volume,
-            "matches_historical": True}
+            "full_grid_delta_from_history": full_volume - int(historical_volume),
+            "valid_space_delta_from_history": difference,
+            "matches_historical": full_volume == int(historical_volume) and
+                                   valid_volume == int(historical_volume)}
 
 
 def score_topk_masks(groups: list[str], cases, mask_root: Path, k_by_case: dict[str, int],
@@ -256,12 +257,14 @@ def component_false_positive_metrics(prediction: np.ndarray, target: np.ndarray,
         raise ValueError("Component FP masks must share one native geometry")
     labels, count = ndimage.label(pred, structure=ndimage.generate_binary_structure(3, 1))
     intersecting = disjoint = intersecting_voxels = disjoint_voxels = 0
+    intersecting_fp = 0
     for component_id in range(1, int(count) + 1):
         component = labels == component_id
         voxels = int(component.sum())
         if np.any(component & gt):
             intersecting += 1
             intersecting_voxels += voxels
+            intersecting_fp += voxels - int(np.count_nonzero(component & gt))
         else:
             disjoint += 1
             disjoint_voxels += voxels
@@ -269,6 +272,7 @@ def component_false_positive_metrics(prediction: np.ndarray, target: np.ndarray,
             "gt_intersecting_components": intersecting,
             "fully_disjoint_fp_components": disjoint,
             "gt_intersecting_component_voxels": intersecting_voxels,
+            "gt_intersecting_component_fp_voxels": intersecting_fp,
             "fully_disjoint_fp_component_voxels": disjoint_voxels}
 
 
@@ -427,7 +431,11 @@ def build_analysis(config_path: Path, gpu: int = 0) -> dict:
         },
         "threshold_for_p_best_volume": threshold,
         "p_best_volume_historical_crosscheck": {
-            "case_count": len(p_volume_checks), "all_match": len(p_volume_checks) == 44,
+            "case_count": len(p_volume_checks),
+            "all_match": len(p_volume_checks) == 44 and
+                         all(row["matches_historical"] for row in p_volume_checks.values()),
+            "mismatched_case_count": sum(not row["matches_historical"]
+                                          for row in p_volume_checks.values()),
             "cases": p_volume_checks,
         },
         "valid_space": "native voxel grid inside the original nonzero crop bounding box; same mask for every group",

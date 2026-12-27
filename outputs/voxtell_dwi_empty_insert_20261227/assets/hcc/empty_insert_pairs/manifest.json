@@ -1,0 +1,160 @@
+{
+  "builder_code_hashes": {
+    "scripts/voxtell_dual/dwi_empty_insert_assets.py": "2f0bdbc4038a42d000914603e07e5dae0625a83dd4327b9e71677c38ced7e986",
+    "src/cue_sfda/engine/empty_insert_training.py": "0e874f59201f872bb0791fe0d854715b6ad5cba07028cc0d1ccd3ec6dafb09dc"
+  },
+  "cases": {
+    "0001679853.nii.gz": {
+      "sample_count": 0,
+      "sha256": "3860533192ca1f58433335c69911f3b7c709b96563795745aa71a8c77f99ddf3"
+    },
+    "0009011272.nii.gz": {
+      "sample_count": 0,
+      "sha256": "1cc68c9916870da3d88d979cc85c59d87bac4aafd06edf4f740f091cc4d8ca16"
+    },
+    "0009808605.nii.gz": {
+      "sample_count": 0,
+      "sha256": "161e3f37a9b2d9092e6140d57a460415eedfeb6f9e1fbf5624f5ad0d6858cd41"
+    },
+    "0013837968.nii.gz": {
+      "sample_count": 0,
+      "sha256": "a81f29aa8a7bfbdc015bdfafb7aed5df5ccbb1d103e96f1b4c9e23fc9df82aec"
+    },
+    "0016011685.nii.gz": {
+      "sample_count": 0,
+      "sha256": "776fde9150aae8d206c56293ee0253fa53d76f6d7a2aa1ea8ab93d8d02666d8f"
+    },
+    "0017174204.nii.gz": {
+      "sample_count": 0,
+      "sha256": "9a42a6609261297ec823471642fc71ac59e14c8ca682bc2c497708163a7ca4b3"
+    },
+    "0017354579.nii.gz": {
+      "sample_count": 0,
+      "sha256": "2c31f317af714069973c7b542798b4796ef222b6df4bfbea78218ece7ae8e486"
+    },
+    "0017452826.nii.gz": {
+      "sample_count": 0,
+      "sha256": "a0dfe1d2f2fdc1fb56c65c5bbf5a258e915ddfb8b066f78a363e9d4359fd4d2d"
+    },
+    "0018289026.nii.gz": {
+      "sample_count": 0,
+      "sha256": "1fcb1bf15857b44228a7b8ac33aa1cf7ef246644bf7155b174cda2a663d25e5c"
+    },
+    "0018290394.nii.gz": {
+      "sample_count": 0,
+      "sha256": "b28f66a7501ca7a719342f1edacfc28cd410cc0f5868d421ffe883a72df08e33"
+    },
+    "0018689853.nii.gz": {
+      "sample_count": 1,
+      "sha256": "739611dfa5864e36a3fa5d92e2c56ffb75bcb107388a7feb70e4a479f1b18b93"
+    },
+    "0018806748.nii.gz": {
+      "sample_count": 0,
+      "sha256": "00271799d052687cf13176d29cbb2cbfdbcc5c45288c986e117b7c0444e25943"
+    },
+    "0019218185.nii.gz": {
+      "sample_count": 0,
+      "sha256": "1ba7edd8cc47e5510576da9a93d7a978a5027695138a0f820b2d3b6a5f40cdf0"
+    },
+    "0019873347.nii.gz": {
+      "sample_count": 0,
+      "sha256": "f45cf7f5a96fa1823f46e5726df934e471b02060524aec411330cdac4b3ef948"
+    },
+    "0032182222.nii.gz": {
+      "sample_count": 1,
+      "sha256": "1b2eb862ba141202e2dad61a0541049455bccaaf0ac79566a285293c546a917a"
+    },
+    "0032229283.nii.gz": {
+      "sample_count": 0,
+      "sha256": "9ae14217698a0a0ff8e39c43892f66c41f60177ed11f9fbab072442b65ecdedc"
+    },
+    "0033235247.nii.gz": {
+      "sample_count": 0,
+      "sha256": "9b72362bb8fdd32abd66bce1188f5b6c81dbc04cce686a1337490b1075163f5f"
+    },
+    "0033498429.nii.gz": {
+      "sample_count": 0,
+      "sha256": "c469e5777de8b906e56cdddf19a3cf11770ddaa15c3ab22ff11e3bf8dd2701c9"
+    },
+    "0033655986.nii.gz": {
+      "sample_count": 0,
+      "sha256": "2938b70dc6b48e7a9524d441271b47c41aa099acd182b756dac616efaa528444"
+    },
+    "0033923781.nii.gz": {
+      "sample_count": 0,
+      "sha256": "9654bb09d2f5dccc0b8ef74101cddc6fa65cd69d61f25eb4253cf25c30dd11a7"
+    }
+  },
+  "diagnostics_sha256": "3066c0cb4b4254b2e3e776ef9ac345bba69c27ffa0947fac60ed4531f5c2f4f2",
+  "donor_failures": {},
+  "empty_train_cases": [
+    "0001679853.nii.gz",
+    "0009011272.nii.gz",
+    "0009808605.nii.gz",
+    "0013837968.nii.gz",
+    "0016011685.nii.gz",
+    "0017174204.nii.gz",
+    "0017354579.nii.gz",
+    "0017452826.nii.gz",
+    "0018289026.nii.gz",
+    "0018290394.nii.gz",
+    "0018689853.nii.gz",
+    "0018806748.nii.gz",
+    "0019218185.nii.gz",
+    "0019873347.nii.gz",
+    "0032182222.nii.gz",
+    "0032229283.nii.gz",
+    "0033235247.nii.gz",
+    "0033498429.nii.gz",
+    "0033655986.nii.gz",
+    "0033923781.nii.gz"
+  ],
+  "geometry_contract": {
+    "core_interpolation": "nearest neighbor once",
+    "intensity_scale": "mean of A/B stable exterior-ring std divided by donor ring std",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "residual_interpolation": "linear once in physical-spacing coordinates",
+    "tile_step_size": 0.5,
+    "window_padding_preserved": true
+  },
+  "gt_used": false,
+  "organ_prompts": [
+    "liver",
+    "whole liver"
+  ],
+  "pair_manifest_sha256": "1f69c233689c5aae3b8add1341cb19e5bfc13eb7bdf81036184673a5408b84d4",
+  "prompts": [
+    "liver cancer",
+    "liver tumor",
+    "HCC",
+    "hepatocellular carcinoma"
+  ],
+  "raw_route_sha256": "0a35a550dd9b303d1f43029db8ceaca5e044ef2fbe48960f9d6884f37fabaa4c",
+  "raw_supervision_manifest_sha256": "55dd5791b8a5e4058558507fdc50a302e69191fbd0d27a0432ab8d3607dafaf3",
+  "raw_view_manifest_sha256": "cd83b7bb2d6190c6305e2db2b2767fda57c330923b7a16d867b304ef3d1d60e0",
+  "schema": "cue-sfda-dwi-empty-insert-pairs-v1",
+  "source": "raw",
+  "source_model_identity": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+  "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "status": "ready",
+  "summary": {
+    "candidate_attempts": 311,
+    "coverage_fraction": 0.1,
+    "donor_source_cases": 23,
+    "donor_source_regions": 24,
+    "empty_train_cases": 20,
+    "legal_pairs": 2,
+    "nonempty_cases_eligible": 0,
+    "placebo_checks": 2,
+    "placebo_failure_reasons": {},
+    "placebo_pass_fraction": 0.0,
+    "placebo_passes": 0,
+    "unique_donor_cases_used": 2,
+    "unique_donor_samples_used": 2
+  },
+  "task": "hcc"
+}

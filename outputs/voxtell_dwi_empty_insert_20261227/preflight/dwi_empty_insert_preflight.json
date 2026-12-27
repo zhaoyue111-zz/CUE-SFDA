@@ -1,0 +1,35 @@
+{
+  "config": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_dual/dwi_empty_insert.yaml",
+  "donor_source_cases_regions": [
+    23,
+    24
+  ],
+  "donor_used_cases_samples": [
+    2,
+    2
+  ],
+  "empty_insert_manifest_sha256": "a3315eed7ad00bd4f4dee4970aa3a6cb94adba44c801f9e6e6fbe0ffaeb47b70",
+  "free_bytes": 188914618368,
+  "gpu_model_forward_run": false,
+  "groups": [
+    "DWI_Split_Insert",
+    "DWI_Split_Swap"
+  ],
+  "gt_accessed": false,
+  "lab_dirs": {
+    "DWI_Split_Insert": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_empty_insert_20261227/experiments/DWI_Split_Insert/attempt-001",
+    "DWI_Split_Swap": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_empty_insert_20261227/experiments/DWI_Split_Swap/attempt-001"
+  },
+  "legal_pair_coverage": 0.1,
+  "legal_pairs": 2,
+  "minimum_free_bytes": 42949672960,
+  "pair_manifest_sha256": "1f69c233689c5aae3b8add1341cb19e5bfc13eb7bdf81036184673a5408b84d4",
+  "placebo_checks": 2,
+  "placebo_pass_fraction": 0.0,
+  "raw_empty_train_cases": 20,
+  "run_root": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_empty_insert_20261227",
+  "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "status": "passed",
+  "train_cases": 101,
+  "validation_cases": 44
+}

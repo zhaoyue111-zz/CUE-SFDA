@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 import pytest
@@ -14,6 +15,10 @@ from cue_sfda.engine.empty_insert_training import (
     sha256,
     translated_pair_images,
 )
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/voxtell_dual"))
+from dwi_empty_insert_assets import _placebo_payload, _try_pair  # noqa: E402
+from cue_sfda.engine.paired_training import local_background_replacement  # noqa: E402
 
 
 def _write_cache(root: Path, *, pair_hash: str = "pair-hash", with_sample: bool = True) -> str:
@@ -118,3 +123,129 @@ def test_empty_insert_cache_rejects_wrong_pair_hash_and_changed_case_file(tmp_pa
             tmp_path, pair_manifest_sha256="pair-hash", source_model_identity="raw-v1",
             split_sha256="split-hash", prompts=["liver"], expected_empty_cases={case_id},
         )
+
+
+class _AffinePromptModel(torch.nn.Module):
+    def forward(self, image: torch.Tensor, embedding: torch.Tensor) -> torch.Tensor:
+        prompt_index = int(embedding.item())
+        bias = -1.6 - 0.05 * prompt_index
+        return 2.0 * image + bias
+
+
+class _CpuRuntime:
+    def __init__(self) -> None:
+        self.device = torch.device("cpu")
+        self.model = _AffinePromptModel()
+
+
+def _write_scored_four_prompt_cache(root: Path, result: dict) -> tuple[str, list[str]]:
+    prompts = ["liver cancer", "liver tumor", "HCC", "hepatocellular carcinoma"]
+    case_id = "empty_004.nii.gz"
+    cases_dir = root / "cases"
+    cases_dir.mkdir(parents=True)
+    row = {key: result[key] for key in (
+        "raw_strong_a", "raw_strong_b", "raw_weak_a", "raw_weak_b",
+        "raw_zero_a", "raw_zero_b", "raw_cross_a", "raw_cross_b",
+    )}
+    row.update({
+        "sample_id": 0, "window": [[0, 8], [0, 8], [0, 8]],
+        "origin_a": [1, 1, 1], "origin_b": [5, 5, 5],
+        "prompt_indices": result["prompt_indices"], "alpha": result["alpha"],
+        "window_index": 0, "donor_case_id": "donor_001.nii.gz", "donor_sample_id": 2,
+    })
+    path = cases_dir / "empty_004.npz"
+    np.savez_compressed(
+        path, residual_000=np.ones((2, 2, 2), dtype=np.float32),
+        footprint_000=np.ones((2, 2, 2), dtype=np.uint8),
+        core_000=np.ones((2, 2, 2), dtype=np.uint8),
+        target_a_000=result["target_a"], target_b_000=result["target_b"],
+        metadata=np.asarray(json.dumps({"case_id": case_id, "source_model_identity": "raw-v1",
+                                        "gt_used": False, "samples": [row]})),
+    )
+    manifest = {
+        "schema": EMPTY_INSERT_CACHE_SCHEMA, "status": "ready", "gt_used": False,
+        "pair_manifest_sha256": "pair-hash", "source_model_identity": "raw-v1",
+        "split_sha256": "split-hash", "prompts": prompts, "empty_train_cases": [case_id],
+        "cases": {case_id: {"sample_count": 1, "sha256": sha256(path)}},
+        "summary": {"legal_pairs": 1},
+    }
+    (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return case_id, prompts
+
+
+def test_four_prompt_two_position_raw_scores_and_cache_roundtrip(tmp_path: Path) -> None:
+    y = np.zeros((8, 8, 8), dtype=np.float32)
+    residual = np.ones((2, 2, 2), dtype=np.float32)
+    footprint = np.ones((2, 2, 2), dtype=bool)
+    core = np.ones((2, 2, 2), dtype=bool)
+    result = _try_pair(
+        _CpuRuntime(), [torch.tensor(float(index)) for index in range(4)], y,
+        residual, footprint, core, (1, 1, 1), (5, 5, 5), (0.75, 0.5, 0.25),
+    )
+    assert result is not None
+    assert result["alpha"] == 0.75
+    assert result["prompt_indices"] == [0, 1, 2, 3]
+    biases = np.asarray([-1.6 - 0.05 * index for index in range(4)], dtype=np.float32)
+    np.testing.assert_allclose(result["raw_strong_a"], biases + 2.0, rtol=0, atol=1e-6)
+    np.testing.assert_allclose(result["raw_strong_b"], biases + 2.0, rtol=0, atol=1e-6)
+    np.testing.assert_allclose(result["raw_weak_a"], biases + 1.5, rtol=0, atol=1e-6)
+    np.testing.assert_allclose(result["raw_weak_b"], biases + 1.5, rtol=0, atol=1e-6)
+    np.testing.assert_allclose(result["raw_zero_a"], biases, rtol=0, atol=1e-6)
+    np.testing.assert_allclose(result["raw_zero_b"], biases, rtol=0, atol=1e-6)
+    np.testing.assert_allclose(result["raw_cross_a"], biases, rtol=0, atol=1e-6)
+    np.testing.assert_allclose(result["raw_cross_b"], biases, rtol=0, atol=1e-6)
+    expected_target = 1.0 / (1.0 + np.exp(-(biases + 2.0)))
+    np.testing.assert_allclose(result["target_a"], np.repeat(expected_target[:, None], 8, axis=1), atol=1e-6)
+    np.testing.assert_allclose(result["target_b"], np.repeat(expected_target[:, None], 8, axis=1), atol=1e-6)
+
+    case_id, prompts = _write_scored_four_prompt_cache(tmp_path / "scored-cache", result)
+    cache = EmptyInsertCache(
+        tmp_path / "scored-cache", pair_manifest_sha256="pair-hash",
+        source_model_identity="raw-v1", split_sha256="split-hash", prompts=prompts,
+        expected_empty_cases={case_id},
+    )
+    sample = cache.sample(case_id)
+    assert sample is not None
+    for name in ("raw_strong_a", "raw_strong_b", "raw_weak_a", "raw_weak_b",
+                 "raw_zero_a", "raw_zero_b", "raw_cross_a", "raw_cross_b"):
+        np.testing.assert_allclose(getattr(sample, name), result[name], rtol=0, atol=1e-7)
+    np.testing.assert_allclose(sample.target_a, result["target_a"], rtol=0, atol=0)
+    np.testing.assert_allclose(sample.target_b, result["target_b"], rtol=0, atol=0)
+    assert sample.origin_a == (1, 1, 1) and sample.origin_b == (5, 5, 5)
+
+
+def test_placebo_uses_full_domain_bbox_and_keeps_reliable_core_aligned() -> None:
+    rng = np.random.default_rng(1903)
+    image = rng.normal(size=(48, 48, 48)).astype(np.float32)
+    domain = np.zeros(image.shape, dtype=bool)
+    domain[20:27, 20:26, 19:25] = True
+    core = np.zeros_like(domain)
+    core[22:25, 22:24, 21:24] = True
+    valid = np.ones_like(domain)
+    stable = valid & ~domain
+    donor_edit = local_background_replacement(
+        image, domain, stable, domain, valid, (1.0, 1.0, 1.0),
+        background_radius_mm=8.0, feather_width_mm=3.0, minimum_background_voxels=64,
+    )
+    assert donor_edit is not None
+    x0, _feather, _metadata = donor_edit
+    donor_residual = image - x0
+    donor_footprint = donor_residual != 0.0
+    coords = np.argwhere(donor_footprint | core)
+    bbox = tuple(slice(int(coords[:, axis].min()), int(coords[:, axis].max()) + 1) for axis in range(3))
+    expected_shape = tuple(axis.stop - axis.start for axis in bbox)
+    source_donor = {
+        "donor_stable": stable, "full_domain": domain, "full_core": core,
+        "donor_window": image, "donor_all_domains": domain, "donor_valid": valid,
+        "spacing": (1.0, 1.0, 1.0), "full_footprint": donor_footprint,
+        "residual": donor_residual[bbox],
+    }
+    placebo, failure = _placebo_payload(
+        source_donor, np.random.default_rng(8), (1.0, 1.0, 1.0), radius_mm=8.0,
+        feather_width_mm=3.0, minimum_ring=64, expected_shape=expected_shape,
+    )
+    assert failure is None, failure
+    assert placebo is not None
+    assert placebo["residual"].shape == expected_shape
+    assert int(placebo["core"].sum()) == int(core.sum())
+    assert int(placebo["domain"].sum()) == int(domain.sum())

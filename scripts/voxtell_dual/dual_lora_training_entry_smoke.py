@@ -387,8 +387,10 @@ def run_group(config: dict, group: str, output_path: Path, device: torch.device)
             raise AssertionError(f"{label} did not execute an optimizer step: {record}")
         if int(record["student_prompt_forwards"]) - train_prompt_before < 4:
             raise AssertionError(f"{label} bypassed the four-prompt N1 student loss")
-        if int(record["teacher_prompt_forwards"]) - teacher_prompt_before != 4:
-            raise AssertionError(f"{label} did not build the four-prompt EMA target")
+        # The teacher runs once per prompt for each visited window, before masking.
+        expected_teacher = len(prompts) * int(record["window_count"])
+        if int(record["teacher_prompt_forwards"]) - teacher_prompt_before != expected_teacher:
+            raise AssertionError(f"{label} expected {expected_teacher} teacher prompt forwards")
         branch = route[case.name]
         if label == "high_real":
             if branch != "high" or record["base_recovery_gradient_norms"]["base"] <= 0 or \
@@ -437,7 +439,9 @@ def run_group(config: dict, group: str, output_path: Path, device: torch.device)
                             records[label]["loss_total"]]).all():
             raise FloatingPointError(f"Non-finite four-prompt N1 loss for {label}")
 
-    if len(high_slicer) < 2 or records["high_real"]["window_count"] < 2:
+    # Release the single-case override before finding the next case's cached window.
+    experiment.store.sliding_window = store_sliding_window
+    if len(high_slicer) < 2 or records["high_real"]["effective_patches"] < 2:
         raise AssertionError("Training-entry smoke did not backpropagate across two real 192^3 windows")
     if group in EMPTY_INSERT_GROUPS:
         empty_case, empty_sample, empty_slicer = None, None, None
@@ -463,6 +467,8 @@ def run_group(config: dict, group: str, output_path: Path, device: torch.device)
         insert_aux = empty_record["empty_insert_auxiliary"]
         diagnostics = empty_record["empty_insert_gradient_diagnostics"]
         if (insert_aux is None or diagnostics is None or
+                int(empty_record["optimizer_step_executed"]) != 1 or
+                diagnostics["new_insert_preclip_normalized"]["base"] != 0 or
                 diagnostics["main_preclip_normalized"]["base"] <= 0 or
                 diagnostics["new_insert_preclip_normalized"]["recovery"] <= 0 or
                 insert_aux["control_policy"] != ("y0_at_both_positions" if group == "DWI_Split_Insert"

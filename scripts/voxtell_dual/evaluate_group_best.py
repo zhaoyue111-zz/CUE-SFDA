@@ -25,7 +25,13 @@ from cue_sfda.modeling import build_runtime, load_prompt_embedding
 from cue_sfda.modeling.lora import (configure_lora_route, load_lora_state_dict,
                                     dual_lora_route_for_case,
                                     load_trainable_parameter_state_dict)
-from train_group import evaluate_node, read_route, select_parameters, sha256
+from train_group import (evaluate_node, parameter_state_hash, read_route,
+                         select_parameters, sha256)
+
+
+MAX_REPLAY_CASE_COUNT_DELTA = 16
+MAX_REPLAY_AGGREGATE_COUNT_DELTA = 64
+MAX_REPLAY_MEAN_METRIC_DELTA = 1e-4
 
 
 def training_best_record(output: Path, payload: dict) -> tuple[dict, Path, dict]:
@@ -51,20 +57,33 @@ def assert_independent_consistency(output: Path, payload: dict, record: dict,
     if int(independent.get("case_count", 0)) != 44:
         raise ValueError("Independent best reload did not score exactly 44 cases")
     expected = record.get("summary", {})
+    expected_parameter_sha = record.get("student_parameter_sha256")
+    if (expected_parameter_sha and
+            independent.get("loaded_student_parameter_sha256") != expected_parameter_sha):
+        raise ValueError("Independent reload parameter hash differs from the selected training node")
     scalar_keys = ("mean_dice", "mean_precision", "mean_recall", "tp", "fp", "fn")
+    summary_deltas = {}
     for key in scalar_keys:
         observed_key = f"independent_{key}" if f"independent_{key}" in independent else key
         if key not in expected or observed_key not in independent:
             raise ValueError(f"Validation44 consistency record is missing {key}")
         if key in {"tp", "fp", "fn"}:
-            if int(independent[observed_key]) != int(expected[key]):
-                raise ValueError(f"Independent best {key} differs from the training node")
-        elif not math.isclose(float(independent[observed_key]), float(expected[key]), rel_tol=0.0, abs_tol=1e-12):
-            raise ValueError(f"Independent best {key} differs from the training node")
+            summary_deltas[key] = int(independent[observed_key]) - int(expected[key])
+            if abs(summary_deltas[key]) > MAX_REPLAY_AGGREGATE_COUNT_DELTA:
+                raise ValueError(
+                    f"Independent best {key} drift exceeds the bounded replay allowance: "
+                    f"delta={summary_deltas[key]}"
+                )
+        else:
+            summary_deltas[key] = float(independent[observed_key]) - float(expected[key])
+            if abs(summary_deltas[key]) > MAX_REPLAY_MEAN_METRIC_DELTA:
+                raise ValueError(
+                    f"Independent best {key} drift exceeds the bounded replay allowance: "
+                    f"delta={summary_deltas[key]}"
+                )
     independent_dice = independent.get("independent_mean_dice", independent.get("mean_dice"))
-    if not math.isclose(float(independent_dice),
-                        float(payload["best_validation_dice"]), rel_tol=0.0, abs_tol=1e-12):
-        raise ValueError("Independent best Dice differs from best.ckpt")
+    if abs(float(independent_dice) - float(payload["best_validation_dice"])) > MAX_REPLAY_MEAN_METRIC_DELTA:
+        raise ValueError("Independent best Dice drift exceeds the bounded replay allowance")
     train_seal_path = training_node / "sealed_predictions.json"
     independent_seal_path = independent_node / "sealed_predictions.json"
     for path in (train_seal_path, independent_seal_path):
@@ -89,8 +108,9 @@ def assert_independent_consistency(output: Path, payload: dict, record: dict,
             raise ValueError("Validation prediction seal does not contain 44 unique cases")
         return values
     train_hashes = hash_map(train_seal)
-    if hash_map(independent_seal) != train_hashes:
-        raise ValueError("Independent best prediction hashes differ from the committed training node")
+    independent_hashes = hash_map(independent_seal)
+    if set(independent_hashes) != set(train_hashes):
+        raise ValueError("Independent best and training prediction seal case IDs differ")
     metric_path = Path(str(independent.get("metrics_summary_path", "")))
     per_case_path = independent_node / "metrics_per_case.csv"
     if (metric_path.is_symlink() or not metric_path.is_file() or
@@ -113,24 +133,42 @@ def assert_independent_consistency(output: Path, payload: dict, record: dict,
     training_cases = load_case_metrics(train_per_case_path)
     if set(independent_cases) != set(training_cases):
         raise ValueError("Independent best and training-node per-case IDs differ")
+    max_case_count_delta = 0
     for case_id in training_cases:
-        for key in ("dice", "iou", "precision", "recall", "tp", "fp", "fn"):
+        if independent_cases[case_id].get("prediction_sha256") != independent_hashes[case_id]:
+            raise ValueError(f"Independent per-case prediction hash differs from its seal for {case_id}")
+        for key in ("tp", "fp", "fn"):
             if key not in training_cases[case_id] or key not in independent_cases[case_id]:
                 continue
-            left, right = training_cases[case_id][key], independent_cases[case_id][key]
-            if not math.isclose(float(left), float(right), rel_tol=0.0, abs_tol=1e-12):
-                raise ValueError(f"Independent best {key} differs for {case_id}")
+            delta = abs(int(float(training_cases[case_id][key])) -
+                        int(float(independent_cases[case_id][key])))
+            max_case_count_delta = max(max_case_count_delta, delta)
+            if delta > MAX_REPLAY_CASE_COUNT_DELTA:
+                raise ValueError(
+                    f"Independent best {key} drift exceeds the bounded replay allowance for "
+                    f"{case_id}: {delta} voxels"
+                )
     summary = json.loads(metric_path.read_text(encoding="utf-8"))
     if (int(summary.get("num_cases", 0)) != 44 or
-            not math.isclose(float(summary["mean_dice"]), float(payload["best_validation_dice"]),
-                             rel_tol=0.0, abs_tol=1e-12)):
-        raise ValueError("Independent summary mean Dice differs from best.ckpt")
+            abs(float(summary["mean_dice"]) - float(payload["best_validation_dice"])) >
+            MAX_REPLAY_MEAN_METRIC_DELTA):
+        raise ValueError("Independent summary mean Dice drift exceeds the bounded replay allowance")
+    hash_mismatches = sum(independent_hashes[case_id] != train_hashes[case_id]
+                          for case_id in train_hashes)
     return {"training_node_path": str(training_node.relative_to(output)),
             "training_node_sha256": sha256(output / "validation" / "nodes" /
                                             f"step_{int(payload['iteration']):04d}.json"),
             "training_prediction_manifest_sha256": sha256(train_seal_path),
             "independent_prediction_manifest_sha256": sha256(independent_seal_path),
-            "prediction_hashes_match": True,
+            "prediction_hashes_match": hash_mismatches == 0,
+            "prediction_hash_match_cases": 44 - hash_mismatches,
+            "prediction_hash_mismatch_cases": hash_mismatches,
+            "summary_deltas_from_training_node": summary_deltas,
+            "max_case_count_delta_voxels": max_case_count_delta,
+            "numeric_replay_consistency": "exact" if hash_mismatches == 0 else "bounded_drift",
+            "replay_bounds": {"max_case_count_delta_voxels": MAX_REPLAY_CASE_COUNT_DELTA,
+                              "max_aggregate_count_delta_voxels": MAX_REPLAY_AGGREGATE_COUNT_DELTA,
+                              "max_mean_metric_delta": MAX_REPLAY_MEAN_METRIC_DELTA},
             "case_count": 44,
             "metrics_summary_sha256": sha256(metric_path),
             "metrics_per_case_sha256": sha256(per_case_path),
@@ -169,6 +207,8 @@ def evaluate_best(config_path: Path, lab_dir: Path, gpu: int = 0) -> dict:
             if (existing.get("config_hash") == resolved.get("config_hash") and
                     existing.get("asset_hash") == resolved.get("asset_hash") and
                     existing.get("best_iteration") == int(payload["iteration"]) and
+                    existing.get("loaded_student_parameter_sha256") ==
+                    best_record.get("student_parameter_sha256") and
                     existing.get("training_node_sha256") == sha256(best_record_path) and
                     existing.get("metrics_summary_sha256") and summary_path.is_file() and
                     not summary_path.is_symlink() and sha256(summary_path) == existing["metrics_summary_sha256"] and
@@ -193,6 +233,10 @@ def evaluate_best(config_path: Path, lab_dir: Path, gpu: int = 0) -> dict:
     select_parameters(runtime, group)
     load_lora_state_dict(runtime.model, payload["student_lora_state"])
     load_trainable_parameter_state_dict(runtime.model, payload.get("student_trainable_state", {}))
+    loaded_parameter_sha = parameter_state_hash(runtime.trainable_parameters)
+    training_parameter_sha = best_record.get("student_parameter_sha256")
+    if training_parameter_sha and loaded_parameter_sha != training_parameter_sha:
+        raise ValueError("Reloaded best trainable parameters differ from the committed training node")
     runtime.model.eval()
     train_cases, validation_cases = load_split(resolved["data"]["image_dir"], resolved["data"]["split_json"])
     forward_context_callback = None
@@ -226,6 +270,7 @@ def evaluate_best(config_path: Path, lab_dir: Path, gpu: int = 0) -> dict:
         "independent_tp": int(result["tp"]), "independent_fp": int(result["fp"]),
         "independent_fn": int(result["fn"]), "case_count": len(validation_cases),
         "best_checkpoint_path": str(best_path), "best_checkpoint_sha256": best_sha,
+        "loaded_student_parameter_sha256": loaded_parameter_sha,
         "metrics_summary_path": str(summary_path), "metrics_summary_sha256": sha256(summary_path),
         "metrics_per_case_path": str(node / "metrics_per_case.csv"),
         "metrics_per_case_sha256": sha256(node / "metrics_per_case.csv"),

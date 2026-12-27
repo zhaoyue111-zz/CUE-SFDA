@@ -22,11 +22,10 @@ Run the real-model entry smoke by itself if needed:
 ```bash
 CUDA_VISIBLE_DEVICES=0 python scripts/voxtell_dual/dual_lora_training_entry_smoke.py \
   --config configs/voxtell_dual/dwi_empty_insert.yaml --gpu 0 \
-  --groups DWI_P_Split DWI_Split_Insert DWI_Split_Swap
+  --groups DWI_Split_Insert DWI_Split_Swap
 ```
 
-It first replays Split with the new auxiliary disabled, then covers the 192³
-four-prompt main path over two windows and fixed P auxiliary
+It covers the 192³ four-prompt main path over two windows, fixed P auxiliary
 backward, one legal Insert/Swap pair, nonempty-case skip, branch gradients, and
 latest checkpoint/RNG/pair-rotation restore. It writes only a smoke JSON under
 the new run root.

@@ -35,7 +35,7 @@ from cue_sfda.engine.empty_insert_training import (  # noqa: E402
     EMPTY_INSERT_CACHE_SCHEMA, translated_pair_images,
 )
 from cue_sfda.engine.paired_training import (  # noqa: E402
-    PAIR_CACHE_SCHEMA, PairedTrainingCache, local_background_replacement,
+    PAIR_CACHE_SCHEMA, PairedTrainingCache, local_background_replacement, supported_core,
 )
 from cue_sfda.modeling.lora import lora_disabled  # noqa: E402
 
@@ -87,6 +87,63 @@ def _resample_donor(residual: np.ndarray, footprint: np.ndarray, core: np.ndarra
     return result, resized_footprint, resized_core
 
 
+def _placebo_payload(source_donor: dict, rng: np.random.Generator,
+                     target_spacing: tuple[float, float, float], *, radius_mm: float,
+                     feather_width_mm: float, minimum_ring: int,
+                     expected_shape: tuple[int, int, int]) -> tuple[dict | None, str | None]:
+    """Build an equivalent stable-background edit aligned to the complete domain.
+
+    The complete raw foreground component determines the edited support. Its
+    reliable core is translated by the same bounding-box offset for scoring.
+    This avoids using the smaller core bbox as the edit bbox.
+    """
+    stable = np.asarray(source_donor["donor_stable"], dtype=bool)
+    domain = np.asarray(source_donor["full_domain"], dtype=bool)
+    core = np.asarray(source_donor["full_core"], dtype=bool)
+    valid = np.asarray(source_donor["donor_valid"], dtype=bool)
+    all_domains = np.asarray(source_donor["donor_all_domains"], dtype=bool)
+    spacing = tuple(float(value) for value in source_donor["spacing"])
+    # Keep the complete feather band inside valid, non-predicted tissue. This
+    # prevents the background edit from being clipped differently than the
+    # donor edit at padding or a neighbouring predicted component.
+    safe_margin = (ndimage.distance_transform_edt(valid, sampling=spacing) > feather_width_mm) & (
+        ndimage.distance_transform_edt(~all_domains, sampling=spacing) > feather_width_mm)
+    placebo_domain = _paired_placebo_domain(stable & safe_margin, domain, rng)
+    if placebo_domain is None:
+        return None, "no_stable_placebo_domain"
+    try:
+        placebo_core = _translated_core_for_domain(core, domain, placebo_domain)
+    except ValueError:
+        return None, "placebo_core_alignment_failed"
+    edit = local_background_replacement(
+        source_donor["donor_window"], placebo_domain, stable,
+        all_domains, valid, spacing, background_radius_mm=radius_mm,
+        feather_width_mm=feather_width_mm, minimum_background_voxels=minimum_ring,
+    )
+    if edit is None:
+        return None, "placebo_background_edit_unavailable"
+    placebo_x0, _feather, _metadata = edit
+    residual = np.asarray(source_donor["donor_window"], dtype=np.float32) - placebo_x0
+    full_footprint = residual != 0.0
+    placebo_std = _ring_std(source_donor["donor_window"], full_footprint, stable,
+                            spacing, radius_mm, minimum_ring)
+    if placebo_std is None:
+        return None, "placebo_background_std_degenerate"
+    try:
+        residual, footprint, placebo_core, _origin = _crop_bbox(residual, full_footprint, placebo_core)
+        if residual.shape != np.asarray(source_donor["residual"]).shape:
+            return None, "placebo_edit_bbox_differs_from_full_donor_edit"
+        residual, footprint, placebo_core = _resample_donor(
+            residual, footprint, placebo_core, spacing, target_spacing,
+        )
+    except (ValueError, FloatingPointError):
+        return None, "placebo_resample_or_crop_failed"
+    if residual.shape != tuple(expected_shape):
+        return None, "placebo_resampled_bbox_differs_from_donor"
+    return {"residual": residual, "footprint": footprint, "core": placebo_core,
+            "domain": placebo_domain, "background_std": float(placebo_std)}, None
+
+
 def _ring_std(image: np.ndarray, footprint: np.ndarray, allowed: np.ndarray,
               spacing: tuple[float, float, float], radius_mm: float,
               minimum_voxels: int) -> float | None:
@@ -114,14 +171,17 @@ def _raw_prompt_logits(runtime, embedding, patch: np.ndarray) -> np.ndarray:
 
 def _raw_prompt_responses(runtime, embeddings, patch: np.ndarray,
                           masks: tuple[np.ndarray, ...]) -> list[list[np.ndarray]]:
-    result = [[] for _ in masks]
+    """Return [prompt][mask][core voxel], including single-mask strong images."""
+    result = []
     for embedding in embeddings:
         logits = _raw_prompt_logits(runtime, embedding, patch)
-        for index, mask in enumerate(masks):
+        row = []
+        for mask in masks:
             selected = logits[np.asarray(mask, dtype=bool)]
             if selected.size == 0:
                 raise ValueError("Raw response core is empty")
-            result[index].append(selected.copy())
+            row.append(selected.copy())
+        result.append(row)
     return result
 
 
@@ -164,17 +224,76 @@ def _load_npz(path: Path) -> tuple[dict[str, np.ndarray], dict]:
     return arrays, metadata
 
 
-def _donor_payload(sample, case, volume, supervision_path: Path, spacing: tuple[float, float, float],
-                   radius_mm: float, minimum_ring: int) -> dict:
+def _translated_core_for_domain(core: np.ndarray, source_domain: np.ndarray,
+                                target_domain: np.ndarray) -> np.ndarray:
+    """Keep reliable-core coordinates fixed relative to the full lesion domain."""
+    core_mask = np.asarray(core, dtype=bool)
+    source = np.asarray(source_domain, dtype=bool)
+    target = np.asarray(target_domain, dtype=bool)
+    if core_mask.shape != source.shape or source.shape != target.shape:
+        raise ValueError("Placebo domain/core fields must share one window geometry")
+    source_coords, target_coords, core_coords = np.argwhere(source), np.argwhere(target), np.argwhere(core_mask)
+    if source_coords.size == 0 or target_coords.size == 0 or core_coords.size == 0:
+        raise ValueError("Placebo source/target domains and reliable core must be non-empty")
+    if len(source_coords) != len(target_coords) or not np.all(source[core_mask]):
+        raise ValueError("Placebo translation must preserve complete domain size and contain its core")
+    source_origin, target_origin = source_coords.min(axis=0), target_coords.min(axis=0)
+    source_extent = source_coords.max(axis=0) - source_origin
+    target_extent = target_coords.max(axis=0) - target_origin
+    if not np.array_equal(source_extent, target_extent):
+        raise ValueError("Placebo domain translation changed its bounding box")
+    moved = core_coords - source_origin + target_origin
+    if np.any(moved < 0) or np.any(moved >= np.asarray(target.shape)):
+        raise ValueError("Translated placebo core falls outside the target window")
+    result = np.zeros(target.shape, dtype=bool)
+    result[tuple(moved[:, axis] for axis in range(3))] = True
+    if np.any(result & ~target):
+        raise ValueError("Translated placebo core no longer lies inside its complete domain")
+    return result
+
+
+def _donor_payload(sample, case, volume, supervision_path: Path, view_path: Path,
+                   spacing: tuple[float, float, float], radius_mm: float,
+                   minimum_ring: int, probability_threshold: float,
+                   model_identity: str, prompts: list[str]) -> dict:
     arrays, metadata = _load_npz(supervision_path)
     if metadata.get("case_id") != case.name or metadata.get("gt_used") is not False:
         raise ValueError(f"Donor supervision metadata mismatch: {case.name}")
+    views, view_metadata = _load_npz(view_path)
+    if (view_metadata.get("case_id") not in {case.name, case_cache_id(case.name)} or
+            view_metadata.get("task") != "hcc" or view_metadata.get("source") != "raw" or
+            view_metadata.get("model_identity") != model_identity or
+            view_metadata.get("prompts") != list(prompts) or view_metadata.get("lora_enabled") is not False or
+            view_metadata.get("label_free") is not True or views["prompt_views"].shape[0] != 4 or
+            views["image_views"].shape[0] != 10):
+        raise ValueError(f"Donor raw-view metadata mismatch: {case.name}")
+    roi = tuple(slice(int(a), int(b)) for a, b in metadata["roi_slicer"])
+    components = supported_core(
+        np.asarray(views["original"], dtype=np.float32).squeeze(),
+        np.asarray(views["prompt_views"], dtype=np.float32),
+        np.asarray(views["image_views"], dtype=np.float32),
+        arrays["reliable_fg"].astype(bool, copy=False)[roi],
+        threshold=float(probability_threshold),
+    )
+    region_index = int(sample.metadata["region_id"]) - 1
+    if region_index < 0 or region_index >= len(components):
+        raise ValueError(f"P donor region index is outside reconstructed raw components: {case.name}")
     slicer = tuple(slice(int(a), int(b)) for a, b in sample.window)
     x1 = volume[(0, *slicer)].detach().cpu().numpy().astype(np.float32, copy=False)
     residual = x1 - np.asarray(sample.x0, dtype=np.float32)
-    core = np.asarray(sample.core, dtype=bool)
+    domain_roi, core_roi = components[region_index]
+    full_domain = np.zeros(arrays["valid"].shape, dtype=bool)
+    full_core = np.zeros(arrays["valid"].shape, dtype=bool)
+    full_prediction = np.zeros(arrays["valid"].shape, dtype=bool)
+    full_domain[roi], full_core[roi] = domain_roi, core_roi
+    full_prediction[roi] = np.asarray(views["original"], dtype=np.float32).squeeze() >= float(probability_threshold)
+    domain = full_domain[slicer].copy()
+    core = full_core[slicer].copy()
+    if not np.array_equal(core, np.asarray(sample.core, dtype=bool)):
+        raise ValueError(f"Reconstructed P donor reliable core differs from its cached region: {case.name}")
     footprint = np.any(residual != 0.0, axis=0) if residual.ndim == 4 else residual != 0.0
-    if residual.shape != core.shape or footprint.shape != core.shape or not np.any(footprint & core):
+    if (residual.shape != core.shape or footprint.shape != core.shape or
+            not np.any(footprint & core) or not np.all(domain[core])):
         raise ValueError("P donor residual/core geometry is invalid")
     valid = arrays["valid"].astype(bool, copy=False)[slicer]
     stable = arrays["reliable_bg"].astype(bool, copy=False)[slicer] & valid
@@ -184,6 +303,8 @@ def _donor_payload(sample, case, volume, supervision_path: Path, spacing: tuple[
             "region_id": int(sample.metadata["region_id"]), "window": sample.window,
             "residual": cropped_r, "footprint": cropped_f, "core": cropped_k,
             "full_footprint": footprint.copy(), "full_core": core.copy(),
+            "full_domain": domain.copy(),
+            "donor_all_domains": full_prediction[slicer].copy(),
             "crop_origin": crop_origin, "spacing": tuple(float(value) for value in spacing),
             "donor_std": donor_std, "donor_window": x1, "donor_stable": stable,
             "donor_valid": valid}
@@ -231,8 +352,8 @@ def _try_pair(runtime, embeddings, y: np.ndarray, residual: np.ndarray, footprin
     raw_zero_rows = _raw_prompt_responses(runtime, embeddings, y, (mask_a, mask_b))
     strong_a_rows = _raw_prompt_responses(runtime, embeddings, strong_a, (mask_a,))
     strong_b_rows = _raw_prompt_responses(runtime, embeddings, strong_b, (mask_b,))
-    strong_a_scores, strong_a_prob = _scores_and_probabilities([[rows[0]] for rows in strong_a_rows])
-    strong_b_scores, strong_b_prob = _scores_and_probabilities([[rows[0]] for rows in strong_b_rows])
+    strong_a_scores, strong_a_prob = _scores_and_probabilities(strong_a_rows)
+    strong_b_scores, strong_b_prob = _scores_and_probabilities(strong_b_rows)
     zero_scores, _zero_probabilities = _scores_and_probabilities(raw_zero_rows)
     for alpha in alphas:
         weak_a, weak_b = _place_pair(y, residual, footprint, origin_a, origin_b, float(alpha))
@@ -240,13 +361,11 @@ def _try_pair(runtime, embeddings, y: np.ndarray, residual: np.ndarray, footprin
         weak_b_rows = _raw_prompt_responses(runtime, embeddings, weak_b, (mask_a, mask_b))
         weak_a_scores, _ = _scores_and_probabilities(weak_a_rows)
         weak_b_scores, _ = _scores_and_probabilities(weak_b_rows)
-        cross_a_scores, _ = _scores_and_probabilities([[rows[0]] for rows in weak_b_rows])
-        cross_b_scores, _ = _scores_and_probabilities([[rows[1]] for rows in weak_a_rows])
         valid_prompts = []
         for prompt in range(len(embeddings)):
             strong_a_score, strong_b_score = strong_a_scores[prompt][0], strong_b_scores[prompt][0]
             weak_a_score, weak_b_score = weak_a_scores[prompt][0], weak_b_scores[prompt][1]
-            cross_score_a, cross_score_b = cross_a_scores[prompt][0], cross_b_scores[prompt][0]
+            cross_score_a, cross_score_b = weak_b_scores[prompt][0], weak_a_scores[prompt][1]
             if (strong_a_score > 0 and strong_b_score > 0 and weak_a_score <= 0 and weak_b_score <= 0 and
                     weak_a_score > zero_scores[prompt][0] and weak_b_score > zero_scores[prompt][1] and
                     weak_a_score > cross_score_a and weak_b_score > cross_score_b):
@@ -260,11 +379,11 @@ def _try_pair(runtime, embeddings, y: np.ndarray, residual: np.ndarray, footprin
                 "raw_strong_a": [strong_a_scores[p][0] for p in valid_prompts],
                 "raw_strong_b": [strong_b_scores[p][0] for p in valid_prompts],
                 "raw_weak_a": [weak_a_scores[p][0] for p in valid_prompts],
-                "raw_weak_b": [weak_b_scores[p][0] for p in valid_prompts],
+                "raw_weak_b": [weak_b_scores[p][1] for p in valid_prompts],
                 "raw_zero_a": [zero_scores[p][0] for p in valid_prompts],
                 "raw_zero_b": [zero_scores[p][1] for p in valid_prompts],
-                "raw_cross_a": [cross_a_scores[p][0] for p in valid_prompts],
-                "raw_cross_b": [cross_b_scores[p][0] for p in valid_prompts]}
+                "raw_cross_a": [weak_b_scores[p][0] for p in valid_prompts],
+                "raw_cross_b": [weak_a_scores[p][1] for p in valid_prompts]}
     return None
 
 
@@ -411,11 +530,14 @@ def build_cache(config_path: Path, gpu: int = 0) -> dict:
             volume, _slicers, geometry = store.sliding_window_with_geometry(
                 donor_case, float(config["data"]["tile_step_size"]))
             supervision_path = raw_dir / "supervision" / f"{case_cache_id(donor_case.name)}.npz"
+            view_path = raw_view_dir / "probabilities" / f"{case_cache_id(donor_case.name)}.npz"
             for p_sample in pair_cache.samples(donor_case_id):
                 try:
-                    donor = _donor_payload(p_sample, donor_case, volume, supervision_path,
+                    donor = _donor_payload(p_sample, donor_case, volume, supervision_path, view_path,
                                            tuple(float(value) for value in geometry["spacing"]),
-                                           radius, minimum_ring)
+                                           radius, minimum_ring,
+                                           float(config["method"]["probability_threshold"]), model_identity,
+                                           prompts)
                     if donor["donor_std"] is None:
                         donor_failures["degenerate_donor_background_std"] = donor_failures.get("degenerate_donor_background_std", 0) + 1
                         continue
@@ -433,6 +555,7 @@ def build_cache(config_path: Path, gpu: int = 0) -> dict:
             raise ValueError("Insert weak strengths must remain [0.75, 0.5, 0.25]")
         case_records, case_diagnostics = {}, {}
         legal = placebo_checks = placebo_passes = 0
+        placebo_failure_reasons = {}
         used_donors = set()
         for case_index, case in enumerate(sorted((train_by_name[name] for name in empty_cases),
                                                   key=lambda row: row.name), start=1):
@@ -569,58 +692,49 @@ def build_cache(config_path: Path, gpu: int = 0) -> dict:
                          "donor_std": selected["donor_std"] if selected else None}
             case_diagnostics[case.name] = case_diag
             if selected is not None:
-                placebo = _paired_placebo_domain(
-                    selected["source_donor"]["donor_stable"],
-                    selected["source_donor"]["full_core"],
+                source_donor = selected["source_donor"]
+                placebo, placebo_failure = _placebo_payload(
+                    source_donor,
                     np.random.default_rng(keyed_seed(int(config["experiment"]["seed"]), "hcc",
                                                      "empty_insert_placebo", case.name, 0)),
+                    tuple(float(value) for value in geometry["spacing"]),
+                    radius_mm=radius,
+                    feather_width_mm=float(config["paired_training"]["feather_width_mm"]),
+                    minimum_ring=minimum_ring,
+                    expected_shape=tuple(selected["residual"].shape),
                 )
-                if placebo is not None:
-                    source_donor = selected["source_donor"]
-                    edit = local_background_replacement(
-                        source_donor["donor_window"], placebo,
-                        source_donor["donor_stable"], np.zeros_like(placebo),
-                        source_donor["donor_valid"], source_donor["spacing"],
-                        background_radius_mm=radius,
-                        feather_width_mm=float(config["paired_training"]["feather_width_mm"]),
-                        minimum_background_voxels=minimum_ring,
-                    )
-                    if edit is not None:
-                        placebo_x0, _placebo_feather, _placebo_meta = edit
-                        placebo_residual = source_donor["donor_window"] - placebo_x0
-                        placebo_footprint = placebo_residual != 0.0
+                if placebo_failure is None:
+                    place_a, place_b = selected["origin_a"], selected["origin_b"]
+                    extent = np.asarray(placebo["footprint"].shape, dtype=np.int64)
+                    slice_a = tuple(slice(place_a[axis], place_a[axis] + extent[axis]) for axis in range(3))
+                    slice_b = tuple(slice(place_b[axis], place_b[axis] + extent[axis]) for axis in range(3))
+                    placebo_mask_a = np.zeros_like(eligible[slicer], dtype=bool)
+                    placebo_mask_b = np.zeros_like(eligible[slicer], dtype=bool)
+                    placebo_mask_a[slice_a], placebo_mask_b[slice_b] = placebo["footprint"], placebo["footprint"]
+                    target_std_a = _ring_std(y, placebo_mask_a, window_eligible,
+                                             tuple(geometry["spacing"]), radius, minimum_ring)
+                    target_std_b = _ring_std(y, placebo_mask_b, window_eligible,
+                                             tuple(geometry["spacing"]), radius, minimum_ring)
+                    if target_std_a is None or target_std_b is None:
+                        placebo_failure = "recipient_placebo_ring_degenerate"
+                    else:
+                        placebo_scale = (0.5 * (target_std_a + target_std_b)) / placebo["background_std"]
                         try:
-                            placebo_r, placebo_f, placebo_k, _ = _crop_bbox(
-                                placebo_residual, placebo_footprint, placebo)
-                            placebo_r, placebo_f, placebo_k = _resample_donor(
-                                placebo_r, placebo_f, placebo_k,
-                                source_donor["spacing"], tuple(float(value) for value in geometry["spacing"]))
-                            if placebo_r.shape == selected["residual"].shape:
-                                place_a, place_b = selected["origin_a"], selected["origin_b"]
-                                extent = np.asarray(placebo_f.shape, dtype=np.int64)
-                                slice_a = tuple(slice(place_a[axis], place_a[axis] + extent[axis]) for axis in range(3))
-                                slice_b = tuple(slice(place_b[axis], place_b[axis] + extent[axis]) for axis in range(3))
-                                placebo_mask_a, placebo_mask_b = np.zeros_like(eligible[slicer]), np.zeros_like(eligible[slicer])
-                                placebo_mask_a[slice_a], placebo_mask_b[slice_b] = placebo_f, placebo_f
-                                placebo_std = _ring_std(source_donor["donor_window"], placebo_footprint,
-                                                        source_donor["donor_stable"], source_donor["spacing"],
-                                                        radius, minimum_ring)
-                                target_std_a = _ring_std(y, placebo_mask_a, window_eligible,
-                                                         tuple(geometry["spacing"]), radius, minimum_ring)
-                                target_std_b = _ring_std(y, placebo_mask_b, window_eligible,
-                                                         tuple(geometry["spacing"]), radius, minimum_ring)
-                                if placebo_std and target_std_a and target_std_b:
-                                    placebo_scale = 0.5 * (target_std_a + target_std_b) / placebo_std
-                                    placebo_result = _try_pair(
-                                        runtime, hcc_embeddings, y, placebo_r * np.float32(placebo_scale),
-                                        placebo_f, placebo_k, place_a, place_b, alpha_order,
-                                    )
-                                    placebo_checks += 1
-                                    placebo_passes += int(placebo_result is not None)
-                                    case_diag["placebo_checked"] = True
-                                    case_diag["placebo_passed_same_filter"] = bool(placebo_result is not None)
+                            placebo_result = _try_pair(
+                                runtime, hcc_embeddings, y,
+                                placebo["residual"] * np.float32(placebo_scale),
+                                placebo["footprint"], placebo["core"], place_a, place_b, alpha_order,
+                            )
+                            placebo_checks += 1
+                            placebo_passes += int(placebo_result is not None)
+                            case_diag["placebo_checked"] = True
+                            case_diag["placebo_passed_same_filter"] = bool(placebo_result is not None)
                         except (ValueError, FloatingPointError):
-                            case_diag["placebo_checked"] = False
+                            placebo_failure = "placebo_raw_scoring_failed"
+                if placebo_failure is not None:
+                    placebo_failure_reasons[placebo_failure] = placebo_failure_reasons.get(placebo_failure, 0) + 1
+                    case_diag["placebo_checked"] = False
+                    case_diag["placebo_failure_reason"] = placebo_failure
                 case_diagnostics[case.name] = case_diag
             samples, arrays_out = [], {}
             if selected is not None:
@@ -667,6 +781,7 @@ def build_cache(config_path: Path, gpu: int = 0) -> dict:
                    "candidate_attempts": int(sum(row["candidate_attempts"] for row in case_diagnostics.values())),
                    "placebo_checks": placebo_checks, "placebo_passes": placebo_passes,
                    "placebo_pass_fraction": (placebo_passes / placebo_checks if placebo_checks else None),
+                   "placebo_failure_reasons": placebo_failure_reasons,
                    "donor_source_cases": len(donor_case_count), "donor_source_regions": len(donors),
                    "nonempty_cases_eligible": 0}
         if legal <= 0:

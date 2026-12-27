@@ -145,10 +145,10 @@ def markdown_report(report: dict) -> str:
     interpretation = report["interpretation"]
     lines.extend(["", "## Localization interpretation", "",
                   f"Mechanism supported: **{interpretation['localization_mechanism_supported']}**.",
-                  f"R_bg FP reduction among cases with nonzero overlap: "
-                  f"{interpretation['R_bg_fp_reduction_on_cases_with_nonzero_overlap']}.",
-                  f"R_bg FP reduction among zero-overlap cases: "
-                  f"{interpretation['R_bg_fp_reduction_on_zero_overlap_cases']}.",
+                  f"Swap net R_bg FP reduction on 13 low-quality Split hits: "
+                  f"{interpretation['R_bg_fp_net_reduction_on_split_best_hit_13']}.",
+                  f"Swap net R_bg FP reduction on 8 low-quality Split misses: "
+                  f"{interpretation['R_bg_fp_net_reduction_on_split_best_miss_8']}.",
                   "", "Connected-component FP counts and the full per-case evidence are in the JSON report.", ""])
     return "\n".join(lines)
 
@@ -214,9 +214,11 @@ def build_report(config_path: Path) -> dict:
         rows[group], done_records[group], independent_records[group] = group_rows, done, independent
 
     p_rows = rows["DWI_P"]
-    if set(row["case"] for row in p_rows) != set(row["case"] for row in rows["DWI_Split"]):
+    if set(row["case"] for row in p_rows) != set(row["case"] for row in rows["DWI_P_Split"]):
         raise ValueError("Historical P and Split Validation44 IDs differ")
-    split_rows = {row["case"]: row for row in rows["DWI_P_Split"]}
+    rows_by_id = {group: {row["case"]: row for row in group_rows}
+                  for group, group_rows in rows.items()}
+    split_rows = rows_by_id["DWI_P_Split"]
     for group, group_rows in rows.items():
         subgroups = {
             "all_44": group_rows,
@@ -255,7 +257,8 @@ def build_report(config_path: Path) -> dict:
                                          ("split_best_miss_8", low_split_miss_ids, 30264)):
         fixed_low_split[label] = {
             "case_ids": case_ids,
-            "DWI_P_Split": summarize([split_rows[case_id] for case_id in case_ids]),
+            **{group: summarize([by_case[case_id] for case_id in case_ids])
+               for group, by_case in rows_by_id.items()},
             "expected_R_bg_fp_reference": expected_fp,
             "R_bg_fp_matches_reference": summarize([split_rows[case_id] for case_id in case_ids])["R_bg_fp"] == expected_fp,
         }
@@ -307,21 +310,17 @@ def build_report(config_path: Path) -> dict:
         group: {key: int(sum(int(row.get(key, 0)) for row in case_rows.values()))
                 for key in ("prediction_components", "gt_intersecting_components",
                             "fully_disjoint_fp_components", "gt_intersecting_component_voxels",
-                            "fully_disjoint_fp_component_voxels")}
+                            "gt_intersecting_component_fp_voxels", "fully_disjoint_fp_component_voxels")}
         for group, case_rows in component_analysis.items()
     }
-    split_by_case = {row["case"]: row for row in rows["DWI_P_Split"]}
-    swap_by_case = {row["case"]: row for row in rows["DWI_Split_Swap"]}
-    rbg_reduction_on_overlap = sum(
-        max(0, int(float(split_by_case[case_id].get("region_R_bg_student_fp", 0))) -
-            int(float(swap_by_case[case_id].get("region_R_bg_student_fp", 0))))
-        for case_id in split_by_case if int(float(swap_by_case[case_id]["tp"])) > 0
-    )
-    rbg_reduction_on_no_overlap = sum(
-        max(0, int(float(split_by_case[case_id].get("region_R_bg_student_fp", 0))) -
-            int(float(swap_by_case[case_id].get("region_R_bg_student_fp", 0))))
-        for case_id in split_by_case if int(float(swap_by_case[case_id]["tp"])) == 0
-    )
+    # Use the same low-quality cases for every group. Count FP increases too.
+    for stratum in fixed_low_split.values():
+        stratum["net_R_bg_fp_reduction_vs_split"] = {
+            group: stratum["DWI_P_Split"]["R_bg_fp"] - stratum[group]["R_bg_fp"]
+            for group in ("DWI_Split_Insert", "DWI_Split_Swap")
+        }
+    rbg_net_reduction_hit = fixed_low_split["split_best_hit_13"]["net_R_bg_fp_reduction_vs_split"]["DWI_Split_Swap"]
+    rbg_net_reduction_miss = fixed_low_split["split_best_miss_8"]["net_R_bg_fp_reduction_vs_split"]["DWI_Split_Swap"]
     report = {
         "schema": "cue-sfda-dwi-empty-insert-report-v1", "status": "complete",
         "config": str(config_path), "run_root": str(run_root),
@@ -342,10 +341,10 @@ def build_report(config_path: Path) -> dict:
                 groups["DWI_Split_Swap"]["overall"]["mean_dice"] > groups["DWI_P_Split"]["overall"]["mean_dice"] and
                 topk.get("summary", {}).get("DWI_Split_Swap", {}).get("mean_topk_dice", -1) >
                 topk.get("summary", {}).get("DWI_P_Split", {}).get("mean_topk_dice", float("inf")) and
-                rbg_reduction_on_overlap > 0
+                rbg_net_reduction_hit > 0
             ),
-            "R_bg_fp_reduction_on_cases_with_nonzero_overlap": int(rbg_reduction_on_overlap),
-            "R_bg_fp_reduction_on_zero_overlap_cases": int(rbg_reduction_on_no_overlap),
+            "R_bg_fp_net_reduction_on_split_best_hit_13": int(rbg_net_reduction_hit),
+            "R_bg_fp_net_reduction_on_split_best_miss_8": int(rbg_net_reduction_miss),
             "single_seed_requires_matched_seed_replication": True,
             "no_sweep_or_automatic_seed_extension": True,
         },

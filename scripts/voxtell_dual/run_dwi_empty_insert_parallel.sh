@@ -14,7 +14,7 @@ python "${ROOT}/scripts/voxtell_dual/dwi_empty_insert_preflight.py" --config "${
 # the real 192^3 model, four-prompt multi-window backward, the new objective,
 # and latest.ckpt restore/rotation state before either isolated LAB_DIR starts.
 CUDA_VISIBLE_DEVICES="${GPU_INSERT}" python "${ROOT}/scripts/voxtell_dual/dual_lora_training_entry_smoke.py" \
-    --config "${CONFIG}" --gpu 0 --groups DWI_P_Split DWI_Split_Insert DWI_Split_Swap
+    --config "${CONFIG}" --gpu 0 --groups DWI_Split_Insert DWI_Split_Swap
 
 # The prior Split/Isolate runs are already complete. Reuse their best weights,
 # independently reload them only when the sealed 44-case best reload is absent.

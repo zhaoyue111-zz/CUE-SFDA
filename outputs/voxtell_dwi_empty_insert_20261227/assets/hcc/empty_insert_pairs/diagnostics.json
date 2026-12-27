@@ -1,0 +1,521 @@
+{
+  "cases": {
+    "0001679853.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0001679853.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 9693,
+      "failure_reasons": {
+        "no_shared_prompt_strength": 4
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0009011272.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0009011272.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 53790,
+      "failure_reasons": {
+        "fewer_than_two_legal_origins": 2,
+        "no_shared_prompt_strength": 6,
+        "resample_erased_support": 1
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0009808605.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0009808605.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 71479,
+      "failure_reasons": {
+        "no_shared_prompt_strength": 12
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0013837968.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0013837968.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 37847,
+      "failure_reasons": {
+        "no_shared_prompt_strength": 16
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0016011685.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0016011685.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 8517,
+      "failure_reasons": {
+        "no_shared_prompt_strength": 9
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0017174204.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0017174204.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 7785,
+      "failure_reasons": {
+        "fewer_than_two_legal_origins": 1,
+        "no_shared_prompt_strength": 7
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0017354579.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0017354579.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 2124,
+      "failure_reasons": {
+        "fewer_than_two_legal_origins": 2,
+        "no_shared_prompt_strength": 9
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0017452826.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0017452826.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 4672,
+      "failure_reasons": {
+        "fewer_than_two_legal_origins": 1,
+        "no_shared_prompt_strength": 16
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0018289026.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0018289026.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 63771,
+      "failure_reasons": {
+        "no_shared_prompt_strength": 16
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0018290394.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0018290394.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 59927,
+      "failure_reasons": {
+        "no_shared_prompt_strength": 12
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0018689853.nii.gz": {
+      "alpha": 0.25,
+      "candidate_attempts": 13,
+      "case_id": "0018689853.nii.gz",
+      "donor_case_id": "0008877866.nii.gz",
+      "donor_sample_id": 0,
+      "donor_std": 0.6552661840397259,
+      "eligible_voxels": 44280,
+      "failure_reasons": {
+        "fewer_than_two_legal_origins": 2,
+        "no_shared_prompt_strength": 8
+      },
+      "intensity_scale": 0.27291676221774924,
+      "legal_pair": true,
+      "placebo_checked": true,
+      "placebo_passed_same_filter": false,
+      "prompt_indices": [
+        0,
+        1,
+        3
+      ],
+      "raw_empty_prediction": true,
+      "ring_std_a": 0.22015693422646118,
+      "ring_std_b": 0.13750931645134243,
+      "strong_scores_a": [
+        13.852668308567356,
+        15.246838131466427,
+        13.879058837890625
+      ],
+      "strong_scores_b": [
+        0.9016393713048987,
+        0.23245536185599663,
+        4.0310802562816725
+      ],
+      "weak_scores_a": [
+        -23.51631123310811,
+        -20.49275760135135,
+        -20.060821368243243
+      ],
+      "weak_scores_b": [
+        -15.754689232078759,
+        -15.29883100019919,
+        -10.060071254420924
+      ]
+    },
+    "0018806748.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0018806748.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 176340,
+      "failure_reasons": {
+        "no_shared_prompt_strength": 3
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0019218185.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0019218185.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 225687,
+      "failure_reasons": {
+        "no_shared_prompt_strength": 8
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0019873347.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0019873347.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 51088,
+      "failure_reasons": {
+        "no_shared_prompt_strength": 15
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0032182222.nii.gz": {
+      "alpha": 0.25,
+      "candidate_attempts": 10,
+      "case_id": "0032182222.nii.gz",
+      "donor_case_id": "0032174364.nii.gz",
+      "donor_sample_id": 0,
+      "donor_std": 1.0137968921524745,
+      "eligible_voxels": 42110,
+      "failure_reasons": {
+        "fewer_than_two_legal_origins": 5,
+        "no_shared_prompt_strength": 7
+      },
+      "intensity_scale": 0.330358754336105,
+      "legal_pair": true,
+      "placebo_checked": true,
+      "placebo_passed_same_filter": false,
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_empty_prediction": true,
+      "ring_std_a": 0.24379750057520885,
+      "ring_std_b": 0.4260358563074033,
+      "strong_scores_a": [
+        18.357780149477556,
+        23.436174989115713,
+        22.97031008126935,
+        21.885852542085914
+      ],
+      "strong_scores_b": [
+        15.264761626535893,
+        19.28861125556308,
+        15.627173267281831,
+        18.616597934404023
+      ],
+      "weak_scores_a": [
+        -60.11000386996904,
+        -61.59123452012384,
+        -54.8891253869969,
+        -57.750773993808046
+      ],
+      "weak_scores_b": [
+        -59.33243034055727,
+        -57.8250773993808,
+        -53.491389318885446,
+        -56.82517414860681
+      ]
+    },
+    "0032229283.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0032229283.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 50498,
+      "failure_reasons": {
+        "fewer_than_two_legal_origins": 8,
+        "no_shared_prompt_strength": 12
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0033235247.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0033235247.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 65032,
+      "failure_reasons": {
+        "fewer_than_two_legal_origins": 4,
+        "no_shared_prompt_strength": 13
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0033498429.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0033498429.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 159831,
+      "failure_reasons": {
+        "fewer_than_two_legal_origins": 1,
+        "no_shared_prompt_strength": 9
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0033655986.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0033655986.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 70173,
+      "failure_reasons": {
+        "no_shared_prompt_strength": 7
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    },
+    "0033923781.nii.gz": {
+      "alpha": null,
+      "candidate_attempts": 16,
+      "case_id": "0033923781.nii.gz",
+      "donor_case_id": null,
+      "donor_sample_id": null,
+      "donor_std": null,
+      "eligible_voxels": 142539,
+      "failure_reasons": {
+        "fewer_than_two_legal_origins": 4,
+        "no_shared_prompt_strength": 5
+      },
+      "intensity_scale": null,
+      "legal_pair": false,
+      "prompt_indices": [],
+      "raw_empty_prediction": true,
+      "ring_std_a": null,
+      "ring_std_b": null,
+      "strong_scores_a": [],
+      "strong_scores_b": [],
+      "weak_scores_a": [],
+      "weak_scores_b": []
+    }
+  },
+  "gt_used": false,
+  "schema": "cue-sfda-dwi-empty-insert-diagnostics-v1",
+  "summary": {
+    "candidate_attempts": 311,
+    "coverage_fraction": 0.1,
+    "donor_source_cases": 23,
+    "donor_source_regions": 24,
+    "empty_train_cases": 20,
+    "legal_pairs": 2,
+    "nonempty_cases_eligible": 0,
+    "placebo_checks": 2,
+    "placebo_failure_reasons": {},
+    "placebo_pass_fraction": 0.0,
+    "placebo_passes": 0,
+    "unique_donor_cases_used": 2,
+    "unique_donor_samples_used": 2
+  }
+}
