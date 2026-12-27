@@ -56,7 +56,7 @@ LOCAL_DICE_VARIANTS = {
     "C1_protected_context",
 }
 MLMP_VARIANTS = {"B0", "W_rebuilt", "M", "F", "J", "GU", "GQ", "GE", "GE_FN", "Liver_J", "Liver_GQ",
-                 "DWI_J", "DWI_R", "DWI_P", "DWI_Anchor", "DWI_Near",
+                 "DWI_J", "DWI_R", "DWI_P", "DWI_Anchor", "DWI_Near", *DWI_DUAL_LORA_GROUPS,
                  "G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3", "BR0", "BR1", "BR2",
                  "B", "C", "D", "E", "S_BCE"}
 SINGLE_DICE_VARIANTS = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",

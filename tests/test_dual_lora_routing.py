@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import random
+import sys
 from types import SimpleNamespace
+from pathlib import Path
 
 import torch
 from torch import nn
@@ -10,6 +12,7 @@ from torch.utils.checkpoint import checkpoint
 from cue_sfda.engine.ema_self_training import SharedBackboneEMATeacher, EMASelfTrainingExperiment
 from cue_sfda.engine.otsu_ema_self_training import _restore_checkpoint
 from cue_sfda.engine.paired_training import pair_loss, recovery_loss
+from cue_sfda.engine.local_dice_training import MLMP_VARIANTS
 from cue_sfda.modeling.lora import (
     LoRALinear,
     configure_lora_route,
@@ -17,6 +20,9 @@ from cue_sfda.modeling.lora import (
     dual_lora_route_for_case,
     lora_state_dict,
 )
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/voxtell_dual"))
+from train_group import stamp_group_identity
 
 
 class TinyDualLoRA(nn.Module):
@@ -27,6 +33,14 @@ class TinyDualLoRA(nn.Module):
 
     def forward(self, x):
         return self.projection(x)
+
+
+def test_dual_groups_are_mlmp_and_group_identity_is_shared():
+    for group in ("DWI_P_Split", "DWI_P_Isolate"):
+        assert group in MLMP_VARIANTS
+        resolved = stamp_group_identity({"local_dice": {"night_variant": "DWI_J"}}, group)
+        assert resolved["group"] == group
+        assert resolved["local_dice"]["night_variant"] == group
 
 
 def component_parameters(model, component):

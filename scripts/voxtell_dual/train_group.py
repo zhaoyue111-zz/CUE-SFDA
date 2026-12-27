@@ -471,6 +471,15 @@ def current_student_local_dice_diagnostics(config: dict, runtime, validation_cas
             "cases": rows}
 
 
+def stamp_group_identity(resolved: dict, group: str) -> dict:
+    """Bind all config consumers to the same training and inference group."""
+    if not isinstance(resolved.get("local_dice"), dict):
+        raise ValueError("Group identity requires a Local Dice configuration")
+    resolved["group"] = str(group)
+    resolved["local_dice"]["night_variant"] = str(group)
+    return resolved
+
+
 def read_route(path: Path, train_cases) -> tuple[dict[str, str], dict[str, float]]:
     with path.open("r", newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
@@ -881,7 +890,7 @@ def train(args):
     if not view_dir.is_dir():
         raise FileNotFoundError(f"Frozen view directory missing: {view_dir}")
 
-    resolved = json.loads(json.dumps(base))
+    resolved = stamp_group_identity(json.loads(json.dumps(base)), group)
     resolved["environment"] = {"python": sys.version, "executable": sys.executable,
                                "torch": str(torch.__version__)}
     resolved["experiment"]["output_dir"] = str(output)
@@ -897,7 +906,6 @@ def train(args):
     else:
         resolved["model"].pop("architecture_variant", None)
         resolved["model"].pop("architecture_rank", None)
-    resolved["local_dice"]["night_variant"] = group
     resolved["local_dice"]["cache_dir"] = str(cache_dir)
     resolved["local_dice"]["view_cache_dir"] = str(view_dir)
     resolved["local_dice"]["prompt_cache_dir"] = str(output / "prompt_cache")

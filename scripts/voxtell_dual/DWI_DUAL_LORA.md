@@ -42,3 +42,14 @@ python scripts/voxtell_dual/report_dwi_dual_lora.py \
 ```
 
 The summary is written to `outputs/voxtell_dwi_dual_lora_20261227/report/dwi_dual_lora_results.json` and includes best-checkpoint subgroup Dice, TP/FP/FN, initial-empty hits, curves, and Base/Recovery gradient norms and actual parameter update sizes.
+
+## Formal training-entry preflight
+
+Before launching the full runs, the one-window preflight can exercise both groups through `LocalDiceExperiment.train_iteration` with the real four-prompt N1 objective, frozen multi-view caches, and one cached P pair. It also round-trips the trainer checkpoint and checks dual-LoRA, EMA, optimizer, and sampler state.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python scripts/voxtell_dual/dual_lora_training_entry_smoke.py \
+  --config configs/voxtell_dual/dwi_dual_lora.yaml --gpu 0
+```
+
+The preflight result is written to `outputs/voxtell_dwi_dual_lora_20261227/preflight/dual_lora_training_entry_smoke.json`.
