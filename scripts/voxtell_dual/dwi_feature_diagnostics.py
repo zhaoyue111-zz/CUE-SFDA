@@ -93,6 +93,23 @@ def _group_summary(rows: list[dict], names: list[str], key: str) -> dict:
             "fn": int(sum(item["fn"] for item in selected))}
 
 
+def _fixed_split_groups(split_lab: Path, route: dict[str, str], validation_names: set[str]) -> tuple[set[str], set[str], Path]:
+    path = split_lab / "validation" / "best_reload" / "metrics_per_case.csv"
+    if path.is_symlink() or not path.is_file():
+        raise FileNotFoundError(f"Historical Split-best per-case metrics are missing: {path}")
+    with path.open("r", newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    by_case = {str(row["case"]): row for row in rows}
+    low_names = {name for name in validation_names if route.get(name) == "low"}
+    if len(by_case) != 44 or len(low_names) != 21 or not low_names.issubset(by_case):
+        raise ValueError("Historical Split-best metrics do not cover the fixed Validation44 low group")
+    hit = {name for name in low_names if int(by_case[name]["tp"]) > 0}
+    missed = low_names - hit
+    if len(hit) != 13 or len(missed) != 8:
+        raise ValueError(f"Historical Split-best fixed groups must be 13 hit/8 missed, got {len(hit)}/{len(missed)}")
+    return hit, missed, path
+
+
 def diagnose(config_path: Path, cache_dir: Path, split_lab: Path, output_dir: Path, gpu: int) -> dict:
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     feature_manifest_path = cache_dir / "manifest.json"
@@ -138,10 +155,25 @@ def diagnose(config_path: Path, cache_dir: Path, split_lab: Path, output_dir: Pa
     route, initial_empty = _read_routes(route_path)
     if sum(case.name in initial_empty for case in validation_cases) != 13:
         raise ValueError("Frozen raw cache no longer identifies the fixed 13 initially empty validation cases")
-    if feature_manifest.get("status") != "ready" or feature_manifest.get("gt_used") is not False:
+    if manifest.get("status") != "ready" or manifest.get("gt_used") is not False:
         raise ValueError("Validation diagnostics require a sealed complete GT-free feature manifest")
-    if feature_manifest.get("threshold_source") != "Train101 case-held-out only":
+    if manifest.get("threshold_source") != "Train101 case-held-out only":
         raise ValueError("Refusing to read Validation44 GT before Train-only thresholds are frozen")
+    coverage_preflight = manifest.get("summary", {}).get("candidate_coverage")
+    if not isinstance(coverage_preflight, dict):
+        raise ValueError("Feature manifest lacks Train candidate and historical-sequence coverage")
+    if (int(coverage_preflight.get("expected_auxiliary_update_calls", 0)) <= 0 or
+            int(coverage_preflight.get("low_quality_train_positive_candidate_case_count", 0)) +
+            int(coverage_preflight.get("low_quality_train_negative_candidate_case_count", 0)) <= 0):
+        raise ValueError("No low-quality Train candidate is active in the historical Split sampling sequence")
+    thresholds = manifest.get("head", {}).get("thresholds", {})
+    if float(thresholds.get("positive", -np.inf)) <= float(thresholds.get("negative", np.inf)):
+        raise ValueError("Sealed Train feature thresholds do not define disjoint strong-evidence regions")
+
+    validation_names_set = {case.name for case in validation_cases}
+    split_hit, split_missed, historical_metrics_path = _fixed_split_groups(
+        split_lab, route, validation_names_set,
+    )
 
     resolved, runtime, payload, best_path, checkpoint_group = load_float_predictor(
         config, split_lab, "DWI_P_Split", gpu,
@@ -149,14 +181,16 @@ def diagnose(config_path: Path, cache_dir: Path, split_lab: Path, output_dir: Pa
     if checkpoint_group not in DWI_DUAL_LORA_GROUPS:
         raise ValueError("DWI_P_Split best predictor resolved to an unexpected group")
     if (resolved.get("paired_training_manifest_sha256") != sha256(pair_manifest_path) or
-            resolved.get("local_dice", {}).get("raw_model_identity") != feature_manifest["source_model_identity"]):
+            resolved.get("local_dice", {}).get("raw_model_identity") != manifest["source_model_identity"]):
         raise ValueError("Split-best predictor and frozen feature evidence have different raw assets")
     gt_root = Path(config["data"]["tumor_gt_dir"]).expanduser().resolve()
     raw_views = Path(config["assets"]["raw_train_views"]).expanduser().resolve() / "probabilities"
+    raw_supervision = Path(config["assets"]["raw_supervision_dir"]).expanduser().resolve() / "supervision"
     reader = NibabelIOWithReorient()
     normalizer = ZScoreNormalization(intensityproperties={})
     output_rows = []
-    auc_values, ap_values = [], []
+    auc_values = {"full_valid_space": [], "predicted_liver_space": []}
+    ap_values = {"full_valid_space": [], "predicted_liver_space": []}
     try:
         for index, case in enumerate(sorted(validation_cases, key=lambda value: value.name), start=1):
             arrays = feature_cache.arrays(case.name)
@@ -178,43 +212,76 @@ def diagnose(config_path: Path, cache_dir: Path, split_lab: Path, output_dir: Pa
                 raise ValueError(f"Split-best/raw probability crop shape mismatch for {case.name}")
             label, _ = reader.read_seg(str(gt_root / case.name))
             target = np.squeeze(label)[crop] == int(config["evaluation"]["label_value"])
-            valid = arrays["valid"].astype(bool, copy=False)
-            if target.shape != valid.shape:
+            roi = tuple(slice(int(axis[0]), int(axis[1])) for axis in metadata["roi_slicer"])
+            with np.load(raw_supervision / f"{case.name.removesuffix('.nii.gz')}.npz",
+                         allow_pickle=False) as archive:
+                full_valid = archive["valid"][roi].astype(bool, copy=True)
+            predicted_liver = arrays["valid"].astype(bool, copy=False)
+            if target.shape != full_valid.shape or target.shape != predicted_liver.shape:
                 raise ValueError(f"Validation GT/feature valid geometry mismatch for {case.name}")
             feature_score = arrays["score"].astype(np.float32, copy=False)
             feature_positive = arrays["positive_candidate"].astype(bool, copy=False)
             feature_negative = arrays["negative_candidate"].astype(bool, copy=False)
             split_mask = split_probability >= float(config["evaluation"]["threshold"])
             raw_mask = raw_probability >= float(config["evaluation"]["threshold"])
-            feature_metric = _metric(feature_positive, target, valid)
-            negative_metric = _metric(feature_negative, ~target, valid)
-            k = int(split_mask[valid].sum())
-            raw_topk = _metric(_topk(raw_probability, valid, k), target, valid)
-            split_topk = _metric(_topk(split_probability, valid, k), target, valid)
-            feature_topk = _metric(_topk(feature_score, valid, k), target, valid)
-            raw_metric = _metric(raw_mask, target, valid)
-            split_metric = _metric(split_mask, target, valid)
-            metrics = _roc_metrics(feature_score[valid], target[valid].astype(np.int8))
-            if metrics["auroc"] is not None:
-                auc_values.append(float(metrics["auroc"]))
-                ap_values.append(float(metrics["auprc"]))
+            spaces = {}
+            for space_name, valid in (("full_valid_space", full_valid),
+                                      ("predicted_liver_space", predicted_liver)):
+                k = int((split_mask & valid).sum())
+                positive_metric = _metric(feature_positive, target, valid)
+                negative_metric = _metric(feature_negative, ~target, valid)
+                metrics = _roc_metrics(feature_score[valid], target[valid].astype(np.int8))
+                if metrics["auroc"] is not None:
+                    auc_values[space_name].append(float(metrics["auroc"]))
+                    ap_values[space_name].append(float(metrics["auprc"]))
+                spaces[space_name] = {
+                    "valid_voxels": int(valid.sum()),
+                    "strong_positive_candidate_voxels": int((feature_positive & valid).sum()),
+                    "strong_negative_candidate_voxels": int((feature_negative & valid).sum()),
+                    "uncertain_voxels": int((valid & ~feature_positive & ~feature_negative).sum()),
+                    "split_best_volume_k": k,
+                    "raw": _metric(raw_mask, target, valid),
+                    "split_best": _metric(split_mask, target, valid),
+                    "feature_positive_candidates": positive_metric,
+                    "feature_negative_candidates_background": negative_metric,
+                    "positive_candidate_case_covered": bool((feature_positive & valid).any()),
+                    "negative_candidate_case_covered": bool((feature_negative & valid).any()),
+                    "positive_candidate_gt_coverage": float(
+                        (feature_positive & target & valid).sum() / max(int((target & valid).sum()), 1)),
+                    "negative_candidate_background_coverage": float(
+                        (feature_negative & ~target & valid).sum() / max(int((~target & valid).sum()), 1)),
+                    "topk": {
+                        "raw": _metric(_topk(raw_probability, valid, k), target, valid),
+                        "split_best": _metric(_topk(split_probability, valid, k), target, valid),
+                        "feature": _metric(_topk(feature_score, valid, k), target, valid),
+                    },
+                    "feature_score_auroc": metrics["auroc"],
+                    "feature_score_auprc": metrics["auprc"],
+                }
+            valid = predicted_liver
+            liver_scope = spaces["predicted_liver_space"]
+            raw_metric, split_metric = liver_scope["raw"], liver_scope["split_best"]
+            feature_metric = liver_scope["feature_positive_candidates"]
+            negative_metric = liver_scope["feature_negative_candidates_background"]
             output_rows.append({
                 "case_id": case.name, "quality_group": route[case.name],
                 "initial_raw_empty": case.name in initial_empty,
-                "valid_voxels": int(valid.sum()), "split_best_volume_k": k,
+                "valid_voxels": int(valid.sum()),
+                "split_best_volume_k": liver_scope["split_best_volume_k"],
                 "raw": raw_metric, "split_best": split_metric,
                 "feature_positive_candidates": feature_metric,
                 "feature_negative_candidates_background": negative_metric,
-                "topk": {"raw": raw_topk, "split_best": split_topk, "feature": feature_topk},
+                "spaces": spaces,
+                "topk": liver_scope["topk"],
                 "connected_component_false_positives": {
                     "raw": component_false_positive_metrics(raw_mask, target, valid),
                     "split_best": component_false_positive_metrics(split_mask, target, valid),
                     "feature_candidate": component_false_positive_metrics(feature_positive, target, valid),
                 },
-                "feature_score_auroc": metrics["auroc"], "feature_score_auprc": metrics["auprc"],
+                "feature_score_auroc": liver_scope["feature_score_auroc"],
+                "feature_score_auprc": liver_scope["feature_score_auprc"],
                 "feature_view_spread_mean": float(arrays["view_spread"].astype(np.float32)[valid].mean()),
-                "feature_positive_candidate_gt_coverage": float(
-                    (feature_positive & target & valid).sum() / max(int((target & valid).sum()), 1)),
+                "feature_positive_candidate_gt_coverage": liver_scope["positive_candidate_gt_coverage"],
             })
             del image, label, split_probability, raw_probability
             if index % 10 == 0:
@@ -230,37 +297,64 @@ def diagnose(config_path: Path, cache_dir: Path, split_lab: Path, output_dir: Pa
     high_names = [name for name in validation_names if route[name] == "high"]
     low_names = [name for name in validation_names if route[name] == "low"]
     empty_names = [name for name in validation_names if name in initial_empty]
-    split_missed = [name for name in low_names if rows_by_id[name]["split_best"]["tp"] == 0]
-    split_hit = [name for name in low_names if rows_by_id[name]["split_best"]["tp"] > 0]
-    group_summaries = {}
-    for group_name, names in (("all", validation_names), ("high_quality", high_names),
-                              ("low_quality", low_names), ("initial_empty_13", empty_names),
-                              ("low_initially_nonempty", [name for name in low_names if name not in empty_names]),
-                              ("split_best_missed", split_missed), ("split_best_hit", split_hit)):
-        group_summaries[group_name] = {
-            "case_count": len(names),
-            "raw": _group_summary(output_rows, names, "raw"),
-            "split_best": _group_summary(output_rows, names, "split_best"),
-            "feature_positive_candidates": _group_summary(output_rows, names, "feature_positive_candidates"),
-            "topk_raw": _group_summary([{"case_id": r["case_id"], "topk_raw": r["topk"]["raw"]}
-                                         for r in output_rows], names, "topk_raw"),
-            "topk_split_best": _group_summary([{"case_id": r["case_id"], "topk_split_best": r["topk"]["split_best"]}
-                                                for r in output_rows], names, "topk_split_best"),
-            "topk_feature": _group_summary([{"case_id": r["case_id"], "topk_feature": r["topk"]["feature"]}
-                                            for r in output_rows], names, "topk_feature"),
-        }
-    all_topk = group_summaries["all"]
-    feature_topk_delta = (all_topk["topk_feature"].get("dice", 0.0) -
-                          all_topk["topk_split_best"].get("dice", 0.0))
-    missed_candidate_tp = sum(rows_by_id[name]["feature_positive_candidates"]["tp"]
-                              for name in split_missed)
-    failure_interpretation = (
-        f"Feature ranking did not improve equal-volume Top-K over Split-best "
-        f"(Dice delta {feature_topk_delta:.6f}); positive candidates overlap "
-        f"{missed_candidate_tp} tumor voxels across Split-best missed low cases."
-        if feature_topk_delta <= 0.0 else
-        f"Feature ranking improved equal-volume Top-K over Split-best by {feature_topk_delta:.6f} Dice; "
-        f"positive candidates overlap {missed_candidate_tp} tumor voxels across Split-best missed low cases."
+    if split_missed | split_hit != set(low_names):
+        raise ValueError("Fixed historical Split-best hit/missed groups do not partition low-quality Validation44")
+    split_missed = sorted(split_missed)
+    split_hit = sorted(split_hit)
+    group_name_to_cases = (
+        ("all", validation_names), ("high_quality", high_names),
+        ("low_quality", low_names), ("initial_empty_13", empty_names),
+        ("low_initially_nonempty", [name for name in low_names if name not in empty_names]),
+        ("split_best_fixed_missed_8", split_missed),
+        ("split_best_fixed_hit_13", split_hit),
+    )
+    groups_by_space = {}
+    for space_name in ("full_valid_space", "predicted_liver_space"):
+        scoped_rows = [{
+            "case_id": row["case_id"],
+            "raw": row["spaces"][space_name]["raw"],
+            "split_best": row["spaces"][space_name]["split_best"],
+            "feature_positive_candidates": row["spaces"][space_name]["feature_positive_candidates"],
+            "feature_negative_candidates_background": row["spaces"][space_name]["feature_negative_candidates_background"],
+            "topk_raw": row["spaces"][space_name]["topk"]["raw"],
+            "topk_split_best": row["spaces"][space_name]["topk"]["split_best"],
+            "topk_feature": row["spaces"][space_name]["topk"]["feature"],
+            "positive_candidate_case_covered": row["spaces"][space_name]["positive_candidate_case_covered"],
+            "negative_candidate_case_covered": row["spaces"][space_name]["negative_candidate_case_covered"],
+            "uncertain_voxels": row["spaces"][space_name]["uncertain_voxels"],
+        } for row in output_rows]
+        scoped = {}
+        for group_name, names in group_name_to_cases:
+            selected = [row for row in scoped_rows if row["case_id"] in set(names)]
+            scoped[group_name] = {
+                "case_count": len(selected),
+                "raw": _group_summary(scoped_rows, names, "raw"),
+                "split_best": _group_summary(scoped_rows, names, "split_best"),
+                "feature_positive_candidates": _group_summary(scoped_rows, names, "feature_positive_candidates"),
+                "feature_negative_candidates_background": _group_summary(
+                    scoped_rows, names, "feature_negative_candidates_background"),
+                "positive_candidate_case_count": int(sum(row["positive_candidate_case_covered"] for row in selected)),
+                "negative_candidate_case_count": int(sum(row["negative_candidate_case_covered"] for row in selected)),
+                "uncertain_candidate_voxels": int(sum(row["uncertain_voxels"] for row in selected)),
+                "topk_raw": _group_summary(scoped_rows, names, "topk_raw"),
+                "topk_split_best": _group_summary(scoped_rows, names, "topk_split_best"),
+                "topk_feature": _group_summary(scoped_rows, names, "topk_feature"),
+            }
+        groups_by_space[space_name] = scoped
+    group_summaries = groups_by_space["predicted_liver_space"]
+    feature_topk_delta = {
+        scope: (groups_by_space[scope]["all"]["topk_feature"].get("dice", 0.0) -
+                groups_by_space[scope]["all"]["topk_split_best"].get("dice", 0.0))
+        for scope in groups_by_space
+    }
+    missed_candidate_tp = {
+        scope: sum(rows_by_id[name]["spaces"][scope]["feature_positive_candidates"]["tp"]
+                   for name in split_missed)
+        for scope in groups_by_space
+    }
+    failure_interpretation = "; ".join(
+        f"{scope}: feature Top-K Dice delta vs Split-best {delta:.6f}, fixed missed-group positive-candidate TP {missed_candidate_tp[scope]}"
+        for scope, delta in feature_topk_delta.items()
     )
     result = {
         "schema": "cue-sfda-dwi-local-relative-feature-validation-v1",
@@ -271,11 +365,27 @@ def diagnose(config_path: Path, cache_dir: Path, split_lab: Path, output_dir: Pa
         "raw_supervision_manifest_sha256": sha256(raw_manifest_path),
         "split_best_checkpoint": str(best_path),
         "split_best_checkpoint_sha256": sha256(best_path),
+        "historical_split_best_metrics_path": str(historical_metrics_path),
+        "historical_split_best_metrics_sha256": sha256(historical_metrics_path),
+        "historical_split_best_group_scope": "stored Split-best TP in original evaluation valid space",
+        "split_best_fixed_low_quality_hit_case_count": len(split_hit),
+        "split_best_fixed_low_quality_hit_case_ids": split_hit,
+        "split_best_fixed_low_quality_missed_case_count": len(split_missed),
+        "split_best_fixed_low_quality_missed_case_ids": split_missed,
         "thresholds_frozen_before_gt_read": True,
         "thresholds": manifest["head"],
+        "candidate_coverage_preflight": coverage_preflight,
         "feature_scores_are_probabilities": False,
-        "feature_score_auroc_macro": float(np.mean(auc_values)) if auc_values else None,
-        "feature_score_auprc_macro": float(np.mean(ap_values)) if ap_values else None,
+        "feature_score_auroc_macro": (float(np.mean(auc_values["predicted_liver_space"]))
+                                       if auc_values["predicted_liver_space"] else None),
+        "feature_score_auprc_macro": (float(np.mean(ap_values["predicted_liver_space"]))
+                                       if ap_values["predicted_liver_space"] else None),
+        "feature_score_metrics_by_space": {
+            scope: {
+                "auroc_macro": float(np.mean(auc_values[scope])) if auc_values[scope] else None,
+                "auprc_macro": float(np.mean(ap_values[scope])) if ap_values[scope] else None,
+            } for scope in auc_values
+        },
         "feature_candidate_counts": {
             "tp": int(sum(row["feature_positive_candidates"]["tp"] for row in output_rows)),
             "fp": int(sum(row["feature_positive_candidates"]["fp"] for row in output_rows)),
@@ -283,13 +393,32 @@ def diagnose(config_path: Path, cache_dir: Path, split_lab: Path, output_dir: Pa
             "positive_candidate_gt_coverage_macro": float(np.mean(
                 [row["feature_positive_candidate_gt_coverage"] for row in output_rows])),
         },
-        "feature_topk_dice_delta_vs_split_best": float(feature_topk_delta),
-        "split_best_missed_candidate_tp": int(missed_candidate_tp),
+        "candidate_coverage_by_space": {
+            scope: {
+                group: {
+                    "case_count": groups_by_space[scope][group]["case_count"],
+                    "positive_candidate_cases": groups_by_space[scope][group]["positive_candidate_case_count"],
+                    "negative_candidate_cases": groups_by_space[scope][group]["negative_candidate_case_count"],
+                    "positive_candidate_tp": groups_by_space[scope][group]["feature_positive_candidates"]["tp"],
+                    "positive_candidate_fn": groups_by_space[scope][group]["feature_positive_candidates"]["fn"],
+                    "negative_candidate_background_tp": groups_by_space[scope][group][
+                        "feature_negative_candidates_background"]["tp"],
+                    "uncertain_candidate_voxels": groups_by_space[scope][group][
+                        "uncertain_candidate_voxels"],
+                } for group in ("all", "low_quality", "initial_empty_13",
+                               "split_best_fixed_missed_8", "split_best_fixed_hit_13")
+            } for scope in groups_by_space
+        },
+        "feature_topk_dice_delta_vs_split_best": feature_topk_delta["predicted_liver_space"],
+        "feature_topk_dice_delta_vs_split_best_by_space": feature_topk_delta,
+        "split_best_missed_candidate_tp": missed_candidate_tp["predicted_liver_space"],
+        "split_best_missed_candidate_tp_by_space": missed_candidate_tp,
         "groups": group_summaries,
+        "groups_by_space": groups_by_space,
         "split_best_low_quality_missed_case_count": len(split_missed),
-        "split_best_low_quality_missed_case_ids": sorted(split_missed),
+        "split_best_low_quality_missed_case_ids": split_missed,
         "split_best_low_quality_hit_case_count": len(split_hit),
-        "split_best_low_quality_hit_case_ids": sorted(split_hit),
+        "split_best_low_quality_hit_case_ids": split_hit,
         "cases": output_rows,
         "failure_interpretation": failure_interpretation,
     }
@@ -304,15 +433,19 @@ def diagnose(config_path: Path, cache_dir: Path, split_lab: Path, output_dir: Pa
              f"- Feature cache SHA256: `{result['feature_manifest_sha256']}`",
              f"- AUROC (macro): {result['feature_score_auroc_macro']}",
              f"- AUPRC (macro): {result['feature_score_auprc_macro']}",
-             f"- Split-best missed low cases: {len(split_missed)}; feature candidates with GT overlap: "
-             f"{sum(rows_by_id[name]['feature_positive_candidates']['tp'] > 0 for name in split_missed)}", "",
-             "| Group | n | Raw Dice | Split-best Dice | Feature candidate coverage Dice | Top-K feature Dice |",
-             "|---|---:|---:|---:|---:|---:|"]
-    for name, row in group_summaries.items():
-        lines.append(f"| {name} | {row['case_count']} | {row['raw'].get('dice', 0):.4f} | "
-                     f"{row['split_best'].get('dice', 0):.4f} | "
-                     f"{row['feature_positive_candidates'].get('recall', 0):.4f} | "
-                     f"{row['topk_feature'].get('dice', 0):.4f} |")
+             f"- Fixed historical Split-best low hit/missed groups: {len(split_hit)}/{len(split_missed)}",
+             f"- Candidate-coverage preflight: `{json.dumps(coverage_preflight, sort_keys=True)}`", ""]
+    for space_name, title in (("full_valid_space", "Full valid space"),
+                              ("predicted_liver_space", "Predicted liver space")):
+        lines += [f"## {title}", "",
+                  "| Group | n | Positive candidate cases | Positive candidate recall | Top-K raw Dice | Top-K Split Dice | Top-K feature Dice |",
+                  "|---|---:|---:|---:|---:|---:|---:|"]
+        for name, row in groups_by_space[space_name].items():
+            lines.append(f"| {name} | {row['case_count']} | {row['positive_candidate_case_count']} | "
+                         f"{row['feature_positive_candidates'].get('recall', 0):.4f} | "
+                         f"{row['topk_raw'].get('dice', 0):.4f} | "
+                         f"{row['topk_split_best'].get('dice', 0):.4f} | "
+                         f"{row['topk_feature'].get('dice', 0):.4f} |")
     (output_dir / "dwi_feature_diagnostics.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return result
 

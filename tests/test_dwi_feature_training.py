@@ -60,9 +60,12 @@ def test_case_held_out_discriminator_calibrates_and_selects_only_confident_regio
                              positive_threshold=head.positive_threshold,
                              negative_threshold=head.negative_threshold)
     assert not fg[:64].any()
-    assert fg[64:].all()
-    assert bg[:64].all()
+    assert fg[64:].any()
+    assert not fg[64:].all()
+    assert bg[:64].any()
+    assert not bg[:64].all()
     assert not bg[64:].any()
+    assert head.negative_threshold < head.positive_threshold
 
 
 def test_feature_loss_normalizes_positive_and_negative_regions_separately():
@@ -144,3 +147,70 @@ def test_fixed_gradient_reference_is_case_balanced_and_hash_bound(tmp_path):
     assert result["row_count"] == 3
     assert result["per_case_reference_norms"] == {"a": 10.0, "b": 8.0}
     assert result["source_hashes"]["best_checkpoint"] == sha256(checkpoint)
+
+
+def test_overlapping_oof_scores_keep_disjoint_tail_thresholds_and_candidates():
+    rng = np.random.default_rng(43)
+    samples = {}
+    for index in range(5):
+        negative = rng.normal(0.0, 1.0, size=(80, 2))
+        positive = rng.normal(0.35, 1.0, size=(80, 2))
+        samples[f"overlap-{index}"] = (
+            np.concatenate((negative, positive)).astype(np.float32),
+            np.concatenate((np.zeros(80, dtype=np.int8), np.ones(80, dtype=np.int8))),
+        )
+    head = fit_case_balanced_head(samples)
+    assert head.negative_threshold < head.positive_threshold
+    scores = head.score(samples["overlap-0"][0])
+    prediction = np.where(scores >= np.median(scores), 0.1, 0.9).astype(np.float32)
+    valid = np.ones(scores.shape, dtype=bool)
+    positive, negative = candidate_masks(
+        scores, prediction, valid,
+        positive_threshold=head.positive_threshold,
+        negative_threshold=head.negative_threshold,
+    )
+    assert positive.any()
+    assert negative.any()
+    assert not np.any(positive & negative)
+
+
+def test_candidate_coverage_replays_historical_window_rotation(tmp_path):
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/voxtell_dual"))
+    from dwi_feature_assets import _candidate_coverage_summary
+
+    route = tmp_path / "case_route.csv"
+    with route.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=("case_id", "split", "assigned_branch", "empty_prediction"))
+        writer.writeheader()
+        writer.writerows([
+            {"case_id": "low-a", "split": "train", "assigned_branch": "low", "empty_prediction": 0},
+            {"case_id": "empty-val", "split": "validation", "assigned_branch": "low", "empty_prediction": 1},
+        ])
+    history = tmp_path / "training.jsonl"
+    history.write_text("".join(
+        json.dumps({"case_id": case, "optimizer_step_executed": 1}) + "\n"
+        for case in ("low-a", "low-a", "low-a", "low-b")
+    ))
+    records = {
+        "low-a": {"split": "train", "route": "low", "positive_candidate_voxels": 4,
+                  "negative_candidate_voxels": 3, "positive_candidate_reliable_background_voxels": 2,
+                  "candidate_window_indices": [0, 1], "positive_candidate_window_indices": [1],
+                  "positive_reliable_background_window_indices": [1]},
+        "low-b": {"split": "train", "route": "low", "positive_candidate_voxels": 0,
+                  "negative_candidate_voxels": 2, "positive_candidate_reliable_background_voxels": 0,
+                  "candidate_window_indices": [0], "positive_candidate_window_indices": [],
+                  "positive_reliable_background_window_indices": []},
+        "empty-val": {"split": "validation", "route": "low", "positive_candidate_voxels": 5,
+                       "negative_candidate_voxels": 0},
+    }
+
+    result = _candidate_coverage_summary(records, route, history)
+    assert result["low_quality_train_positive_candidate_case_count"] == 1
+    assert result["low_quality_train_negative_candidate_case_count"] == 2
+    assert result["initial_empty_positive_candidate_case_count"] == 1
+    assert result["expected_auxiliary_update_calls"] == 4
+    assert result["expected_positive_auxiliary_calls"] == 1
+    assert result["expected_conflict_screening_calls"] == 1

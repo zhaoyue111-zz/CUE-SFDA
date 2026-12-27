@@ -477,7 +477,30 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         )
         configure_lora_route(self.model, enabled=enabled, trainable=trainable)
 
-    def training_region_masks(self, case, arrays, slicer, reliable, fn, fp, reliable_bg):
+    def _feature_candidate_windows(self, case, slicers):
+        if self.feature_cache is None:
+            return []
+        arrays = self.feature_cache.arrays(case.name)
+        if str(arrays.get("assigned_branch", "low")) != "low":
+            return []
+        candidates = []
+        for index, slicer in enumerate(slicers):
+            positive = self._feature_patch(case, slicer, "positive_candidate").bool()
+            negative = self._feature_patch(case, slicer, "negative_candidate").bool()
+            if bool(positive.any() or negative.any()):
+                candidates.append((index, positive, negative))
+        return candidates
+
+    def _selected_feature_window(self, case, slicers):
+        candidates = self._feature_candidate_windows(case, slicers)
+        if not candidates:
+            return None
+        visit = int(self.feature_visit_counts.get(case.name, 0))
+        return candidates[visit % len(candidates)][0]
+
+    def training_region_masks(self, case, arrays, slicer, reliable, fn, fp, reliable_bg,
+                              target=None, *, feature_auxiliary_window=False,
+                              feature_auxiliary_window_index=None, threshold=0.5):
         details = None
         route = str(arrays.get("assigned_branch", "low"))
         if self.night_variant == "GE_FN":
@@ -492,15 +515,22 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             return reliable, fn, fp, reliable_bg, details
         if self.night_variant != "DWI_Split_Feature_Conflict" or route != "low":
             return reliable, fn, fp, reliable_bg, details
+        if not feature_auxiliary_window or target is None:
+            return reliable, fn, fp, reliable_bg, details
         candidate = self._feature_patch(case, slicer, "positive_candidate").bool()
-        removed = reliable_bg & candidate
-        reliable_bg = reliable_bg & ~candidate
+        teacher_background = target < float(threshold)
+        supported_conflict = candidate & teacher_background & reliable_bg & reliable
+        removed = supported_conflict
+        reliable_bg = reliable_bg & ~removed
         reliable = reliable & ~removed
         details = {"positive_candidate_voxels": int(candidate.sum().detach()),
+                   "teacher_background_supported_positive_candidate_voxels": int(
+                       (candidate & teacher_background).sum().detach()),
                    "reliable_background_before": int((reliable_bg | removed).sum().detach()),
                    "reliable_background_removed": int(removed.sum().detach()),
                    "reliable_background_after": int(reliable_bg.sum().detach()),
-                   "changed_n1_background": bool(removed.any())}
+                   "changed_n1_background": bool(removed.any()),
+                   "auxiliary_window_index": int(feature_auxiliary_window_index)}
         return reliable, fn, fp, reliable_bg, details
 
     def _base_view(self, image, partner_image, case_name: str, patch_index: int):
@@ -865,7 +895,8 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
 
     def _backward_feature_auxiliary(self, case, volume, slicers, normalization_count: int,
                                     before_snapshot: dict[str, torch.Tensor],
-                                    reference_main_gradient_norm: float | None):
+                                    reference_main_gradient_norm: float | None,
+                                    *, selected_window_index: int | None = None):
         """Apply one fixed feature-guided low-case window through Recovery LoRA only."""
         if self.feature_cache is None:
             return None
@@ -876,22 +907,19 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         if reference_main_gradient_norm is None or reference_main_gradient_norm <= 0:
             return {"skipped": "no_nonempty_low_main_gradient_reference",
                     "reference_main_gradient_norm": reference_main_gradient_norm}
-        candidates = []
-        masks_by_index = {}
-        for index, slicer in enumerate(slicers):
-            positive = self._feature_patch(case, slicer, "positive_candidate").bool()
-            negative = self._feature_patch(case, slicer, "negative_candidate").bool()
-            if bool(positive.any() or negative.any()):
-                candidates.append(index)
-                masks_by_index[index] = (positive, negative)
+        candidate_rows = self._feature_candidate_windows(case, slicers)
+        candidates = [row[0] for row in candidate_rows]
         if not candidates:
             return {"skipped": "no_confident_feature_region",
                     "reference_main_gradient_norm": reference_main_gradient_norm}
         visit = int(self.feature_visit_counts.get(case.name, 0))
-        index = candidates[visit % len(candidates)]
+        index = (candidates[visit % len(candidates)] if selected_window_index is None
+                 else int(selected_window_index))
+        if index not in candidates:
+            raise ValueError("Selected feature auxiliary window no longer has a candidate")
         self.feature_visit_counts[case.name] = visit + 1
         slicer = slicers[index]
-        positive, negative = masks_by_index[index]
+        _selected, positive, negative = next(row for row in candidate_rows if row[0] == index)
         positive_target = self._feature_patch(case, slicer, "positive_confidence").float()
         negative_target = 1.0 - self._feature_patch(case, slicer, "negative_confidence").float()
         image = self._patch(volume, slicer)
@@ -1095,6 +1123,10 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 raise ValueError(f"Frozen route cache mismatch for {case.name}")
             self._configure_dual_lora_route(assigned)
         self.optimizer.zero_grad(set_to_none=True)
+        feature_auxiliary_window = (
+            self._selected_feature_window(case, slicers)
+            if self.night_variant in DWI_FEATURE_GROUPS else None
+        )
         effective = skipped = low_voxels = candidate_only_patches = 0
         reliable_supervision_voxels = reliable_fg_supervision_voxels = reliable_bg_supervision_voxels = 0
         low_fg_candidate_voxels = low_bg_candidate_voxels = 0
@@ -1173,7 +1205,10 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 auxiliary_only_candidate_windows += int(auxiliary_supported and not standard_supported)
             reliable_before_feature_conflict = reliable
             reliable, fn, fp, reliable_bg, conflict_details = self.training_region_masks(
-                case, arrays, slicer, reliable, fn, fp, reliable_bg
+                case, arrays, slicer, reliable, fn, fp, reliable_bg, target,
+                feature_auxiliary_window=(index == feature_auxiliary_window),
+                feature_auxiliary_window_index=feature_auxiliary_window,
+                threshold=threshold,
             )
             if conflict_details is not None:
                 feature_conflict_candidate_voxels += conflict_details["positive_candidate_voxels"]
@@ -1484,6 +1519,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             feature_record = self._backward_feature_auxiliary(
                 case, volume, slicers, max(effective, 1), paired_gradient_snapshot,
                 feature_main_gradient_reference,
+                selected_window_index=feature_auxiliary_window,
             )
             feature_gradient_snapshot = self._dual_lora_gradient_snapshot()
         else:
@@ -1530,7 +1566,8 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             grad_squares = {}
             grad_finite = {}
             for name, parameter in self.model.named_parameters():
-                if not parameter.requires_grad or parameter.grad is None:
+                if parameter.grad is None or (
+                        not parameter.requires_grad and self.night_variant not in DWI_FEATURE_GROUPS):
                     continue
                 component = "other"
                 for projection_index in range(5):
@@ -1625,10 +1662,15 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     for parameter, before in zip(self.runtime.trainable_parameters, parameters_before, strict=True)
                 )))
                 if self.night_variant in DWI_DUAL_LORA_GROUPS:
-                    for (name, parameter), before in zip(
-                        ((name, parameter) for name, parameter in self.model.named_parameters()
-                         if parameter.requires_grad), parameters_before, strict=True
-                    ):
+                    previous_by_parameter = {
+                        id(parameter): before for parameter, before in zip(
+                            self.runtime.trainable_parameters, parameters_before, strict=True
+                        )
+                    }
+                    for name, parameter in self.model.named_parameters():
+                        before = previous_by_parameter.get(id(parameter))
+                        if before is None:
+                            continue
                         component = ("recovery" if ".recovery_lora_" in name else
                                      "base" if ".lora_" in name else None)
                         if component is not None:

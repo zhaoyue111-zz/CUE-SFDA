@@ -356,21 +356,33 @@ def fit_case_balanced_head(
     metrics = _roc_metrics(score, label)
     neg = score[label == 0]
     pos = score[label == 1]
-    positive_threshold = float(np.quantile(neg, 0.90, method="higher"))
-    negative_threshold = float(np.quantile(pos, 0.10, method="lower"))
+    # Keep only separated tails.  Taking the maximum upper quartile and the
+    # minimum lower quartile makes overlap between class distributions widen
+    # the uncertain band instead of deleting both candidate classes.
+    positive_threshold = float(max(
+        np.quantile(neg, 0.75, method="higher"),
+        np.quantile(pos, 0.75, method="higher"),
+    ))
+    negative_threshold = float(min(
+        np.quantile(neg, 0.25, method="lower"),
+        np.quantile(pos, 0.25, method="lower"),
+    ))
     spread = np.concatenate((np.abs(neg - positive_threshold), np.abs(pos - negative_threshold)))
     score_scale = max(float(np.median(spread)), 1e-3)
     mean, scale, weight, bias = _fit_linear_discriminant(rows, dimension, None, ridge)
     metrics.update({"fold": "leave_one_case_out", "case_count": len({row[0] for row in rows}),
                     "positive_threshold": positive_threshold,
                     "negative_threshold": negative_threshold,
+                    "threshold_rule": "positive=max(Q75(OOF-background),Q75(OOF-lesion)); negative=min(Q25(OOF-background),Q25(OOF-lesion))",
                     "threshold_gap": float(negative_threshold - positive_threshold),
-                    "thresholds_separable": bool(positive_threshold < negative_threshold),
+                    "thresholds_separable": bool(negative_threshold < positive_threshold),
                     "case_order_sha256": hashlib.sha256("\n".join(sorted({row[0] for row in rows})).encode()).hexdigest()})
-    if positive_threshold >= negative_threshold:
-        # Empty candidate sets are safer than assigning uncertain areas.
-        positive_threshold = 1e30
-        negative_threshold = -1e30
+    if positive_threshold <= negative_threshold:
+        # A fully tied score distribution has no useful evidence. Keep the
+        # thresholds disjoint while retaining a conservative background tail.
+        positive_threshold = float(np.nextafter(np.float32(negative_threshold), np.float32(np.inf)))
+    metrics["threshold_gap"] = float(positive_threshold - negative_threshold)
+    metrics["thresholds_separable"] = bool(negative_threshold < positive_threshold)
     return LinearFeatureHead(mean.astype(np.float32), scale.astype(np.float32), weight.astype(np.float32),
                              bias, positive_threshold, negative_threshold, score_scale,
                              len({row[0] for row in rows}), metrics)
@@ -394,6 +406,8 @@ def candidate_masks(
         raise ValueError("Feature score, prediction, and organ mask must share geometry")
     if not all(np.isfinite(value).all() for value in (score, probability)):
         raise FloatingPointError("Non-finite feature candidate input")
+    if not float(positive_threshold) > float(negative_threshold):
+        raise ValueError("Strong foreground and background feature thresholds must be disjoint")
     stable = np.ones(score.shape, dtype=bool)
     if view_spread is not None:
         spread = np.asarray(view_spread, dtype=np.float32)

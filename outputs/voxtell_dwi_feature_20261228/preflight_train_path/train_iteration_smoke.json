@@ -1,0 +1,60 @@
+{
+  "checks": [
+    "N1 main loss",
+    "feature auxiliary loss",
+    "Recovery gradient fraction limit",
+    "Conflict mask only on selected auxiliary window and teacher-background voxels",
+    "N1 loss changed when Conflict removed a supervised voxel",
+    "optimizer.step executed"
+  ],
+  "groups": {
+    "DWI_Split_Feature": {
+      "base_recovery_update_l2": {
+        "base": 0.0499999784864439,
+        "recovery": 0.049999582672612695
+      },
+      "conflict_voxels_removed": 0,
+      "feature_auxiliary_active": true,
+      "feature_gradient_limit": 0.0001,
+      "feature_gradient_multiplier": 0.02654599816091986,
+      "feature_gradient_raw_norm": 0.0037670461435960127,
+      "feature_gradient_weighted_norm": 0.0001,
+      "main_n1_loss": 1.821712613105774,
+      "n1_loss_delta": 0.0,
+      "optimizer_step_executed": 1
+    },
+    "DWI_Split_Feature_Conflict": {
+      "base_recovery_update_l2": {
+        "base": 0.04999999012797973,
+        "recovery": 0.04999988535405963
+      },
+      "conflict_voxels_removed": 1,
+      "feature_auxiliary_active": true,
+      "feature_gradient_limit": 0.0001,
+      "feature_gradient_multiplier": 0.02654599816091986,
+      "feature_gradient_raw_norm": 0.0037670461435960127,
+      "feature_gradient_weighted_norm": 0.0001,
+      "main_n1_loss": 1.6872310638427734,
+      "n1_loss_delta": 0.1344815492630005,
+      "optimizer_step_executed": 1
+    },
+    "DWI_Split_Feature_Conflict_teacher_foreground": {
+      "base_recovery_update_l2": {
+        "base": 0.04999998547136573,
+        "recovery": 0.0499998737124994
+      },
+      "conflict_voxels_removed": 0,
+      "feature_auxiliary_active": true,
+      "feature_gradient_limit": 0.0001,
+      "feature_gradient_multiplier": 0.02654599816091986,
+      "feature_gradient_raw_norm": 0.0037670461435960127,
+      "feature_gradient_weighted_norm": 0.0001,
+      "main_n1_loss": 0.7947301864624023,
+      "n1_loss_delta": 0.0,
+      "optimizer_step_executed": 1
+    }
+  },
+  "historical_cases_or_cache_used": false,
+  "status": "passed",
+  "test_scope": "tiny CPU synthetic low-quality case through LocalDiceExperiment.train_iteration"
+}

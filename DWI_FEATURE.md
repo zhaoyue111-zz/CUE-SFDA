@@ -2,7 +2,7 @@
 
 The new groups reuse the immutable Train101/Validation44 route, raw VoxTell source, P pair cache, prompt set, augmentations, Local Dice/Pairwise Dice objective, EMA and optimizer settings. `DWI_Split_Feature` adds Train-calibrated local feature region loss on low quality cases. `DWI_Split_Feature_Conflict` uses the same cache and loss and removes positive feature candidates from low quality reliable-background supervision only.
 
-The offline head uses reliable P cores from high quality Train cases and reliable-background voxels in their 12 mm neighborhood. It reads the two finest spatial VoxTell encoder skip levels, subtracts the nearby reliable-background mean, balances samples by case and class, and calibrates scores with leave-one-case-out Train scores. Frozen raw `liver` and `whole liver` predictions define candidate support; no liver or tumor GT enters feature construction. The score is a ranking signal, not a probability. An unseparable Train calibration produces empty candidates.
+The offline head uses reliable P cores from high quality Train cases and reliable-background voxels in their 12 mm neighborhood. It reads the two finest spatial VoxTell encoder skip levels, subtracts the nearby reliable-background mean, balances samples by case and class, and calibrates scores with leave-one-case-out Train scores. The strong positive threshold is the maximum of the two class Q75 scores; the strong negative threshold is the minimum of the two class Q25 scores. The interval between them, plus unstable or raw-prompt-ineligible voxels, remains uncertain. Frozen raw `liver` and `whole liver` predictions define candidate support; no liver or tumor GT enters feature construction. The score is a ranking signal, not a probability.
 
 Prompt embeddings are read from the existing shared frozen cache at `outputs/voxtell_dwi_empty_insert_20261227/assets/hcc/empty_insert_pairs/prompt_cache`; the builder seals each prompt file hash into its feature manifest and does not copy the embeddings.
 
@@ -28,7 +28,7 @@ CUDA_VISIBLE_DEVICES=0 conda run -n voxtell python scripts/voxtell_dual/dwi_feat
 
 Its result is `outputs/voxtell_dwi_feature_20261228/preflight_smoke/feature_smoke.json`.
 
-The diagnostic reports feature AUROC/AUPRC, candidate TP/FP/FN, initially empty cases, Split-best missed/hit cases, raw and Split ranking, and equal-volume Top-K Dice. These diagnostics never enter the training cache.
+The diagnostic reports feature AUROC/AUPRC, strong positive/negative and uncertain candidate counts, initially empty cases, raw and Split ranking, and equal-volume Top-K Dice in both full valid space and frozen predicted-liver space. Its 13 hit/8 missed low-quality groups come from the historical Split-best metrics in the original valid space and stay fixed. The Conflict group screens only the selected feature-auxiliary window, where a positive candidate overlaps reliable background and the current EMA teacher still predicts background. These diagnostics never enter the training cache.
 
 ## Training and recovery
 

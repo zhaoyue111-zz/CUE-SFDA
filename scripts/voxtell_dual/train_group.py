@@ -1114,6 +1114,22 @@ def train(args):
                 split_sha256=sha256(Path(base["data"]["split_json"])), prompts=prompts,
             )
             feature_manifest = feature_cache.manifest
+            candidate_coverage = feature_manifest.get("summary", {}).get("candidate_coverage")
+            if not isinstance(candidate_coverage, dict):
+                raise ValueError("Feature cache lacks Train/initial-empty candidate coverage preflight")
+            low_candidate_cases = (
+                int(candidate_coverage.get("low_quality_train_positive_candidate_case_count", 0)) +
+                int(candidate_coverage.get("low_quality_train_negative_candidate_case_count", 0))
+            )
+            if (low_candidate_cases <= 0 or
+                    int(candidate_coverage.get("expected_auxiliary_update_calls", 0)) <= 0):
+                raise ValueError("No low-quality Train candidate is active in the historical Split sampling sequence; refusing a duplicate Split run")
+            if group == "DWI_Split_Feature_Conflict" and (
+                    int(candidate_coverage.get("low_quality_train_positive_candidate_case_count", 0)) <= 0 or
+                    int(candidate_coverage.get("expected_conflict_screening_calls", 0)) <= 0 or
+                    int(candidate_coverage.get(
+                        "low_quality_train_positive_reliable_background_overlap_voxels", 0)) <= 0):
+                raise ValueError("Conflict group has no historical visit that can screen a low-quality positive candidate from reliable background; refusing an identical A/B run")
             expected_feature_builders = {
                 "scripts/voxtell_dual/dwi_feature_assets.py": sha256(
                     ROOT / "scripts/voxtell_dual/dwi_feature_assets.py"),

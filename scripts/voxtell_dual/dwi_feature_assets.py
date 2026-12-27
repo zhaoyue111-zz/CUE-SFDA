@@ -378,6 +378,7 @@ def _score_case(config: dict, case, store: TargetVolumeStore, source_model,
                           (score >= positive_threshold) & (raw_prompt_mean < 0.5))
     negative_candidate = (valid_roi & (view_spread <= max_view_spread) &
                           (score <= negative_threshold) & (raw_prompt_mean >= 0.5))
+    uncertain_candidate = valid_roi & ~(positive_candidate | negative_candidate)
     arrays = {
         "score": score.astype(np.float16),
         "view_spread": view_spread.astype(np.float16),
@@ -385,8 +386,36 @@ def _score_case(config: dict, case, store: TargetVolumeStore, source_model,
         "negative_confidence": negative_confidence.astype(np.float16),
         "positive_candidate": positive_candidate.astype(np.uint8),
         "negative_candidate": negative_candidate.astype(np.uint8),
+        "uncertain_candidate": uncertain_candidate.astype(np.uint8),
         "valid": valid_roi.astype(np.uint8),
     }
+    reliable_roi = supervision["reliable"][roi].astype(bool, copy=False) & valid_roi
+    positive_candidate_reliable_background_voxels = int((positive_candidate & reliable_roi &
+        supervision["reliable_bg"][roi].astype(bool, copy=False)).sum())
+    reliable_background_roi = supervision["reliable_bg"][roi].astype(bool, copy=False) & valid_roi
+    candidate_window_indices, positive_candidate_window_indices = [], []
+    positive_reliable_background_window_indices = []
+    for index, slicer in enumerate(slicers):
+        target_slices = []
+        for patch_axis, roi_axis in zip(slicer, roi, strict=True):
+            start = max(int(patch_axis.start), int(roi_axis.start))
+            stop = min(int(patch_axis.stop), int(roi_axis.stop))
+            if stop <= start:
+                target_slices = []
+                break
+            target_slices.append(slice(start - int(roi_axis.start), stop - int(roi_axis.start)))
+        if not target_slices:
+            continue
+        roi_key = tuple(target_slices)
+        positive_window = positive_candidate[roi_key]
+        negative_window = negative_candidate[roi_key]
+        if not bool(positive_window.any() or negative_window.any()):
+            continue
+        candidate_window_indices.append(index)
+        if bool(positive_window.any()):
+            positive_candidate_window_indices.append(index)
+        if bool((positive_window & reliable_background_roi[roi_key] & reliable_roi[roi_key]).any()):
+            positive_reliable_background_window_indices.append(index)
     path = cache_root / "cases" / f"{case.name.removesuffix('.nii.gz')}.npz"
     file_hash = _atomic_npz(path, {"metadata": np.asarray(json.dumps({
         "case_id": case.name, "split": split_name, "route": route.get(case.name),
@@ -402,7 +431,12 @@ def _score_case(config: dict, case, store: TargetVolumeStore, source_model,
     }), dtype=np.str_), **arrays})
     record = {"sha256": file_hash, "split": split_name, "route": route.get(case.name),
               "shape": list(roi_shape), "positive_candidate_voxels": int(positive_candidate.sum()),
+              "positive_candidate_reliable_background_voxels": positive_candidate_reliable_background_voxels,
+              "candidate_window_indices": candidate_window_indices,
+              "positive_candidate_window_indices": positive_candidate_window_indices,
+              "positive_reliable_background_window_indices": positive_reliable_background_window_indices,
               "negative_candidate_voxels": int(negative_candidate.sum()),
+              "uncertain_candidate_voxels": int(uncertain_candidate.sum()),
               "raw_nonempty": bool(float(np.max(raw_probability, initial=0.0)) >= 0.5)}
     return record
 
@@ -417,6 +451,78 @@ def _route_map(path: Path, cases: list, validation_cases: list) -> dict[str, str
     if any(routes[name] not in {"high", "low"} for name in expected):
         raise ValueError("Frozen raw route file contains an unknown branch")
     return routes
+
+
+def _candidate_coverage_summary(case_records: dict, route_path: Path,
+                                reference_training_log: Path) -> dict:
+    with route_path.open("r", newline="", encoding="utf-8") as stream:
+        route_rows = list(csv.DictReader(stream))
+    initial_empty_validation = {
+        row["case_id"] for row in route_rows
+        if row.get("split") == "validation" and int(row.get("empty_prediction", "0")) == 1
+    }
+    low_train = {case_id: row for case_id, row in case_records.items()
+                 if row.get("split") == "train" and row.get("route") == "low"}
+    low_positive = {case_id for case_id, row in low_train.items()
+                    if int(row.get("positive_candidate_voxels", 0)) > 0}
+    low_negative = {case_id for case_id, row in low_train.items()
+                    if int(row.get("negative_candidate_voxels", 0)) > 0}
+    low_any = low_positive | low_negative
+    empty_positive = {case_id for case_id in initial_empty_validation
+                      if int(case_records.get(case_id, {}).get("positive_candidate_voxels", 0)) > 0}
+    empty_negative = {case_id for case_id in initial_empty_validation
+                      if int(case_records.get(case_id, {}).get("negative_candidate_voxels", 0)) > 0}
+    sequence_rows = [json.loads(line) for line in reference_training_log.read_text(encoding="utf-8").splitlines()
+                     if line.strip()]
+    visit_counts: dict[str, int] = {}
+    eligible_rows, positive_rows, conflict_rows = [], [], []
+    for row in sequence_rows:
+        case_id = str(row.get("case_id", ""))
+        record = low_train.get(case_id)
+        candidate_windows = list(record.get("candidate_window_indices", ())) if record else []
+        if not candidate_windows:
+            continue
+        visit = visit_counts.get(case_id, 0)
+        selected = int(candidate_windows[visit % len(candidate_windows)])
+        visit_counts[case_id] = visit + 1
+        eligible_rows.append(row)
+        if selected in {int(value) for value in record.get("positive_candidate_window_indices", ())}:
+            positive_rows.append(row)
+        if selected in {int(value) for value in record.get("positive_reliable_background_window_indices", ())}:
+            conflict_rows.append(row)
+    return {
+        "low_quality_train_case_count": len(low_train),
+        "low_quality_train_positive_candidate_case_count": len(low_positive),
+        "low_quality_train_negative_candidate_case_count": len(low_negative),
+        "low_quality_train_positive_candidate_voxels": int(sum(
+            int(row.get("positive_candidate_voxels", 0)) for row in low_train.values())),
+        "low_quality_train_negative_candidate_voxels": int(sum(
+            int(row.get("negative_candidate_voxels", 0)) for row in low_train.values())),
+        "low_quality_train_uncertain_voxels": int(sum(
+            int(row.get("uncertain_candidate_voxels", 0)) for row in low_train.values())),
+        "low_quality_train_positive_reliable_background_overlap_voxels": int(sum(
+            int(row.get("positive_candidate_reliable_background_voxels", 0))
+            for row in low_train.values())),
+        "initial_empty_validation_case_count": len(initial_empty_validation),
+        "initial_empty_positive_candidate_case_count": len(empty_positive),
+        "initial_empty_negative_candidate_case_count": len(empty_negative),
+        "initial_empty_positive_candidate_voxels": int(sum(
+            int(case_records.get(case_id, {}).get("positive_candidate_voxels", 0))
+            for case_id in initial_empty_validation)),
+        "initial_empty_negative_candidate_voxels": int(sum(
+            int(case_records.get(case_id, {}).get("negative_candidate_voxels", 0))
+            for case_id in initial_empty_validation)),
+        "initial_empty_uncertain_voxels": int(sum(
+            int(case_records.get(case_id, {}).get("uncertain_candidate_voxels", 0))
+            for case_id in initial_empty_validation)),
+        "reference_sampling_sequence_rows": len(sequence_rows),
+        "expected_auxiliary_update_calls": len(eligible_rows),
+        "expected_positive_auxiliary_calls": len(positive_rows),
+        "expected_conflict_screening_calls": len(conflict_rows),
+        "expected_auxiliary_calls_with_historical_optimizer_step": sum(
+            int(row.get("optimizer_step_executed", 0)) == 1 for row in eligible_rows),
+        "candidate_cases_in_reference_sequence": sorted({str(row["case_id"]) for row in eligible_rows}),
+    }
 
 
 def build(config_path: Path, output_dir: Path, gpu: int, *, max_cases: int | None = None,
@@ -503,6 +609,7 @@ def build(config_path: Path, output_dir: Path, gpu: int, *, max_cases: int | Non
         "negative_threshold": float(head.negative_threshold),
         "thresholds": {"positive": float(head.positive_threshold),
                         "negative": float(head.negative_threshold),
+                        "uncertain": "valid organ voxels outside strong positive/negative gates",
                         "score_scale": float(head.score_scale)},
         "score_scale": float(head.score_scale),
         "training_case_count": int(head.training_case_count),
@@ -567,6 +674,9 @@ def build(config_path: Path, output_dir: Path, gpu: int, *, max_cases: int | Non
         if runtime.device.type == "cuda":
             torch.cuda.empty_cache()
     full = max_cases is None and max_training_cases is None
+    candidate_coverage = (_candidate_coverage_summary(
+        case_records, route_path, reference_lab / "training.jsonl"
+    ) if full else None)
     manifest = {
         "schema": FEATURE_CACHE_SCHEMA,
         "status": "ready" if full else "preflight_partial",
@@ -606,8 +716,11 @@ def build(config_path: Path, output_dir: Path, gpu: int, *, max_cases: int | Non
                     "validation_case_count": sum(row["split"] == "validation" for row in case_records.values()),
                     "positive_candidate_voxels": int(sum(row["positive_candidate_voxels"] for row in case_records.values())),
                     "negative_candidate_voxels": int(sum(row["negative_candidate_voxels"] for row in case_records.values())),
+                    "uncertain_candidate_voxels": int(sum(row.get("uncertain_candidate_voxels", 0)
+                                                           for row in case_records.values())),
                     "train_initial_empty_case_count": int(sum(row["raw_nonempty"] is False and row["split"] == "train"
                                                                for row in case_records.values())),
+                    "candidate_coverage": candidate_coverage,
                     "fit": fit_summary},
     }
     _atomic_json(output_dir / "manifest.json", manifest)
