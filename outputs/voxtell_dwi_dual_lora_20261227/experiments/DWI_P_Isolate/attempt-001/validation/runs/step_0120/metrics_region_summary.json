@@ -1,0 +1,53 @@
+{
+  "R": {
+    "eliminated_fp": 3,
+    "lost_tp": 1,
+    "net_prediction_delta": 2883,
+    "new_fp": 1741,
+    "recovered_tp": 1146,
+    "student_fn": 71658,
+    "student_fp": 27425,
+    "student_fp_per_10000_true_background": 4.334173654668942,
+    "student_tp": 63953,
+    "true_background_voxels": 63276191,
+    "voxels": 63411802,
+    "w_fn": 72803,
+    "w_fp": 25687,
+    "w_fp_per_10000_true_background": 4.059504782770505,
+    "w_tp": 62808
+  },
+  "RB": {
+    "eliminated_fp": 0,
+    "lost_tp": 0,
+    "net_prediction_delta": 2887,
+    "new_fp": 1741,
+    "recovered_tp": 1146,
+    "student_fn": 71657,
+    "student_fp": 1741,
+    "student_fp_per_10000_true_background": 0.2752547236619648,
+    "student_tp": 1146,
+    "true_background_voxels": 63250504,
+    "voxels": 63323307,
+    "w_fn": 72803,
+    "w_fp": 0,
+    "w_fp_per_10000_true_background": 0.0,
+    "w_tp": 0
+  },
+  "non_reliable": {
+    "eliminated_fp": 59,
+    "lost_tp": 45,
+    "net_prediction_delta": 12654,
+    "new_fp": 6521,
+    "recovered_tp": 6237,
+    "student_fn": 29900,
+    "student_fp": 13812,
+    "student_fp_per_10000_true_background": 1158.141874895187,
+    "student_tp": 8370,
+    "true_background_voxels": 119260,
+    "voxels": 157530,
+    "w_fn": 36092,
+    "w_fp": 7350,
+    "w_fp_per_10000_true_background": 616.3005198725474,
+    "w_tp": 2178
+  }
+}
