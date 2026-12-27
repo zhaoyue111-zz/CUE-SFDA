@@ -7,6 +7,7 @@ import csv
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 
 import yaml
@@ -286,7 +287,11 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
-    run_root = args.run_root or ROOT / config["experiment"]["run_root"]
+    run_root = args.run_root or Path(os.environ.get(
+        "RUN_ROOT", ROOT / config["experiment"]["run_root"]
+    )).expanduser()
+    if not run_root.is_absolute():
+        run_root = ROOT / run_root
     split_lab = args.split_lab or ROOT / config["dwi_feature"]["split_best_lab"]
     report_dir = args.output_dir or run_root / "report"
     result = summarize(

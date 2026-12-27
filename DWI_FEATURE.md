@@ -28,6 +28,16 @@ CUDA_VISIBLE_DEVICES=0 conda run -n voxtell python scripts/voxtell_dual/dwi_feat
 
 Its result is `outputs/voxtell_dwi_feature_20261228/preflight_smoke/feature_smoke.json`.
 
+## 一键完整流程
+
+从头顺序执行 Train-only 特征缓存构建、Validation44 离线诊断、GPU 0/1 双组并行训练并等待两组结束，再独立复评各自最佳权重并生成汇总：
+
+```bash
+bash scripts/voxtell_dual/run_dwi_feature_all.sh
+```
+
+默认使用 `conda` 环境 `voxtell`、GPU 0/1 和 `configs/voxtell_dual/dwi_feature.yaml`。可通过 `CONFIG`、`CONDA_ENV`、`GPU_FEATURE`、`GPU_CONFLICT`、`EVAL_GPU` 调整入口参数；`RUN_ROOT` 必须与所选配置中的 `experiment.run_root` 一致。脚本拒绝覆盖已有的任一组 `LAB_DIR`，从头重跑时使用全新输出根目录；中断后的单组恢复继续使用下方的恢复命令。完整流程日志写入该输出根目录下的 `logs/run_all_*.log`。
+
 The diagnostic reports feature AUROC/AUPRC, strong positive/negative and uncertain candidate counts, initially empty cases, raw and Split ranking, and equal-volume Top-K Dice in both full valid space and frozen predicted-liver space. Its 13 hit/8 missed low-quality groups come from the historical Split-best metrics in the original valid space and stay fixed. The Conflict group screens only the selected feature-auxiliary window, where a positive candidate overlaps reliable background and the current EMA teacher still predicts background. These diagnostics never enter the training cache.
 
 ## Training and recovery

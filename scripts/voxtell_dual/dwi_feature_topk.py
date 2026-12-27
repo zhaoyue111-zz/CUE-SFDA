@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import gc
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -152,7 +153,9 @@ def main() -> int:
     parser.add_argument("--gpu", type=int, default=0)
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
-    run_root = ROOT / config["experiment"]["run_root"]
+    run_root = Path(os.environ.get("RUN_ROOT", ROOT / config["experiment"]["run_root"])).expanduser()
+    if not run_root.is_absolute():
+        run_root = ROOT / run_root
     diagnostics = args.diagnostics or run_root / "report/dwi_feature_diagnostics.json"
     feature_cache = args.feature_cache or ROOT / config["dwi_feature"]["cache_dir"]
     labs = {

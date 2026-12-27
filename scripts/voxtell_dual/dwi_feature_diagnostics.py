@@ -6,6 +6,7 @@ import argparse
 import csv
 import gc
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -462,7 +463,10 @@ def main() -> int:
     cache_dir = args.cache_dir or ROOT / config["dwi_feature"]["cache_dir"]
     split_lab = args.split_lab or ROOT / config["dwi_feature"].get(
         "split_best_lab", "outputs/voxtell_dwi_dual_lora_20261227/experiments/DWI_P_Split/attempt-001")
-    output_dir = args.output_dir or ROOT / config["experiment"]["run_root"] / "report"
+    run_root = Path(os.environ.get("RUN_ROOT", ROOT / config["experiment"]["run_root"])).expanduser()
+    if not run_root.is_absolute():
+        run_root = ROOT / run_root
+    output_dir = args.output_dir or run_root / "report"
     result = diagnose(args.config.resolve(), cache_dir.resolve(), split_lab.resolve(), output_dir.resolve(), args.gpu)
     print(json.dumps({"status": result["status"],
                       "feature_score_auroc_macro": result["feature_score_auroc_macro"],
