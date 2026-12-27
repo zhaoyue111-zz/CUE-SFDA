@@ -80,24 +80,24 @@
     "synthetic_p_pair_recovery_only": {
       "base_gradient_norm": 0.0,
       "ema_update_count": 1,
-      "loss_pair": 28.423603057861328,
-      "loss_recovery": 25.336257934570312,
+      "loss_pair": 18.12700080871582,
+      "loss_recovery": 21.855052947998047,
       "pair_details": {
-        "control_anchor_mean": 20.49333953857422,
-        "g_control_mean": -10.24666976928711,
-        "g_weak_mean": 0.27588462829589844,
-        "hinge_mean": 7.930263519287109,
+        "control_anchor_mean": 8.288047790527344,
+        "g_control_mean": -4.144023895263672,
+        "g_weak_mean": 4.469841003417969,
+        "hinge_mean": 9.838953018188477,
         "margin_mean": 18.452817916870117
       },
       "parameter_update_l2": {
         "base": 0.0,
-        "recovery": 0.004188214428722858
+        "recovery": 0.004198479000478983
       },
-      "raw_control_logit_mean": -41.73173141479492,
-      "raw_control_s0_abs_error": 4.029926300048828,
+      "raw_control_logit_mean": -45.7619514465332,
+      "raw_control_s0_abs_error": 0.000293731689453125,
       "raw_reference_source": "immutable pair cache, raw VoxTell checkpoint identity verified",
       "raw_s0_frozen_cache_value": -45.76165771484375,
-      "recovery_gradient_norm": 417.92169189453125
+      "recovery_gradient_norm": 335.0705261230469
     }
   },
   "schema": "cue-sfda-dwi-dual-lora-gpu-smoke-v1",

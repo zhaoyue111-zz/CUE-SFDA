@@ -205,8 +205,13 @@ def main() -> None:
             break
     if cached_prompt is None:
         raise FileNotFoundError(f"Canonical frozen-raw prompt embedding not found for {prompts[0]!r}")
-    with torch.inference_mode(), lora_disabled(runtime.model), torch.autocast("cuda", dtype=torch.float16):
-        raw_control = runtime.model(x0, cached_prompt).float()[0, 0].reshape(-1)[core].mean()
+    was_training = runtime.model.training
+    runtime.model.eval()
+    try:
+        with torch.inference_mode(), lora_disabled(runtime.model), torch.autocast("cuda", dtype=torch.float16):
+            raw_control = runtime.model(x0, cached_prompt).float()[0, 0].reshape(-1)[core].mean()
+    finally:
+        runtime.model.train(was_training)
     raw_control_error = float((raw_control - raw_s0[0]).abs().cpu())
     configure_lora_route(runtime.model, enabled=("base", "recovery"), trainable=("recovery",))
     optimizer.zero_grad(set_to_none=True)
