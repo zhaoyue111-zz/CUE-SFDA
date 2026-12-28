@@ -223,6 +223,7 @@ def diagnose(config_path: Path, cache_dir: Path, split_lab: Path, output_dir: Pa
             feature_score = arrays["score"].astype(np.float32, copy=False)
             feature_positive = arrays["positive_candidate"].astype(bool, copy=False)
             feature_negative = arrays["negative_candidate"].astype(bool, copy=False)
+            view_spread_in_valid = arrays["view_spread"].astype(np.float32, copy=False)[predicted_liver]
             split_mask = split_probability >= float(config["evaluation"]["threshold"])
             raw_mask = raw_probability >= float(config["evaluation"]["threshold"])
             spaces = {}
@@ -281,7 +282,8 @@ def diagnose(config_path: Path, cache_dir: Path, split_lab: Path, output_dir: Pa
                 },
                 "feature_score_auroc": liver_scope["feature_score_auroc"],
                 "feature_score_auprc": liver_scope["feature_score_auprc"],
-                "feature_view_spread_mean": float(arrays["view_spread"].astype(np.float32)[valid].mean()),
+                "feature_view_spread_mean": (float(view_spread_in_valid.mean())
+                                              if view_spread_in_valid.size else None),
                 "feature_positive_candidate_gt_coverage": liver_scope["positive_candidate_gt_coverage"],
             })
             del image, label, split_probability, raw_probability
