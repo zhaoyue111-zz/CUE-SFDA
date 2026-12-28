@@ -1,0 +1,277 @@
+{
+  "adapted_prediction_hashes": {
+    "0000661245.nii.gz": "6efcbd77cdce29a4f1dc36bc638cd097f8e809d7f8392f441047e77c6096b634",
+    "0001547059.nii.gz": "543377e966044006f883fee84f7761188b2abcbd9eba25288426024d3f1512da",
+    "0002365751.nii.gz": "d78d73d6ac2cfa5dd00d47fccdb924213df3963d48cb0a3ae08db4080307d37d",
+    "0002452267.nii.gz": "bd205c9da1d77febb84a064acc25c028ea10a4b052c858475c4456f424d6e31f",
+    "0008836521.nii.gz": "ac324ca1136c43aeb32fba2b2005a75f5c5a62324be5cfd5668aed41ab43161e",
+    "0009478318.nii.gz": "559e30f3066b2c13c0c791720a9cf38923c81d91b1540ea3ba31b308788d3260",
+    "0010724905.nii.gz": "9553dfd01d7d956f3469b4202f96385d26b138278abd60ce66d6229beef7f306",
+    "0011255567.nii.gz": "47ccca2d23850b732afb7e18ff3dd4b35ccf1b0442d932065942d067672f396f",
+    "0013211509.nii.gz": "2c147618cfad4dde967cb955fc4462c39b316caee8b897569a45e9e85d047903",
+    "0013586010.nii.gz": "d5525c8f17080f7c3101e6cca71d51fa8bf4251daf107dad56d11a71e579912b",
+    "0014578613.nii.gz": "484538445bd43ad066d1ba88baaabdb2df34732cb6e32f0652fdcec9b0042bc0",
+    "0015575075.nii.gz": "e1c06a7d946b26e8682bfcfe8185761bc1e3fdf0afa2b938bad4728df9284b78",
+    "0015853256.nii.gz": "353869cb08b988e547b2d115b0ac90828e0c008d9f3cd948592373ddee49b8ad",
+    "0015868885.nii.gz": "b946f07e4a4f602c3704fc5c6a96ba9169bcc2db3b7fc67d4423f52f8ffb89c1",
+    "0015880526.nii.gz": "d0d96693d17b4a7bd817a7690cd068f78955ff4e6b70d111217dfeafa9ea7e74",
+    "0015947592.nii.gz": "3658e8da8ac27e00ad79708deb357aa27406fa18fdd9257eafa3d8bfdc5d9bb4",
+    "0016116007.nii.gz": "9fca5b9cb3b6a1c2e076b1377a405229c70cdbcbe6065c162bc0b03bb7d1c682",
+    "0016141725.nii.gz": "bd3a73a36dc481698fd324ad99d2be4a04bbc8ac3b155215aad79f566c712c7d",
+    "0016161882.nii.gz": "f201f970a8110f85a6b25c703a6f9fd4e1d73c63b286348fd2d5671f2dbeee34",
+    "0017078287.nii.gz": "c82724d7fb5c91800eedea23c8c33e9b7907b51115945f402717f1a7cb9ef8ab",
+    "0017078538.nii.gz": "d417f3093630677eda4163b8f4641ea012b4bbce0bb25368ea060a4d5bca2a41",
+    "0017528614.nii.gz": "b44ad82891c5be8a002a0adab165be88621b9a2b36fcfe98aef23bd059458032",
+    "0017850633.nii.gz": "a55ae828ee4e71d61e774f4ee57330d0176937489aebc9e369c6dddfb2c086d0",
+    "0017926194.nii.gz": "4fecaa023ceea6e736ae8f846dd2f8527bd957d07c8c4655dd1a58f9e208f7f2",
+    "0018104483.nii.gz": "9faeee96118aaf7c65dda2b92581796cd6b4f0a6badf56d766cf52050fbfc665",
+    "0018430796.nii.gz": "03d378aad2a2aa6438b8cc02f839b9eae77495353d5bcf4e229c3d34613dc547",
+    "0018552274.nii.gz": "82f40a8d07092bffae1aadc3a62ee8628954415c31a117309390f1c49400a39d",
+    "0018624757.nii.gz": "a7b2e519abd1ca2a61d5dbf73884fa8b13e6d7909bec15c8eeffd6b4ce895cef",
+    "0018830835.nii.gz": "5594eb5741f6c62b1d4e58e7db780a034ea54cec07181670260f20077463fabc",
+    "0018900524.nii.gz": "e50321dc3e6d6af949203ff3b94befb8a8d3bc7dc794c118b85c8e7122dae5e9",
+    "0019368194.nii.gz": "ce60c8b0fce7687428868c79b05829fa999825e02816489a092e94f9cdf4390c",
+    "0019836454.nii.gz": "747993ab24fad976cbce6d056193a204a6551a97560b567079548d4ba5a3d8df",
+    "0021111082.nii.gz": "e4a809c9bdd270c9ffec4992df83eb9857b281a02f0bca0fb6cf0da98bf5d29d",
+    "0032098440.nii.gz": "d79192458bc749045bb39cc5bd7025125fb4883c0564307e5d3256edd97efb7d",
+    "0032340293.nii.gz": "e14118f979aa7744600a88eb12ab5664b084047017e5b7069880ec5a2d9238ed",
+    "0032500938.nii.gz": "c57419f9af6453e3ff467d0310f8e70abc5cd3ecfc69321b17a299ce5191d110",
+    "0032558055.nii.gz": "f66bbcf67160c1ee894616b2d4e195f9d3656062d2cdcc79b4eca85ce8c3043d",
+    "0032854647.nii.gz": "4d2e6a6b8ee649ac8071f9778053124720f4382a59e69e34ec3c26b91fabc317",
+    "0033185119.nii.gz": "51d06d052f53e8182bbc3aa56289cb846e5eacc7b7afaa8bcafe4d3624188930",
+    "0033330770.nii.gz": "ac3779bd32bd4d32691af15786a156e753ca55c536b51ddda9112b8508c5d754",
+    "0033818833.nii.gz": "f3fcb3d53e6e1daf59dea683cd3894c4a3c463a0510295b9e0cb30751ec60ba7",
+    "0033819949.nii.gz": "f208261ded4a0927cf678b22c146241b63351922b342369ed7a903b4d8d1268e",
+    "0033973814.nii.gz": "cd603078fc6351fb8be76c6178821e991c7d2519d1fb31a08400e42927dcb2e8",
+    "008093816.nii.gz": "f16e7e2c8ff67c92613655b3ee7a74181da1437363526eff67d7a07522607859"
+  },
+  "case_count": 44,
+  "checkpoint_sha256": "348d115d3a86a0aac771fed06fec1ec31129745b345d941b1c470f214c11a243",
+  "prompt": "liver",
+  "raw_voxtell_prediction_hashes": {
+    "0000661245.nii.gz": "d5d5788837e687d2121ae61ff1bf6b247c87e571d5373def7c18ceda6f9399c1",
+    "0001547059.nii.gz": "810bfa6435449cdde2dea789a137e682e338a35920c204050ec859ccb900f90e",
+    "0002365751.nii.gz": "0e6203277053fad3d5050b32290953984a3c7ca191b44874d9284aa7527d0149",
+    "0002452267.nii.gz": "8006c0ad9212b0a35f1efdd81f5d50069a687dfa2e3e506be67029f79a39d563",
+    "0008836521.nii.gz": "4f17c7043175d009d38016067c59196e34a2bdbadd7c413804f18fd6bb93c77d",
+    "0009478318.nii.gz": "e77e838dafbfb0774a92d1e05dacbb29037a28f35f01abd2cc68b86affa95f4f",
+    "0010724905.nii.gz": "f852cfec3f216d712c71993681d4bfe22ea1c22157aa63cfa3e74bfa37d5cfcd",
+    "0011255567.nii.gz": "362125dd0d56c3174c9f8fd767ff1b67368809bc613d7d8fcc347934f92f8131",
+    "0013211509.nii.gz": "ac4b0445248cf3843da93be46dbe5035a0e9ed3527029a01dc52d168bf41dda4",
+    "0013586010.nii.gz": "a9364fc4cae50f491a4445d260975a174a70218b45aceed3a51545dbb75597e2",
+    "0014578613.nii.gz": "c5eceb8a243bd48d5fa3b1300cd9fbf19c19cea18ab7bb1d12e40def90d4c381",
+    "0015575075.nii.gz": "d2bab262f72ff4b797beaada3b53ebda71540d4e9a67019ff69830237f5bee12",
+    "0015853256.nii.gz": "acd827547d64e4a58fe6e388d53e5c142718efa50f765584b7cd441dd4458d0a",
+    "0015868885.nii.gz": "970a9427403bedb8dccaa79ed677e879dbbf98e319ba5c97ba335ca4f30276d6",
+    "0015880526.nii.gz": "369bcfc0147694bee5b7eaba7f451a1692befed75d2221b9214409cd0dbd56d7",
+    "0015947592.nii.gz": "b1df7b5e1d47aaa7402552613e99d1b433d9226ac2dd88cabf7adb8929ba347e",
+    "0016116007.nii.gz": "a8fa6eb4eb1bb96d65425479f281ad267a1d0cc3fdacd448f81da14292bb154e",
+    "0016141725.nii.gz": "38c907b2ca9544d066f66a852fb2c292a45ba7cb3bd3c8d1919fd78a7fa6a711",
+    "0016161882.nii.gz": "225a1bc628c14a10ca0c247bf5258eb9f7627a5d06f34f96eaaab5564cc7bbb8",
+    "0017078287.nii.gz": "988f4dec25262ca6b1dbd8398e41c9b13c478463b3dd017b5c6af519fbfabe41",
+    "0017078538.nii.gz": "36dc8497483e872f3b13c636b364b998d7ea713f9bd642a7774df1c55cb78a4b",
+    "0017528614.nii.gz": "feab09de502da905fcc4174d0e9d1498362a30c3410cf7801411505ad52b0d47",
+    "0017850633.nii.gz": "c55244d1b01e64f1010efddbe414e04615c247507facc9714d1ee73191d3e2e3",
+    "0017926194.nii.gz": "9e3467b4166dfaa2c4a1dae2a9cd7935e54aa80814bb86e25554b6e0d4531883",
+    "0018104483.nii.gz": "33824df4c4d684757ddacc06e08a96c7f5b8f73941e89cc4d96b32230b33e757",
+    "0018430796.nii.gz": "7a1b685306c8ed8d63dadcf5ed9654f35417b4cbf5e852d5abe6997d8fd57caf",
+    "0018552274.nii.gz": "cb24dea09bdce84de6a1d4727f3d15e3d00e49cba42a1c525a2a59265aa03981",
+    "0018624757.nii.gz": "97f604e4430cc863f88c71f0f589fc6dadd6881a7348db3fa19b400361ead649",
+    "0018830835.nii.gz": "ce358f8b683c0d31fdf41c560d9d9831edf7f426f3e507e3fda4d6de824fde05",
+    "0018900524.nii.gz": "1f0b09f28c74c082621349133a0a15469e723f257d05cb04134c5bc2fc8f9c98",
+    "0019368194.nii.gz": "5050d450833c3e5466262e6aff8140409c3d3cd8cab08d7c8fc9c596511a8898",
+    "0019836454.nii.gz": "ea2d89fe55587d396cb9a39e244351e2b1be30f42233331eca05a40e0490f1d3",
+    "0021111082.nii.gz": "aca9aa8e0ba7bc0b9f3f846fed403d409dce1fdff4eb92f71a216579944bb7f4",
+    "0032098440.nii.gz": "8bc78ddb223b4fb0af7acb3159ebcb4c08f0f2751e40fa318ff93973df14c357",
+    "0032340293.nii.gz": "83b3df1050a1845ceeba8cae9cafd1d23c4b373ad45a4978c6c7de9763e65c58",
+    "0032500938.nii.gz": "80264d7bbbd1d90e3393d5dd9464f506dc7685c3a0b8f25e21c063c14cea3eb5",
+    "0032558055.nii.gz": "d741d5255513ca17ea6d3cce77fb9b50ffab9d5d6fc727fa6a97e14d3040baf9",
+    "0032854647.nii.gz": "1af4a010f46d3b4c972f67337bd0e1075594c298f7d35aafd0598aab45f13d7a",
+    "0033185119.nii.gz": "26532024b2f1f44123adcd1ac96bdcaebb5faf569713774023afba06e971c17f",
+    "0033330770.nii.gz": "061f7cffa6f748803e237092cb62a022688202cf2c675b52c9e845db21aa74fb",
+    "0033818833.nii.gz": "28f11f5d3937c37af6408ad9a5ea6d5bd7c452296c6fefcd4d3825875a430114",
+    "0033819949.nii.gz": "a3f094a462108cb7ea62d505fb5c16e577161475024ba463927196187e900194",
+    "0033973814.nii.gz": "033046fa6eff0723de4597e1fdf07fc87ee0c20a255f277e0091aeb8a8285ef1",
+    "008093816.nii.gz": "95b93d52e0d9758ebe94b7aae5ca410849d75fc934cbc201e7d911805dab2dea"
+  },
+  "routes": [
+    {
+      "case_id": "0016141725.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0032500938.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0033185119.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0008836521.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0033330770.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0033818833.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0002365751.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0010724905.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0002452267.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0016161882.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0032558055.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "008093816.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0021111082.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0001547059.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0015575075.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0015880526.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0017078538.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0032098440.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0009478318.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0017926194.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0018552274.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0017850633.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0011255567.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0000661245.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0018900524.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0016116007.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0018104483.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0015868885.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0018430796.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0017078287.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0018624757.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0033819949.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0032340293.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0013586010.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0015947592.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0019836454.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0033973814.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0013211509.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0019368194.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0018830835.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0014578613.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0032854647.nii.gz",
+      "frozen_quality_branch": "low"
+    },
+    {
+      "case_id": "0017528614.nii.gz",
+      "frozen_quality_branch": "high"
+    },
+    {
+      "case_id": "0015853256.nii.gz",
+      "frozen_quality_branch": "high"
+    }
+  ],
+  "status": "complete",
+  "threshold": 0.5
+}

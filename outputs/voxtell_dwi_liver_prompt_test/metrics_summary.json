@@ -1,0 +1,127 @@
+{
+  "adapted": {
+    "asd_mm_defined_case_count": 44,
+    "asd_mm_undefined_case_count": 0,
+    "case_count": 44,
+    "empty_prediction_case_count": 0,
+    "extrahepatic_false_positive_voxels": 1195892,
+    "fully_missing_liver_case_count": 0,
+    "ground_truth_liver_voxels": 3342635,
+    "hd95_mm_defined_case_count": 44,
+    "hd95_mm_undefined_case_count": 0,
+    "mean_asd_mm": 9.809671131088207,
+    "mean_dice": 0.7416701831032895,
+    "mean_hd95_mm": 38.76211743992719,
+    "mean_miou": 0.7899192820535235,
+    "mean_precision": 0.7736925227314142,
+    "mean_predicted_to_gt_volume_ratio": 1.0645390556294987,
+    "mean_recall": 0.763698467423607,
+    "median_asd_mm": 8.621487118547556,
+    "median_dice": 0.7475183356672654,
+    "median_hd95_mm": 32.19175649169119,
+    "median_predicted_to_gt_volume_ratio": 1.0530025184720864,
+    "missed_liver_false_negative_voxels": 712940,
+    "oversegmentation_case_count": 24,
+    "pooled_predicted_to_gt_volume_ratio": 1.1444824218019616,
+    "predicted_liver_voxels": 3825587,
+    "undersegmentation_case_count": 20
+  },
+  "adapted_minus_raw": {
+    "mean_asd_mm": 0.41754399764405825,
+    "mean_dice": 0.008902910577754497,
+    "mean_hd95_mm": 1.7155878702715128,
+    "mean_miou": 0.0028269130893584515,
+    "mean_precision": 0.0029307462148838725,
+    "mean_predicted_to_gt_volume_ratio": 0.06594893727048723,
+    "mean_recall": 0.023918098448313052,
+    "median_dice": -0.0048040684539756295
+  },
+  "case_count": 44,
+  "checkpoint": {
+    "base_checkpoint_path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+    "base_checkpoint_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+    "base_lora_tensor_count": 80,
+    "best_validation_dice": 0.40110958448517303,
+    "checkpoint_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_dual_lora_20261227/experiments/DWI_P_Split/attempt-001/checkpoints/best.ckpt",
+    "checkpoint_sha256": "348d115d3a86a0aac771fed06fec1ec31129745b345d941b1c470f214c11a243",
+    "iteration": 300,
+    "recovery_lora_tensor_count": 80
+  },
+  "inference_method": "single liver prompt; project predict_volume preprocessing, sliding windows, sigmoid and native-grid restoration",
+  "liver_gt_case_count": 44,
+  "liver_gt_geometry_verified_case_count": 44,
+  "liver_gt_label_value": 1,
+  "liver_gt_label_values": [
+    0,
+    1
+  ],
+  "loaded_base_lora_tensor_count": 80,
+  "loaded_recovery_lora_tensor_count": 80,
+  "loaded_student_parameter_sha256": "29ba258d2ea107d93d8e67c99151ff3fa7c5bf970d880a5ea5df873803c5e744",
+  "prediction_reload_verified": true,
+  "prompt": "liver",
+  "prompt_count": 1,
+  "quality_route_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/assets/hcc/raw/case_route.csv",
+  "quality_route_sha256": "0a35a550dd9b303d1f43029db8ceaca5e044ef2fbe48960f9d6884f37fabaa4c",
+  "raw_base_model": {
+    "path": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/checkpoint_final.pth",
+    "sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470"
+  },
+  "raw_voxtell": {
+    "asd_mm_defined_case_count": 43,
+    "asd_mm_undefined_case_count": 1,
+    "case_count": 44,
+    "empty_prediction_case_count": 1,
+    "extrahepatic_false_positive_voxels": 1075124,
+    "fully_missing_liver_case_count": 1,
+    "ground_truth_liver_voxels": 3342635,
+    "hd95_mm_defined_case_count": 43,
+    "hd95_mm_undefined_case_count": 1,
+    "mean_asd_mm": 9.392127133444149,
+    "mean_dice": 0.732767272525535,
+    "mean_hd95_mm": 37.046529569655675,
+    "mean_miou": 0.787092368964165,
+    "mean_precision": 0.7707617765165303,
+    "mean_predicted_to_gt_volume_ratio": 0.9985901183590115,
+    "mean_recall": 0.739780368975294,
+    "median_asd_mm": 8.093852264565975,
+    "median_dice": 0.7523224041212411,
+    "median_hd95_mm": 31.378771754313345,
+    "median_predicted_to_gt_volume_ratio": 1.015957213987775,
+    "missed_liver_false_negative_voxels": 762959,
+    "oversegmentation_case_count": 24,
+    "pooled_predicted_to_gt_volume_ratio": 1.0933888982793514,
+    "predicted_liver_voxels": 3654800,
+    "undersegmentation_case_count": 20
+  },
+  "reloaded_prediction_count": {
+    "adapted": 44,
+    "raw_voxtell": 44
+  },
+  "schema": "cue-sfda-liver-prompt-validation44-exploratory-v1",
+  "scope": "historical Validation44 (split.json:test_cases), not an independent Test Split",
+  "split_path": "/data/hilab/datasets/WCH_MRI145/DWI/split.json",
+  "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "status": "complete_exploratory_not_independent_test",
+  "test_gt_used_for_parameter_selection": false,
+  "threshold": 0.5,
+  "threshold_or_postprocessing_search": false,
+  "training_prompts": [
+    "liver cancer",
+    "liver tumor",
+    "HCC",
+    "hepatocellular carcinoma"
+  ],
+  "visual_cases": {
+    "0017078538.nii.gz": [
+      "undersegmentation",
+      "lowest_dice"
+    ],
+    "0021111082.nii.gz": [
+      "oversegmentation"
+    ],
+    "0032500938.nii.gz": [
+      "best_dice"
+    ]
+  }
+}

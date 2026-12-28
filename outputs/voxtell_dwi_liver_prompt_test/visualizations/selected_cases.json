@@ -1,0 +1,15 @@
+{
+  "cases": {
+    "0017078538.nii.gz": [
+      "undersegmentation",
+      "lowest_dice"
+    ],
+    "0021111082.nii.gz": [
+      "oversegmentation"
+    ],
+    "0032500938.nii.gz": [
+      "best_dice"
+    ]
+  },
+  "selection_is_reporting_only": true
+}

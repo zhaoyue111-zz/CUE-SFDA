@@ -249,7 +249,17 @@ def predict_volume(
     case: CaseRecord | None = None,
     forward_context_callback=None,
     spacing_mm: tuple[float, float, float] | None = None,
+    expected_prompt_count: int | None = None,
 ) -> np.ndarray:
+    if expected_prompt_count is not None:
+        expected_prompt_count = int(expected_prompt_count)
+        if (expected_prompt_count <= 0 or runtime.embedding.ndim != 3 or
+                runtime.embedding.shape[0] != 1 or
+                runtime.embedding.shape[1] != expected_prompt_count):
+            raise ValueError(
+                "Prompt-count contract differs from the runtime text embedding: "
+                f"expected={expected_prompt_count}, embedding={tuple(runtime.embedding.shape)}"
+            )
     data = image.astype(np.float32, copy=True)
     original_shape = data.shape[1:]
     data, _, bounding_box = crop_to_nonzero(data, None)
@@ -338,6 +348,14 @@ def predict_volume(
                 )
                 with context:
                     logits = runtime.model(tile, runtime.embedding)
+                if expected_prompt_count is not None and (
+                        logits.ndim != 5 or logits.shape[0] != tile.shape[0] or
+                        logits.shape[1] != expected_prompt_count):
+                    raise RuntimeError(
+                        "VoxTell returned a different foreground-prompt layout than requested: "
+                        f"expected one batch and {expected_prompt_count} prompt channel(s), "
+                        f"got {tuple(logits.shape)}"
+                    )
                 patch_index += 1
                 tile_logits = logits[0, 0].to(dtype=accumulation_dtype)
                 accumulated_logits[spatial_slice] += tile_logits * gaussian
