@@ -151,15 +151,26 @@ def relative_feature_maps(
         background_source = valid_mask if background_mask is None else background_mask
         background = F.adaptive_max_pool3d(background_source.float(), size) > 0
         background_f = background.to(dtype=torch.float32)
-        source = feature.float()
         # Average-pool numerator and support separately so padding and predicted
-        # non-organ space cannot shift the background reference.
-        numerator = F.avg_pool3d(source * background_f, kernel, stride=1, padding=padding,
-                                 count_include_pad=False)
+        # non-organ space cannot shift the background reference. Compute one
+        # channel block at a time: a full FP32 copy of a 3-D skip tensor plus
+        # its pooled intermediates can exceed the memory budget on 10 GiB GPUs.
         denominator = F.avg_pool3d(background_f, kernel, stride=1, padding=padding,
                                    count_include_pad=False)
-        local_mean = numerator / denominator.clamp_min(1e-6)
-        relative = (source - local_mean) * valid_f
+        output_dtype = torch.float16 if feature.device.type == "cuda" else torch.float32
+        relative = torch.empty(feature.shape, dtype=output_dtype, device=feature.device)
+        channel_chunk_size = 8
+        for channel_start in range(0, int(feature.shape[1]), channel_chunk_size):
+            channel_stop = min(channel_start + channel_chunk_size, int(feature.shape[1]))
+            source = feature[:, channel_start:channel_stop].float()
+            numerator = F.avg_pool3d(
+                source * background_f, kernel, stride=1, padding=padding,
+                count_include_pad=False,
+            )
+            local_mean = numerator / denominator.clamp_min(1e-6)
+            block = (source - local_mean) * valid_f
+            relative[:, channel_start:channel_stop].copy_(block.to(dtype=output_dtype))
+            del source, numerator, local_mean, block
         result.append(relative)
     return tuple(result)
 
