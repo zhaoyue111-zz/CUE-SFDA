@@ -1,0 +1,7 @@
+{
+  "mean_dice": 0.7400816769678937,
+  "reason": "strict JSON serialization rejected an undefined HD95 from an empty prediction; finite-case aggregate retained",
+  "stable_source_commit": "602f2a37908df57f294d883cefe31cd08ddabece",
+  "status": "metrics_recovered",
+  "training_steps": 0
+}

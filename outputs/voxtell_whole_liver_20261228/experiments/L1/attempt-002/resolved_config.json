@@ -1,0 +1,140 @@
+{
+  "config_hash": "3b7ca43135b837aab67097c49df9fc6412f60a159d02a47e839fc6aa4d7f0833",
+  "data": {
+    "image_dir": "/data/hilab/datasets/WCH_MRI145/DWI/images",
+    "label_value": 1,
+    "liver_gt_dir": "/data/hilab/datasets/WCH_MRI145/DWI/liver",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "split_json": "/data/hilab/datasets/WCH_MRI145/DWI/split.json",
+    "tile_step_size": 0.5
+  },
+  "evaluation": {
+    "label_value": 1,
+    "threshold": 0.5,
+    "tile_step_size": 0.5
+  },
+  "experiment": {
+    "gpu_id": 0,
+    "group": "L1",
+    "output_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L1/attempt-002",
+    "physical_gpu": 0,
+    "run_id": "voxtell_whole_liver_20261228",
+    "run_root": "outputs/voxtell_whole_liver_20261228",
+    "seed": 42
+  },
+  "initialization": "raw VoxTell only; no adapted checkpoint",
+  "model": {
+    "alpha": 16.0,
+    "amp": true,
+    "dropout": 0.0,
+    "lora_alpha": 16.0,
+    "lora_dropout": 0.0,
+    "lora_linear_targets": [
+      "text_projection",
+      "final_mask_projection"
+    ],
+    "lora_rank": 8,
+    "model_dir": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model",
+    "prompt": "whole liver",
+    "rank": 8,
+    "text_encoder": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B",
+    "voxtell_root": "/home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk"
+  },
+  "prompts": {
+    "liver": [
+      "liver",
+      "whole liver",
+      "entire liver",
+      "complete liver",
+      "hepatic organ"
+    ]
+  },
+  "raw_checkpoint_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+  "stable_source_commit": "602f2a37908df57f294d883cefe31cd08ddabece",
+  "train": {
+    "anchor_alpha": 0.5,
+    "base_group": null,
+    "early_stop_low_dice_runs": 3,
+    "early_stopping_patience": 3,
+    "ema_decay": 0.99,
+    "foreground_ratio_stop_high": 1.8,
+    "foreground_ratio_stop_low": 0.2,
+    "learning_rate": 1e-05,
+    "lora_scope": "stable_combo",
+    "loss": "balanced_bce_dice",
+    "max_grad_norm": 1.0,
+    "maximum_steps": 600,
+    "random_walk_size": [
+      16,
+      32,
+      32
+    ],
+    "random_walk_steps": 4,
+    "random_walk_temperature": 0.15,
+    "rapid_volume_growth_factor": 1.5,
+    "teacher": "random_walk_anchor",
+    "tile_step_size": 0.5,
+    "validation_every": 10,
+    "weight_decay": 0.0001
+  },
+  "training_groups": {
+    "L1": {
+      "anchor_alpha": 0.5,
+      "description": "historical whole-liver prompt with random-walk anchor alpha 0.5",
+      "learning_rate": 1e-05,
+      "lora_scope": "stable_combo",
+      "loss": "balanced_bce_dice",
+      "prompt": "whole liver",
+      "teacher": "random_walk_anchor"
+    },
+    "L2": {
+      "anchor_alpha": 0.0,
+      "description": "complete-liver prompt, frozen-source soft target, Dice, LR 1e-5",
+      "learning_rate": 1e-05,
+      "lora_scope": "stable_combo",
+      "loss": "dice",
+      "prompt": "complete liver",
+      "teacher": "frozen_source"
+    },
+    "L3": {
+      "anchor_alpha": 0.0,
+      "description": "complete-liver prompt, frozen-source soft target, Dice, LR 5e-6",
+      "learning_rate": 5e-06,
+      "lora_scope": "stable_combo",
+      "loss": "dice",
+      "prompt": "complete liver",
+      "teacher": "frozen_source"
+    },
+    "L3T": {
+      "anchor_alpha": 0.0,
+      "description": "text-condition LoRA only, frozen-source soft target, Dice, LR 5e-6",
+      "learning_rate": 5e-06,
+      "lora_scope": "text_only",
+      "loss": "dice",
+      "prompt": "complete liver",
+      "teacher": "frozen_source"
+    },
+    "L4": {
+      "anchor_alpha": 0.0,
+      "description": "complete-liver prompt, balanced BCE plus Dice, LR 5e-6",
+      "learning_rate": 5e-06,
+      "lora_scope": "stable_combo",
+      "loss": "balanced_bce_dice",
+      "prompt": "complete liver",
+      "teacher": "frozen_source"
+    },
+    "L5": {
+      "anchor_alpha": 0.5,
+      "description": "best stable configuration plus EMA teacher and alpha-0.5 source anchor",
+      "learning_rate": 5e-06,
+      "lora_scope": "stable_combo",
+      "loss": "dice",
+      "prompt": "complete liver",
+      "teacher": "ema_anchor_mix"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "best_step": 30,
+  "best_validation_dice": 0.7406181510399308,
+  "early_stop_reason": "validation_early_stopping_patience",
+  "group": "L4",
+  "status": "complete",
+  "step": 60
+}

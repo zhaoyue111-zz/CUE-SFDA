@@ -1,0 +1,115 @@
+experiment:
+  seed: 42
+  run_id: voxtell_whole_liver_20261228
+  run_root: outputs/voxtell_whole_liver_20261228
+  gpu_id: 0
+
+data:
+  image_dir: /data/hilab/datasets/WCH_MRI145/DWI/images
+  split_json: /data/hilab/datasets/WCH_MRI145/DWI/split.json
+  liver_gt_dir: /data/hilab/datasets/WCH_MRI145/DWI/liver
+  patch_size: [192, 192, 192]
+  tile_step_size: 0.5
+  label_value: 1
+
+model:
+  voxtell_root: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk
+  model_dir: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model
+  text_encoder: /home/ubuntu/zy/pythoncode/sfda/VoxTell_from_disk/model/Qwen3-Embedding-4B
+  rank: 8
+  alpha: 16.0
+  lora_rank: 8
+  lora_alpha: 16.0
+  lora_linear_targets: [text_projection, final_mask_projection]
+  dropout: 0.0
+  lora_dropout: 0.0
+  amp: true
+
+prompts:
+  liver:
+    - liver
+    - whole liver
+    - entire liver
+    - complete liver
+    - hepatic organ
+
+evaluation:
+  tile_step_size: 0.5
+  threshold: 0.5
+  label_value: 1
+
+train:
+  tile_step_size: 0.5
+  learning_rate: 0.00001
+  weight_decay: 0.0001
+  max_grad_norm: 1.0
+  amp_init_scale: 128.0
+  ema_decay: 0.99
+  validation_every: 10
+  maximum_steps: 600
+  early_stop_low_dice_runs: 3
+  early_stopping_patience: 3
+  foreground_ratio_stop_low: 0.20
+  foreground_ratio_stop_high: 1.80
+  rapid_volume_growth_factor: 1.50
+  random_walk_steps: 4
+  random_walk_size: [16, 32, 32]
+  random_walk_temperature: 0.15
+
+training_groups:
+  L1:
+    description: historical whole-liver prompt with random-walk anchor alpha 0.5
+    prompt: whole liver
+    learning_rate: 0.00001
+    loss: balanced_bce_dice
+    lora_scope: stable_combo
+    teacher: random_walk_anchor
+    anchor_alpha: 0.5
+  L2:
+    description: complete-liver prompt, frozen-source soft target, Dice, LR 1e-5
+    prompt: complete liver
+    learning_rate: 0.00001
+    loss: dice
+    lora_scope: stable_combo
+    teacher: frozen_source
+    anchor_alpha: 0.0
+  L3:
+    description: complete-liver prompt, frozen-source soft target, Dice, LR 5e-6
+    prompt: complete liver
+    learning_rate: 0.000005
+    loss: dice
+    lora_scope: stable_combo
+    teacher: frozen_source
+    anchor_alpha: 0.0
+  L3T:
+    description: text-condition LoRA only, frozen-source soft target, Dice, LR 5e-6
+    prompt: complete liver
+    learning_rate: 0.000005
+    loss: dice
+    lora_scope: text_only
+    teacher: frozen_source
+    anchor_alpha: 0.0
+  L4:
+    description: complete-liver prompt, balanced BCE plus Dice, LR 5e-6
+    prompt: complete liver
+    learning_rate: 0.000005
+    loss: balanced_bce_dice
+    lora_scope: stable_combo
+    teacher: frozen_source
+    anchor_alpha: 0.0
+  L5:
+    description: best stable configuration plus EMA teacher and alpha-0.5 source anchor
+    prompt: complete liver
+    learning_rate: 0.000005
+    loss: dice
+    lora_scope: stable_combo
+    teacher: ema_anchor_mix
+    anchor_alpha: 0.5
+  L6:
+    description: complete-liver prompt, lower-drift Dice adaptation, LR 1e-6
+    prompt: complete liver
+    learning_rate: 0.000001
+    loss: dice
+    lora_scope: stable_combo
+    teacher: frozen_source
+    anchor_alpha: 0.0

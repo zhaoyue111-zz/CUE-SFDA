@@ -1,0 +1,377 @@
+{
+  "bytes_freed": 477759,
+  "lab_dirs": [
+    {
+      "bytes_freed": 0,
+      "group": "L1",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L1/attempt-001",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L1/attempt-001/checkpoints/best.ckpt",
+          "retained": false
+        },
+        "latest": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L1/attempt-001/checkpoints/latest.ckpt",
+          "retained": false
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:35.988003+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "L1",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L1/attempt-002",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 2851795,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L1/attempt-002/checkpoints/best.ckpt",
+          "retained": true
+        },
+        "latest": {
+          "bytes": 11427891,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L1/attempt-002/checkpoints/latest.ckpt",
+          "retained": true
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:35.991451+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "L2",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L2/attempt-001",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 2851795,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L2/attempt-001/checkpoints/best.ckpt",
+          "retained": true
+        },
+        "latest": {
+          "bytes": 11428083,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L2/attempt-001/checkpoints/latest.ckpt",
+          "retained": true
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:35.994694+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "L3",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L3/attempt-001",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L3/attempt-001/checkpoints/best.ckpt",
+          "retained": false
+        },
+        "latest": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L3/attempt-001/checkpoints/latest.ckpt",
+          "retained": false
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:35.997751+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "L3",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L3/attempt-002",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 2851795,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L3/attempt-002/checkpoints/best.ckpt",
+          "retained": true
+        },
+        "latest": {
+          "bytes": 11428083,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L3/attempt-002/checkpoints/latest.ckpt",
+          "retained": true
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:36.001430+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "L3T",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L3T/attempt-001",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 2851795,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L3T/attempt-001/checkpoints/best.ckpt",
+          "retained": true
+        },
+        "latest": {
+          "bytes": 6279299,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L3T/attempt-001/checkpoints/latest.ckpt",
+          "retained": true
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:36.004650+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "L4",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L4/attempt-001",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 2851795,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L4/attempt-001/checkpoints/best.ckpt",
+          "retained": true
+        },
+        "latest": {
+          "bytes": 11428083,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L4/attempt-001/checkpoints/latest.ckpt",
+          "retained": true
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:36.008030+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "L5",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L5/attempt-001",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 2851795,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L5/attempt-001/checkpoints/best.ckpt",
+          "retained": true
+        },
+        "latest": {
+          "bytes": 11428083,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L5/attempt-001/checkpoints/latest.ckpt",
+          "retained": true
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:36.011424+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "L6",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L6/attempt-001",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 2851795,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L6/attempt-001/checkpoints/best.ckpt",
+          "retained": true
+        },
+        "latest": {
+          "bytes": 11429235,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L6/attempt-001/checkpoints/latest.ckpt",
+          "retained": true
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:36.015287+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "M1_prompt_majority",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/checkpoints/best.ckpt",
+          "retained": false
+        },
+        "latest": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/checkpoints/latest.ckpt",
+          "retained": false
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:36.018634+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "ZS_complete_liver",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/checkpoints/best.ckpt",
+          "retained": false
+        },
+        "latest": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/checkpoints/latest.ckpt",
+          "retained": false
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:36.022098+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "ZS_entire_liver",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/checkpoints/best.ckpt",
+          "retained": false
+        },
+        "latest": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/checkpoints/latest.ckpt",
+          "retained": false
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:36.025643+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "ZS_hepatic_organ",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/checkpoints/best.ckpt",
+          "retained": false
+        },
+        "latest": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/checkpoints/latest.ckpt",
+          "retained": false
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:36.029748+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "ZS_liver",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/checkpoints/best.ckpt",
+          "retained": false
+        },
+        "latest": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/checkpoints/latest.ckpt",
+          "retained": false
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:36.033589+00:00"
+    },
+    {
+      "bytes_freed": 0,
+      "group": "ZS_whole_liver",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001",
+      "phase": "post_run_cleanup_audit",
+      "reason_if_nothing_removed": "No safe orphaned temporary files found; all required outputs and recoverable checkpoints were preserved.",
+      "removed": [],
+      "retained_metrics_logs_predictions_and_failure_records": true,
+      "retained_weights": {
+        "best": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/checkpoints/best.ckpt",
+          "retained": false
+        },
+        "latest": {
+          "bytes": 0,
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/checkpoints/latest.ckpt",
+          "retained": false
+        }
+      },
+      "timestamp_utc": "2026-12-28T13:38:36.037501+00:00"
+    }
+  ],
+  "lab_dirs_audited": 15,
+  "removed_file_count": 0,
+  "run_root": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228",
+  "scope_note": "Only .writing temporaries under this task's experiments/*/attempt-* directories were considered. No predictions, metrics, logs, checkpoints, source, datasets, or other run roots were removed.",
+  "source_generated_temp_cleanup": [
+    {
+      "bytes": 170962,
+      "path": "scripts/voxtell_whole_liver/__pycache__",
+      "reason": "generated by the requested Python syntax checks"
+    },
+    {
+      "bytes": 39147,
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/stable_src/src/cue_sfda/__pycache__",
+      "reason": "runtime bytecode generated while verifying source snapshot"
+    },
+    {
+      "bytes": 7081,
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/stable_src/src/cue_sfda/benchmark/__pycache__",
+      "reason": "runtime bytecode generated while verifying source snapshot"
+    },
+    {
+      "bytes": 26581,
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/stable_src/src/cue_sfda/high_selection/__pycache__",
+      "reason": "runtime bytecode generated while verifying source snapshot"
+    },
+    {
+      "bytes": 100501,
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/stable_src/src/cue_sfda/modeling/__pycache__",
+      "reason": "runtime bytecode generated while verifying source snapshot"
+    },
+    {
+      "bytes": 121701,
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/stable_src/src/cue_sfda/method/__pycache__",
+      "reason": "runtime bytecode generated while verifying source snapshot"
+    },
+    {
+      "bytes": 11786,
+      "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/stable_src/src/cue_sfda/data/__pycache__",
+      "reason": "runtime bytecode generated while verifying source snapshot"
+    }
+  ],
+  "status": "complete"
+}

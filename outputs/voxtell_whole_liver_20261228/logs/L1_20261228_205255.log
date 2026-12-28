@@ -1,0 +1,308 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.78it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.27it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.18it/s]
+/home/ubuntu/anaconda3/envs/voxtell/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py:424: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=amp_enabled)
+2026-12-28 20:53:06,499 INFO group=L1 prompt='whole liver' physical_gpu=0 train=101 val=44 lora_scope=stable_combo trainable=708864 lr=1e-05 loss=balanced_bce_dice teacher=random_walk_anchor
+2026-12-28 20:53:06,499 INFO raw_sha256=a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470 stable_source_commit=602f2a37908df57f294d883cefe31cd08ddabece; Liver GT is read only for Validation44 evaluation
+2026-12-28 20:53:07,329 WARNING non-finite gradient at attempted step 1; optimizer skipped
+2026-12-28 20:53:08,621 WARNING non-finite gradient at attempted step 2; optimizer skipped
+2026-12-28 20:53:09,847 WARNING non-finite gradient at attempted step 3; optimizer skipped
+2026-12-28 20:53:14,226 WARNING non-finite gradient at attempted step 9; optimizer skipped
+2026-12-28 20:53:15,420 WARNING non-finite gradient at attempted step 10; optimizer skipped
+2026-12-28 20:53:17,048 INFO evaluation=1/44 case=0016141725.nii.gz dice=0.640358 iou=0.470976
+2026-12-28 20:53:17,757 INFO evaluation=2/44 case=0032500938.nii.gz dice=0.928183 iou=0.865991
+2026-12-28 20:53:18,465 INFO evaluation=3/44 case=0033185119.nii.gz dice=0.881497 iou=0.788104
+2026-12-28 20:53:18,765 INFO evaluation=4/44 case=0008836521.nii.gz dice=0.937399 iou=0.882174
+2026-12-28 20:53:19,921 INFO evaluation=5/44 case=0033330770.nii.gz dice=0.870537 iou=0.770754
+2026-12-28 20:53:21,109 INFO evaluation=6/44 case=0033818833.nii.gz dice=0.858335 iou=0.751828
+2026-12-28 20:53:22,260 INFO evaluation=7/44 case=0002365751.nii.gz dice=0.857553 iou=0.750628
+2026-12-28 20:53:22,970 INFO evaluation=8/44 case=0010724905.nii.gz dice=0.813747 iou=0.685981
+2026-12-28 20:53:25,490 INFO evaluation=9/44 case=0002452267.nii.gz dice=0.610622 iou=0.439493
+2026-12-28 20:53:25,749 INFO evaluation=10/44 case=0016161882.nii.gz dice=0.524454 iou=0.355430
+2026-12-28 20:53:26,945 INFO evaluation=11/44 case=0032558055.nii.gz dice=0.865504 iou=0.762898
+2026-12-28 20:53:29,509 INFO evaluation=12/44 case=008093816.nii.gz dice=0.782041 iou=0.642091
+2026-12-28 20:53:30,111 INFO evaluation=13/44 case=0021111082.nii.gz dice=0.524715 iou=0.355670
+2026-12-28 20:53:31,310 INFO evaluation=14/44 case=0001547059.nii.gz dice=0.912704 iou=0.839426
+2026-12-28 20:53:32,430 INFO evaluation=15/44 case=0015575075.nii.gz dice=0.665027 iou=0.498158
+2026-12-28 20:53:32,687 INFO evaluation=16/44 case=0015880526.nii.gz dice=0.678673 iou=0.513629
+2026-12-28 20:53:32,935 INFO evaluation=17/44 case=0017078538.nii.gz dice=0.000000 iou=0.000000
+2026-12-28 20:53:33,647 INFO evaluation=18/44 case=0032098440.nii.gz dice=0.892649 iou=0.806112
+2026-12-28 20:53:34,772 INFO evaluation=19/44 case=0009478318.nii.gz dice=0.734060 iou=0.579854
+2026-12-28 20:53:37,335 INFO evaluation=20/44 case=0017926194.nii.gz dice=0.772869 iou=0.629818
+2026-12-28 20:53:38,044 INFO evaluation=21/44 case=0018552274.nii.gz dice=0.883314 iou=0.791014
+2026-12-28 20:53:40,599 INFO evaluation=22/44 case=0017850633.nii.gz dice=0.798850 iou=0.665070
+2026-12-28 20:53:40,861 INFO evaluation=23/44 case=0011255567.nii.gz dice=0.669630 iou=0.503341
+2026-12-28 20:53:41,582 INFO evaluation=24/44 case=0000661245.nii.gz dice=0.924363 iou=0.859363
+2026-12-28 20:53:44,156 INFO evaluation=25/44 case=0018900524.nii.gz dice=0.734658 iou=0.580601
+2026-12-28 20:53:44,417 INFO evaluation=26/44 case=0016116007.nii.gz dice=0.639917 iou=0.470499
+2026-12-28 20:53:46,960 INFO evaluation=27/44 case=0018104483.nii.gz dice=0.440535 iou=0.282491
+2026-12-28 20:53:47,257 INFO evaluation=28/44 case=0015868885.nii.gz dice=0.666610 iou=0.499937
+2026-12-28 20:53:49,834 INFO evaluation=29/44 case=0018430796.nii.gz dice=0.764345 iou=0.618574
+2026-12-28 20:53:50,992 INFO evaluation=30/44 case=0017078287.nii.gz dice=0.907455 iou=0.830589
+2026-12-28 20:53:51,702 INFO evaluation=31/44 case=0018624757.nii.gz dice=0.825522 iou=0.702884
+2026-12-28 20:53:52,415 INFO evaluation=32/44 case=0033819949.nii.gz dice=0.900087 iou=0.818326
+2026-12-28 20:53:53,139 INFO evaluation=33/44 case=0032340293.nii.gz dice=0.703371 iou=0.542462
+2026-12-28 20:53:54,266 INFO evaluation=34/44 case=0013586010.nii.gz dice=0.669875 iou=0.503618
+2026-12-28 20:53:54,528 INFO evaluation=35/44 case=0015947592.nii.gz dice=0.736692 iou=0.583145
+2026-12-28 20:53:57,090 INFO evaluation=36/44 case=0019836454.nii.gz dice=0.800992 iou=0.668045
+2026-12-28 20:53:59,665 INFO evaluation=37/44 case=0033973814.nii.gz dice=0.687821 iou=0.524182
+2026-12-28 20:53:59,925 INFO evaluation=38/44 case=0013211509.nii.gz dice=0.667127 iou=0.500518
+2026-12-28 20:54:02,491 INFO evaluation=39/44 case=0019368194.nii.gz dice=0.656922 iou=0.489117
+2026-12-28 20:54:03,199 INFO evaluation=40/44 case=0018830835.nii.gz dice=0.821605 iou=0.697224
+2026-12-28 20:54:04,328 INFO evaluation=41/44 case=0014578613.nii.gz dice=0.613141 iou=0.442107
+2026-12-28 20:54:04,927 INFO evaluation=42/44 case=0032854647.nii.gz dice=0.893659 iou=0.807761
+2026-12-28 20:54:07,499 INFO evaluation=43/44 case=0017528614.nii.gz dice=0.823552 iou=0.700032
+2026-12-28 20:54:10,079 INFO evaluation=44/44 case=0015853256.nii.gz dice=0.592036 iou=0.420491
+2026-12-28 20:54:10,080 INFO Evaluation complete: mean_dice=0.740296 foreground_iou=0.611146 miou=0.791340 n=44
+2026-12-28 20:54:10,097 INFO validation step=10 dice=0.740296 best=0.740296@10 volume_ratio=1.0211 precision=0.7657 recall=0.7533 fp=1047180
+2026-12-28 20:54:16,740 INFO evaluation=1/44 case=0016141725.nii.gz dice=0.641992 iou=0.472745
+2026-12-28 20:54:17,458 INFO evaluation=2/44 case=0032500938.nii.gz dice=0.928453 iou=0.866461
+2026-12-28 20:54:18,171 INFO evaluation=3/44 case=0033185119.nii.gz dice=0.881676 iou=0.788390
+2026-12-28 20:54:18,473 INFO evaluation=4/44 case=0008836521.nii.gz dice=0.937437 iou=0.882242
+2026-12-28 20:54:19,642 INFO evaluation=5/44 case=0033330770.nii.gz dice=0.871091 iou=0.771622
+2026-12-28 20:54:20,844 INFO evaluation=6/44 case=0033818833.nii.gz dice=0.858153 iou=0.751547
+2026-12-28 20:54:22,014 INFO evaluation=7/44 case=0002365751.nii.gz dice=0.857006 iou=0.749791
+2026-12-28 20:54:22,729 INFO evaluation=8/44 case=0010724905.nii.gz dice=0.813282 iou=0.685320
+2026-12-28 20:54:25,271 INFO evaluation=9/44 case=0002452267.nii.gz dice=0.610470 iou=0.439336
+2026-12-28 20:54:25,536 INFO evaluation=10/44 case=0016161882.nii.gz dice=0.525476 iou=0.356370
+2026-12-28 20:54:26,738 INFO evaluation=11/44 case=0032558055.nii.gz dice=0.865447 iou=0.762809
+2026-12-28 20:54:29,325 INFO evaluation=12/44 case=008093816.nii.gz dice=0.781525 iou=0.641396
+2026-12-28 20:54:29,934 INFO evaluation=13/44 case=0021111082.nii.gz dice=0.521987 iou=0.353168
+2026-12-28 20:54:31,157 INFO evaluation=14/44 case=0001547059.nii.gz dice=0.912743 iou=0.839491
+2026-12-28 20:54:32,295 INFO evaluation=15/44 case=0015575075.nii.gz dice=0.664426 iou=0.497484
+2026-12-28 20:54:32,556 INFO evaluation=16/44 case=0015880526.nii.gz dice=0.681796 iou=0.517216
+2026-12-28 20:54:32,816 INFO evaluation=17/44 case=0017078538.nii.gz dice=0.000120 iou=0.000060
+2026-12-28 20:54:33,534 INFO evaluation=18/44 case=0032098440.nii.gz dice=0.892371 iou=0.805659
+2026-12-28 20:54:34,668 INFO evaluation=19/44 case=0009478318.nii.gz dice=0.733634 iou=0.579322
+2026-12-28 20:54:37,238 INFO evaluation=20/44 case=0017926194.nii.gz dice=0.772447 iou=0.629257
+2026-12-28 20:54:37,954 INFO evaluation=21/44 case=0018552274.nii.gz dice=0.883129 iou=0.790717
+2026-12-28 20:54:40,527 INFO evaluation=22/44 case=0017850633.nii.gz dice=0.800115 iou=0.666826
+2026-12-28 20:54:40,789 INFO evaluation=23/44 case=0011255567.nii.gz dice=0.670482 iou=0.504305
+2026-12-28 20:54:41,509 INFO evaluation=24/44 case=0000661245.nii.gz dice=0.924162 iou=0.859016
+2026-12-28 20:54:44,097 INFO evaluation=25/44 case=0018900524.nii.gz dice=0.734447 iou=0.580337
+2026-12-28 20:54:44,360 INFO evaluation=26/44 case=0016116007.nii.gz dice=0.640604 iou=0.471241
+2026-12-28 20:54:46,924 INFO evaluation=27/44 case=0018104483.nii.gz dice=0.439224 iou=0.281414
+2026-12-28 20:54:47,223 INFO evaluation=28/44 case=0015868885.nii.gz dice=0.668638 iou=0.502221
+2026-12-28 20:54:49,803 INFO evaluation=29/44 case=0018430796.nii.gz dice=0.763718 iou=0.617754
+2026-12-28 20:54:50,974 INFO evaluation=30/44 case=0017078287.nii.gz dice=0.907411 iou=0.830514
+2026-12-28 20:54:51,688 INFO evaluation=31/44 case=0018624757.nii.gz dice=0.826098 iou=0.703719
+2026-12-28 20:54:52,405 INFO evaluation=32/44 case=0033819949.nii.gz dice=0.899783 iou=0.817823
+2026-12-28 20:54:53,139 INFO evaluation=33/44 case=0032340293.nii.gz dice=0.703148 iou=0.542196
+2026-12-28 20:54:54,270 INFO evaluation=34/44 case=0013586010.nii.gz dice=0.668982 iou=0.502609
+2026-12-28 20:54:54,534 INFO evaluation=35/44 case=0015947592.nii.gz dice=0.735913 iou=0.582170
+2026-12-28 20:54:57,104 INFO evaluation=36/44 case=0019836454.nii.gz dice=0.800242 iou=0.667003
+2026-12-28 20:54:59,675 INFO evaluation=37/44 case=0033973814.nii.gz dice=0.687933 iou=0.524313
+2026-12-28 20:54:59,937 INFO evaluation=38/44 case=0013211509.nii.gz dice=0.669068 iou=0.502707
+2026-12-28 20:55:02,510 INFO evaluation=39/44 case=0019368194.nii.gz dice=0.657224 iou=0.489452
+2026-12-28 20:55:03,229 INFO evaluation=40/44 case=0018830835.nii.gz dice=0.821255 iou=0.696719
+2026-12-28 20:55:04,358 INFO evaluation=41/44 case=0014578613.nii.gz dice=0.624970 iou=0.454514
+2026-12-28 20:55:04,958 INFO evaluation=42/44 case=0032854647.nii.gz dice=0.893563 iou=0.807605
+2026-12-28 20:55:07,530 INFO evaluation=43/44 case=0017528614.nii.gz dice=0.823050 iou=0.699308
+2026-12-28 20:55:10,110 INFO evaluation=44/44 case=0015853256.nii.gz dice=0.590950 iou=0.419396
+2026-12-28 20:55:10,111 INFO Evaluation complete: mean_dice=0.740583 foreground_iou=0.611445 miou=0.791447 n=44
+2026-12-28 20:55:10,129 INFO validation step=20 dice=0.740583 best=0.740583@20 volume_ratio=1.0271 precision=0.7871 recall=0.7554 fp=1059601
+2026-12-28 20:55:16,826 INFO evaluation=1/44 case=0016141725.nii.gz dice=0.643820 iou=0.474731
+2026-12-28 20:55:17,552 INFO evaluation=2/44 case=0032500938.nii.gz dice=0.928534 iou=0.866601
+2026-12-28 20:55:18,275 INFO evaluation=3/44 case=0033185119.nii.gz dice=0.881374 iou=0.787908
+2026-12-28 20:55:18,578 INFO evaluation=4/44 case=0008836521.nii.gz dice=0.936922 iou=0.881330
+2026-12-28 20:55:19,762 INFO evaluation=5/44 case=0033330770.nii.gz dice=0.871504 iou=0.772270
+2026-12-28 20:55:20,972 INFO evaluation=6/44 case=0033818833.nii.gz dice=0.857967 iou=0.751263
+2026-12-28 20:55:22,147 INFO evaluation=7/44 case=0002365751.nii.gz dice=0.856811 iou=0.749492
+2026-12-28 20:55:22,862 INFO evaluation=8/44 case=0010724905.nii.gz dice=0.812673 iou=0.684456
+2026-12-28 20:55:25,420 INFO evaluation=9/44 case=0002452267.nii.gz dice=0.611001 iou=0.439886
+2026-12-28 20:55:25,683 INFO evaluation=10/44 case=0016161882.nii.gz dice=0.527309 iou=0.358058
+2026-12-28 20:55:26,885 INFO evaluation=11/44 case=0032558055.nii.gz dice=0.865514 iou=0.762912
+2026-12-28 20:55:29,486 INFO evaluation=12/44 case=008093816.nii.gz dice=0.781035 iou=0.640737
+2026-12-28 20:55:30,094 INFO evaluation=13/44 case=0021111082.nii.gz dice=0.518875 iou=0.350325
+2026-12-28 20:55:31,312 INFO evaluation=14/44 case=0001547059.nii.gz dice=0.912883 iou=0.839729
+2026-12-28 20:55:32,457 INFO evaluation=15/44 case=0015575075.nii.gz dice=0.663002 iou=0.495888
+2026-12-28 20:55:32,721 INFO evaluation=16/44 case=0015880526.nii.gz dice=0.684362 iou=0.520175
+2026-12-28 20:55:32,983 INFO evaluation=17/44 case=0017078538.nii.gz dice=0.000359 iou=0.000180
+2026-12-28 20:55:33,698 INFO evaluation=18/44 case=0032098440.nii.gz dice=0.892193 iou=0.805369
+2026-12-28 20:55:34,830 INFO evaluation=19/44 case=0009478318.nii.gz dice=0.732656 iou=0.578104
+2026-12-28 20:55:37,413 INFO evaluation=20/44 case=0017926194.nii.gz dice=0.771778 iou=0.628370
+2026-12-28 20:55:38,129 INFO evaluation=21/44 case=0018552274.nii.gz dice=0.882991 iou=0.790496
+2026-12-28 20:55:40,709 INFO evaluation=22/44 case=0017850633.nii.gz dice=0.800919 iou=0.667945
+2026-12-28 20:55:40,972 INFO evaluation=23/44 case=0011255567.nii.gz dice=0.670991 iou=0.504881
+2026-12-28 20:55:41,692 INFO evaluation=24/44 case=0000661245.nii.gz dice=0.924060 iou=0.858839
+2026-12-28 20:55:44,293 INFO evaluation=25/44 case=0018900524.nii.gz dice=0.733944 iou=0.579708
+2026-12-28 20:55:44,556 INFO evaluation=26/44 case=0016116007.nii.gz dice=0.640931 iou=0.471595
+2026-12-28 20:55:47,133 INFO evaluation=27/44 case=0018104483.nii.gz dice=0.438007 iou=0.280415
+2026-12-28 20:55:47,438 INFO evaluation=28/44 case=0015868885.nii.gz dice=0.670042 iou=0.503807
+2026-12-28 20:55:50,056 INFO evaluation=29/44 case=0018430796.nii.gz dice=0.762860 iou=0.616632
+2026-12-28 20:55:51,218 INFO evaluation=30/44 case=0017078287.nii.gz dice=0.907464 iou=0.830603
+2026-12-28 20:55:51,925 INFO evaluation=31/44 case=0018624757.nii.gz dice=0.826666 iou=0.704545
+2026-12-28 20:55:52,641 INFO evaluation=32/44 case=0033819949.nii.gz dice=0.899467 iou=0.817301
+2026-12-28 20:55:53,362 INFO evaluation=33/44 case=0032340293.nii.gz dice=0.702609 iou=0.541556
+2026-12-28 20:55:54,495 INFO evaluation=34/44 case=0013586010.nii.gz dice=0.667623 iou=0.501077
+2026-12-28 20:55:54,758 INFO evaluation=35/44 case=0015947592.nii.gz dice=0.733718 iou=0.579427
+2026-12-28 20:55:57,317 INFO evaluation=36/44 case=0019836454.nii.gz dice=0.799958 iou=0.666608
+2026-12-28 20:55:59,888 INFO evaluation=37/44 case=0033973814.nii.gz dice=0.687677 iou=0.524015
+2026-12-28 20:56:00,149 INFO evaluation=38/44 case=0013211509.nii.gz dice=0.670686 iou=0.504535
+2026-12-28 20:56:02,715 INFO evaluation=39/44 case=0019368194.nii.gz dice=0.657225 iou=0.489452
+2026-12-28 20:56:03,425 INFO evaluation=40/44 case=0018830835.nii.gz dice=0.821089 iou=0.696481
+2026-12-28 20:56:04,551 INFO evaluation=41/44 case=0014578613.nii.gz dice=0.629134 iou=0.458931
+2026-12-28 20:56:05,151 INFO evaluation=42/44 case=0032854647.nii.gz dice=0.893246 iou=0.807087
+2026-12-28 20:56:07,722 INFO evaluation=43/44 case=0017528614.nii.gz dice=0.822529 iou=0.698556
+2026-12-28 20:56:10,291 INFO evaluation=44/44 case=0015853256.nii.gz dice=0.589672 iou=0.418110
+2026-12-28 20:56:10,292 INFO Evaluation complete: mean_dice=0.740547 foreground_iou=0.611372 miou=0.791361 n=44
+2026-12-28 20:56:10,299 INFO validation step=30 dice=0.740547 best=0.740583@20 volume_ratio=1.0315 precision=0.7860 recall=0.7566 fp=1069559
+2026-12-28 20:56:14,121 WARNING non-finite gradient at attempted step 36; optimizer skipped
+2026-12-28 20:56:17,557 INFO evaluation=1/44 case=0016141725.nii.gz dice=0.645090 iou=0.476113
+2026-12-28 20:56:18,270 INFO evaluation=2/44 case=0032500938.nii.gz dice=0.928668 iou=0.866836
+2026-12-28 20:56:18,980 INFO evaluation=3/44 case=0033185119.nii.gz dice=0.880977 iou=0.787274
+2026-12-28 20:56:19,281 INFO evaluation=4/44 case=0008836521.nii.gz dice=0.936561 iou=0.880691
+2026-12-28 20:56:20,452 INFO evaluation=5/44 case=0033330770.nii.gz dice=0.872331 iou=0.773570
+2026-12-28 20:56:21,648 INFO evaluation=6/44 case=0033818833.nii.gz dice=0.857694 iou=0.750844
+2026-12-28 20:56:22,809 INFO evaluation=7/44 case=0002365751.nii.gz dice=0.856551 iou=0.749094
+2026-12-28 20:56:23,522 INFO evaluation=8/44 case=0010724905.nii.gz dice=0.811708 iou=0.683088
+2026-12-28 20:56:26,061 INFO evaluation=9/44 case=0002452267.nii.gz dice=0.611945 iou=0.440865
+2026-12-28 20:56:26,323 INFO evaluation=10/44 case=0016161882.nii.gz dice=0.528724 iou=0.359364
+2026-12-28 20:56:27,515 INFO evaluation=11/44 case=0032558055.nii.gz dice=0.865503 iou=0.762896
+2026-12-28 20:56:30,084 INFO evaluation=12/44 case=008093816.nii.gz dice=0.780210 iou=0.639626
+2026-12-28 20:56:30,691 INFO evaluation=13/44 case=0021111082.nii.gz dice=0.513590 iou=0.345523
+2026-12-28 20:56:31,911 INFO evaluation=14/44 case=0001547059.nii.gz dice=0.912917 iou=0.839785
+2026-12-28 20:56:33,034 INFO evaluation=15/44 case=0015575075.nii.gz dice=0.661210 iou=0.493887
+2026-12-28 20:56:33,294 INFO evaluation=16/44 case=0015880526.nii.gz dice=0.686521 iou=0.522673
+2026-12-28 20:56:33,553 INFO evaluation=17/44 case=0017078538.nii.gz dice=0.001197 iou=0.000599
+2026-12-28 20:56:34,262 INFO evaluation=18/44 case=0032098440.nii.gz dice=0.891871 iou=0.804843
+2026-12-28 20:56:35,389 INFO evaluation=19/44 case=0009478318.nii.gz dice=0.731338 iou=0.576463
+2026-12-28 20:56:37,951 INFO evaluation=20/44 case=0017926194.nii.gz dice=0.770715 iou=0.626962
+2026-12-28 20:56:38,661 INFO evaluation=21/44 case=0018552274.nii.gz dice=0.882965 iou=0.790454
+2026-12-28 20:56:41,217 INFO evaluation=22/44 case=0017850633.nii.gz dice=0.802374 iou=0.669970
+2026-12-28 20:56:41,479 INFO evaluation=23/44 case=0011255567.nii.gz dice=0.671159 iou=0.505071
+2026-12-28 20:56:42,191 INFO evaluation=24/44 case=0000661245.nii.gz dice=0.923759 iou=0.858319
+2026-12-28 20:56:44,766 INFO evaluation=25/44 case=0018900524.nii.gz dice=0.733464 iou=0.579110
+2026-12-28 20:56:45,030 INFO evaluation=26/44 case=0016116007.nii.gz dice=0.639137 iou=0.469656
+2026-12-28 20:56:47,585 INFO evaluation=27/44 case=0018104483.nii.gz dice=0.436145 iou=0.278891
+2026-12-28 20:56:47,880 INFO evaluation=28/44 case=0015868885.nii.gz dice=0.672407 iou=0.506486
+2026-12-28 20:56:50,464 INFO evaluation=29/44 case=0018430796.nii.gz dice=0.761673 iou=0.615082
+2026-12-28 20:56:51,621 INFO evaluation=30/44 case=0017078287.nii.gz dice=0.907533 iou=0.830718
+2026-12-28 20:56:52,332 INFO evaluation=31/44 case=0018624757.nii.gz dice=0.827499 iou=0.705755
+2026-12-28 20:56:53,047 INFO evaluation=32/44 case=0033819949.nii.gz dice=0.899286 iou=0.817003
+2026-12-28 20:56:53,774 INFO evaluation=33/44 case=0032340293.nii.gz dice=0.701861 iou=0.540667
+2026-12-28 20:56:54,904 INFO evaluation=34/44 case=0013586010.nii.gz dice=0.665593 iou=0.498793
+2026-12-28 20:56:55,167 INFO evaluation=35/44 case=0015947592.nii.gz dice=0.732039 iou=0.577336
+2026-12-28 20:56:57,723 INFO evaluation=36/44 case=0019836454.nii.gz dice=0.799537 iou=0.666023
+2026-12-28 20:57:00,281 INFO evaluation=37/44 case=0033973814.nii.gz dice=0.687463 iou=0.523767
+2026-12-28 20:57:00,542 INFO evaluation=38/44 case=0013211509.nii.gz dice=0.672929 iou=0.507078
+2026-12-28 20:57:03,100 INFO evaluation=39/44 case=0019368194.nii.gz dice=0.657107 iou=0.489322
+2026-12-28 20:57:03,822 INFO evaluation=40/44 case=0018830835.nii.gz dice=0.820765 iou=0.696015
+2026-12-28 20:57:04,952 INFO evaluation=41/44 case=0014578613.nii.gz dice=0.630429 iou=0.460311
+2026-12-28 20:57:05,552 INFO evaluation=42/44 case=0032854647.nii.gz dice=0.892462 iou=0.805806
+2026-12-28 20:57:08,119 INFO evaluation=43/44 case=0017528614.nii.gz dice=0.821413 iou=0.696947
+2026-12-28 20:57:10,689 INFO evaluation=44/44 case=0015853256.nii.gz dice=0.587610 iou=0.416040
+2026-12-28 20:57:10,690 INFO Evaluation complete: mean_dice=0.740271 foreground_iou=0.611037 miou=0.791109 n=44
+2026-12-28 20:57:10,698 INFO validation step=40 dice=0.740271 best=0.740583@20 volume_ratio=1.0380 precision=0.7842 recall=0.7581 fp=1085839
+2026-12-28 20:57:11,989 WARNING non-finite gradient at attempted step 42; optimizer skipped
+2026-12-28 20:57:18,010 INFO evaluation=1/44 case=0016141725.nii.gz dice=0.647166 iou=0.478378
+2026-12-28 20:57:18,739 INFO evaluation=2/44 case=0032500938.nii.gz dice=0.928840 iou=0.867134
+2026-12-28 20:57:19,464 INFO evaluation=3/44 case=0033185119.nii.gz dice=0.880614 iou=0.786693
+2026-12-28 20:57:19,767 INFO evaluation=4/44 case=0008836521.nii.gz dice=0.936086 iou=0.879852
+2026-12-28 20:57:20,932 INFO evaluation=5/44 case=0033330770.nii.gz dice=0.873010 iou=0.774639
+2026-12-28 20:57:22,150 INFO evaluation=6/44 case=0033818833.nii.gz dice=0.857245 iou=0.750156
+2026-12-28 20:57:23,312 INFO evaluation=7/44 case=0002365751.nii.gz dice=0.856214 iou=0.748579
+2026-12-28 20:57:24,036 INFO evaluation=8/44 case=0010724905.nii.gz dice=0.810802 iou=0.681806
+2026-12-28 20:57:26,580 INFO evaluation=9/44 case=0002452267.nii.gz dice=0.612844 iou=0.441799
+2026-12-28 20:57:26,843 INFO evaluation=10/44 case=0016161882.nii.gz dice=0.530274 iou=0.360797
+2026-12-28 20:57:28,063 INFO evaluation=11/44 case=0032558055.nii.gz dice=0.865193 iou=0.762414
+2026-12-28 20:57:30,640 INFO evaluation=12/44 case=008093816.nii.gz dice=0.779010 iou=0.638015
+2026-12-28 20:57:31,247 INFO evaluation=13/44 case=0021111082.nii.gz dice=0.506558 iou=0.339188
+2026-12-28 20:57:32,466 INFO evaluation=14/44 case=0001547059.nii.gz dice=0.912929 iou=0.839807
+2026-12-28 20:57:33,592 INFO evaluation=15/44 case=0015575075.nii.gz dice=0.658933 iou=0.491349
+2026-12-28 20:57:33,853 INFO evaluation=16/44 case=0015880526.nii.gz dice=0.689996 iou=0.526713
+2026-12-28 20:57:34,113 INFO evaluation=17/44 case=0017078538.nii.gz dice=0.002392 iou=0.001197
+2026-12-28 20:57:34,838 INFO evaluation=18/44 case=0032098440.nii.gz dice=0.891613 iou=0.804424
+2026-12-28 20:57:35,963 INFO evaluation=19/44 case=0009478318.nii.gz dice=0.729618 iou=0.574330
+2026-12-28 20:57:38,523 INFO evaluation=20/44 case=0017926194.nii.gz dice=0.769026 iou=0.624730
+2026-12-28 20:57:39,243 INFO evaluation=21/44 case=0018552274.nii.gz dice=0.882620 iou=0.789901
+2026-12-28 20:57:41,797 INFO evaluation=22/44 case=0017850633.nii.gz dice=0.804535 iou=0.672989
+2026-12-28 20:57:42,059 INFO evaluation=23/44 case=0011255567.nii.gz dice=0.672343 iou=0.506413
+2026-12-28 20:57:42,791 INFO evaluation=24/44 case=0000661245.nii.gz dice=0.923386 iou=0.857677
+2026-12-28 20:57:45,362 INFO evaluation=25/44 case=0018900524.nii.gz dice=0.732644 iou=0.578089
+2026-12-28 20:57:45,626 INFO evaluation=26/44 case=0016116007.nii.gz dice=0.638661 iou=0.469142
+2026-12-28 20:57:48,175 INFO evaluation=27/44 case=0018104483.nii.gz dice=0.432157 iou=0.275638
+2026-12-28 20:57:48,473 INFO evaluation=28/44 case=0015868885.nii.gz dice=0.675083 iou=0.509528
+2026-12-28 20:57:51,047 INFO evaluation=29/44 case=0018430796.nii.gz dice=0.759866 iou=0.612728
+2026-12-28 20:57:52,198 INFO evaluation=30/44 case=0017078287.nii.gz dice=0.907650 iou=0.830914
+2026-12-28 20:57:52,921 INFO evaluation=31/44 case=0018624757.nii.gz dice=0.828475 iou=0.707176
+2026-12-28 20:57:53,648 INFO evaluation=32/44 case=0033819949.nii.gz dice=0.898934 iou=0.816422
+2026-12-28 20:57:54,391 INFO evaluation=33/44 case=0032340293.nii.gz dice=0.701190 iou=0.539871
+2026-12-28 20:57:55,520 INFO evaluation=34/44 case=0013586010.nii.gz dice=0.662853 iou=0.495721
+2026-12-28 20:57:55,783 INFO evaluation=35/44 case=0015947592.nii.gz dice=0.729303 iou=0.573939
+2026-12-28 20:57:58,365 INFO evaluation=36/44 case=0019836454.nii.gz dice=0.798398 iou=0.664445
+2026-12-28 20:58:00,917 INFO evaluation=37/44 case=0033973814.nii.gz dice=0.687453 iou=0.523755
+2026-12-28 20:58:01,178 INFO evaluation=38/44 case=0013211509.nii.gz dice=0.676068 iou=0.510652
+2026-12-28 20:58:03,730 INFO evaluation=39/44 case=0019368194.nii.gz dice=0.657169 iou=0.489391
+2026-12-28 20:58:04,458 INFO evaluation=40/44 case=0018830835.nii.gz dice=0.820317 iou=0.695370
+2026-12-28 20:58:05,583 INFO evaluation=41/44 case=0014578613.nii.gz dice=0.631502 iou=0.461456
+2026-12-28 20:58:06,182 INFO evaluation=42/44 case=0032854647.nii.gz dice=0.892091 iou=0.805203
+2026-12-28 20:58:08,741 INFO evaluation=43/44 case=0017528614.nii.gz dice=0.820001 iou=0.694917
+2026-12-28 20:58:11,310 INFO evaluation=44/44 case=0015853256.nii.gz dice=0.584858 iou=0.413286
+2026-12-28 20:58:11,312 INFO Evaluation complete: mean_dice=0.739907 foreground_iou=0.610605 miou=0.790777 n=44
+2026-12-28 20:58:11,318 INFO validation step=50 dice=0.739907 best=0.740583@20 volume_ratio=1.0471 precision=0.7818 recall=0.7602 fp=1109947
+2026-12-28 20:58:11,346 INFO stopping after 3 validations without strict improvement
+2026-12-28 20:58:13,246 INFO evaluation=1/44 case=0016141725.nii.gz dice=0.641992 iou=0.472745
+2026-12-28 20:58:13,962 INFO evaluation=2/44 case=0032500938.nii.gz dice=0.928453 iou=0.866461
+2026-12-28 20:58:14,675 INFO evaluation=3/44 case=0033185119.nii.gz dice=0.881676 iou=0.788390
+2026-12-28 20:58:14,982 INFO evaluation=4/44 case=0008836521.nii.gz dice=0.937437 iou=0.882242
+2026-12-28 20:58:16,139 INFO evaluation=5/44 case=0033330770.nii.gz dice=0.871091 iou=0.771622
+2026-12-28 20:58:17,346 INFO evaluation=6/44 case=0033818833.nii.gz dice=0.858153 iou=0.751547
+2026-12-28 20:58:18,494 INFO evaluation=7/44 case=0002365751.nii.gz dice=0.857006 iou=0.749791
+2026-12-28 20:58:19,202 INFO evaluation=8/44 case=0010724905.nii.gz dice=0.813282 iou=0.685320
+2026-12-28 20:58:21,766 INFO evaluation=9/44 case=0002452267.nii.gz dice=0.610470 iou=0.439336
+2026-12-28 20:58:22,028 INFO evaluation=10/44 case=0016161882.nii.gz dice=0.525476 iou=0.356370
+2026-12-28 20:58:23,224 INFO evaluation=11/44 case=0032558055.nii.gz dice=0.865447 iou=0.762809
+2026-12-28 20:58:25,812 INFO evaluation=12/44 case=008093816.nii.gz dice=0.781525 iou=0.641396
+2026-12-28 20:58:26,420 INFO evaluation=13/44 case=0021111082.nii.gz dice=0.521987 iou=0.353168
+2026-12-28 20:58:27,625 INFO evaluation=14/44 case=0001547059.nii.gz dice=0.912743 iou=0.839491
+2026-12-28 20:58:28,754 INFO evaluation=15/44 case=0015575075.nii.gz dice=0.664426 iou=0.497484
+2026-12-28 20:58:29,016 INFO evaluation=16/44 case=0015880526.nii.gz dice=0.681796 iou=0.517216
+2026-12-28 20:58:29,277 INFO evaluation=17/44 case=0017078538.nii.gz dice=0.000120 iou=0.000060
+2026-12-28 20:58:29,990 INFO evaluation=18/44 case=0032098440.nii.gz dice=0.892371 iou=0.805659
+2026-12-28 20:58:31,120 INFO evaluation=19/44 case=0009478318.nii.gz dice=0.733634 iou=0.579322
+2026-12-28 20:58:33,704 INFO evaluation=20/44 case=0017926194.nii.gz dice=0.772447 iou=0.629257
+2026-12-28 20:58:34,411 INFO evaluation=21/44 case=0018552274.nii.gz dice=0.883129 iou=0.790717
+2026-12-28 20:58:36,989 INFO evaluation=22/44 case=0017850633.nii.gz dice=0.800115 iou=0.666826
+2026-12-28 20:58:37,250 INFO evaluation=23/44 case=0011255567.nii.gz dice=0.670482 iou=0.504305
+2026-12-28 20:58:37,962 INFO evaluation=24/44 case=0000661245.nii.gz dice=0.924162 iou=0.859016
+2026-12-28 20:58:40,560 INFO evaluation=25/44 case=0018900524.nii.gz dice=0.734447 iou=0.580337
+2026-12-28 20:58:40,823 INFO evaluation=26/44 case=0016116007.nii.gz dice=0.640604 iou=0.471241
+2026-12-28 20:58:43,459 INFO evaluation=27/44 case=0018104483.nii.gz dice=0.439224 iou=0.281414
+2026-12-28 20:58:43,758 INFO evaluation=28/44 case=0015868885.nii.gz dice=0.668638 iou=0.502221
+2026-12-28 20:58:46,360 INFO evaluation=29/44 case=0018430796.nii.gz dice=0.763718 iou=0.617754
+2026-12-28 20:58:47,508 INFO evaluation=30/44 case=0017078287.nii.gz dice=0.907411 iou=0.830514
+2026-12-28 20:58:48,218 INFO evaluation=31/44 case=0018624757.nii.gz dice=0.826098 iou=0.703719
+2026-12-28 20:58:48,929 INFO evaluation=32/44 case=0033819949.nii.gz dice=0.899783 iou=0.817823
+2026-12-28 20:58:49,656 INFO evaluation=33/44 case=0032340293.nii.gz dice=0.703148 iou=0.542196
+2026-12-28 20:58:50,787 INFO evaluation=34/44 case=0013586010.nii.gz dice=0.668982 iou=0.502609
+2026-12-28 20:58:51,051 INFO evaluation=35/44 case=0015947592.nii.gz dice=0.735913 iou=0.582170
+2026-12-28 20:58:53,622 INFO evaluation=36/44 case=0019836454.nii.gz dice=0.800242 iou=0.667003
+2026-12-28 20:58:56,201 INFO evaluation=37/44 case=0033973814.nii.gz dice=0.687933 iou=0.524313
+2026-12-28 20:58:56,463 INFO evaluation=38/44 case=0013211509.nii.gz dice=0.669068 iou=0.502707
+2026-12-28 20:58:59,038 INFO evaluation=39/44 case=0019368194.nii.gz dice=0.657224 iou=0.489452
+2026-12-28 20:58:59,752 INFO evaluation=40/44 case=0018830835.nii.gz dice=0.821255 iou=0.696719
+2026-12-28 20:59:00,883 INFO evaluation=41/44 case=0014578613.nii.gz dice=0.624970 iou=0.454514
+2026-12-28 20:59:01,488 INFO evaluation=42/44 case=0032854647.nii.gz dice=0.893563 iou=0.807605
+2026-12-28 20:59:04,076 INFO evaluation=43/44 case=0017528614.nii.gz dice=0.823050 iou=0.699308
+2026-12-28 20:59:06,672 INFO evaluation=44/44 case=0015853256.nii.gz dice=0.590950 iou=0.419396
+2026-12-28 20:59:06,673 INFO Evaluation complete: mean_dice=0.740583 foreground_iou=0.611445 miou=0.791447 n=44
+Traceback (most recent call last):
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py", line 712, in <module>
+    })
+       
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py", line 696, in main
+    parser.add_argument("--physical-gpu", type=int, required=True)
+                 ^^^^^^^^^
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py", line 662, in run
+    raise RuntimeError("Independent best-checkpoint replay differs from its validation score")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/anaconda3/envs/voxtell/lib/python3.12/csv.py", line 167, in writerows
+    return self.writer.writerows(map(self._dict_to_list, rowdicts))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/anaconda3/envs/voxtell/lib/python3.12/csv.py", line 159, in _dict_to_list
+    raise ValueError("dict contains fields not in fieldnames: "
+ValueError: dict contains fields not in fieldnames: 'pooled_predicted_to_gt_volume_ratio', 'stale_validations', 'best_step', 'best_so_far'
+ERROR conda.cli.main_run:execute(148): `conda run python /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py --config /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_whole_liver.yaml --group L1 --physical-gpu 0 --lab-dir /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L1/attempt-002` failed. (See above for error)

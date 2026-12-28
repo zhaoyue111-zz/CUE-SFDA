@@ -1,0 +1,7 @@
+{
+  "exception": "RuntimeError: Stable-source baseline cache is incomplete: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/report/stable_raw_baselines/ZS_complete_liver",
+  "group": "L3",
+  "resume_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L3/attempt-001/checkpoints/latest.ckpt",
+  "status": "failed",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py\", line 701, in main\n    result = run(args)\n             ^^^^^^^^^\n  File \"/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py\", line 473, in run\n    initial = get_initial_baseline(cfg, runtime, validation_cases, prompt, initial_dir, logger)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py\", line 308, in get_initial_baseline\n    raise RuntimeError(f\"Stable-source baseline cache is incomplete: {shared}\")\nRuntimeError: Stable-source baseline cache is incomplete: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/report/stable_raw_baselines/ZS_complete_liver\n"
+}

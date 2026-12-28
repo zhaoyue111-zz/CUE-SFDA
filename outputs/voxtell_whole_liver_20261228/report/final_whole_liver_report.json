@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "best_group": "L2",
+  "best_validation_dice": 0.7410731145535912,
+  "target_gt_0_76_reached": false,
+  "case_count": 44,
+  "cases_improved_vs_best_raw_prompt": 22,
+  "mean_delta_vs_best_raw_prompt": 0.0005437758144048221,
+  "five_prompt_majority_vote_mean_dice": 0.7381891986968045,
+  "five_prompt_majority_vote_empty_prediction_cases": 1,
+  "report_markdown": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/report/final_whole_liver_report.md",
+  "all_adaptation_case_metrics": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/report/per_case_all_adaptation_groups.csv",
+  "best_case_comparison": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/report/per_case_best_vs_raw_prompt.csv",
+  "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L2/attempt-001/checkpoints/best.ckpt",
+  "latest_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L2/attempt-001/checkpoints/latest.ckpt"
+}

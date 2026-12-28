@@ -1,0 +1,2 @@
+2026-12-28 21:00:58,283 INFO group=L3 prompt='complete liver' physical_gpu=1 train=101 val=44 lora_scope=stable_combo trainable=708864 lr=5e-06 loss=dice teacher=frozen_source
+2026-12-28 21:00:58,283 INFO raw_sha256=a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470 stable_source_commit=602f2a37908df57f294d883cefe31cd08ddabece; Liver GT is read only for Validation44 evaluation

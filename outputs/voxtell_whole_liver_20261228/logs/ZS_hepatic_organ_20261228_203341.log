@@ -1,0 +1,52 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.82it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.32it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.23it/s]
+/home/ubuntu/anaconda3/envs/voxtell/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+2026-12-28 20:36:33,306 INFO prompt='hepatic organ'; visible_gpu=0; physical_gpu=0; val_cases=44
+2026-12-28 20:36:33,306 INFO raw_voxtell_sha256=a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470; split_sha256=1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f; gt_dir=/data/hilab/datasets/WCH_MRI145/DWI/liver; label_value=1
+2026-12-28 20:36:34,382 INFO evaluation=1/44 case=0016141725.nii.gz dice=0.584824 iou=0.413252
+2026-12-28 20:36:35,093 INFO evaluation=2/44 case=0032500938.nii.gz dice=0.926288 iou=0.862697
+2026-12-28 20:36:35,799 INFO evaluation=3/44 case=0033185119.nii.gz dice=0.883364 iou=0.791094
+2026-12-28 20:36:36,097 INFO evaluation=4/44 case=0008836521.nii.gz dice=0.933630 iou=0.875521
+2026-12-28 20:36:37,245 INFO evaluation=5/44 case=0033330770.nii.gz dice=0.875310 iou=0.778268
+2026-12-28 20:36:38,424 INFO evaluation=6/44 case=0033818833.nii.gz dice=0.862879 iou=0.758828
+2026-12-28 20:36:39,568 INFO evaluation=7/44 case=0002365751.nii.gz dice=0.869707 iou=0.769453
+2026-12-28 20:36:40,269 INFO evaluation=8/44 case=0010724905.nii.gz dice=0.813924 iou=0.686233
+2026-12-28 20:36:42,817 INFO evaluation=9/44 case=0002452267.nii.gz dice=0.549005 iou=0.378365
+2026-12-28 20:36:43,075 INFO evaluation=10/44 case=0016161882.nii.gz dice=0.458985 iou=0.297846
+2026-12-28 20:36:44,255 INFO evaluation=11/44 case=0032558055.nii.gz dice=0.863943 iou=0.760476
+2026-12-28 20:36:46,829 INFO evaluation=12/44 case=008093816.nii.gz dice=0.777289 iou=0.635710
+2026-12-28 20:36:47,435 INFO evaluation=13/44 case=0021111082.nii.gz dice=0.575196 iou=0.403702
+2026-12-28 20:36:48,625 INFO evaluation=14/44 case=0001547059.nii.gz dice=0.916002 iou=0.845022
+2026-12-28 20:36:49,741 INFO evaluation=15/44 case=0015575075.nii.gz dice=0.673137 iou=0.507315
+2026-12-28 20:36:49,997 INFO evaluation=16/44 case=0015880526.nii.gz dice=0.646177 iou=0.477298
+2026-12-28 20:36:50,244 INFO evaluation=17/44 case=0017078538.nii.gz dice=0.000000 iou=0.000000
+2026-12-28 20:36:50,948 INFO evaluation=18/44 case=0032098440.nii.gz dice=0.889254 iou=0.800592
+2026-12-28 20:36:52,065 INFO evaluation=19/44 case=0009478318.nii.gz dice=0.740028 iou=0.587337
+2026-12-28 20:36:54,667 INFO evaluation=20/44 case=0017926194.nii.gz dice=0.759626 iou=0.612417
+2026-12-28 20:36:55,377 INFO evaluation=21/44 case=0018552274.nii.gz dice=0.888393 iou=0.799197
+2026-12-28 20:36:57,939 INFO evaluation=22/44 case=0017850633.nii.gz dice=0.741992 iou=0.589815
+2026-12-28 20:36:58,200 INFO evaluation=23/44 case=0011255567.nii.gz dice=0.642707 iou=0.473521
+2026-12-28 20:36:58,909 INFO evaluation=24/44 case=0000661245.nii.gz dice=0.928647 iou=0.866799
+2026-12-28 20:37:01,492 INFO evaluation=25/44 case=0018900524.nii.gz dice=0.729313 iou=0.573952
+2026-12-28 20:37:01,751 INFO evaluation=26/44 case=0016116007.nii.gz dice=0.668581 iou=0.502157
+2026-12-28 20:37:04,308 INFO evaluation=27/44 case=0018104483.nii.gz dice=0.405987 iou=0.254695
+2026-12-28 20:37:04,605 INFO evaluation=28/44 case=0015868885.nii.gz dice=0.660759 iou=0.493383
+2026-12-28 20:37:07,207 INFO evaluation=29/44 case=0018430796.nii.gz dice=0.757613 iou=0.609804
+2026-12-28 20:37:08,361 INFO evaluation=30/44 case=0017078287.nii.gz dice=0.911099 iou=0.836715
+2026-12-28 20:37:09,071 INFO evaluation=31/44 case=0018624757.nii.gz dice=0.827234 iou=0.705371
+2026-12-28 20:37:09,800 INFO evaluation=32/44 case=0033819949.nii.gz dice=0.900474 iou=0.818966
+2026-12-28 20:37:10,529 INFO evaluation=33/44 case=0032340293.nii.gz dice=0.700969 iou=0.539610
+2026-12-28 20:37:11,656 INFO evaluation=34/44 case=0013586010.nii.gz dice=0.678176 iou=0.513061
+2026-12-28 20:37:11,918 INFO evaluation=35/44 case=0015947592.nii.gz dice=0.732124 iou=0.577442
+2026-12-28 20:37:14,485 INFO evaluation=36/44 case=0019836454.nii.gz dice=0.755126 iou=0.606588
+2026-12-28 20:37:17,063 INFO evaluation=37/44 case=0033973814.nii.gz dice=0.674671 iou=0.509060
+2026-12-28 20:37:17,325 INFO evaluation=38/44 case=0013211509.nii.gz dice=0.619539 iou=0.448792
+2026-12-28 20:37:19,893 INFO evaluation=39/44 case=0019368194.nii.gz dice=0.649826 iou=0.481291
+2026-12-28 20:37:20,597 INFO evaluation=40/44 case=0018830835.nii.gz dice=0.818248 iou=0.692403
+2026-12-28 20:37:21,717 INFO evaluation=41/44 case=0014578613.nii.gz dice=0.102287 iou=0.053900
+2026-12-28 20:37:22,319 INFO evaluation=42/44 case=0032854647.nii.gz dice=0.900561 iou=0.819110
+2026-12-28 20:37:24,905 INFO evaluation=43/44 case=0017528614.nii.gz dice=0.810262 iou=0.681042
+2026-12-28 20:37:27,492 INFO evaluation=44/44 case=0015853256.nii.gz dice=0.612349 iou=0.441285
+2026-12-28 20:37:27,492 INFO Evaluation complete: mean_dice=0.720807 foreground_iou=0.593850 miou=0.782446 n=44
+2026-12-28 20:37:27,710 INFO complete prompt='hepatic organ' mean_dice=0.720807021 median_dice=0.748559186

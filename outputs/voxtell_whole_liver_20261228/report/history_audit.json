@@ -1,0 +1,66 @@
+{
+  "best_liver_cancer_result": {
+    "adapted_checkpoint_used_for_whole_liver_initialization": false,
+    "best_checkpoint_sha256": "348d115d3a86a0aac771fed06fec1ec31129745b345d941b1c470f214c11a243",
+    "best_step": 300,
+    "experiment": "DWI_P_Split",
+    "latest_step": 330,
+    "raw_voxtell_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+    "stop_reason": "joint_validation_collapse",
+    "validation44_foreground_dice": 0.40110958448517303
+  },
+  "best_liver_cancer_source_commit": "602f2a37908df57f294d883cefe31cd08ddabece",
+  "current_reproduction_scope": {
+    "anchor_alpha": 0.5,
+    "approved_prompt_set": "liver; whole liver; entire liver; complete liver; hepatic organ",
+    "changed_protocol": [
+      "current prompt sweep evaluates each approved prompt individually",
+      "new anchor run uses one prompt and random-walk-refined frozen-source target",
+      "validation every 10 updates instead of historical every 50"
+    ],
+    "initialization": "raw VoxTell pretraining only",
+    "interpretation": "The raw whole-liver baseline is exactly reproduced under the stable HCC source snapshot. The new alpha-0.5 run is a matched independent re-run under the current allowed prompt protocol, not a bit-for-bit replay of the deleted historical multi-prompt cache run.",
+    "prompt": "whole liver"
+  },
+  "historical_whole_liver": {
+    "artifact_status": "Historical experiment record and config remain in git history; old retention cleanup removed its checkpoint/cache.",
+    "dataset": "WCH_MRI145 DWI Validation44",
+    "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver",
+    "label_value": 1,
+    "preserved_checkpoint_or_dynamic_hard_cache": false,
+    "whole_liver_random_walk_anchor_alpha_0_5": {
+      "historical_config": "projects/css_liver/configs/liver_css_whole_liver_anchor_050.yaml",
+      "historical_dynamic_hard_prompt_set": [
+        "liver",
+        "whole liver",
+        "liver organ",
+        "hepatic organ"
+      ],
+      "learning_rate": 1e-05,
+      "lora_alpha": 16,
+      "lora_rank": 8,
+      "max_steps": 500,
+      "mean_dice": 0.7403673201960832,
+      "patch_size": [
+        192,
+        192,
+        192
+      ],
+      "precision": 0.7584999442139339,
+      "recall": 0.7878307966679853,
+      "seed": 42,
+      "step": 150,
+      "tile_step_size": 0.5,
+      "validation_every": 50
+    },
+    "zero_shot_liver_prompt": {
+      "mean_dice": 0.732767272525535,
+      "step": 0
+    },
+    "zero_shot_whole_liver_prompt": {
+      "mean_dice": 0.7400816769678936,
+      "step": 0
+    }
+  },
+  "status": "complete"
+}

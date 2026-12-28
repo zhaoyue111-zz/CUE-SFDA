@@ -1,0 +1,50 @@
+{
+  "status": "complete_with_recovered_failures",
+  "records": [
+    {
+      "scope": "baseline launch, first wave",
+      "cause": "The launcher passed python twice to conda run, so both prompts failed before model startup.",
+      "log_paths": [
+        "outputs/voxtell_whole_liver_20261228/logs/ZS_liver.log",
+        "outputs/voxtell_whole_liver_20261228/logs/ZS_whole_liver.log",
+        "outputs/voxtell_whole_liver_20261228/logs/baseline_scheduler.log"
+      ],
+      "resolution": "Fixed the run_in_env invocation and reran the five-prompt baseline. All five Validation44 baselines completed; later scheduler log records completion.",
+      "training_updates_before_failure": 0
+    },
+    {
+      "scope": "L1 attempt-001 initialization",
+      "cause": "An empty prediction produced infinite HD95/ASD in a stable raw-cache JSON write; strict JSON serialization correctly rejected infinity.",
+      "log_path": "outputs/voxtell_whole_liver_20261228/experiments/L1/attempt-001/logs/train.log",
+      "failure_record": "outputs/voxtell_whole_liver_20261228/experiments/L1/attempt-001/failure.json",
+      "resolution": "Serialized undefined distance metrics as null, then ran the current L1 group in attempt-002 and independently replayed its best checkpoint.",
+      "training_updates_before_failure": 0
+    },
+    {
+      "scope": "L1 attempt-002 report finalization",
+      "cause": "The validation-curve CSV writer used only step-0 keys and rejected later diagnostic columns after training finished.",
+      "log_path": "outputs/voxtell_whole_liver_20261228/experiments/L1/attempt-002/logs/train.log",
+      "failure_record": "outputs/voxtell_whole_liver_20261228/experiments/L1/attempt-002/failure.json",
+      "resolution": "Repaired the summary/curve artifacts in place, retained the original failure record, verified best/latest checkpoints and exact independent replay. The writer now unions all row fields.",
+      "training_updates_before_failure": 50
+    },
+    {
+      "scope": "L3 attempt-001 initialization",
+      "cause": "Two GPUs raced while creating the shared complete-liver raw baseline cache; one process observed the other cache before it was complete.",
+      "log_path": "outputs/voxtell_whole_liver_20261228/experiments/L3/attempt-001/logs/train.log",
+      "failure_record": "outputs/voxtell_whole_liver_20261228/experiments/L3/attempt-001/failure.json",
+      "resolution": "Added a file lock around shared raw baseline cache creation and reran L3 in attempt-002. L3 completed with best and latest checkpoints and independent replay.",
+      "training_updates_before_failure": 0
+    },
+    {
+      "scope": "adaptation scheduler stage-three dispatch",
+      "cause": "The helper passed python twice for stage-two selection after L3T and L4 had already completed.",
+      "log_path": "outputs/voxtell_whole_liver_20261228/logs/adaptation_scheduler.log",
+      "resolution": "Removed the duplicate interpreter argument, resumed the scheduler, skipped completed groups, and ran L5 and L6 in parallel. Final adaptation summary reports all seven groups complete.",
+      "training_updates_before_failure": "L3T and L4 completed; L5 and L6 had not started."
+    }
+  ],
+  "all_failure_logs_preserved": true,
+  "final_adaptation_groups_complete": 7,
+  "final_raw_prompt_baselines_complete": 5
+}

@@ -1,0 +1,14 @@
+{
+  "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver",
+  "input_prediction_groups": [
+    "ZS_liver",
+    "ZS_whole_liver",
+    "ZS_entire_liver",
+    "ZS_complete_liver",
+    "ZS_hepatic_organ"
+  ],
+  "method": "fixed three-of-five majority vote",
+  "seed": 42,
+  "uses_validation_for_reporting_only": true,
+  "vote_threshold": 3
+}

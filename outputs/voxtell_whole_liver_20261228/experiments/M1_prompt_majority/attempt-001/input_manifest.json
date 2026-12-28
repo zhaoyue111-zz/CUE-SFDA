@@ -1,0 +1,1244 @@
+{
+  "cases": [
+    {
+      "case": "0000661245.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0000661245.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0000661245.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0000661245.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0000661245.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0000661245.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0000661245.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0000661245.nii.gz",
+      "output_sha256": "6ff24b25a2f1b81061742ea5259e925d2da7ff3ec0ea911998c96c8c8dc7a62c"
+    },
+    {
+      "case": "0001547059.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0001547059.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0001547059.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0001547059.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0001547059.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0001547059.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0001547059.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0001547059.nii.gz",
+      "output_sha256": "ae0840effe7407782aa6b73dac99ad0236101328f6a06142f4f2e13c0222332b"
+    },
+    {
+      "case": "0002365751.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0002365751.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0002365751.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0002365751.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0002365751.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0002365751.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0002365751.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0002365751.nii.gz",
+      "output_sha256": "36daae880bf2e3fb53226184beacaedb00890889d77cabf7fd7327bc40b06aca"
+    },
+    {
+      "case": "0002452267.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0002452267.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0002452267.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0002452267.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0002452267.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0002452267.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0002452267.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0002452267.nii.gz",
+      "output_sha256": "9d6ee35cdcbe8d2dc5f71a82a35859690ec34d2608d0f055a5a0834bdb59182a"
+    },
+    {
+      "case": "0008836521.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0008836521.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0008836521.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0008836521.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0008836521.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0008836521.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0008836521.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0008836521.nii.gz",
+      "output_sha256": "3887929f212d4a97c14dcc4a6d2ed3f946ae5cbe9ee7b9c75444e0d7716a1209"
+    },
+    {
+      "case": "0009478318.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0009478318.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0009478318.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0009478318.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0009478318.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0009478318.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0009478318.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0009478318.nii.gz",
+      "output_sha256": "25055c20e6667d5d94fe8f6bd950627b39a3ab75dfde45a76ab6372eaeeb600a"
+    },
+    {
+      "case": "0010724905.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0010724905.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0010724905.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0010724905.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0010724905.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0010724905.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0010724905.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0010724905.nii.gz",
+      "output_sha256": "f1b18984ec97f2026bf1e11e965182fb0f3d061dc66d51c9f26e6dadc640c28d"
+    },
+    {
+      "case": "0011255567.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0011255567.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0011255567.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0011255567.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0011255567.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0011255567.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0011255567.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0011255567.nii.gz",
+      "output_sha256": "003c3992c95b7b24ba276b41bd9890019713fc0da7be70ed9d43432ee2a0c825"
+    },
+    {
+      "case": "0013211509.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0013211509.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0013211509.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0013211509.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0013211509.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0013211509.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0013211509.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0013211509.nii.gz",
+      "output_sha256": "cf0ce796dea6a3186164a7797b005b6bb28c1f354acf54193890400a9a5f0170"
+    },
+    {
+      "case": "0013586010.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0013586010.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0013586010.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0013586010.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0013586010.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0013586010.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0013586010.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0013586010.nii.gz",
+      "output_sha256": "d55d7e3eeaa21a1ddefde9cdc56dc38fc0f4e4a1e84206f56bec80f02e55bcf7"
+    },
+    {
+      "case": "0014578613.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0014578613.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0014578613.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0014578613.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0014578613.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0014578613.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0014578613.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0014578613.nii.gz",
+      "output_sha256": "421fceef4421a933ba3662c02779acb95e934e409179cf46e1baffc2c7378f06"
+    },
+    {
+      "case": "0015575075.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0015575075.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0015575075.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0015575075.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0015575075.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0015575075.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0015575075.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0015575075.nii.gz",
+      "output_sha256": "eb43813ce5757aea8ff3fe1c1e7d736ad4c34f84291a8fce55b251b5aff7721f"
+    },
+    {
+      "case": "0015853256.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0015853256.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0015853256.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0015853256.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0015853256.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0015853256.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0015853256.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0015853256.nii.gz",
+      "output_sha256": "6065f31a8db30e71a0cb7473ae3ee765938d035b740cd53378e470110ece14c1"
+    },
+    {
+      "case": "0015868885.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0015868885.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0015868885.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0015868885.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0015868885.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0015868885.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0015868885.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0015868885.nii.gz",
+      "output_sha256": "d111eab850575d02039a379a3613a767f9fc6dea44a5363c7abb98b916d08591"
+    },
+    {
+      "case": "0015880526.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0015880526.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0015880526.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0015880526.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0015880526.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0015880526.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0015880526.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0015880526.nii.gz",
+      "output_sha256": "61bd5d52552bca46d48c3c208b19d009b93a3806eae4c090efec3b3024b0550f"
+    },
+    {
+      "case": "0015947592.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0015947592.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0015947592.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0015947592.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0015947592.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0015947592.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0015947592.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0015947592.nii.gz",
+      "output_sha256": "9d8613123439012fb52d74b6472b67a2bb728ddf101365b39c2107606b5a09d9"
+    },
+    {
+      "case": "0016116007.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0016116007.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0016116007.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0016116007.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0016116007.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0016116007.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0016116007.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0016116007.nii.gz",
+      "output_sha256": "de82c0038cfd8fae5467d90b5a30e270fad95d40307ef944e965da5abf199bb4"
+    },
+    {
+      "case": "0016141725.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0016141725.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0016141725.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0016141725.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0016141725.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0016141725.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0016141725.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0016141725.nii.gz",
+      "output_sha256": "08803b957abedd9cd45ea7d4ed3c4b1c4ab0aab67da60eed3576fcaa065730d9"
+    },
+    {
+      "case": "0016161882.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0016161882.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0016161882.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0016161882.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0016161882.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0016161882.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0016161882.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0016161882.nii.gz",
+      "output_sha256": "378835032edc34dacedc920254615da936eaa192195b16e04356bbd6843f5744"
+    },
+    {
+      "case": "0017078287.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0017078287.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0017078287.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0017078287.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0017078287.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0017078287.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0017078287.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0017078287.nii.gz",
+      "output_sha256": "8c2399f6cb1e8af8d43e9a300c352abd2468e90a9a5e6b479a5e4420d6e7a880"
+    },
+    {
+      "case": "0017078538.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0017078538.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0017078538.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0017078538.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0017078538.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0017078538.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0017078538.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0017078538.nii.gz",
+      "output_sha256": "36dc8497483e872f3b13c636b364b998d7ea713f9bd642a7774df1c55cb78a4b"
+    },
+    {
+      "case": "0017528614.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0017528614.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0017528614.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0017528614.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0017528614.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0017528614.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0017528614.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0017528614.nii.gz",
+      "output_sha256": "6db45950bde5859a7b19f239377ead17c6f0d6aca6f471bbd1b863fe603feb87"
+    },
+    {
+      "case": "0017850633.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0017850633.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0017850633.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0017850633.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0017850633.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0017850633.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0017850633.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0017850633.nii.gz",
+      "output_sha256": "b5123a90768bf3b94d900ccfac43f7812deb95d6ef3142260ef45b628fedcf2e"
+    },
+    {
+      "case": "0017926194.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0017926194.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0017926194.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0017926194.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0017926194.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0017926194.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0017926194.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0017926194.nii.gz",
+      "output_sha256": "bbe65c5730c44d9a40011ff1e4d2ec6348bee6496f1549c622a416bb7d2183f4"
+    },
+    {
+      "case": "0018104483.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0018104483.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0018104483.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0018104483.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0018104483.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0018104483.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0018104483.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0018104483.nii.gz",
+      "output_sha256": "622daf1a1a235acfbec6e34a5bd51bf9be032d64438ccdd9c4b4de1d1b78fa5a"
+    },
+    {
+      "case": "0018430796.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0018430796.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0018430796.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0018430796.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0018430796.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0018430796.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0018430796.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0018430796.nii.gz",
+      "output_sha256": "f5477a06695efb393960887d02c107802e8958fa1ee010bea3ce9715dc1e23e1"
+    },
+    {
+      "case": "0018552274.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0018552274.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0018552274.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0018552274.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0018552274.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0018552274.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0018552274.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0018552274.nii.gz",
+      "output_sha256": "b14aa62f7a6f5ea88be23f67e555ef256e13ef601207bdad281924305c42142c"
+    },
+    {
+      "case": "0018624757.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0018624757.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0018624757.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0018624757.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0018624757.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0018624757.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0018624757.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0018624757.nii.gz",
+      "output_sha256": "d2193ec06fdbe59d9e978092fa9d13601f16e72b50ea9762e22a683058ba1206"
+    },
+    {
+      "case": "0018830835.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0018830835.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0018830835.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0018830835.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0018830835.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0018830835.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0018830835.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0018830835.nii.gz",
+      "output_sha256": "138d042b5e5872e297ed5d7605de9b27435c147e9324683d8c15379c252cfd41"
+    },
+    {
+      "case": "0018900524.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0018900524.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0018900524.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0018900524.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0018900524.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0018900524.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0018900524.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0018900524.nii.gz",
+      "output_sha256": "489e8bf9fba86654ad41ea4c1bff77de94773c4a6d09eb462bb6fc63c72b8b50"
+    },
+    {
+      "case": "0019368194.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0019368194.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0019368194.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0019368194.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0019368194.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0019368194.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0019368194.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0019368194.nii.gz",
+      "output_sha256": "7bd7ff98f53b65708c284ff1625572a561e1f103ed77bff01d60da30ee67705d"
+    },
+    {
+      "case": "0019836454.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0019836454.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0019836454.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0019836454.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0019836454.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0019836454.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0019836454.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0019836454.nii.gz",
+      "output_sha256": "618787661f8ec355c2165e65340372348c6abb9667ee9fc57aa15ca59e808843"
+    },
+    {
+      "case": "0021111082.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0021111082.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0021111082.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0021111082.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0021111082.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0021111082.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0021111082.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0021111082.nii.gz",
+      "output_sha256": "544a5a90202901d2784f94b2f5eb999300883ba3baa4262555610790df31958e"
+    },
+    {
+      "case": "0032098440.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0032098440.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0032098440.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0032098440.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0032098440.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0032098440.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0032098440.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0032098440.nii.gz",
+      "output_sha256": "5ce83a68af49fd5b55af4a3557aef74589504d9f4e65bd02b27ccb1b63d45023"
+    },
+    {
+      "case": "0032340293.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0032340293.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0032340293.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0032340293.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0032340293.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0032340293.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0032340293.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0032340293.nii.gz",
+      "output_sha256": "efa807ddefc78510e8d8687d070aec4790d6623cbb9464a6d23840a203404d68"
+    },
+    {
+      "case": "0032500938.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0032500938.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0032500938.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0032500938.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0032500938.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0032500938.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0032500938.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0032500938.nii.gz",
+      "output_sha256": "270a2efa407775d9c3d390e9743bf153f5b7369e3805df2eb165fcd208e9cd41"
+    },
+    {
+      "case": "0032558055.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0032558055.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0032558055.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0032558055.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0032558055.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0032558055.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0032558055.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0032558055.nii.gz",
+      "output_sha256": "e4a3b4980c5d7b2861b8217ff9681c7b4e09c3183beb2610806a88bc710faae6"
+    },
+    {
+      "case": "0032854647.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0032854647.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0032854647.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0032854647.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0032854647.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0032854647.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0032854647.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0032854647.nii.gz",
+      "output_sha256": "fa4d2dd81d6b02e192bc1ac1abb53ff32d2c88368eb23e25618cfde792e0d325"
+    },
+    {
+      "case": "0033185119.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0033185119.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0033185119.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0033185119.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0033185119.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0033185119.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0033185119.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0033185119.nii.gz",
+      "output_sha256": "7c0ccad4e7bf2b889f649d75b15b723c5d9bfb7759b75d5c444d61236c34df8c"
+    },
+    {
+      "case": "0033330770.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0033330770.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0033330770.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0033330770.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0033330770.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0033330770.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0033330770.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0033330770.nii.gz",
+      "output_sha256": "034464aa353df93b2b28a5f09251c0e7e232b6bd6bef32cc5470121956651ec6"
+    },
+    {
+      "case": "0033818833.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0033818833.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0033818833.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0033818833.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0033818833.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0033818833.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0033818833.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0033818833.nii.gz",
+      "output_sha256": "658de2fa054190bc96cb1db62c0ad9e19a5e7ea1f4ead292cc1317e97c245b12"
+    },
+    {
+      "case": "0033819949.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0033819949.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0033819949.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0033819949.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0033819949.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0033819949.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0033819949.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0033819949.nii.gz",
+      "output_sha256": "241f7bf12ae04b5d258ec4f7b9ff6053e1ca480b42160350b3fd24653f763036"
+    },
+    {
+      "case": "0033973814.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/0033973814.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/0033973814.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/0033973814.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/0033973814.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/0033973814.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/0033973814.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/0033973814.nii.gz",
+      "output_sha256": "7d6772a71bd8e279c87881cfef93cd18c667907fa30823890f6a2e8346a5b950"
+    },
+    {
+      "case": "008093816.nii.gz",
+      "gt_path": "/data/hilab/datasets/WCH_MRI145/DWI/liver/008093816.nii.gz",
+      "inputs": [
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001/validation/predictions/008093816.nii.gz",
+          "prompt": "liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001/validation/predictions/008093816.nii.gz",
+          "prompt": "whole liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001/validation/predictions/008093816.nii.gz",
+          "prompt": "entire liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/validation/predictions/008093816.nii.gz",
+          "prompt": "complete liver"
+        },
+        {
+          "path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001/validation/predictions/008093816.nii.gz",
+          "prompt": "hepatic organ"
+        }
+      ],
+      "output_prediction": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/M1_prompt_majority/attempt-001/predictions/008093816.nii.gz",
+      "output_sha256": "05e49657d8d331225c08c981829a5a313dd0bdbffd341fa1f5b2cface05422d6"
+    }
+  ],
+  "method": "fixed three-of-five majority vote",
+  "prompts": [
+    "liver",
+    "whole liver",
+    "entire liver",
+    "complete liver",
+    "hepatic organ"
+  ]
+}

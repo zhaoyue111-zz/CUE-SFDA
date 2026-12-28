@@ -1,0 +1,20 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.34s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.02it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.03s/it]
+/home/ubuntu/anaconda3/envs/voxtell/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+2026-12-28 21:00:58,283 INFO group=L3 prompt='complete liver' physical_gpu=1 train=101 val=44 lora_scope=stable_combo trainable=708864 lr=5e-06 loss=dice teacher=frozen_source
+2026-12-28 21:00:58,283 INFO raw_sha256=a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470 stable_source_commit=602f2a37908df57f294d883cefe31cd08ddabece; Liver GT is read only for Validation44 evaluation
+Traceback (most recent call last):
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py", line 717, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py", line 701, in main
+    result = run(args)
+             ^^^^^^^^^
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py", line 473, in run
+    initial = get_initial_baseline(cfg, runtime, validation_cases, prompt, initial_dir, logger)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py", line 308, in get_initial_baseline
+    raise RuntimeError(f"Stable-source baseline cache is incomplete: {shared}")
+RuntimeError: Stable-source baseline cache is incomplete: /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/report/stable_raw_baselines/ZS_complete_liver
+ERROR conda.cli.main_run:execute(148): `conda run python /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py --config /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/configs/voxtell_whole_liver.yaml --group L3 --physical-gpu 1 --lab-dir /home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L3/attempt-001` failed. (See above for error)

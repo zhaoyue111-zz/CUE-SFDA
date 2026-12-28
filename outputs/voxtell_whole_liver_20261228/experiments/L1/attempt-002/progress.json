@@ -1,0 +1,9 @@
+{
+  "best_step": 20,
+  "best_validation_dice": 0.7405827451142503,
+  "early_stop_reason": "validation_early_stopping_patience",
+  "group": "L1",
+  "recovery_note": "report CSV recovered from saved step metrics",
+  "status": "complete",
+  "step": 50
+}

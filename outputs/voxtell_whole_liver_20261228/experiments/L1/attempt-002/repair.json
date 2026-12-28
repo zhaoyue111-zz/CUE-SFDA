@@ -1,0 +1,10 @@
+{
+  "best_step": 20,
+  "best_validation_dice": 0.7405827451142503,
+  "checkpoints_verified_by_training_writer": true,
+  "independent_replay_dice": 0.7405827451142503,
+  "original_failure_record_retained": "failure.json",
+  "reason": "post-training validation-curve CSV writer rejected fields added after step 0",
+  "status": "recovered",
+  "training_updates": 50
+}

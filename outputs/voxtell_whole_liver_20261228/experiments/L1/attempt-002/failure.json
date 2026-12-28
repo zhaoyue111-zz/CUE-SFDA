@@ -1,0 +1,7 @@
+{
+  "exception": "ValueError: dict contains fields not in fieldnames: 'pooled_predicted_to_gt_volume_ratio', 'stale_validations', 'best_step', 'best_so_far'",
+  "group": "L1",
+  "resume_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/L1/attempt-002/checkpoints/latest.ckpt",
+  "status": "failed",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py\", line 696, in main\n    parser.add_argument(\"--physical-gpu\", type=int, required=True)\n                 ^^^^^^^^^\n  File \"/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/scripts/voxtell_whole_liver/train_adapt.py\", line 662, in run\n    raise RuntimeError(\"Independent best-checkpoint replay differs from its validation score\")\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/anaconda3/envs/voxtell/lib/python3.12/csv.py\", line 167, in writerows\n    return self.writer.writerows(map(self._dict_to_list, rowdicts))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/anaconda3/envs/voxtell/lib/python3.12/csv.py\", line 159, in _dict_to_list\n    raise ValueError(\"dict contains fields not in fieldnames: \"\nValueError: dict contains fields not in fieldnames: 'pooled_predicted_to_gt_volume_ratio', 'stale_validations', 'best_step', 'best_so_far'\n"
+}

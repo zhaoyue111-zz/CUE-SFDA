@@ -1,0 +1,118 @@
+baseline scheduler start=2026-12-28T20:32:06+08:00
+run_root=/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228; prompts=liver|whole liver|entire liver|complete liver|hepatic organ
+queued prompt=liver; gpu=0; lab_dir=/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001; pid=929493
+queued prompt=whole liver; gpu=1; lab_dir=/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001; pid=929494
+baseline wave failed: first=2, second=2
+baseline scheduler start=2026-12-28T20:33:41+08:00
+run_root=/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228; prompts=liver|whole liver|entire liver|complete liver|hepatic organ
+queued prompt=liver; gpu=0; lab_dir=/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001; pid=931963
+queued prompt=whole liver; gpu=1; lab_dir=/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001; pid=931964
+queued prompt=entire liver; gpu=0; lab_dir=/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001; pid=934302
+queued prompt=complete liver; gpu=1; lab_dir=/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001; pid=934303
+queued prompt=hepatic organ; gpu=0; lab_dir=/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001; pid=936720
+{
+  "baseline_csv": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/report/baseline_prompt_sweep.csv",
+  "best_mean_dice": 0.7405293387391865,
+  "best_mean_dice_prompt": "complete liver",
+  "prompts": [
+    {
+      "cases": 44,
+      "fn": 762959,
+      "fp": 1075124,
+      "group": "ZS_liver",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_liver/attempt-001",
+      "mean_asd": 9.392127133444149,
+      "mean_dice": 0.732767272525535,
+      "mean_hd95": 37.046529569655675,
+      "mean_miou": 0.787092368964165,
+      "mean_precision": 0.7707617765165303,
+      "mean_predicted_to_gt_volume_ratio": 0.9985901183590115,
+      "mean_recall": 0.739780368975294,
+      "median_dice": 0.7523224041212411,
+      "prompt": "liver",
+      "raw_voxtell_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+      "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+      "tp": 2579676
+    },
+    {
+      "cases": 44,
+      "fn": 724317,
+      "fp": 1045230,
+      "group": "ZS_whole_liver",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_whole_liver/attempt-001",
+      "mean_asd": 8.925571159883441,
+      "mean_dice": 0.7400816769678936,
+      "mean_hd95": 35.34061643830439,
+      "mean_miou": 0.7912276102804344,
+      "mean_precision": 0.7660190934101769,
+      "mean_predicted_to_gt_volume_ratio": 1.019299739043854,
+      "mean_recall": 0.7526799643723229,
+      "median_dice": 0.7686531396414716,
+      "prompt": "whole liver",
+      "raw_voxtell_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+      "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+      "tp": 2618318
+    },
+    {
+      "cases": 44,
+      "fn": 732415,
+      "fp": 1088797,
+      "group": "ZS_entire_liver",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_entire_liver/attempt-001",
+      "mean_asd": 9.181632331977818,
+      "mean_dice": 0.735376499074589,
+      "mean_hd95": 36.19254297820076,
+      "mean_miou": 0.788133776750158,
+      "mean_precision": 0.7594462954341796,
+      "mean_predicted_to_gt_volume_ratio": 1.028777403153922,
+      "mean_recall": 0.7505579619683123,
+      "median_dice": 0.7693576735622323,
+      "prompt": "entire liver",
+      "raw_voxtell_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+      "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+      "tp": 2610220
+    },
+    {
+      "cases": 44,
+      "fn": 699310,
+      "fp": 1116510,
+      "group": "ZS_complete_liver",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001",
+      "mean_asd": 10.656643494972114,
+      "mean_dice": 0.7405293387391865,
+      "mean_hd95": 38.60277803441452,
+      "mean_miou": 0.7913805968378788,
+      "mean_precision": 0.7816809647998063,
+      "mean_predicted_to_gt_volume_ratio": 1.0485548666309215,
+      "mean_recall": 0.7616436509696674,
+      "median_dice": 0.7632510468273952,
+      "prompt": "complete liver",
+      "raw_voxtell_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+      "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+      "tp": 2643325
+    },
+    {
+      "cases": 44,
+      "fn": 824562,
+      "fp": 1013458,
+      "group": "ZS_hepatic_organ",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_hepatic_organ/attempt-001",
+      "mean_asd": 9.713281260650339,
+      "mean_dice": 0.7208070206094757,
+      "mean_hd95": 37.11529221415366,
+      "mean_miou": 0.7824461268774733,
+      "mean_precision": 0.7667737037502732,
+      "mean_predicted_to_gt_volume_ratio": 0.9629673786808799,
+      "mean_recall": 0.7207470877489814,
+      "median_dice": 0.748559186491937,
+      "prompt": "hepatic organ",
+      "raw_voxtell_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+      "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+      "tp": 2518073
+    }
+  ],
+  "selection_scope": "development-only prompt comparison on the requested Validation44",
+  "split": "WCH_MRI145 DWI Validation44",
+  "status": "complete"
+}
+baseline scheduler complete=2026-12-28T20:37:30+08:00
