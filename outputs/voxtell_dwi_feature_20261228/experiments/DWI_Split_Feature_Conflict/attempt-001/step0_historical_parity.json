@@ -1,0 +1,13 @@
+{
+  "case_count": 44,
+  "current_prediction_manifest": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_feature_20261228/experiments/DWI_Split_Feature_Conflict/attempt-001/validation/runs/step_0000/sealed_predictions.json",
+  "current_prediction_manifest_sha256": "cdcc027b6dced7d61e0ac8b195455fd5fbd922cfe9b902edfa569885f0ef8dad",
+  "group": "DWI_Split_Feature_Conflict",
+  "historical_p_prediction_manifest": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_P/attempt-001/validation/runs/step_0000/sealed_predictions.json",
+  "historical_p_prediction_manifest_sha256": "de43d8a99cc3ded7db0778bb5b47473694df31e59bbcdbbf2ee828954ddea3c1",
+  "identity_max_abs_logit_diff": 0.0,
+  "per_case_prediction_hashes_match": true,
+  "reference_group": "DWI_P",
+  "schema": "cue-sfda-dwi-dual-lora-step0-parity-v1",
+  "status": "passed"
+}

@@ -1,0 +1,2238 @@
+{
+  "feature_manifest_sha256": "bae623a34c351829af4e4e1d5a158dc98603e6393f5a0d80ebbffce66d408392",
+  "groups": {
+    "DWI_Split_Feature": {
+      "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_feature_20261228/experiments/DWI_Split_Feature/attempt-001/checkpoints/best.ckpt",
+      "best_checkpoint_sha256": "dea04a294b30224c792fec1f88c4aece7c1f2cee01de9d197688bc8eaf372f8e",
+      "case_count": 44,
+      "cases": [
+        {
+          "case_id": "0000661245.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 1572,
+            "fully_disjoint_fp_components": 2,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 2
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 2083,
+          "threshold_prediction_voxels": 1577,
+          "topk": {
+            "dice": 0.0,
+            "fn": 33,
+            "fp": 2083,
+            "ground_truth_voxels": 33,
+            "precision": 0.0,
+            "prediction_voxels": 2083,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0001547059.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 5086,
+            "fully_disjoint_fp_components": 4,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 5955,
+          "threshold_prediction_voxels": 5120,
+          "topk": {
+            "dice": 0.0,
+            "fn": 41,
+            "fp": 5955,
+            "ground_truth_voxels": 41,
+            "precision": 0.0,
+            "prediction_voxels": 5955,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0002365751.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 211,
+            "fully_disjoint_fp_components": 3,
+            "gt_intersecting_component_fp_voxels": 469,
+            "gt_intersecting_component_voxels": 2050,
+            "gt_intersecting_components": 1,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 2744,
+          "threshold_prediction_voxels": 2261,
+          "topk": {
+            "dice": 0.7304068030337854,
+            "fn": 18,
+            "fp": 1155,
+            "ground_truth_voxels": 1607,
+            "precision": 0.5790816326530612,
+            "prediction_voxels": 2744,
+            "recall": 0.9887990043559427,
+            "tp": 1589
+          }
+        },
+        {
+          "case_id": "0002452267.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 3,
+            "fully_disjoint_fp_components": 2,
+            "gt_intersecting_component_fp_voxels": 696,
+            "gt_intersecting_component_voxels": 1210,
+            "gt_intersecting_components": 1,
+            "prediction_components": 3
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 1498,
+          "threshold_prediction_voxels": 1717,
+          "topk": {
+            "dice": 0.5074483421432003,
+            "fn": 55,
+            "fp": 970,
+            "ground_truth_voxels": 583,
+            "precision": 0.35246995994659547,
+            "prediction_voxels": 1498,
+            "recall": 0.9056603773584906,
+            "tp": 528
+          }
+        },
+        {
+          "case_id": "0008836521.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 259,
+            "fully_disjoint_fp_components": 14,
+            "gt_intersecting_component_fp_voxels": 514,
+            "gt_intersecting_component_voxels": 516,
+            "gt_intersecting_components": 1,
+            "prediction_components": 15
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 1490,
+          "threshold_prediction_voxels": 2123,
+          "topk": {
+            "dice": 0.004002668445630421,
+            "fn": 6,
+            "fp": 1487,
+            "ground_truth_voxels": 9,
+            "precision": 0.0020134228187919465,
+            "prediction_voxels": 1490,
+            "recall": 0.3333333333333333,
+            "tp": 3
+          }
+        },
+        {
+          "case_id": "0009478318.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 147,
+            "gt_intersecting_component_voxels": 614,
+            "gt_intersecting_components": 7,
+            "prediction_components": 7
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 763,
+          "threshold_prediction_voxels": 1886,
+          "topk": {
+            "dice": 0.7404371584699454,
+            "fn": 159,
+            "fp": 221,
+            "ground_truth_voxels": 701,
+            "precision": 0.7103538663171691,
+            "prediction_voxels": 763,
+            "recall": 0.7731811697574893,
+            "tp": 542
+          }
+        },
+        {
+          "case_id": "0010724905.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 1,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 639,
+            "gt_intersecting_component_voxels": 2635,
+            "gt_intersecting_components": 3,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 2606,
+          "threshold_prediction_voxels": 3029,
+          "topk": {
+            "dice": 0.8621510495563731,
+            "fn": 23,
+            "fp": 614,
+            "ground_truth_voxels": 2015,
+            "precision": 0.7643898695318496,
+            "prediction_voxels": 2606,
+            "recall": 0.9885856079404467,
+            "tp": 1992
+          }
+        },
+        {
+          "case_id": "0011255567.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 40,
+            "fully_disjoint_fp_components": 13,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 7,
+            "gt_intersecting_components": 2,
+            "prediction_components": 15
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 129,
+          "threshold_prediction_voxels": 186,
+          "topk": {
+            "dice": 0.1375,
+            "fn": 20,
+            "fp": 118,
+            "ground_truth_voxels": 31,
+            "precision": 0.08527131782945736,
+            "prediction_voxels": 129,
+            "recall": 0.3548387096774194,
+            "tp": 11
+          }
+        },
+        {
+          "case_id": "0013211509.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 118,
+            "gt_intersecting_component_voxels": 546,
+            "gt_intersecting_components": 1,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 557,
+          "threshold_prediction_voxels": 546,
+          "topk": {
+            "dice": 0.7612334801762115,
+            "fn": 146,
+            "fp": 125,
+            "ground_truth_voxels": 578,
+            "precision": 0.7755834829443446,
+            "prediction_voxels": 557,
+            "recall": 0.7474048442906575,
+            "tp": 432
+          }
+        },
+        {
+          "case_id": "0013586010.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 676,
+            "fully_disjoint_fp_components": 17,
+            "gt_intersecting_component_fp_voxels": 65,
+            "gt_intersecting_component_voxels": 207,
+            "gt_intersecting_components": 1,
+            "prediction_components": 18
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 2071,
+          "threshold_prediction_voxels": 1373,
+          "topk": {
+            "dice": 0.13243243243243244,
+            "fn": 2,
+            "fp": 1924,
+            "ground_truth_voxels": 149,
+            "precision": 0.07098020280057943,
+            "prediction_voxels": 2071,
+            "recall": 0.9865771812080537,
+            "tp": 147
+          }
+        },
+        {
+          "case_id": "0014578613.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 2565,
+            "fully_disjoint_fp_components": 4,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 2697,
+          "threshold_prediction_voxels": 6319,
+          "topk": {
+            "dice": 0.0,
+            "fn": 30,
+            "fp": 2697,
+            "ground_truth_voxels": 30,
+            "precision": 0.0,
+            "prediction_voxels": 2697,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0015575075.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 15,
+            "fully_disjoint_fp_components": 5,
+            "gt_intersecting_component_fp_voxels": 211,
+            "gt_intersecting_component_voxels": 873,
+            "gt_intersecting_components": 1,
+            "prediction_components": 6
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 1132,
+          "threshold_prediction_voxels": 2313,
+          "topk": {
+            "dice": 0.7419712070874862,
+            "fn": 4,
+            "fp": 462,
+            "ground_truth_voxels": 674,
+            "precision": 0.5918727915194346,
+            "prediction_voxels": 1132,
+            "recall": 0.9940652818991098,
+            "tp": 670
+          }
+        },
+        {
+          "case_id": "0015853256.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 27,
+            "fully_disjoint_fp_components": 14,
+            "gt_intersecting_component_fp_voxels": 1307,
+            "gt_intersecting_component_voxels": 1672,
+            "gt_intersecting_components": 3,
+            "prediction_components": 17
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 2178,
+          "threshold_prediction_voxels": 6413,
+          "topk": {
+            "dice": 0.30630048465266557,
+            "fn": 443,
+            "fp": 1704,
+            "ground_truth_voxels": 917,
+            "precision": 0.21763085399449036,
+            "prediction_voxels": 2178,
+            "recall": 0.5169029443838604,
+            "tp": 474
+          }
+        },
+        {
+          "case_id": "0015868885.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 22,
+            "fully_disjoint_fp_components": 6,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 58,
+            "gt_intersecting_components": 10,
+            "prediction_components": 16
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 159,
+          "threshold_prediction_voxels": 2251,
+          "topk": {
+            "dice": 0.5066666666666667,
+            "fn": 177,
+            "fp": 45,
+            "ground_truth_voxels": 291,
+            "precision": 0.7169811320754716,
+            "prediction_voxels": 159,
+            "recall": 0.3917525773195876,
+            "tp": 114
+          }
+        },
+        {
+          "case_id": "0015880526.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 111,
+            "gt_intersecting_component_voxels": 350,
+            "gt_intersecting_components": 1,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 334,
+          "threshold_prediction_voxels": 360,
+          "topk": {
+            "dice": 0.7925801011804384,
+            "fn": 24,
+            "fp": 99,
+            "ground_truth_voxels": 259,
+            "precision": 0.7035928143712575,
+            "prediction_voxels": 334,
+            "recall": 0.9073359073359073,
+            "tp": 235
+          }
+        },
+        {
+          "case_id": "0015947592.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 44,
+            "fully_disjoint_fp_components": 9,
+            "gt_intersecting_component_fp_voxels": 6,
+            "gt_intersecting_component_voxels": 50,
+            "gt_intersecting_components": 3,
+            "prediction_components": 12
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 76,
+          "threshold_prediction_voxels": 184,
+          "topk": {
+            "dice": 0.160676532769556,
+            "fn": 359,
+            "fp": 38,
+            "ground_truth_voxels": 397,
+            "precision": 0.5,
+            "prediction_voxels": 76,
+            "recall": 0.09571788413098237,
+            "tp": 38
+          }
+        },
+        {
+          "case_id": "0016116007.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 37,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 7,
+            "gt_intersecting_components": 3,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 79,
+          "threshold_prediction_voxels": 293,
+          "topk": {
+            "dice": 0.24175824175824176,
+            "fn": 1,
+            "fp": 68,
+            "ground_truth_voxels": 12,
+            "precision": 0.13924050632911392,
+            "prediction_voxels": 79,
+            "recall": 0.9166666666666666,
+            "tp": 11
+          }
+        },
+        {
+          "case_id": "0016141725.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 16,
+            "fully_disjoint_fp_components": 5,
+            "gt_intersecting_component_fp_voxels": 262,
+            "gt_intersecting_component_voxels": 444,
+            "gt_intersecting_components": 1,
+            "prediction_components": 6
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 435,
+          "threshold_prediction_voxels": 551,
+          "topk": {
+            "dice": 0.3007246376811594,
+            "fn": 503,
+            "fp": 269,
+            "ground_truth_voxels": 669,
+            "precision": 0.3816091954022989,
+            "prediction_voxels": 435,
+            "recall": 0.24813153961136025,
+            "tp": 166
+          }
+        },
+        {
+          "case_id": "0016161882.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 1,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 234,
+            "gt_intersecting_component_voxels": 3017,
+            "gt_intersecting_components": 1,
+            "prediction_components": 2
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 3084,
+          "threshold_prediction_voxels": 3330,
+          "topk": {
+            "dice": 0.9343718926085516,
+            "fn": 131,
+            "fp": 265,
+            "ground_truth_voxels": 2950,
+            "precision": 0.9140726329442282,
+            "prediction_voxels": 3084,
+            "recall": 0.9555932203389831,
+            "tp": 2819
+          }
+        },
+        {
+          "case_id": "0017078287.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 50,
+            "gt_intersecting_component_voxels": 127,
+            "gt_intersecting_components": 1,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 156,
+          "threshold_prediction_voxels": 181,
+          "topk": {
+            "dice": 0.6581196581196581,
+            "fn": 1,
+            "fp": 79,
+            "ground_truth_voxels": 78,
+            "precision": 0.4935897435897436,
+            "prediction_voxels": 156,
+            "recall": 0.9871794871794872,
+            "tp": 77
+          }
+        },
+        {
+          "case_id": "0017078538.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 0
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 0,
+          "threshold_prediction_voxels": 1161,
+          "topk": {
+            "dice": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "ground_truth_voxels": 0,
+            "precision": 0.0,
+            "prediction_voxels": 0,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0017528614.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 5,
+            "fully_disjoint_fp_components": 4,
+            "gt_intersecting_component_fp_voxels": 341,
+            "gt_intersecting_component_voxels": 568,
+            "gt_intersecting_components": 2,
+            "prediction_components": 6
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 515,
+          "threshold_prediction_voxels": 1883,
+          "topk": {
+            "dice": 0.49716231555051077,
+            "fn": 147,
+            "fp": 296,
+            "ground_truth_voxels": 366,
+            "precision": 0.42524271844660194,
+            "prediction_voxels": 515,
+            "recall": 0.5983606557377049,
+            "tp": 219
+          }
+        },
+        {
+          "case_id": "0017850633.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 2377,
+            "fully_disjoint_fp_components": 9,
+            "gt_intersecting_component_fp_voxels": 250,
+            "gt_intersecting_component_voxels": 14218,
+            "gt_intersecting_components": 39,
+            "prediction_components": 48
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 19522,
+          "threshold_prediction_voxels": 33770,
+          "topk": {
+            "dice": 0.6427981921792101,
+            "fn": 15012,
+            "fp": 3166,
+            "ground_truth_voxels": 31368,
+            "precision": 0.8378239934432947,
+            "prediction_voxels": 19522,
+            "recall": 0.5214231063504208,
+            "tp": 16356
+          }
+        },
+        {
+          "case_id": "0017926194.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 20,
+            "fully_disjoint_fp_components": 9,
+            "gt_intersecting_component_fp_voxels": 56,
+            "gt_intersecting_component_voxels": 169,
+            "gt_intersecting_components": 14,
+            "prediction_components": 23
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 199,
+          "threshold_prediction_voxels": 4953,
+          "topk": {
+            "dice": 0.4978723404255319,
+            "fn": 154,
+            "fp": 82,
+            "ground_truth_voxels": 271,
+            "precision": 0.5879396984924623,
+            "prediction_voxels": 199,
+            "recall": 0.4317343173431734,
+            "tp": 117
+          }
+        },
+        {
+          "case_id": "0018104483.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 0
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 163,
+          "threshold_prediction_voxels": 0,
+          "topk": {
+            "dice": 0.0,
+            "fn": 3630,
+            "fp": 163,
+            "ground_truth_voxels": 3630,
+            "precision": 0.0,
+            "prediction_voxels": 163,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0018430796.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 0
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 0,
+          "threshold_prediction_voxels": 0,
+          "topk": {
+            "dice": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "ground_truth_voxels": 0,
+            "precision": 0.0,
+            "prediction_voxels": 0,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0018552274.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 119,
+            "gt_intersecting_component_voxels": 159,
+            "gt_intersecting_components": 1,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 139,
+          "threshold_prediction_voxels": 159,
+          "topk": {
+            "dice": 0.3877551020408163,
+            "fn": 19,
+            "fp": 101,
+            "ground_truth_voxels": 57,
+            "precision": 0.2733812949640288,
+            "prediction_voxels": 139,
+            "recall": 0.6666666666666666,
+            "tp": 38
+          }
+        },
+        {
+          "case_id": "0018624757.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 0
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 4,
+          "threshold_prediction_voxels": 0,
+          "topk": {
+            "dice": 0.0,
+            "fn": 0,
+            "fp": 4,
+            "ground_truth_voxels": 0,
+            "precision": 0.0,
+            "prediction_voxels": 4,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0018830835.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 2547,
+            "fully_disjoint_fp_components": 3,
+            "gt_intersecting_component_fp_voxels": 1,
+            "gt_intersecting_component_voxels": 2,
+            "gt_intersecting_components": 1,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 3414,
+          "threshold_prediction_voxels": 2549,
+          "topk": {
+            "dice": 0.005520287054926856,
+            "fn": 199,
+            "fp": 3404,
+            "ground_truth_voxels": 209,
+            "precision": 0.0029291154071470417,
+            "prediction_voxels": 3414,
+            "recall": 0.04784688995215311,
+            "tp": 10
+          }
+        },
+        {
+          "case_id": "0018900524.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 0
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 38,
+          "threshold_prediction_voxels": 0,
+          "topk": {
+            "dice": 0.0,
+            "fn": 2,
+            "fp": 38,
+            "ground_truth_voxels": 2,
+            "precision": 0.0,
+            "prediction_voxels": 38,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0019368194.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 0
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 207,
+          "threshold_prediction_voxels": 0,
+          "topk": {
+            "dice": 0.07511737089201878,
+            "fn": 408,
+            "fp": 183,
+            "ground_truth_voxels": 432,
+            "precision": 0.11594202898550725,
+            "prediction_voxels": 207,
+            "recall": 0.05555555555555555,
+            "tp": 24
+          }
+        },
+        {
+          "case_id": "0019836454.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 635,
+            "fully_disjoint_fp_components": 2,
+            "gt_intersecting_component_fp_voxels": 408,
+            "gt_intersecting_component_voxels": 1098,
+            "gt_intersecting_components": 1,
+            "prediction_components": 3
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 2957,
+          "threshold_prediction_voxels": 2735,
+          "topk": {
+            "dice": 0.3867900925694271,
+            "fn": 267,
+            "fp": 2184,
+            "ground_truth_voxels": 1040,
+            "precision": 0.26141359485965504,
+            "prediction_voxels": 2957,
+            "recall": 0.7432692307692308,
+            "tp": 773
+          }
+        },
+        {
+          "case_id": "0021111082.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 3988,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 4480,
+          "threshold_prediction_voxels": 4005,
+          "topk": {
+            "dice": 0.0,
+            "fn": 89,
+            "fp": 4480,
+            "ground_truth_voxels": 89,
+            "precision": 0.0,
+            "prediction_voxels": 4480,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0032098440.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 4077,
+            "fully_disjoint_fp_components": 17,
+            "gt_intersecting_component_fp_voxels": 556,
+            "gt_intersecting_component_voxels": 826,
+            "gt_intersecting_components": 1,
+            "prediction_components": 18
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 7693,
+          "threshold_prediction_voxels": 5047,
+          "topk": {
+            "dice": 0.06805625313912607,
+            "fn": 0,
+            "fp": 7422,
+            "ground_truth_voxels": 271,
+            "precision": 0.03522682958533732,
+            "prediction_voxels": 7693,
+            "recall": 1.0,
+            "tp": 271
+          }
+        },
+        {
+          "case_id": "0032340293.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 76,
+            "fully_disjoint_fp_components": 26,
+            "gt_intersecting_component_fp_voxels": 116,
+            "gt_intersecting_component_voxels": 404,
+            "gt_intersecting_components": 21,
+            "prediction_components": 47
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 494,
+          "threshold_prediction_voxels": 11635,
+          "topk": {
+            "dice": 0.6123301985370951,
+            "fn": 170,
+            "fp": 201,
+            "ground_truth_voxels": 463,
+            "precision": 0.5931174089068826,
+            "prediction_voxels": 494,
+            "recall": 0.6328293736501079,
+            "tp": 293
+          }
+        },
+        {
+          "case_id": "0032500938.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 1,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 181,
+            "gt_intersecting_component_voxels": 7264,
+            "gt_intersecting_components": 1,
+            "prediction_components": 2
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 7327,
+          "threshold_prediction_voxels": 7280,
+          "topk": {
+            "dice": 0.8144218152775401,
+            "fn": 3064,
+            "fp": 189,
+            "ground_truth_voxels": 10202,
+            "precision": 0.9742049952231473,
+            "prediction_voxels": 7327,
+            "recall": 0.6996667320133307,
+            "tp": 7138
+          }
+        },
+        {
+          "case_id": "0032558055.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 398,
+            "fully_disjoint_fp_components": 4,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 448,
+          "threshold_prediction_voxels": 790,
+          "topk": {
+            "dice": 0.0,
+            "fn": 0,
+            "fp": 448,
+            "ground_truth_voxels": 0,
+            "precision": 0.0,
+            "prediction_voxels": 448,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0032854647.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 5,
+            "fully_disjoint_fp_components": 2,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 2
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 97,
+          "threshold_prediction_voxels": 3052,
+          "topk": {
+            "dice": 0.0,
+            "fn": 223,
+            "fp": 97,
+            "ground_truth_voxels": 223,
+            "precision": 0.0,
+            "prediction_voxels": 97,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0033185119.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 207,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 846,
+          "threshold_prediction_voxels": 207,
+          "topk": {
+            "dice": 0.0,
+            "fn": 0,
+            "fp": 846,
+            "ground_truth_voxels": 0,
+            "precision": 0.0,
+            "prediction_voxels": 846,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0033330770.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 1,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 217,
+            "gt_intersecting_component_voxels": 300,
+            "gt_intersecting_components": 1,
+            "prediction_components": 2
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 618,
+          "threshold_prediction_voxels": 2007,
+          "topk": {
+            "dice": 0.23680456490727533,
+            "fn": 0,
+            "fp": 535,
+            "ground_truth_voxels": 83,
+            "precision": 0.1343042071197411,
+            "prediction_voxels": 618,
+            "recall": 1.0,
+            "tp": 83
+          }
+        },
+        {
+          "case_id": "0033818833.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 3,
+            "fully_disjoint_fp_components": 3,
+            "gt_intersecting_component_fp_voxels": 15,
+            "gt_intersecting_component_voxels": 16,
+            "gt_intersecting_components": 1,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 11,
+          "threshold_prediction_voxels": 183,
+          "topk": {
+            "dice": 0.16666666666666666,
+            "fn": 0,
+            "fp": 10,
+            "ground_truth_voxels": 1,
+            "precision": 0.09090909090909091,
+            "prediction_voxels": 11,
+            "recall": 1.0,
+            "tp": 1
+          }
+        },
+        {
+          "case_id": "0033819949.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 401,
+            "gt_intersecting_component_voxels": 550,
+            "gt_intersecting_components": 1,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 534,
+          "threshold_prediction_voxels": 550,
+          "topk": {
+            "dice": 0.4363103953147877,
+            "fn": 0,
+            "fp": 385,
+            "ground_truth_voxels": 149,
+            "precision": 0.27902621722846443,
+            "prediction_voxels": 534,
+            "recall": 1.0,
+            "tp": 149
+          }
+        },
+        {
+          "case_id": "0033973814.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 651,
+            "fully_disjoint_fp_components": 20,
+            "gt_intersecting_component_fp_voxels": 1,
+            "gt_intersecting_component_voxels": 53,
+            "gt_intersecting_components": 14,
+            "prediction_components": 34
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 755,
+          "threshold_prediction_voxels": 27470,
+          "topk": {
+            "dice": 0.10865561694290976,
+            "fn": 272,
+            "fp": 696,
+            "ground_truth_voxels": 331,
+            "precision": 0.0781456953642384,
+            "prediction_voxels": 755,
+            "recall": 0.1782477341389728,
+            "tp": 59
+          }
+        },
+        {
+          "case_id": "008093816.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 1,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 311,
+            "gt_intersecting_component_voxels": 1008,
+            "gt_intersecting_components": 1,
+            "prediction_components": 2
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 1005,
+          "threshold_prediction_voxels": 4819,
+          "topk": {
+            "dice": 0.7936145952109465,
+            "fn": 53,
+            "fp": 309,
+            "ground_truth_voxels": 749,
+            "precision": 0.6925373134328359,
+            "prediction_voxels": 1005,
+            "recall": 0.9292389853137517,
+            "tp": 696
+          }
+        }
+      ],
+      "fn": 25885,
+      "fp": 45617,
+      "independent_best_sha256": "ebba6b4b4cf1c07b0fecc2b28fe2484704c9864f6fe57eddf3260dbdb7008a44",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_feature_20261228/experiments/DWI_Split_Feature/attempt-001",
+      "mean_topk_dice": 0.32383311735206344,
+      "mean_topk_precision": 0.3041108551690073,
+      "mean_topk_recall": 0.4908310223699738,
+      "tp": 36075
+    },
+    "DWI_Split_Feature_Conflict": {
+      "best_checkpoint": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_feature_20261228/experiments/DWI_Split_Feature_Conflict/attempt-001/checkpoints/best.ckpt",
+      "best_checkpoint_sha256": "3b507ddc44e621b852be12706e91a2fcb139e0eefefa6d831660eccd80d94ffd",
+      "case_count": 44,
+      "cases": [
+        {
+          "case_id": "0000661245.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 1571,
+            "fully_disjoint_fp_components": 2,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 2
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 2083,
+          "threshold_prediction_voxels": 1576,
+          "topk": {
+            "dice": 0.0,
+            "fn": 33,
+            "fp": 2083,
+            "ground_truth_voxels": 33,
+            "precision": 0.0,
+            "prediction_voxels": 2083,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0001547059.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 5080,
+            "fully_disjoint_fp_components": 3,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 3
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 5955,
+          "threshold_prediction_voxels": 5112,
+          "topk": {
+            "dice": 0.0,
+            "fn": 41,
+            "fp": 5955,
+            "ground_truth_voxels": 41,
+            "precision": 0.0,
+            "prediction_voxels": 5955,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0002365751.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 211,
+            "fully_disjoint_fp_components": 3,
+            "gt_intersecting_component_fp_voxels": 469,
+            "gt_intersecting_component_voxels": 2050,
+            "gt_intersecting_components": 1,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 2744,
+          "threshold_prediction_voxels": 2261,
+          "topk": {
+            "dice": 0.7304068030337854,
+            "fn": 18,
+            "fp": 1155,
+            "ground_truth_voxels": 1607,
+            "precision": 0.5790816326530612,
+            "prediction_voxels": 2744,
+            "recall": 0.9887990043559427,
+            "tp": 1589
+          }
+        },
+        {
+          "case_id": "0002452267.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 4,
+            "fully_disjoint_fp_components": 3,
+            "gt_intersecting_component_fp_voxels": 693,
+            "gt_intersecting_component_voxels": 1206,
+            "gt_intersecting_components": 1,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 1498,
+          "threshold_prediction_voxels": 1709,
+          "topk": {
+            "dice": 0.5074483421432003,
+            "fn": 55,
+            "fp": 970,
+            "ground_truth_voxels": 583,
+            "precision": 0.35246995994659547,
+            "prediction_voxels": 1498,
+            "recall": 0.9056603773584906,
+            "tp": 528
+          }
+        },
+        {
+          "case_id": "0008836521.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 258,
+            "fully_disjoint_fp_components": 13,
+            "gt_intersecting_component_fp_voxels": 514,
+            "gt_intersecting_component_voxels": 516,
+            "gt_intersecting_components": 1,
+            "prediction_components": 14
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 1490,
+          "threshold_prediction_voxels": 2116,
+          "topk": {
+            "dice": 0.004002668445630421,
+            "fn": 6,
+            "fp": 1487,
+            "ground_truth_voxels": 9,
+            "precision": 0.0020134228187919465,
+            "prediction_voxels": 1490,
+            "recall": 0.3333333333333333,
+            "tp": 3
+          }
+        },
+        {
+          "case_id": "0009478318.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 147,
+            "gt_intersecting_component_voxels": 614,
+            "gt_intersecting_components": 7,
+            "prediction_components": 7
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 763,
+          "threshold_prediction_voxels": 1884,
+          "topk": {
+            "dice": 0.7404371584699454,
+            "fn": 159,
+            "fp": 221,
+            "ground_truth_voxels": 701,
+            "precision": 0.7103538663171691,
+            "prediction_voxels": 763,
+            "recall": 0.7731811697574893,
+            "tp": 542
+          }
+        },
+        {
+          "case_id": "0010724905.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 1,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 639,
+            "gt_intersecting_component_voxels": 2635,
+            "gt_intersecting_components": 3,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 2606,
+          "threshold_prediction_voxels": 3029,
+          "topk": {
+            "dice": 0.8621510495563731,
+            "fn": 23,
+            "fp": 614,
+            "ground_truth_voxels": 2015,
+            "precision": 0.7643898695318496,
+            "prediction_voxels": 2606,
+            "recall": 0.9885856079404467,
+            "tp": 1992
+          }
+        },
+        {
+          "case_id": "0011255567.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 37,
+            "fully_disjoint_fp_components": 12,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 7,
+            "gt_intersecting_components": 2,
+            "prediction_components": 14
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 129,
+          "threshold_prediction_voxels": 181,
+          "topk": {
+            "dice": 0.1375,
+            "fn": 20,
+            "fp": 118,
+            "ground_truth_voxels": 31,
+            "precision": 0.08527131782945736,
+            "prediction_voxels": 129,
+            "recall": 0.3548387096774194,
+            "tp": 11
+          }
+        },
+        {
+          "case_id": "0013211509.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 117,
+            "gt_intersecting_component_voxels": 545,
+            "gt_intersecting_components": 1,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 557,
+          "threshold_prediction_voxels": 545,
+          "topk": {
+            "dice": 0.7612334801762115,
+            "fn": 146,
+            "fp": 125,
+            "ground_truth_voxels": 578,
+            "precision": 0.7755834829443446,
+            "prediction_voxels": 557,
+            "recall": 0.7474048442906575,
+            "tp": 432
+          }
+        },
+        {
+          "case_id": "0013586010.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 674,
+            "fully_disjoint_fp_components": 17,
+            "gt_intersecting_component_fp_voxels": 64,
+            "gt_intersecting_component_voxels": 206,
+            "gt_intersecting_components": 1,
+            "prediction_components": 18
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 2071,
+          "threshold_prediction_voxels": 1366,
+          "topk": {
+            "dice": 0.13243243243243244,
+            "fn": 2,
+            "fp": 1924,
+            "ground_truth_voxels": 149,
+            "precision": 0.07098020280057943,
+            "prediction_voxels": 2071,
+            "recall": 0.9865771812080537,
+            "tp": 147
+          }
+        },
+        {
+          "case_id": "0014578613.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 2563,
+            "fully_disjoint_fp_components": 4,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 2697,
+          "threshold_prediction_voxels": 6318,
+          "topk": {
+            "dice": 0.0,
+            "fn": 30,
+            "fp": 2697,
+            "ground_truth_voxels": 30,
+            "precision": 0.0,
+            "prediction_voxels": 2697,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0015575075.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 15,
+            "fully_disjoint_fp_components": 5,
+            "gt_intersecting_component_fp_voxels": 211,
+            "gt_intersecting_component_voxels": 873,
+            "gt_intersecting_components": 1,
+            "prediction_components": 6
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 1132,
+          "threshold_prediction_voxels": 2309,
+          "topk": {
+            "dice": 0.7419712070874862,
+            "fn": 4,
+            "fp": 462,
+            "ground_truth_voxels": 674,
+            "precision": 0.5918727915194346,
+            "prediction_voxels": 1132,
+            "recall": 0.9940652818991098,
+            "tp": 670
+          }
+        },
+        {
+          "case_id": "0015853256.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 27,
+            "fully_disjoint_fp_components": 14,
+            "gt_intersecting_component_fp_voxels": 1306,
+            "gt_intersecting_component_voxels": 1671,
+            "gt_intersecting_components": 3,
+            "prediction_components": 17
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 2178,
+          "threshold_prediction_voxels": 6409,
+          "topk": {
+            "dice": 0.30630048465266557,
+            "fn": 443,
+            "fp": 1704,
+            "ground_truth_voxels": 917,
+            "precision": 0.21763085399449036,
+            "prediction_voxels": 2178,
+            "recall": 0.5169029443838604,
+            "tp": 474
+          }
+        },
+        {
+          "case_id": "0015868885.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 22,
+            "fully_disjoint_fp_components": 6,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 58,
+            "gt_intersecting_components": 10,
+            "prediction_components": 16
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 159,
+          "threshold_prediction_voxels": 2247,
+          "topk": {
+            "dice": 0.5066666666666667,
+            "fn": 177,
+            "fp": 45,
+            "ground_truth_voxels": 291,
+            "precision": 0.7169811320754716,
+            "prediction_voxels": 159,
+            "recall": 0.3917525773195876,
+            "tp": 114
+          }
+        },
+        {
+          "case_id": "0015880526.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 111,
+            "gt_intersecting_component_voxels": 350,
+            "gt_intersecting_components": 1,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 334,
+          "threshold_prediction_voxels": 360,
+          "topk": {
+            "dice": 0.7925801011804384,
+            "fn": 24,
+            "fp": 99,
+            "ground_truth_voxels": 259,
+            "precision": 0.7035928143712575,
+            "prediction_voxels": 334,
+            "recall": 0.9073359073359073,
+            "tp": 235
+          }
+        },
+        {
+          "case_id": "0015947592.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 41,
+            "fully_disjoint_fp_components": 10,
+            "gt_intersecting_component_fp_voxels": 6,
+            "gt_intersecting_component_voxels": 50,
+            "gt_intersecting_components": 3,
+            "prediction_components": 13
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 76,
+          "threshold_prediction_voxels": 181,
+          "topk": {
+            "dice": 0.160676532769556,
+            "fn": 359,
+            "fp": 38,
+            "ground_truth_voxels": 397,
+            "precision": 0.5,
+            "prediction_voxels": 76,
+            "recall": 0.09571788413098237,
+            "tp": 38
+          }
+        },
+        {
+          "case_id": "0016116007.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 36,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 7,
+            "gt_intersecting_components": 3,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 79,
+          "threshold_prediction_voxels": 289,
+          "topk": {
+            "dice": 0.24175824175824176,
+            "fn": 1,
+            "fp": 68,
+            "ground_truth_voxels": 12,
+            "precision": 0.13924050632911392,
+            "prediction_voxels": 79,
+            "recall": 0.9166666666666666,
+            "tp": 11
+          }
+        },
+        {
+          "case_id": "0016141725.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 16,
+            "fully_disjoint_fp_components": 5,
+            "gt_intersecting_component_fp_voxels": 262,
+            "gt_intersecting_component_voxels": 445,
+            "gt_intersecting_components": 1,
+            "prediction_components": 6
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 435,
+          "threshold_prediction_voxels": 552,
+          "topk": {
+            "dice": 0.3007246376811594,
+            "fn": 503,
+            "fp": 269,
+            "ground_truth_voxels": 669,
+            "precision": 0.3816091954022989,
+            "prediction_voxels": 435,
+            "recall": 0.24813153961136025,
+            "tp": 166
+          }
+        },
+        {
+          "case_id": "0016161882.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 1,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 234,
+            "gt_intersecting_component_voxels": 3015,
+            "gt_intersecting_components": 1,
+            "prediction_components": 2
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 3084,
+          "threshold_prediction_voxels": 3328,
+          "topk": {
+            "dice": 0.9343718926085516,
+            "fn": 131,
+            "fp": 265,
+            "ground_truth_voxels": 2950,
+            "precision": 0.9140726329442282,
+            "prediction_voxels": 3084,
+            "recall": 0.9555932203389831,
+            "tp": 2819
+          }
+        },
+        {
+          "case_id": "0017078287.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 50,
+            "gt_intersecting_component_voxels": 127,
+            "gt_intersecting_components": 1,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 156,
+          "threshold_prediction_voxels": 181,
+          "topk": {
+            "dice": 0.6581196581196581,
+            "fn": 1,
+            "fp": 79,
+            "ground_truth_voxels": 78,
+            "precision": 0.4935897435897436,
+            "prediction_voxels": 156,
+            "recall": 0.9871794871794872,
+            "tp": 77
+          }
+        },
+        {
+          "case_id": "0017078538.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 0
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 0,
+          "threshold_prediction_voxels": 1157,
+          "topk": {
+            "dice": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "ground_truth_voxels": 0,
+            "precision": 0.0,
+            "prediction_voxels": 0,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0017528614.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 5,
+            "fully_disjoint_fp_components": 4,
+            "gt_intersecting_component_fp_voxels": 340,
+            "gt_intersecting_component_voxels": 567,
+            "gt_intersecting_components": 2,
+            "prediction_components": 6
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 515,
+          "threshold_prediction_voxels": 1882,
+          "topk": {
+            "dice": 0.49716231555051077,
+            "fn": 147,
+            "fp": 296,
+            "ground_truth_voxels": 366,
+            "precision": 0.42524271844660194,
+            "prediction_voxels": 515,
+            "recall": 0.5983606557377049,
+            "tp": 219
+          }
+        },
+        {
+          "case_id": "0017850633.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 2376,
+            "fully_disjoint_fp_components": 9,
+            "gt_intersecting_component_fp_voxels": 250,
+            "gt_intersecting_component_voxels": 14213,
+            "gt_intersecting_components": 38,
+            "prediction_components": 47
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 19522,
+          "threshold_prediction_voxels": 33756,
+          "topk": {
+            "dice": 0.6427981921792101,
+            "fn": 15012,
+            "fp": 3166,
+            "ground_truth_voxels": 31368,
+            "precision": 0.8378239934432947,
+            "prediction_voxels": 19522,
+            "recall": 0.5214231063504208,
+            "tp": 16356
+          }
+        },
+        {
+          "case_id": "0017926194.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 20,
+            "fully_disjoint_fp_components": 9,
+            "gt_intersecting_component_fp_voxels": 55,
+            "gt_intersecting_component_voxels": 168,
+            "gt_intersecting_components": 14,
+            "prediction_components": 23
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 199,
+          "threshold_prediction_voxels": 4945,
+          "topk": {
+            "dice": 0.4978723404255319,
+            "fn": 154,
+            "fp": 82,
+            "ground_truth_voxels": 271,
+            "precision": 0.5879396984924623,
+            "prediction_voxels": 199,
+            "recall": 0.4317343173431734,
+            "tp": 117
+          }
+        },
+        {
+          "case_id": "0018104483.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 0
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 163,
+          "threshold_prediction_voxels": 0,
+          "topk": {
+            "dice": 0.0,
+            "fn": 3630,
+            "fp": 163,
+            "ground_truth_voxels": 3630,
+            "precision": 0.0,
+            "prediction_voxels": 163,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0018430796.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 0
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 0,
+          "threshold_prediction_voxels": 0,
+          "topk": {
+            "dice": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "ground_truth_voxels": 0,
+            "precision": 0.0,
+            "prediction_voxels": 0,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0018552274.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 119,
+            "gt_intersecting_component_voxels": 159,
+            "gt_intersecting_components": 1,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 139,
+          "threshold_prediction_voxels": 159,
+          "topk": {
+            "dice": 0.3877551020408163,
+            "fn": 19,
+            "fp": 101,
+            "ground_truth_voxels": 57,
+            "precision": 0.2733812949640288,
+            "prediction_voxels": 139,
+            "recall": 0.6666666666666666,
+            "tp": 38
+          }
+        },
+        {
+          "case_id": "0018624757.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 0
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 4,
+          "threshold_prediction_voxels": 0,
+          "topk": {
+            "dice": 0.0,
+            "fn": 0,
+            "fp": 4,
+            "ground_truth_voxels": 0,
+            "precision": 0.0,
+            "prediction_voxels": 4,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0018830835.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 2545,
+            "fully_disjoint_fp_components": 3,
+            "gt_intersecting_component_fp_voxels": 1,
+            "gt_intersecting_component_voxels": 2,
+            "gt_intersecting_components": 1,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 3414,
+          "threshold_prediction_voxels": 2547,
+          "topk": {
+            "dice": 0.005520287054926856,
+            "fn": 199,
+            "fp": 3404,
+            "ground_truth_voxels": 209,
+            "precision": 0.0029291154071470417,
+            "prediction_voxels": 3414,
+            "recall": 0.04784688995215311,
+            "tp": 10
+          }
+        },
+        {
+          "case_id": "0018900524.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 0
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 38,
+          "threshold_prediction_voxels": 0,
+          "topk": {
+            "dice": 0.0,
+            "fn": 2,
+            "fp": 38,
+            "ground_truth_voxels": 2,
+            "precision": 0.0,
+            "prediction_voxels": 38,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0019368194.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 0
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 207,
+          "threshold_prediction_voxels": 0,
+          "topk": {
+            "dice": 0.07511737089201878,
+            "fn": 408,
+            "fp": 183,
+            "ground_truth_voxels": 432,
+            "precision": 0.11594202898550725,
+            "prediction_voxels": 207,
+            "recall": 0.05555555555555555,
+            "tp": 24
+          }
+        },
+        {
+          "case_id": "0019836454.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 633,
+            "fully_disjoint_fp_components": 2,
+            "gt_intersecting_component_fp_voxels": 408,
+            "gt_intersecting_component_voxels": 1098,
+            "gt_intersecting_components": 1,
+            "prediction_components": 3
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 2957,
+          "threshold_prediction_voxels": 2733,
+          "topk": {
+            "dice": 0.3867900925694271,
+            "fn": 267,
+            "fp": 2184,
+            "ground_truth_voxels": 1040,
+            "precision": 0.26141359485965504,
+            "prediction_voxels": 2957,
+            "recall": 0.7432692307692308,
+            "tp": 773
+          }
+        },
+        {
+          "case_id": "0021111082.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 3986,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 4480,
+          "threshold_prediction_voxels": 4002,
+          "topk": {
+            "dice": 0.0,
+            "fn": 89,
+            "fp": 4480,
+            "ground_truth_voxels": 89,
+            "precision": 0.0,
+            "prediction_voxels": 4480,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0032098440.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 4075,
+            "fully_disjoint_fp_components": 18,
+            "gt_intersecting_component_fp_voxels": 554,
+            "gt_intersecting_component_voxels": 824,
+            "gt_intersecting_components": 1,
+            "prediction_components": 19
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 7693,
+          "threshold_prediction_voxels": 5042,
+          "topk": {
+            "dice": 0.06805625313912607,
+            "fn": 0,
+            "fp": 7422,
+            "ground_truth_voxels": 271,
+            "precision": 0.03522682958533732,
+            "prediction_voxels": 7693,
+            "recall": 1.0,
+            "tp": 271
+          }
+        },
+        {
+          "case_id": "0032340293.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 76,
+            "fully_disjoint_fp_components": 26,
+            "gt_intersecting_component_fp_voxels": 116,
+            "gt_intersecting_component_voxels": 404,
+            "gt_intersecting_components": 21,
+            "prediction_components": 47
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 494,
+          "threshold_prediction_voxels": 11626,
+          "topk": {
+            "dice": 0.6123301985370951,
+            "fn": 170,
+            "fp": 201,
+            "ground_truth_voxels": 463,
+            "precision": 0.5931174089068826,
+            "prediction_voxels": 494,
+            "recall": 0.6328293736501079,
+            "tp": 293
+          }
+        },
+        {
+          "case_id": "0032500938.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 1,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 181,
+            "gt_intersecting_component_voxels": 7264,
+            "gt_intersecting_components": 1,
+            "prediction_components": 2
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 7327,
+          "threshold_prediction_voxels": 7280,
+          "topk": {
+            "dice": 0.8144218152775401,
+            "fn": 3064,
+            "fp": 189,
+            "ground_truth_voxels": 10202,
+            "precision": 0.9742049952231473,
+            "prediction_voxels": 7327,
+            "recall": 0.6996667320133307,
+            "tp": 7138
+          }
+        },
+        {
+          "case_id": "0032558055.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 398,
+            "fully_disjoint_fp_components": 4,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 448,
+          "threshold_prediction_voxels": 789,
+          "topk": {
+            "dice": 0.0,
+            "fn": 0,
+            "fp": 448,
+            "ground_truth_voxels": 0,
+            "precision": 0.0,
+            "prediction_voxels": 448,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0032854647.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 4,
+            "fully_disjoint_fp_components": 2,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 2
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 97,
+          "threshold_prediction_voxels": 3038,
+          "topk": {
+            "dice": 0.0,
+            "fn": 223,
+            "fp": 97,
+            "ground_truth_voxels": 223,
+            "precision": 0.0,
+            "prediction_voxels": 97,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0033185119.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 205,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 0,
+            "gt_intersecting_component_voxels": 0,
+            "gt_intersecting_components": 0,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": true,
+          "quality_group": "low",
+          "split_best_volume_k": 846,
+          "threshold_prediction_voxels": 205,
+          "topk": {
+            "dice": 0.0,
+            "fn": 0,
+            "fp": 846,
+            "ground_truth_voxels": 0,
+            "precision": 0.0,
+            "prediction_voxels": 846,
+            "recall": 0.0,
+            "tp": 0
+          }
+        },
+        {
+          "case_id": "0033330770.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 1,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 215,
+            "gt_intersecting_component_voxels": 298,
+            "gt_intersecting_components": 1,
+            "prediction_components": 2
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 618,
+          "threshold_prediction_voxels": 2005,
+          "topk": {
+            "dice": 0.23680456490727533,
+            "fn": 0,
+            "fp": 535,
+            "ground_truth_voxels": 83,
+            "precision": 0.1343042071197411,
+            "prediction_voxels": 618,
+            "recall": 1.0,
+            "tp": 83
+          }
+        },
+        {
+          "case_id": "0033818833.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 3,
+            "fully_disjoint_fp_components": 3,
+            "gt_intersecting_component_fp_voxels": 15,
+            "gt_intersecting_component_voxels": 16,
+            "gt_intersecting_components": 1,
+            "prediction_components": 4
+          },
+          "initial_raw_empty": false,
+          "quality_group": "low",
+          "split_best_volume_k": 11,
+          "threshold_prediction_voxels": 183,
+          "topk": {
+            "dice": 0.16666666666666666,
+            "fn": 0,
+            "fp": 10,
+            "ground_truth_voxels": 1,
+            "precision": 0.09090909090909091,
+            "prediction_voxels": 11,
+            "recall": 1.0,
+            "tp": 1
+          }
+        },
+        {
+          "case_id": "0033819949.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 0,
+            "fully_disjoint_fp_components": 0,
+            "gt_intersecting_component_fp_voxels": 401,
+            "gt_intersecting_component_voxels": 550,
+            "gt_intersecting_components": 1,
+            "prediction_components": 1
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 534,
+          "threshold_prediction_voxels": 550,
+          "topk": {
+            "dice": 0.4363103953147877,
+            "fn": 0,
+            "fp": 385,
+            "ground_truth_voxels": 149,
+            "precision": 0.27902621722846443,
+            "prediction_voxels": 534,
+            "recall": 1.0,
+            "tp": 149
+          }
+        },
+        {
+          "case_id": "0033973814.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 650,
+            "fully_disjoint_fp_components": 20,
+            "gt_intersecting_component_fp_voxels": 1,
+            "gt_intersecting_component_voxels": 53,
+            "gt_intersecting_components": 14,
+            "prediction_components": 34
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 755,
+          "threshold_prediction_voxels": 27464,
+          "topk": {
+            "dice": 0.10865561694290976,
+            "fn": 272,
+            "fp": 696,
+            "ground_truth_voxels": 331,
+            "precision": 0.0781456953642384,
+            "prediction_voxels": 755,
+            "recall": 0.1782477341389728,
+            "tp": 59
+          }
+        },
+        {
+          "case_id": "008093816.nii.gz",
+          "connected_component_false_positives": {
+            "fully_disjoint_fp_component_voxels": 1,
+            "fully_disjoint_fp_components": 1,
+            "gt_intersecting_component_fp_voxels": 311,
+            "gt_intersecting_component_voxels": 1008,
+            "gt_intersecting_components": 1,
+            "prediction_components": 2
+          },
+          "initial_raw_empty": false,
+          "quality_group": "high",
+          "split_best_volume_k": 1005,
+          "threshold_prediction_voxels": 4808,
+          "topk": {
+            "dice": 0.7936145952109465,
+            "fn": 53,
+            "fp": 309,
+            "ground_truth_voxels": 749,
+            "precision": 0.6925373134328359,
+            "prediction_voxels": 1005,
+            "recall": 0.9292389853137517,
+            "tp": 696
+          }
+        }
+      ],
+      "fn": 25885,
+      "fp": 45617,
+      "independent_best_sha256": "b302e65583e9c5119c472760adaa0165f42990feabb481f07bf4f89a0c4ac6b1",
+      "lab_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_feature_20261228/experiments/DWI_Split_Feature_Conflict/attempt-001",
+      "mean_topk_dice": 0.32383311735206344,
+      "mean_topk_precision": 0.3041108551690073,
+      "mean_topk_recall": 0.4908310223699738,
+      "tp": 36075
+    }
+  },
+  "k_source": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_feature_20261228/report/dwi_feature_diagnostics.json",
+  "schema": "cue-sfda-dwi-feature-trained-topk-v1",
+  "status": "complete"
+}

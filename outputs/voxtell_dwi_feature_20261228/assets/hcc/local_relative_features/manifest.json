@@ -1,0 +1,4829 @@
+{
+  "builder_code_hashes": {
+    "scripts/voxtell_dual/dwi_feature_assets.py": "dc8a03e528b03c0464374c4877ced53a43cd0e584b254e521e857d7ccb001bf6",
+    "src/cue_sfda/engine/dwi_feature_training.py": "958d3102607f031f27d55a0f57e72e74a5d918ecad83a8add96d2af887189e91"
+  },
+  "cases": {
+    "0000155006.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 3,
+      "positive_candidate_reliable_background_voxels": 14,
+      "positive_candidate_voxels": 36,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "f259a5546efa07d1151be74d935f5a5334b74cda42749db9c31b6abc0e5d2372",
+      "shape": [
+        25,
+        298,
+        378
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 160110
+    },
+    "0000321625.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 13,
+      "positive_candidate_reliable_background_voxels": 7,
+      "positive_candidate_voxels": 7,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "df32fdf171c8be4e08e9cbeca0e617877ff04a22aeb5a298f37386dc8d4c259d",
+      "shape": [
+        24,
+        191,
+        251
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 51511
+    },
+    "0000480919.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 31,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 18,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "484c99c0391c5b8c2f16b822b200a22162e5c2a3b7d28bc95055fbaacfc65b2d",
+      "shape": [
+        18,
+        251,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 98709
+    },
+    "0000503556.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 49,
+      "positive_candidate_voxels": 85,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "4b0cd8c63c9dc491e908cdae3fa18c9bac2097addea21d283f983731f54d530c",
+      "shape": [
+        28,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 76911
+    },
+    "0000661245.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "18d3c4261a4e2cacaba8733457c5a5f9f7cb1e4977dcee6b82fda0f7c3eb1bb7",
+      "shape": [
+        24,
+        191,
+        251
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 81120
+    },
+    "0000801631.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 25,
+      "positive_candidate_voxels": 77,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "ce728550d775ea422418521b96024066bcc723775a1ff222dd5d6b088fea15e1",
+      "shape": [
+        28,
+        192,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 59269
+    },
+    "0001439686.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 11,
+      "positive_candidate_reliable_background_voxels": 15,
+      "positive_candidate_voxels": 15,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "afdc536db0312652c03f9f9b3b99e2a2bdb76d4753aa2181089bce2b6883012f",
+      "shape": [
+        24,
+        191,
+        251
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 56749
+    },
+    "0001491294.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 11,
+      "positive_candidate_reliable_background_voxels": 4,
+      "positive_candidate_voxels": 4,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "b1b56e9df637b7f12e24c132e8f874a94cdd38c22ba0a20b70764879e830e7de",
+      "shape": [
+        28,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 52744
+    },
+    "0001547059.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 13,
+      "positive_candidate_voxels": 13,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "426d65949249c56bb1e2709a3e2935acd1ebcbfc95de5714b283037f1034314d",
+      "shape": [
+        25,
+        250,
+        256
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 64447
+    },
+    "0001679853.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 28,
+      "positive_candidate_voxels": 28,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "9516d530c441216d8172ed5a31ec0268a7c257ab298e889af0f0a7199a2c0199",
+      "shape": [
+        25,
+        74,
+        96
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 9669
+    },
+    "0002088892.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 5,
+      "positive_candidate_voxels": 13,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "3d047c3d4d19b6dabe1c114c2929294fbf58bef731101fbc03a677e231fbad8b",
+      "shape": [
+        24,
+        214,
+        249
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 80080
+    },
+    "0002265234.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 3,
+      "positive_candidate_reliable_background_voxels": 18,
+      "positive_candidate_voxels": 43,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "3b7225253e27671a889eb38fa5b0f9a7169f112e4a207ea2993509f8d3783a0b",
+      "shape": [
+        25,
+        74,
+        96
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 4889
+    },
+    "0002365751.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 14,
+      "positive_candidate_reliable_background_voxels": 6,
+      "positive_candidate_voxels": 8,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "1a1de70e1e84b170bbe2677081f756cd0e2f22de0a8e5bd6177c247cbd82d754",
+      "shape": [
+        28,
+        204,
+        256
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 57993
+    },
+    "0002452267.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 18,
+      "positive_candidate_voxels": 40,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "96e6b734b2736fccd20a5c4ad80d325d22d0ec377d967d4e6642284f13b86fd8",
+      "shape": [
+        25,
+        297,
+        376
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 150566
+    },
+    "0002453066.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 37,
+      "positive_candidate_reliable_background_voxels": 6,
+      "positive_candidate_voxels": 21,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "a1857c538ac99461fe0e1538ce35ff6503f2ba7214dc625c2b23b22c19630f83",
+      "shape": [
+        24,
+        191,
+        251
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 76370
+    },
+    "0002855133.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 6,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 107,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "fc1057b0a9814700f9a915dd8dd46b7078357bfecafd764244bcdb4309b49eed",
+      "shape": [
+        24,
+        191,
+        250
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 60580
+    },
+    "0003081296.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 1128,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "d827309223774d789b81d876004f651f427d632dd780b25743a7428f0bbca0f0",
+      "shape": [
+        25,
+        128,
+        155
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 15619
+    },
+    "0004918328.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 10,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 42,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "1b1257ac0a06ce2abd3e7d07407a4e160f2d78fa2110fd35f3dad0963bea604a",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 170183
+    },
+    "0006150559.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 5,
+      "positive_candidate_voxels": 5,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "1ccfece930481243008353a6e20edd01f3090202295723054f32c6eef79cef2f",
+      "shape": [
+        22,
+        249,
+        252
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 46323
+    },
+    "0006317240.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 1302,
+      "positive_candidate_reliable_background_voxels": 4,
+      "positive_candidate_voxels": 4,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "daa4220aefd50740b28f5b262f4caa28667f23d8bf0fd1a781e27a2c3d68da9f",
+      "shape": [
+        25,
+        297,
+        377
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 177543
+    },
+    "0006410698.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 15,
+      "positive_candidate_reliable_background_voxels": 6,
+      "positive_candidate_voxels": 8,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "a4574692a684bd16d82aaee0a8236e62127ebfcf624fe4682f4d782259f96fd8",
+      "shape": [
+        25,
+        297,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 137513
+    },
+    "0007059954.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 89,
+      "positive_candidate_reliable_background_voxels": 3,
+      "positive_candidate_voxels": 205,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "a08868c814a34f364ca56d58fe3c74f6402527c9c77cd7f5ce5f68c0be24bb17",
+      "shape": [
+        24,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 40580
+    },
+    "0007994390.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 15,
+      "positive_candidate_reliable_background_voxels": 10,
+      "positive_candidate_voxels": 10,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "8b3b37631e5b2b4df1d185ac837d3d8bb847284856a6c194b4cb3253e4dc505b",
+      "shape": [
+        25,
+        298,
+        375
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 182005
+    },
+    "0008006851.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 759,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "c53c7ae925bc5db2411735c04004c86d33530537a5b367fba5606bce360a8584",
+      "shape": [
+        25,
+        298,
+        377
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 177479
+    },
+    "0008266836.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 21,
+      "positive_candidate_reliable_background_voxels": 3,
+      "positive_candidate_voxels": 3,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "ad68c0598947841c2fe06c89ab9089b9d7814646c76e342359570444eaf5c751",
+      "shape": [
+        24,
+        191,
+        250
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 74593
+    },
+    "0008386298.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 61,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "3497f44993357273ba74c0a9808fdce025f3a118524fe3cf71f949bd2079c12e",
+      "shape": [
+        25,
+        74,
+        97
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 6538
+    },
+    "0008446207.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 156,
+      "positive_candidate_reliable_background_voxels": 39,
+      "positive_candidate_voxels": 40,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "223f17109237bd60bdc5edb66ba15b888376d9c99a95433f68763f35697fc0d7",
+      "shape": [
+        25,
+        297,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 234175
+    },
+    "0008836521.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 72,
+      "positive_candidate_voxels": 72,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "1763ba6538728fe7d34cf9b7d477ef615cfc939e41aa697d9c2e18d554f98854",
+      "shape": [
+        20,
+        142,
+        190
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 22356
+    },
+    "0008877866.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 25,
+      "positive_candidate_reliable_background_voxels": 23,
+      "positive_candidate_voxels": 26,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "15780ef4a7c9e8be124e9731e7aabb0ac199e2fd58cab9ea035d6124f03f916c",
+      "shape": [
+        28,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 75512
+    },
+    "0009011272.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 22,
+      "positive_candidate_voxels": 22,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "cab1c08f99b3337b47c0fa1278d3fef2f9c3dcdab6eed40a4e1d30b208c7396f",
+      "shape": [
+        26,
+        255,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 54039
+    },
+    "0009478318.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 5,
+      "positive_candidate_voxels": 5,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "1e6195d7a0ebbe463a1bbe386094536b55d1e33ab254ce8ed50af55ad1d181d6",
+      "shape": [
+        24,
+        204,
+        256
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 72668
+    },
+    "0009699253.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 19,
+      "positive_candidate_reliable_background_voxels": 11,
+      "positive_candidate_voxels": 18,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "2633409376a4f0a2c7100e00bbdda151f165bb5f4b3969acb91915ffc726e7b5",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 128316
+    },
+    "0009772348.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 21,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 37,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "33cee6563529089e376a05f3efd6de08627b664288b462bc2def0f9df6cbb10c",
+      "shape": [
+        25,
+        74,
+        96
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 2614
+    },
+    "0009808605.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "2f3ff93a6795e36c1c73b063ad4ca9b924f7965ce4a3472e9be3b2578f3d21ea",
+      "shape": [
+        24,
+        192,
+        252
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 72634
+    },
+    "0009818705.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 2,
+      "positive_candidate_voxels": 4,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "57347301222f3a292aaf8a90730735c31e2ce0f2b5c36dd4fffd420b3e73ddda",
+      "shape": [
+        25,
+        74,
+        97
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 12671
+    },
+    "0010325750.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 21,
+      "positive_candidate_reliable_background_voxels": 20,
+      "positive_candidate_voxels": 20,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "7ff2f3e17645d47535ed0a08c71a4765f1700e14c9aaebfe4600fff3a9236005",
+      "shape": [
+        25,
+        298,
+        381
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 95142
+    },
+    "0010392655.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 78,
+      "positive_candidate_voxels": 110,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "916f24dd2918a5d40207a23945a9573c8f475dc81650bd1933f189c0fa96c577",
+      "shape": [
+        28,
+        172,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 70239
+    },
+    "0010724905.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 42,
+      "positive_candidate_voxels": 459,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "65236bfc7534befcae14458656b125f1f69d9ba73453452b29c64c95219d7efd",
+      "shape": [
+        24,
+        191,
+        251
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 51785
+    },
+    "0010909045.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 2,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 21,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "6be8e87415b5df16a6155c3ef3f1c6b6e964361c2b457c3a7bf3416501c556a2",
+      "shape": [
+        24,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 87762
+    },
+    "0011024068.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 714,
+      "positive_candidate_reliable_background_voxels": 17,
+      "positive_candidate_voxels": 18,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "74d220adf4693c7c9a476a6dabbf081a78675d2f0a68a81117b0d27c82f81804",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 189270
+    },
+    "0011255567.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 25,
+      "positive_candidate_voxels": 25,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "e3eb2c2c2e95b17ced37dcca70a3b53d905f7c50ba9b0af2c175202350231e4b",
+      "shape": [
+        25,
+        74,
+        97
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 9189
+    },
+    "0011295982.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 196,
+      "positive_candidate_reliable_background_voxels": 5,
+      "positive_candidate_voxels": 38,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "471b4cc950d7e16b4fc1b7cc02b7c03372a4682bf73d763c17b7bb2e151f397d",
+      "shape": [
+        25,
+        298,
+        378
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 184198
+    },
+    "0011880319.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 1,
+      "positive_candidate_reliable_background_voxels": 20,
+      "positive_candidate_voxels": 28,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "c4127ff038e5cfb4a8f636e515bf88b66df4dab9101577774e767a2a2ce6a310",
+      "shape": [
+        28,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 42108
+    },
+    "0013211509.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 3,
+      "positive_candidate_reliable_background_voxels": 6,
+      "positive_candidate_voxels": 20,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "440f91ced603c82a4335845392758aebb6d9c21a3fe692faa7ac139af6fd338f",
+      "shape": [
+        25,
+        74,
+        97
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 5797
+    },
+    "0013263151.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 29,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 6,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "3f1b201df7c8aee33b64cb1a9846338c9d46fc3a76491608aa9a7780766ab3b1",
+      "shape": [
+        25,
+        74,
+        96
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 2897
+    },
+    "0013482554.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 45,
+      "positive_candidate_voxels": 45,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "17277f8fa082b6446644f0f341b4f1b24e5381c69a2bb1c1e02f2548266ef9f9",
+      "shape": [
+        25,
+        128,
+        155
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 25258
+    },
+    "0013586010.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 7,
+      "positive_candidate_reliable_background_voxels": 8,
+      "positive_candidate_voxels": 55,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "6fb89b520e5bb916c36e1c6d922f791cc7873b5e9be81c926ac599f155c32c89",
+      "shape": [
+        24,
+        204,
+        256
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 87266
+    },
+    "0013837968.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "55a374f8c15346361f839881c156b3c5a541d457b59754f254423ba535e49217",
+      "shape": [
+        24,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 37885
+    },
+    "0014186880.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 22,
+      "positive_candidate_voxels": 22,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "becc0e514ea00156b69c68f05043e1ddc6131b89f66238fdec2654e89e630b42",
+      "shape": [
+        28,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 82177
+    },
+    "0014578613.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 201,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 1,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "ef379d417a45588a4976e38ddef1556250da7bb769f42a099649f16a53790ab9",
+      "shape": [
+        24,
+        204,
+        256
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 57404
+    },
+    "0015026134.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "8753ea09d85a9856c6358a63c6df196a39103cb94e3eb2b10b0e1aa503ac531f",
+      "shape": [
+        30,
+        74,
+        97
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 0
+    },
+    "0015474563.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 40,
+      "positive_candidate_window_indices": [
+        1,
+        3
+      ],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "6d17f740bf2a94c5bc0e600d60d0dc05aa934fd632cd1bd009a89150b999d384",
+      "shape": [
+        24,
+        193,
+        253
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 48891
+    },
+    "0015575075.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 26,
+      "positive_candidate_voxels": 96,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "d499d08651121ec308babffd6533fe0aecb6e0d052313ae19860685071e1cb6f",
+      "shape": [
+        24,
+        204,
+        256
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 61256
+    },
+    "0015743530.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 64,
+      "positive_candidate_reliable_background_voxels": 6,
+      "positive_candidate_voxels": 6,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "a2f72e4ed920b8cf2906cf4afe31d55920face09063dc41028c2177a8c5f5759",
+      "shape": [
+        25,
+        128,
+        155
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 39806
+    },
+    "0015853256.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 15,
+      "positive_candidate_reliable_background_voxels": 14,
+      "positive_candidate_voxels": 43,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "4c44f07839ca94c815a47936e2c6e4f97ac3c011005a0044350f69d1af33380d",
+      "shape": [
+        25,
+        298,
+        378
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 200763
+    },
+    "0015855177.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 6,
+      "positive_candidate_voxels": 35,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "3b660112d4d59fbbbd4754df8663045939f2000e2179f02d6f6e0724635d61c9",
+      "shape": [
+        25,
+        128,
+        155
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 27747
+    },
+    "0015868885.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 7,
+      "positive_candidate_voxels": 7,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "0ee828a95f4aa9f46e24a1d50a036043f068d276d9fafeeee809ff29b3789ae3",
+      "shape": [
+        25,
+        128,
+        155
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 14774
+    },
+    "0015880526.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 2,
+      "positive_candidate_reliable_background_voxels": 5,
+      "positive_candidate_voxels": 26,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "23018b0b9fdc0bae97a684e647308cc227ef7133be5d972b66ec38cfda1f9c9c",
+      "shape": [
+        25,
+        74,
+        96
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 5107
+    },
+    "0015947592.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 11,
+      "positive_candidate_voxels": 11,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "b4af8bc075f7ba77a571ff441267fd424cc10f2eb4b7253d8a595cd99557f1fb",
+      "shape": [
+        25,
+        74,
+        97
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 15928
+    },
+    "0015953398.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 1,
+      "positive_candidate_reliable_background_voxels": 5,
+      "positive_candidate_voxels": 30,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "3a5336cad0f526b442cf9baf577313933dd203633c7c4258f32e720945d05074",
+      "shape": [
+        25,
+        78,
+        96
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 4767
+    },
+    "0015978449.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 113,
+      "positive_candidate_reliable_background_voxels": 1,
+      "positive_candidate_voxels": 1,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "0ebe6fe2f83bc941ae369fa9c591d8dd32b6dba81f11a110b5ecec303510f1df",
+      "shape": [
+        25,
+        74,
+        96
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 2687
+    },
+    "0015988711.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 3,
+      "positive_candidate_voxels": 45,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "5f24d8540473fc78219efcf678dae1e6297b69d63f3799a78d69d2a7a9c1e400",
+      "shape": [
+        25,
+        74,
+        97
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 4621
+    },
+    "0016011685.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 9,
+      "positive_candidate_voxels": 9,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "8941c620851d9863917859b9cc93dc9480979115aee55d9073e2db31fffec428",
+      "shape": [
+        25,
+        74,
+        96
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 8516
+    },
+    "0016116007.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 10,
+      "positive_candidate_voxels": 11,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "d0e4afac07df7e913535d5ed1c9aba6328e757266b1733b0fc7f39809bcf447b",
+      "shape": [
+        25,
+        74,
+        97
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 10492
+    },
+    "0016141725.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 3,
+      "positive_candidate_voxels": 4,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "e00494cdccef9ea5ec2486009adcba13f30227e3ec2635ed5e999a1e1547052f",
+      "shape": [
+        25,
+        74,
+        97
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 5765
+    },
+    "0016161882.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 45,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 65,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "ad3a22e4423bd8a8e729b7cc9b82452ed001aa8b1fed9a8eb687f221e4e7e03d",
+      "shape": [
+        25,
+        74,
+        97
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 4635
+    },
+    "0016167739.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 1393,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 23,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "7a771a549761246136981af606ce50be61889541951644fa92f0f36e951dc682",
+      "shape": [
+        24,
+        192,
+        251
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 72278
+    },
+    "0016224160.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 1,
+      "positive_candidate_reliable_background_voxels": 5,
+      "positive_candidate_voxels": 7,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "c03f8c762eb2ee40baa92589a2b7d77079de5af4d4af836760b0198963fa28d0",
+      "shape": [
+        25,
+        74,
+        97
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 5399
+    },
+    "0016377191.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 4,
+      "positive_candidate_voxels": 66,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "f2e711f1677924595abe395dbe857d0825dae7e758479973713f3b388a96090f",
+      "shape": [
+        24,
+        192,
+        253
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 44860
+    },
+    "0016804070.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 52,
+      "positive_candidate_voxels": 153,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "75ca9a214d9b068db05a5f5a80a2a5c2d7f93ad1f8af87b522714cfca315ac0e",
+      "shape": [
+        24,
+        243,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 59506
+    },
+    "0016980775.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 1,
+      "positive_candidate_reliable_background_voxels": 6,
+      "positive_candidate_voxels": 112,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "e83d550f2436b554027917571374a13109403ccaf5e6d2f32b50980ffb5f620f",
+      "shape": [
+        24,
+        191,
+        251
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 69144
+    },
+    "0017078287.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 4,
+      "positive_candidate_voxels": 11,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "77702e971fa21e14f047a9cdabd60bb5f8f2ae3e1e1f5ca7d411cc0e5a007cc0",
+      "shape": [
+        28,
+        204,
+        256
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 48535
+    },
+    "0017078538.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "8077c28211309b78f1580b27f0b37a561cc92590e4623736448fd251067d2439",
+      "shape": [
+        25,
+        74,
+        96
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 0
+    },
+    "0017174204.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 9,
+      "positive_candidate_voxels": 16,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "39b8bde65bc62f28cec69363ac4c9560fd117baa9dbf9259ca6d3c30d9667669",
+      "shape": [
+        25,
+        74,
+        97
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 8189
+    },
+    "0017224470.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 5,
+      "positive_candidate_voxels": 6,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "df0680b23f15750095c67ed9cc372dbb049b15bf2c9aa8c04517348b62aa8814",
+      "shape": [
+        28,
+        214,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 94210
+    },
+    "0017351674.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 3,
+      "positive_candidate_voxels": 3,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "e230198fe2dd75eedffe70474168b5b7b84eba98ac050f7932b1b1a94ebd463c",
+      "shape": [
+        25,
+        74,
+        97
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 6144
+    },
+    "0017354579.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "4e1541a113518b051dfb8a2d36b47775d616caaa60d94aa332a21f79eb3a8743",
+      "shape": [
+        25,
+        74,
+        96
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 2174
+    },
+    "0017405680.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 24,
+      "positive_candidate_reliable_background_voxels": 17,
+      "positive_candidate_voxels": 25,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "4fe1e65301a4fd26869674dafa9a2ffd297637112241407d0c50aa5666526fec",
+      "shape": [
+        25,
+        74,
+        98
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 3915
+    },
+    "0017452826.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 13,
+      "positive_candidate_voxels": 13,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [
+        0
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "515d6f1f791ccd6644399e1fe653de8f8740c4488698f6fb22e5f1f0faa4dffb",
+      "shape": [
+        25,
+        74,
+        97
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 4658
+    },
+    "0017484860.nii.gz": {
+      "candidate_window_indices": [
+        0
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 6,
+      "positive_candidate_window_indices": [
+        0
+      ],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "2e6a0a415ab187ff23a80a63d7ad0e1289145dbdafe1b736c3698dfa58ccc602",
+      "shape": [
+        25,
+        74,
+        96
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 5620
+    },
+    "0017528614.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 7,
+      "positive_candidate_voxels": 23,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "7011fb5ce577a9e10f1b258ab4dc9fd7749743b8cf35e09b4f334769d37ce25b",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 201882
+    },
+    "0017554294.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 30,
+      "positive_candidate_reliable_background_voxels": 21,
+      "positive_candidate_voxels": 36,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "22a8b12ffbf3a48f399095ce247b86fa95860d2a0fb2bbe1c54a4465a49e4404",
+      "shape": [
+        25,
+        296,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 98537
+    },
+    "0017686511.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "3b5ac916200ca04c3db25873ed599fe30302c2b8462d5891cd284ddab0a67871",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 154277
+    },
+    "0017805624.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 37,
+      "positive_candidate_reliable_background_voxels": 27,
+      "positive_candidate_voxels": 33,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "24bf401570577cbd0da6fa6c21f8fb7c97af9113bbbc8fb2d36bd87139dc6c99",
+      "shape": [
+        25,
+        298,
+        377
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 198728
+    },
+    "0017811498.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 21,
+      "positive_candidate_reliable_background_voxels": 9,
+      "positive_candidate_voxels": 58,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "bc636cd5e92b5098c1a0b2a09c0d90e79d622b23a27652d2cdcad40ee3d04d60",
+      "shape": [
+        25,
+        298,
+        379
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 104321
+    },
+    "0017815612.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 60,
+      "positive_candidate_voxels": 72,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "52714c1b19fa3469488079e7eb320bfcabd6b85562212d3eddc2c72ce866ea29",
+      "shape": [
+        25,
+        298,
+        380
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 140473
+    },
+    "0017850633.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 1544,
+      "positive_candidate_reliable_background_voxels": 44,
+      "positive_candidate_voxels": 46,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "8e8d4fc1fb67192d68522a31f211026c1c34d0a09aad29b82be9d4485c7e0d1b",
+      "shape": [
+        25,
+        297,
+        376
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 162971
+    },
+    "0017926194.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 11,
+      "positive_candidate_voxels": 14,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "483b891f3c459a8b55bbf52af5c9673c5cfe95b1690f8bfa47a9265f7d10c0b6",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 168472
+    },
+    "0018022330.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 211,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "da365ac8961f7c3c738fc7bd4420760fc4cee7db0322bc0ada4732b31ecc49dc",
+      "shape": [
+        25,
+        298,
+        377
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 187424
+    },
+    "0018104483.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "f86c1b8b061ea6584bfce7c219473e9537897d4588e6c4f43eb469ed780e7ed1",
+      "shape": [
+        25,
+        298,
+        377
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 205962
+    },
+    "0018122332.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 15,
+      "positive_candidate_reliable_background_voxels": 46,
+      "positive_candidate_voxels": 84,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "28f5973f5db01e3624fb2179adad034c63debab32c55493d96a941dff6bddf2d",
+      "shape": [
+        25,
+        298,
+        379
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 110571
+    },
+    "0018128083.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 1952,
+      "positive_candidate_reliable_background_voxels": 2,
+      "positive_candidate_voxels": 3,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "baa0458fc1ada82deb54e6f5a1ed73495018d065fccdb0fca85bb9532bc97985",
+      "shape": [
+        25,
+        297,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 115040
+    },
+    "0018199637.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 21,
+      "positive_candidate_voxels": 21,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "4ae6f23e82746474b71309881d4347c51d3260177160091bcef2af53d3897225",
+      "shape": [
+        25,
+        297,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 116619
+    },
+    "0018289026.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 3,
+      "positive_candidate_voxels": 3,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "529a8be74c1700a76d2977f995283de6e5817cfccecc7c2e5bf3c4b7d204dece",
+      "shape": [
+        24,
+        244,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 63930
+    },
+    "0018290394.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 43,
+      "positive_candidate_voxels": 47,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "2cbb8c0e84cc0529f5cfa633b3db28555ea856cada48624a3faccff9003cb90c",
+      "shape": [
+        24,
+        193,
+        252
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 60111
+    },
+    "0018411622.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 3,
+      "positive_candidate_voxels": 26,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "c51adf03d8f2458c7fd6773949ff11a2716f702f3dada005704cbd983622b628",
+      "shape": [
+        25,
+        298,
+        379
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 174564
+    },
+    "0018430796.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "6684699a171ce9027d7e273734bdd0426169c0bbf68536d4b46d85a24d003088",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 172775
+    },
+    "0018552274.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 17,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "5965f17f8ac25603d9f21b1d09225aaf1e2e40e98dd05cd269e0e9605d2239fc",
+      "shape": [
+        24,
+        192,
+        250
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 54561
+    },
+    "0018624757.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "24a75c4a53d4678e7528179bd27759b446ead899c48e75ce98f5c0164282b960",
+      "shape": [
+        24,
+        191,
+        248
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 56192
+    },
+    "0018689853.nii.gz": {
+      "candidate_window_indices": [
+        1
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 6,
+      "positive_candidate_voxels": 6,
+      "positive_candidate_window_indices": [
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        1
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "0eb3b29ed1278aaa2a64a61bbce37ba3ac1c6c43e2ecdde0b4a2ea78b3ed5ee2",
+      "shape": [
+        24,
+        191,
+        250
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 44695
+    },
+    "0018806748.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 29,
+      "positive_candidate_voxels": 29,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "baee59c9db980e491fc1485cf9fa1a67e99c4216347511188e8b0abc8df2123a",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 177994
+    },
+    "0018830835.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 350,
+      "positive_candidate_reliable_background_voxels": 34,
+      "positive_candidate_voxels": 45,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "0e080ba4dfe93e5250dd1f2747d26fa4d4c2167934881cffa27cb5676d03698d",
+      "shape": [
+        24,
+        191,
+        250
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 66289
+    },
+    "0018900524.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 11,
+      "positive_candidate_voxels": 11,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "14bc9d41b76ea14cc0dbbc116c814b4f1d1c6931a01057de0e370fba71a62bac",
+      "shape": [
+        25,
+        298,
+        381
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 244801
+    },
+    "0019209571.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 61,
+      "positive_candidate_reliable_background_voxels": 6,
+      "positive_candidate_voxels": 14,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "e87cef0fbcd68ae7e1aef963784408f498f29026f011075f6229b11d0a591d41",
+      "shape": [
+        25,
+        297,
+        377
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 129557
+    },
+    "0019218185.nii.gz": {
+      "candidate_window_indices": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 7,
+      "positive_candidate_voxels": 28,
+      "positive_candidate_window_indices": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "7268d8617d1ff6da748583a5be65a0efbf40179392a4f93405534b9e4cfe3494",
+      "shape": [
+        25,
+        297,
+        380
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 230475
+    },
+    "0019227930.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 168,
+      "positive_candidate_reliable_background_voxels": 18,
+      "positive_candidate_voxels": 44,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "6f3d2d2acb476ef651f66b6cf9868390fee6133f7090fdb361d3bef5f5ddb392",
+      "shape": [
+        24,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 85463
+    },
+    "0019368194.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 28,
+      "positive_candidate_voxels": 28,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "8e0a478e9f6584e82a896fc50cb4b4aecdd107a099b08e4b2f42ee358d5119b1",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 135403
+    },
+    "0019836454.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 41,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "2fd40747e6638612a478698318a040612d3cde258747cca51ee59e1bbc407815",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 117933
+    },
+    "0019873347.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 70,
+      "positive_candidate_voxels": 70,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "eb1c5aced701cadc073994f89c77d8bcb8023c76541c73b7edba2b656583b146",
+      "shape": [
+        24,
+        191,
+        250
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 51037
+    },
+    "0019971803.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 2,
+      "positive_candidate_voxels": 53,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "f5a63b6b34c1fabe9b76cc95e1b458581fc965c96a39fd8f2887b0375b09cf97",
+      "shape": [
+        28,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 65410
+    },
+    "0020946113.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 249,
+      "positive_candidate_reliable_background_voxels": 24,
+      "positive_candidate_voxels": 24,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "33868a6707ccd21ee9e66eec2826f5a51714696c56b39f2d519f284d326b23f4",
+      "shape": [
+        24,
+        191,
+        250
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 68974
+    },
+    "0021111082.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 10,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "eed4ad35b7d379a56f3212517fa5d5bb62e9bc66038b9301ebe27cc89ac4da32",
+      "shape": [
+        24,
+        164,
+        256
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 79003
+    },
+    "0021127910.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 747,
+      "positive_candidate_reliable_background_voxels": 3,
+      "positive_candidate_voxels": 23,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        2,
+        5,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "d226bda61a4dd81167b4d255af747933217f25b098f37789e1f5599f54478530",
+      "shape": [
+        25,
+        298,
+        377
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 195498
+    },
+    "0032098440.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 364,
+      "positive_candidate_reliable_background_voxels": 12,
+      "positive_candidate_voxels": 27,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "9bba039c743ab43e9a3553203eb84670744b8dda6a345e746e39a8bfb7441912",
+      "shape": [
+        24,
+        171,
+        251
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 61184
+    },
+    "0032174364.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 6,
+      "positive_candidate_reliable_background_voxels": 6,
+      "positive_candidate_voxels": 10,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "b02df5676132e3fd3dcf4d6d1b5fc5fe508d6eeac06dcd6277c7de306a77bba3",
+      "shape": [
+        24,
+        251,
+        255
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 37643
+    },
+    "0032182222.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "7df8401aca175106fefce80a643827680e2bcaf358fb2d75b05c9067b97d14fd",
+      "shape": [
+        24,
+        192,
+        251
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 43667
+    },
+    "0032229283.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 16,
+      "positive_candidate_voxels": 21,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "c5384961b04c22a5f589fcef05263b4d7eb676a07c150694f5b4f02af2b71a99",
+      "shape": [
+        24,
+        193,
+        252
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 51403
+    },
+    "0032257210.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 22,
+      "positive_candidate_reliable_background_voxels": 20,
+      "positive_candidate_voxels": 32,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "0e82f8e481867e7e636f83c778241bd4576148156d9840eb71d1f6c010e954c6",
+      "shape": [
+        24,
+        192,
+        251
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 96702
+    },
+    "0032340293.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 107,
+      "positive_candidate_voxels": 150,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "c78e03bbef06d7b3bfe937a69c9f2865d31e90783c66ee788481acae702d4e55",
+      "shape": [
+        24,
+        191,
+        251
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 67038
+    },
+    "0032500938.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 779,
+      "positive_candidate_reliable_background_voxels": 9,
+      "positive_candidate_voxels": 69,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "cf32082d764a9e17a8bc7845561acdc44f957f4b33d49eea9404256bb9ecadd6",
+      "shape": [
+        24,
+        191,
+        251
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 63015
+    },
+    "0032540537.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 6,
+      "positive_candidate_voxels": 6,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "1cdba877649ae107c86d7bfb469b2042bfd91d27fd87a0ee9b05236e4dc22d07",
+      "shape": [
+        24,
+        189,
+        251
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 48969
+    },
+    "0032558055.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 16,
+      "positive_candidate_reliable_background_voxels": 6,
+      "positive_candidate_voxels": 30,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "c5587e96eab2edb40eb4fd87c467b7d2cbd992ecb564d14c2ff1c54e4af3f03f",
+      "shape": [
+        24,
+        256,
+        256
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 52914
+    },
+    "0032677922.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 1,
+      "positive_candidate_reliable_background_voxels": 31,
+      "positive_candidate_voxels": 52,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "359b21340e90160cc686bafac5240b233f4c8c23b34a1999906c24fc3d9dd64b",
+      "shape": [
+        24,
+        192,
+        251
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 55290
+    },
+    "0032710370.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 20,
+      "positive_candidate_voxels": 20,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "480977cfd0bb1a4dc3c41e6d1683e3d9b4049b1c0a0c6cbd1326d93df93869a0",
+      "shape": [
+        24,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 65124
+    },
+    "0032812091.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 17,
+      "positive_candidate_reliable_background_voxels": 54,
+      "positive_candidate_voxels": 86,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "7eb8c26501cca182b0108726a53910bf364c55061849bb3cbbd9c0132fb1dc06",
+      "shape": [
+        24,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 79304
+    },
+    "0032834064.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 87,
+      "positive_candidate_reliable_background_voxels": 25,
+      "positive_candidate_voxels": 50,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "7a011051dbb96537420a8f73aebbb54f8b00ac5361d61ba32e5bbf85d0016c1b",
+      "shape": [
+        24,
+        204,
+        255
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 66829
+    },
+    "0032854647.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 5,
+      "positive_candidate_voxels": 5,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "950ac183deb7204928fe196f87d4dcbfac580e79a30bbeb5cd976af80760efe1",
+      "shape": [
+        24,
+        154,
+        256
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 34608
+    },
+    "0032929968.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 14,
+      "positive_candidate_voxels": 63,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "7d1d9021294b828c9881dc78561d226a94349a77239c1472d95acba42fe908bf",
+      "shape": [
+        28,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 69985
+    },
+    "0032961497.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 16,
+      "positive_candidate_reliable_background_voxels": 2,
+      "positive_candidate_voxels": 2,
+      "positive_candidate_window_indices": [
+        1,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "729778ec04c8bf06ca771ca693266444f249cc6cedeaf967574d697436fa07b9",
+      "shape": [
+        24,
+        193,
+        253
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 51128
+    },
+    "0033052451.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 41,
+      "positive_candidate_reliable_background_voxels": 3,
+      "positive_candidate_voxels": 19,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "dfb7089fd18f751f7142a8e03d3a312454508d14ab6771ca82d1126b6aff2183",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 137225
+    },
+    "0033102538.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 110,
+      "positive_candidate_voxels": 139,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "419fee9b62bd17c6c628a10498f2e994a74f485431319bcf96da71603b5814e9",
+      "shape": [
+        24,
+        191,
+        251
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 81174
+    },
+    "0033164178.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 3,
+      "positive_candidate_reliable_background_voxels": 9,
+      "positive_candidate_voxels": 51,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "1c1c070834efb2a67cd9ffc5c7fe5f43b44e684b37d787c630d954c77b728c0b",
+      "shape": [
+        24,
+        186,
+        251
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 34164
+    },
+    "0033185119.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "8c478a90ea7ae08894a9d77d41405a49eb5106fc0b09075de208a67c1473ccd6",
+      "shape": [
+        24,
+        191,
+        252
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 54116
+    },
+    "0033235247.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 49,
+      "positive_candidate_voxels": 49,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "2c2e61b09a65512c6c6f615b2ca22c93b603a0a2e4c7917d480a928fc3d23017",
+      "shape": [
+        28,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 65083
+    },
+    "0033315871.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 20,
+      "positive_candidate_voxels": 49,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "1863cc7322557d6a2f43c99d4ffad2c70ea4e6a732edd74c828ad7ad4d7b9c72",
+      "shape": [
+        28,
+        204,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 61493
+    },
+    "0033330770.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 4,
+      "positive_candidate_reliable_background_voxels": 20,
+      "positive_candidate_voxels": 20,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "160ee3222590558224b8767e025d8eace462c453e60212bbfcd4d26a13cc756b",
+      "shape": [
+        28,
+        204,
+        256
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 40831
+    },
+    "0033498429.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "d5554e3ffed84a790a8bb7fc9ca868bd0397179b414352fc91897e11764775e4",
+      "shape": [
+        27,
+        298,
+        377
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 161560
+    },
+    "0033655986.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 68,
+      "positive_candidate_voxels": 80,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "16b8fbfcd67fa69d87f9c40925cec77a6699e2c6e1c117a9f9d861ff56f5e46e",
+      "shape": [
+        24,
+        251,
+        256
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 70252
+    },
+    "0033818833.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 7,
+      "positive_candidate_voxels": 9,
+      "positive_candidate_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "raw_nonempty": true,
+      "route": "low",
+      "sha256": "b79c76e2d2491925dd74f4b6e2e2c18ce5d3035c7a5e15fc89ed603f36ac1209",
+      "shape": [
+        24,
+        250,
+        256
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 80564
+    },
+    "0033819949.nii.gz": {
+      "candidate_window_indices": [
+        0,
+        1
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 13,
+      "positive_candidate_voxels": 44,
+      "positive_candidate_window_indices": [
+        0,
+        1
+      ],
+      "positive_reliable_background_window_indices": [
+        0,
+        1
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "2cd8d3093683ee4c4a2217c50e1dcee2ab3ed07c89b6517b8aaea15cbe2e4cf3",
+      "shape": [
+        24,
+        192,
+        252
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 75697
+    },
+    "0033923781.nii.gz": {
+      "candidate_window_indices": [
+        2,
+        5,
+        8
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 4,
+      "positive_candidate_voxels": 4,
+      "positive_candidate_window_indices": [
+        2,
+        5,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        2,
+        5,
+        8
+      ],
+      "raw_nonempty": false,
+      "route": "low",
+      "sha256": "5b7afa06e803f7298942d3fa2357029fb209056c1ff7173f68f31268b2db9796",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 144773
+    },
+    "0033973814.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 14,
+      "positive_candidate_voxels": 14,
+      "positive_candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "positive_reliable_background_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "078e6e543d0cac578f40b53e04327730fa8ae69f55fe927ccc6c4b6aa2bbd76d",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 105292
+    },
+    "0034092512.nii.gz": {
+      "candidate_window_indices": [
+        2,
+        5,
+        8
+      ],
+      "negative_candidate_voxels": 3,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "83120e746282e86341ca443ae2dbac5cd86d1b59e85bcf77437567f47ec9f957",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 201766
+    },
+    "0034131385.nii.gz": {
+      "candidate_window_indices": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "negative_candidate_voxels": 101,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "7d958fbea0c6a5c03e39da7c0fe2692bfe69088395ac031f9dddbe8977573b8d",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "train",
+      "uncertain_candidate_voxels": 171276
+    },
+    "008093816.nii.gz": {
+      "candidate_window_indices": [],
+      "negative_candidate_voxels": 0,
+      "positive_candidate_reliable_background_voxels": 0,
+      "positive_candidate_voxels": 0,
+      "positive_candidate_window_indices": [],
+      "positive_reliable_background_window_indices": [],
+      "raw_nonempty": true,
+      "route": "high",
+      "sha256": "a40a7c6a7d7fe8dbee640c2366e5de0d4b0fa6369f10eedcd64c6cd85ed0991c",
+      "shape": [
+        25,
+        298,
+        376
+      ],
+      "split": "validation",
+      "uncertain_candidate_voxels": 192597
+    }
+  },
+  "config_sha256": "c577638eb347b28775ba2aadb5d960bc52716ea4996ff893fb358af44f57d034",
+  "feature_structure": {
+    "photometric_views": [
+      0.85,
+      1.0,
+      1.15
+    ],
+    "relative_background_radius_mm": 12.0,
+    "scales": "two finest spatial encoder levels",
+    "source": "VoxTell frozen encoder skip tensors"
+  },
+  "geometry_contract": {
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "roi_aligned": true,
+    "tile_step_size": 0.5,
+    "window_overlap_averaged": true
+  },
+  "gradient_reference": {
+    "case_count": 22,
+    "per_case_reference_norms": {
+      "0000503556.nii.gz": 9.44099026381564,
+      "0001439686.nii.gz": 0.44593502501416393,
+      "0002265234.nii.gz": 214.53266461163673,
+      "0002453066.nii.gz": 9.634270076064803,
+      "0004918328.nii.gz": 19.292581496103935,
+      "0006410698.nii.gz": 18.76486303511209,
+      "0007059954.nii.gz": 48.84932541151752,
+      "0009772348.nii.gz": 116.39041095864461,
+      "0009818705.nii.gz": 0.1269599630737844,
+      "0010325750.nii.gz": 8.541894178733298,
+      "0011024068.nii.gz": 15.123103990171073,
+      "0011295982.nii.gz": 18.96942122665248,
+      "0014186880.nii.gz": 32.70925350848039,
+      "0015743530.nii.gz": 69.99236092789027,
+      "0015978449.nii.gz": 162.9978867043514,
+      "0017224470.nii.gz": 38.86423654027281,
+      "0017405680.nii.gz": 30.495483272545993,
+      "0018022330.nii.gz": 6.151865057939137,
+      "0018199637.nii.gz": 8.495643322221024,
+      "0019227930.nii.gz": 38.01185524727171,
+      "0032540537.nii.gz": 5.219823636972016,
+      "0032710370.nii.gz": 35.622713811435126
+    },
+    "reference_norm": 19.131001361378207,
+    "row_count": 84,
+    "source_hashes": {
+      "best_checkpoint": "348d115d3a86a0aac771fed06fec1ec31129745b345d941b1c470f214c11a243",
+      "case_route.csv": "0a35a550dd9b303d1f43029db8ceaca5e044ef2fbe48960f9d6884f37fabaa4c",
+      "done.json": "46732dd3cc4623ea3f1cd4d11715db77221a58dd2216ab0f7844ea21cfdd84d2",
+      "resolved_config.json": "56bf012372d319753f20785041b9691b5c0f5f3361545b0b0973c21dcc3a5e5b",
+      "training.jsonl": "277f33c44334fe75427752ba2d1af0c045587f871d705793c61c0505dc82b2ed"
+    },
+    "source_lab": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_dual_lora_20261227/experiments/DWI_P_Split/attempt-001",
+    "statistic": "median of per-case medians of recovery_norm/effective_patches"
+  },
+  "gt_used": false,
+  "head": {
+    "bias": 0.0,
+    "fit_summary": {
+      "negative_samples": 2652,
+      "positive_samples": 1763,
+      "sampled_case_count": 22
+    },
+    "mean": [
+      -0.06107894331216812,
+      1.8898241519927979,
+      1.2016441822052002,
+      0.10725167393684387,
+      0.09619016945362091,
+      0.8594701290130615,
+      0.16781574487686157,
+      0.4904116094112396,
+      0.6518820524215698,
+      0.4016551375389099,
+      0.7685362100601196,
+      1.2474408149719238,
+      0.4707365036010742,
+      1.3765939474105835,
+      0.08803386241197586,
+      1.7210845947265625,
+      0.3424920439720154,
+      0.266207754611969,
+      0.18039347231388092,
+      0.368171751499176,
+      -0.025130631402134895,
+      -0.060854390263557434,
+      0.24801957607269287,
+      1.1444164514541626,
+      0.9005132913589478,
+      1.6573913097381592,
+      0.5544083118438721,
+      2.0364153385162354,
+      0.3585413694381714,
+      0.00211520423181355,
+      2.0057015419006348,
+      0.16789914667606354,
+      -0.020154733210802078,
+      -0.17737585306167603,
+      -0.018590694293379784,
+      -0.34695151448249817,
+      0.014060275629162788,
+      0.4276227653026581,
+      1.6299052238464355,
+      0.987345278263092,
+      -0.012413864955306053,
+      -0.15454521775245667,
+      2.57417893409729,
+      0.011787879280745983,
+      2.157806396484375,
+      0.47999051213264465,
+      -0.320423424243927,
+      1.3424789905548096,
+      0.34719517827033997,
+      0.7483775019645691,
+      -0.15814988315105438,
+      -0.0297301784157753,
+      -0.304033100605011,
+      1.2341898679733276,
+      0.02172999642789364,
+      0.5180962681770325,
+      0.9266498684883118,
+      0.365999698638916,
+      0.2296592891216278,
+      -0.29939016699790955,
+      1.8445690870285034,
+      2.048182725906372,
+      -0.13511504232883453,
+      1.8798496723175049,
+      -0.030742604285478592,
+      0.6007777452468872,
+      2.6074070930480957,
+      2.0904977321624756,
+      -0.19036729633808136,
+      -0.5141973495483398,
+      1.010158658027649,
+      0.4414905607700348,
+      2.0153348445892334,
+      1.5337847471237183,
+      -0.3699292540550232,
+      0.3789523243904114,
+      0.7533966898918152,
+      0.2472815364599228,
+      -0.5625290870666504,
+      -0.0013695971574634314,
+      2.003735065460205,
+      -0.035944268107414246,
+      0.4285236895084381,
+      -0.09925094246864319,
+      0.3215045928955078,
+      2.1679160594940186,
+      1.5914573669433594,
+      3.8919126987457275,
+      2.0946083068847656,
+      0.0380978062748909,
+      -0.23269009590148926,
+      -0.24686093628406525,
+      -0.14024077355861664,
+      0.1798829436302185,
+      1.795267939567566,
+      -0.02467576414346695
+    ],
+    "negative_threshold": -1.6114571235935933,
+    "oof_metrics": {
+      "auprc": 0.9037537878876943,
+      "auroc": 0.9241118979115709,
+      "case_count": 22,
+      "case_order_sha256": "2859471c8008ccb13175acae5746d09256c964d50785c94f15787c2875d3181c",
+      "fold": "leave_one_case_out",
+      "negative_count": 2652,
+      "negative_threshold": -1.6114571235935933,
+      "positive_count": 1763,
+      "positive_threshold": 1.3256588241222023,
+      "threshold_gap": 2.9371159477157955,
+      "threshold_rule": "positive=max(Q75(OOF-background),Q75(OOF-lesion)); negative=min(Q25(OOF-background),Q25(OOF-lesion))",
+      "thresholds_separable": true
+    },
+    "positive_threshold": 1.3256588241222023,
+    "scale": [
+      0.14417611062526703,
+      2.761815309524536,
+      2.773829936981201,
+      0.975464940071106,
+      0.6855310201644897,
+      2.3890206813812256,
+      0.7222091555595398,
+      1.7478458881378174,
+      1.9135711193084717,
+      1.2455695867538452,
+      1.7854082584381104,
+      2.1656861305236816,
+      0.8522031903266907,
+      2.6478683948516846,
+      1.0179107189178467,
+      2.306288719177246,
+      1.4445689916610718,
+      1.2795215845108032,
+      0.9101231694221497,
+      1.2003053426742554,
+      0.10717755556106567,
+      0.4087039530277252,
+      1.1523170471191406,
+      1.5998170375823975,
+      1.9432467222213745,
+      2.763732433319092,
+      1.3437864780426025,
+      2.308012008666992,
+      1.07010817527771,
+      0.2624081075191498,
+      2.6944260597229004,
+      1.088549017906189,
+      2.4439609050750732,
+      0.820449709892273,
+      0.05969756841659546,
+      1.3138872385025024,
+      0.7043286561965942,
+      4.142263412475586,
+      5.555640697479248,
+      1.7519203424453735,
+      0.3085421323776245,
+      0.5102728009223938,
+      5.659346103668213,
+      0.9622925519943237,
+      5.380836486816406,
+      1.3649808168411255,
+      1.7028064727783203,
+      3.3945610523223877,
+      3.1181800365448,
+      2.745142698287964,
+      0.8217929005622864,
+      0.15205152332782745,
+      1.699614405632019,
+      2.9538919925689697,
+      1.953290343284607,
+      2.4850690364837646,
+      3.5181427001953125,
+      3.37052583694458,
+      1.9484626054763794,
+      1.2043743133544922,
+      4.576990127563477,
+      4.695770263671875,
+      2.3735105991363525,
+      4.218757629394531,
+      1.0462703704833984,
+      5.178256988525391,
+      5.112861633300781,
+      4.9489617347717285,
+      0.5802634358406067,
+      1.2446811199188232,
+      3.027588367462158,
+      3.1822876930236816,
+      4.487207412719727,
+      4.93926477432251,
+      2.811345100402832,
+      1.5396729707717896,
+      3.259476661682129,
+      0.9625236392021179,
+      1.8563356399536133,
+      0.9372098445892334,
+      2.389042377471924,
+      0.7889096140861511,
+      1.9585893154144287,
+      0.3555191159248352,
+      1.9147865772247314,
+      4.9351019859313965,
+      2.528773307800293,
+      7.048027992248535,
+      6.01497220993042,
+      3.5834856033325195,
+      1.145821213722229,
+      1.936728596687317,
+      1.1814420223236084,
+      3.546926736831665,
+      5.054540634155273,
+      0.6978321671485901
+    ],
+    "score_scale": 2.5246343207383686,
+    "threshold_source": "Train101 case-held-out only",
+    "thresholds": {
+      "negative": -1.6114571235935933,
+      "positive": 1.3256588241222023,
+      "score_scale": 2.5246343207383686,
+      "uncertain": "valid organ voxels outside strong positive/negative gates"
+    },
+    "training_case_count": 22,
+    "weight": [
+      -0.046750444918870926,
+      0.21870332956314087,
+      -0.005087910685688257,
+      -0.08143547922372818,
+      -0.06073812022805214,
+      -0.19086061418056488,
+      0.040690358728170395,
+      0.048739418387413025,
+      -0.31884491443634033,
+      0.0011404132237657905,
+      0.09560385346412659,
+      0.12671108543872833,
+      0.14943070709705353,
+      0.1268131285905838,
+      -0.030061526224017143,
+      0.24569377303123474,
+      -0.06318271160125732,
+      -0.10406728088855743,
+      0.12923569977283478,
+      0.022141627967357635,
+      -0.019501470029354095,
+      -0.08203714340925217,
+      0.11231745779514313,
+      0.18203546106815338,
+      -0.21902881562709808,
+      -0.2075437605381012,
+      -0.08737581223249435,
+      0.15089961886405945,
+      0.07877767086029053,
+      -0.03019542060792446,
+      0.07403083890676498,
+      0.0098718935623765,
+      0.005700363777577877,
+      0.001091205165721476,
+      -0.02449212037026882,
+      -0.062129367142915726,
+      0.040928684175014496,
+      -0.079186350107193,
+      0.16351528465747833,
+      0.10139195621013641,
+      -0.021891478449106216,
+      -0.02521558105945587,
+      0.20100659132003784,
+      0.015369907021522522,
+      -0.10997208207845688,
+      0.07728059589862823,
+      -0.10113860666751862,
+      -0.010963868349790573,
+      -0.01978614367544651,
+      -0.023801788687705994,
+      -0.07809450477361679,
+      -0.04242697358131409,
+      -0.08165814727544785,
+      0.12280528992414474,
+      0.02310997247695923,
+      -0.0579720214009285,
+      0.05669064074754715,
+      -0.12869465351104736,
+      -0.015935461968183517,
+      0.04221319034695625,
+      -0.08463042229413986,
+      0.07654350996017456,
+      0.054472316056489944,
+      -0.0002654867130331695,
+      -0.011433576233685017,
+      0.07750099897384644,
+      0.20227903127670288,
+      0.05010034888982773,
+      -0.048841457813978195,
+      -0.05196103826165199,
+      -0.12132907658815384,
+      -0.055056922137737274,
+      0.01781824603676796,
+      0.09933850169181824,
+      -0.026650775223970413,
+      -0.053966961801052094,
+      0.03670100122690201,
+      0.08386476337909698,
+      -0.06219960376620293,
+      0.0278657004237175,
+      0.05053694546222687,
+      -0.10436717420816422,
+      0.0198630690574646,
+      0.03022451139986515,
+      0.13693617284297943,
+      0.023970957845449448,
+      0.06454874575138092,
+      0.11810172349214554,
+      0.3090217709541321,
+      0.05977625027298927,
+      -0.001263862824998796,
+      -0.010419013909995556,
+      -0.041596755385398865,
+      0.06361732631921768,
+      0.011282434687018394,
+      0.07190839946269989
+    ]
+  },
+  "max_view_spread": 0.25,
+  "organ_support": {
+    "gt_used": false,
+    "prompts": [
+      "liver",
+      "whole liver"
+    ],
+    "rule": "intersection of frozen raw liver and whole liver prompt probabilities",
+    "threshold": 0.5
+  },
+  "pair_manifest_sha256": "1f69c233689c5aae3b8add1341cb19e5bfc13eb7bdf81036184673a5408b84d4",
+  "prompt_cache_hashes": {
+    "HCC": {
+      "path": "HCC_009b761c485ca4af.pt",
+      "sha256": "6c647c86f40169e34c53d3f48a20ec0d50b75fb9a9fec08def8455aefc579dfb"
+    },
+    "hepatocellular carcinoma": {
+      "path": "hepatocellular_carcinoma_e381770ee23c4302.pt",
+      "sha256": "57ccecce33d99892ce1b3d4e3d65a8d8adbcbbb44a11ba7f726b55efa195fb08"
+    },
+    "liver": {
+      "path": "liver_ab72dfa4bcc71fbd.pt",
+      "sha256": "50b5d67a30d835572faee34d915839d3707da398bbd40848c3033f5d1bb0f312"
+    },
+    "liver cancer": {
+      "path": "liver_cancer_aef3cc625786e0ac.pt",
+      "sha256": "a6e3fa97e29aa79597f9e1593231b20e73484a8dcc9b582736a4eca861e1708e"
+    },
+    "liver tumor": {
+      "path": "liver_tumor_629b584842cad76a.pt",
+      "sha256": "b00eb7fb6c802363afd9f7e4b0f39d32934a3cfcb46afb50552781f5bc4fd9d2"
+    },
+    "whole liver": {
+      "path": "whole_liver_327e422c71ed4c92.pt",
+      "sha256": "89ec2cae2e250a91af0fa56323c2d97eb69376084e4251b36037e51ac0805fc6"
+    }
+  },
+  "prompts": [
+    "liver cancer",
+    "liver tumor",
+    "HCC",
+    "hepatocellular carcinoma"
+  ],
+  "raw_route_sha256": "0a35a550dd9b303d1f43029db8ceaca5e044ef2fbe48960f9d6884f37fabaa4c",
+  "raw_supervision_manifest_sha256": "55dd5791b8a5e4058558507fdc50a302e69191fbd0d27a0432ab8d3607dafaf3",
+  "raw_view_manifest_sha256": "cd83b7bb2d6190c6305e2db2b2767fda57c330923b7a16d867b304ef3d1d60e0",
+  "schema": "cue-sfda-dwi-local-relative-feature-v1",
+  "source_model_identity": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+  "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "status": "ready",
+  "summary": {
+    "candidate_coverage": {
+      "candidate_cases_in_reference_sequence": [
+        "0000503556.nii.gz",
+        "0001439686.nii.gz",
+        "0001679853.nii.gz",
+        "0002265234.nii.gz",
+        "0002453066.nii.gz",
+        "0004918328.nii.gz",
+        "0006410698.nii.gz",
+        "0007059954.nii.gz",
+        "0009011272.nii.gz",
+        "0009772348.nii.gz",
+        "0009818705.nii.gz",
+        "0010325750.nii.gz",
+        "0011024068.nii.gz",
+        "0011295982.nii.gz",
+        "0014186880.nii.gz",
+        "0015743530.nii.gz",
+        "0015978449.nii.gz",
+        "0016011685.nii.gz",
+        "0017174204.nii.gz",
+        "0017224470.nii.gz",
+        "0017405680.nii.gz",
+        "0017452826.nii.gz",
+        "0018022330.nii.gz",
+        "0018199637.nii.gz",
+        "0018289026.nii.gz",
+        "0018290394.nii.gz",
+        "0018689853.nii.gz",
+        "0018806748.nii.gz",
+        "0019218185.nii.gz",
+        "0019227930.nii.gz",
+        "0019873347.nii.gz",
+        "0032229283.nii.gz",
+        "0032540537.nii.gz",
+        "0032710370.nii.gz",
+        "0033235247.nii.gz",
+        "0033655986.nii.gz",
+        "0033923781.nii.gz"
+      ],
+      "expected_auxiliary_calls_with_historical_optimizer_step": 131,
+      "expected_auxiliary_update_calls": 131,
+      "expected_conflict_screening_calls": 118,
+      "expected_positive_auxiliary_calls": 125,
+      "initial_empty_negative_candidate_case_count": 0,
+      "initial_empty_negative_candidate_voxels": 0,
+      "initial_empty_positive_candidate_case_count": 8,
+      "initial_empty_positive_candidate_voxels": 203,
+      "initial_empty_uncertain_voxels": 1193508,
+      "initial_empty_validation_case_count": 13,
+      "low_quality_train_case_count": 42,
+      "low_quality_train_negative_candidate_case_count": 15,
+      "low_quality_train_negative_candidate_voxels": 1697,
+      "low_quality_train_positive_candidate_case_count": 36,
+      "low_quality_train_positive_candidate_voxels": 1112,
+      "low_quality_train_positive_reliable_background_overlap_voxels": 633,
+      "low_quality_train_uncertain_voxels": 3136228,
+      "reference_sampling_sequence_rows": 330
+    },
+    "case_count": 145,
+    "fit": {
+      "negative_samples": 2652,
+      "positive_samples": 1763,
+      "sampled_case_count": 22
+    },
+    "negative_candidate_voxels": 13418,
+    "positive_candidate_voxels": 4774,
+    "train_case_count": 101,
+    "train_initial_empty_case_count": 20,
+    "uncertain_candidate_voxels": 11616450,
+    "validation_case_count": 44
+  },
+  "threshold_source": "Train101 case-held-out only"
+}
