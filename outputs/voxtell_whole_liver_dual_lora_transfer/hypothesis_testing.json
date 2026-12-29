@@ -1,0 +1,75 @@
+{
+  "scope": "All 44 Validation44 cases; one seed; exploratory paired ablation analysis",
+  "familywise_method": "Holm correction across four prespecified comparisons",
+  "interpretation": "No comparison rejects a zero mean paired Dice difference at familywise alpha 0.05; bootstrap intervals also cross zero. Non-significance does not establish equivalence.",
+  "tests": [
+    {
+      "comparison": "B1 - B0",
+      "null": "mean paired Dice difference = 0",
+      "alternative": "two-sided",
+      "test": "Monte Carlo paired sign-flip permutation on mean difference",
+      "resamples": 100000,
+      "seed": 4200,
+      "mean_delta": 1.536994197241666e-05,
+      "median_delta": -6.106164985641982e-06,
+      "p_value": 0.5968140318596814,
+      "bootstrap_95_percentile_ci_seed42_n10000": [
+        -3.672948745212736e-05,
+        7.146244383584113e-05
+      ],
+      "holm_adjusted_p_value": 1.0,
+      "holm_decision_at_0.05": "not_rejected"
+    },
+    {
+      "comparison": "B2 - B0",
+      "null": "mean paired Dice difference = 0",
+      "alternative": "two-sided",
+      "test": "Monte Carlo paired sign-flip permutation on mean difference",
+      "resamples": 100000,
+      "seed": 4201,
+      "mean_delta": -0.00024281873354487705,
+      "median_delta": 0.0005384472375701277,
+      "p_value": 0.6859131408685913,
+      "bootstrap_95_percentile_ci_seed42_n10000": [
+        -0.0014156905876299432,
+        0.0008845622455655084
+      ],
+      "holm_adjusted_p_value": 1.0,
+      "holm_decision_at_0.05": "not_rejected"
+    },
+    {
+      "comparison": "B3 - B0",
+      "null": "mean paired Dice difference = 0",
+      "alternative": "two-sided",
+      "test": "Monte Carlo paired sign-flip permutation on mean difference",
+      "resamples": 100000,
+      "seed": 4202,
+      "mean_delta": -0.0002238073638635379,
+      "median_delta": 0.0005290674523168448,
+      "p_value": 0.7002429975700243,
+      "bootstrap_95_percentile_ci_seed42_n10000": [
+        -0.0013604368164503926,
+        0.0008667719951040814
+      ],
+      "holm_adjusted_p_value": 1.0,
+      "holm_decision_at_0.05": "not_rejected"
+    },
+    {
+      "comparison": "B4 - B3",
+      "null": "mean paired Dice difference = 0",
+      "alternative": "two-sided",
+      "test": "Monte Carlo paired sign-flip permutation on mean difference",
+      "resamples": 100000,
+      "seed": 4203,
+      "mean_delta": -0.0001305341685562728,
+      "median_delta": 0.0003647482028146798,
+      "p_value": 0.8613313866861332,
+      "bootstrap_95_percentile_ci_seed42_n10000": [
+        -0.0015432623118851797,
+        0.0012653995564281336
+      ],
+      "holm_adjusted_p_value": 1.0,
+      "holm_decision_at_0.05": "not_rejected"
+    }
+  ]
+}

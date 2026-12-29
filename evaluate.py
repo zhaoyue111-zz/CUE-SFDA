@@ -7,6 +7,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
 
 
 def main():
+    from scripts.voxtell_whole_liver.transfer_entry import is_job as is_whole_liver_transfer_job
+    from scripts.voxtell_whole_liver.transfer_entry import run as run_whole_liver_transfer
+    if is_whole_liver_transfer_job():
+        run_whole_liver_transfer("evaluate")
+        return
     from scripts.voxtell_single_dice.dispatch import is_job as is_single_dice_job, run as run_single_dice
     if is_single_dice_job():
         run_single_dice('evaluate')

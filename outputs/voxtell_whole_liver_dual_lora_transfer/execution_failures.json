@@ -1,0 +1,53 @@
+{
+  "status": "recovered_failures_and_successful_final_matrix",
+  "failures": [
+    {
+      "variant": "B0",
+      "attempt": "initial and retry1",
+      "stage": "train/assets",
+      "returncode": 1,
+      "optimizer_updates": 0,
+      "cause": "missing cue_sfda.data compatibility import",
+      "resolution": "compatibility shim/entry repair; B0_retry4 succeeded"
+    },
+    {
+      "variant": "B0_retry2",
+      "stage": "train",
+      "returncode": 1,
+      "optimizer_updates": 0,
+      "cause": "EarlyStop best checkpoint destination escaped canonical LAB_DIR",
+      "resolution": "canonical best/latest checkpoint path contract; B0_retry4 succeeded"
+    },
+    {
+      "variant": "B0_retry3",
+      "stage": "result validation contract",
+      "returncode": 0,
+      "optimizer_updates": 110,
+      "cause": "legacy validation.json failed scheduler finite numeric contract; independent result was not accepted",
+      "resolution": "finite numeric validation.json output; B0_retry4 accepted"
+    }
+  ],
+  "final_group_stage_codes": {
+    "B0": {
+      "train": 0,
+      "evaluate": 0
+    },
+    "B1": {
+      "train": 0,
+      "evaluate": 0
+    },
+    "B2": {
+      "train": 0,
+      "evaluate": 0
+    },
+    "B3": {
+      "train": 0,
+      "evaluate": 0
+    },
+    "B4": {
+      "train": 0,
+      "evaluate": 0
+    }
+  },
+  "oom_observed": false
+}

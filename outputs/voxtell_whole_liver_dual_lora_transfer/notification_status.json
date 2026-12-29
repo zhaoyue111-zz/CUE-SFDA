@@ -1,0 +1,15 @@
+{
+  "status": "not_sent_not_confirmed",
+  "task_specific_send_attempted": false,
+  "send_attempts": 0,
+  "recipient_configured": true,
+  "recipient_conflict": false,
+  "recipient_address_recorded": false,
+  "credential_status": "unavailable:Error",
+  "dispatcher_running_at_status_check": false,
+  "existing_mail_module": "/home/ubuntu/zy/codex-agent/mail_notice.py",
+  "status_check_result": "Configured recipient was present without a conflict; credential lookup failed and no dispatcher was running.",
+  "reason": "No callable task-specific send API is exposed in this environment. The separate supervisor terminal notification was not observable. No send success is claimed.",
+  "retry_policy_status": "Three retries could not be started because credentials/dispatcher were unavailable; no sending attempt was made.",
+  "log": "Sanitized status check only; no recipient address or credential is stored."
+}

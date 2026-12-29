@@ -1,0 +1,67 @@
+{
+  "B0": {
+    "status": "verified",
+    "independent_validation_cases": 44,
+    "files_are_distinct": true,
+    "best_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b0-retry4--e230a102344c184b/attempt-001/best.ckpt",
+    "best_step": 30,
+    "best_validation_dice": 0.7333529086030399,
+    "best_sha256": "c9d70e649cb0843a2c48542f9654a0372b47a6da45913549a17c04a198c64c5f",
+    "latest_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b0-retry4--e230a102344c184b/attempt-001/latest.ckpt",
+    "latest_step": 110,
+    "latest_sha256": "301440aedcf8b3fe43095e753c1660bb5258ac724442577f2760a790ef62cd52",
+    "latest_has_optimizer_scheduler_rng_ema_state": true
+  },
+  "B1": {
+    "status": "verified",
+    "independent_validation_cases": 44,
+    "files_are_distinct": true,
+    "best_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b1-prompt--63c5d9d64eb16ea3/attempt-001/best.ckpt",
+    "best_step": 30,
+    "best_validation_dice": 0.7333682785450123,
+    "best_sha256": "55f690d6b9db043b2763256267f11c0db717633f9aa87c95e2a9c379c990319b",
+    "latest_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b1-prompt--63c5d9d64eb16ea3/attempt-001/latest.ckpt",
+    "latest_step": 110,
+    "latest_sha256": "367c4e7c3ccd154773000b89e918138a2fdace0a89cb4b5a246bfaaa744b117d",
+    "latest_has_optimizer_scheduler_rng_ema_state": true
+  },
+  "B2": {
+    "status": "verified",
+    "independent_validation_cases": 44,
+    "files_are_distinct": true,
+    "best_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b2-dynamic-foreground-background--a6c80768befed1bd/attempt-001/best.ckpt",
+    "best_step": 30,
+    "best_validation_dice": 0.7331100898694952,
+    "best_sha256": "33dd40edb45229091fd27972c1070e06f78b8d5a42ce26962dd605c6e789c346",
+    "latest_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b2-dynamic-foreground-background--a6c80768befed1bd/attempt-001/latest.ckpt",
+    "latest_step": 110,
+    "latest_sha256": "05d0ac15059a4caaf7ea9401971be892c30231539fdaf77ef175369aa6d58126",
+    "latest_has_optimizer_scheduler_rng_ema_state": true
+  },
+  "B3": {
+    "status": "verified",
+    "independent_validation_cases": 44,
+    "files_are_distinct": true,
+    "best_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b3-prompt-dynamic-complementarity--5354e7e607632ec2/attempt-001/best.ckpt",
+    "best_step": 30,
+    "best_validation_dice": 0.7331291012391765,
+    "best_sha256": "5a9454d0930d888cc81eb8a7a83835e583b5df6ce724a0d8e42efb700a667373",
+    "latest_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b3-prompt-dynamic-complementarity--5354e7e607632ec2/attempt-001/latest.ckpt",
+    "latest_step": 110,
+    "latest_sha256": "ac8c7f638389448f10cd50f7ee49cb8b95881d26a1681f81e30fd419911b2fdd",
+    "latest_has_optimizer_scheduler_rng_ema_state": true
+  },
+  "B4": {
+    "status": "verified",
+    "independent_validation_cases": 44,
+    "files_are_distinct": true,
+    "best_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b4-spatial-consistency--616c407bb30b97e8/attempt-001/best.ckpt",
+    "best_step": 20,
+    "best_validation_dice": 0.7329985670706202,
+    "best_sha256": "c32c0973ca7b1030531525c9ae925bf1488f74e52937e8c31b081e15ff9d0c02",
+    "latest_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b4-spatial-consistency--616c407bb30b97e8/attempt-001/latest.ckpt",
+    "latest_step": 100,
+    "latest_sha256": "f68a85709ae04b56eb9e447ee47fc657267d5cf0987ff922f0c7e291099390db",
+    "latest_has_optimizer_scheduler_rng_ema_state": true
+  }
+}

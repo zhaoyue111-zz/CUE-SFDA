@@ -1,0 +1,6 @@
+variant,dual_lora_high_low_core,multi_prompt_training,prompt_reliability,dynamic_foreground_background,spatial_consistency
+B0,1,1,0,0,0
+B1,1,1,1,0,0
+B2,1,1,0,1,0
+B3,1,1,1,1,0
+B4,1,1,1,1,1

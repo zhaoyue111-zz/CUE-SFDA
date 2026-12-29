@@ -25,9 +25,18 @@ import torch
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
+
+from scripts.voxtell_single_dice.dispatch import _install_data_compat
+from scripts.voxtell_whole_liver.checkpoint_contract import (
+    checkpoint_paths, cleanup_checkpoint_writes, record_checkpoint_write,
+    scheduler_checkpoint_path,
+)
+
+_install_data_compat()
 
 from cue_sfda.dataset_io import TargetVolumeStore, load_split
 from cue_sfda.engine.local_dice_training import LocalDiceExperiment
@@ -377,6 +386,9 @@ def source_snapshot_files(config_path: Path, external_root: Path) -> tuple[Path,
     )
     return (tuple(sorted((ROOT / "scripts/voxtell_dual").glob("*.py"))) +
             tuple(sorted((ROOT / "scripts/voxtell_single_dice").glob("*.py"))) +
+            (ROOT / "scripts/voxtell_whole_liver/checkpoint_contract.py",
+             ROOT / "scripts/voxtell_whole_liver/result_contract.py",
+             ROOT / "scripts/voxtell_whole_liver/transfer_entry.py") +
             (ROOT / "train.py", ROOT / "evaluate.py",
              ROOT / "src/cue_sfda/modeling/voxtell.py",
              ROOT / "src/cue_sfda/modeling/cross_modal_consensus.py",
@@ -444,7 +456,8 @@ def current_student_local_dice_diagnostics(config: dict, runtime, validation_cas
                           config["assets"]["raw_prompt_cache"])
     prompt_cache = Path(prompt_cache_value)
     embeddings = [runtime.embedding]
-    for prompt in config["prompts"]["hcc"][1:]:
+    task = str(config.get("task", config.get("experiment", {}).get("task", "hcc")))
+    for prompt in config["prompts"][task][1:]:
         embeddings.append(load_prompt_embedding(config, prompt, prompt_cache, runtime.device))
     rows = []
     runtime.model.eval()
@@ -463,13 +476,13 @@ def current_student_local_dice_diagnostics(config: dict, runtime, validation_cas
             configure_lora_route(runtime.model, enabled=enabled, trainable=trainable)
         original_batch, image_views, prompt_views, geometry, window_count = infer_case(
             runtime, store, case, embeddings,
-            config, "hcc", "student", view_generator, accumulation_device="cpu",
+            config, task, "student", view_generator, accumulation_device="cpu",
         )
         original = original_batch[0].astype(np.float32, copy=False)
         image_views = np.asarray(image_views, dtype=np.float32)
         prompt_views = np.asarray(prompt_views, dtype=np.float32)
         if (image_views.shape != (10, *original.shape) or
-                prompt_views.shape != (4, *original.shape) or
+                prompt_views.shape != (len(embeddings), *original.shape) or
                 not all(np.isfinite(value).all() for value in (original, image_views, prompt_views))):
             raise ValueError(f"Current-student diagnostic predictions have invalid geometry: {case_id}")
         image_fg = pairwise_uncertainty(image_views, "classaware", original=original, kernel_size=1)
@@ -503,7 +516,8 @@ def current_student_local_dice_diagnostics(config: dict, runtime, validation_cas
                      "classes": class_rows})
     return {"case_ids": case_ids, "step": int(step),
             "selection_rule": "fixed IDs; per-node current-student predictions; no training-mask writes",
-            "source": "current student with deterministic original+10 image views+4 prompt views; no ground truth read",
+            "source": (f"current student with deterministic original+10 image views+{len(embeddings)} prompt views; "
+                       "no ground truth read"),
             "cases": rows}
 
 
@@ -592,6 +606,7 @@ def atomic_best(path: Path, state: dict, step: int, dice: float, config_hash: st
                "extra": {"stage": stage or ("W_rebuilt" if path.parent.parent.name == "W_rebuilt" else path.parent.parent.name)}}
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + f".{os.getpid()}.writing")
+    record_checkpoint_write(path, temporary)
     try:
         with temporary.open("wb") as handle:
             torch.save(payload, handle)
@@ -612,11 +627,11 @@ def atomic_best(path: Path, state: dict, step: int, dice: float, config_hash: st
             released = temporary.stat().st_size
             try:
                 temporary.unlink()
-                with (path.parent.parent / "cleanup.jsonl").open("a", encoding="utf-8") as stream:
-                    stream.write(json.dumps({"file": str(temporary.relative_to(path.parent.parent)),
+                with (path.parent / "cleanup.jsonl").open("a", encoding="utf-8") as stream:
+                    stream.write(json.dumps({"file": temporary.name,
                                              "reason": "uncommitted best checkpoint",
                                              "released_bytes": released,
-                                             "retained": ["checkpoints/best.ckpt", "checkpoints/latest.ckpt"]},
+                                             "retained": [str(path), str(path.parent / "latest.ckpt")]},
                                             sort_keys=True) + "\n")
             except OSError:
                 pass
@@ -638,8 +653,42 @@ def write_latest(experiment, path: Path, step: int, state: dict):
             getattr(experiment, "feature_main_gradient_observations", 0)),
     })
     if getattr(experiment, "validation_stop", None) is not None:
-        extra["early_stop_state"] = experiment.validation_stop.state_dict()
+        state_dict = getattr(experiment.validation_stop, "state_dict", None)
+        extra["early_stop_state"] = (
+            state_dict() if callable(state_dict) else {
+                "restoration": "replay_validation_history",
+                "validation_history": list(state.get("validation_history", [])),
+                "stale_validations": int(state.get("stale_validations", 0)),
+            }
+        )
+    record_checkpoint_write(path, path.with_suffix(path.suffix + ".writing"))
     experiment.save_checkpoint(path, step, extra=extra)
+
+
+def commit_scheduler_validation(experiment, stop, latest_path: Path, best_path: Path,
+                                step: int, state: dict, stage: str) -> bool:
+    """Commit resumable state before the scheduler atomically replaces best.
+
+    If saving best fails, the previous best remains valid and retry reconstructs
+    the intended best from latest plus the pending validation node. EarlyStop
+    state is restored by replaying that same complete validation history.
+    """
+    # Check the callback destination before touching either valid checkpoint.
+    scheduler_checkpoint_path(stop.path, best_path)
+
+    def save_best(path):
+        destination = scheduler_checkpoint_path(path, best_path)
+        if int(state["best_iteration"]) != int(step):
+            raise ValueError("Scheduler and trainer disagree on the improving validation step")
+        model_state = {
+            "student_lora_state": state["best_lora_state"],
+            "student_trainable_state": state["best_trainable_state"],
+        }
+        atomic_best(destination, model_state, step, float(state["validation_dice"]),
+                    state["config_hash"], state["asset_hash"], stage=stage)
+
+    write_latest(experiment, latest_path, step, state)
+    return bool(stop.update(float(state["validation_dice"]), save_best))
 
 
 def restore_best_from_latest(latest_extra: dict, best_path: Path, config_hash: str, asset_hash: str):
@@ -846,13 +895,33 @@ def evaluate_node(config, runtime, validation_cases, output: Path, step: int, lo
     return result, summary, node
 
 
+def whole_liver_volume_stop_reason(result: dict, task: str, group: str) -> str | None:
+    """Stop a Whole Liver run if complete-Validation44 foreground volume collapses or explodes."""
+    if task != "liver" or group not in DWI_DUAL_LORA_GROUPS:
+        return None
+    if "mean_predicted_to_gt_volume_ratio" not in result:
+        raise ValueError("Whole Liver validation summary lacks mean predicted/GT volume ratio")
+    ratio = float(result["mean_predicted_to_gt_volume_ratio"])
+    if not np.isfinite(ratio):
+        raise FloatingPointError("Whole Liver Validation44 predicted/GT volume ratio is non-finite")
+    if ratio < 0.20:
+        return f"whole_liver_volume_collapse: mean_predicted_to_gt_volume_ratio={ratio:.6f} < 0.20"
+    if ratio > 2.00:
+        return f"whole_liver_volume_expansion: mean_predicted_to_gt_volume_ratio={ratio:.6f} > 2.00"
+    return None
+
+
 def train(args):
     global STOP_REQUESTED
     signal.signal(signal.SIGTERM, on_signal)
     signal.signal(signal.SIGINT, on_signal)
     base = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     group = args.group
-    task = "liver" if group.startswith("Liver_") else "hcc"
+    task = str(base.get("experiment", {}).get(
+        "task", "liver" if group.startswith("Liver_") else "hcc"
+    ))
+    if task not in {"hcc", "liver"}:
+        raise ValueError(f"Unsupported training task: {task}")
     needs_forward_context = (group in {"GU", "GQ", "GE", "GE_FN", "Liver_GQ", "A1", "A2", "A3", "BR0", "BR1", "BR2"}
                              or group in DWI_DUAL_LORA_GROUPS)
     strict_decline_stop = group in {"BR0", "BR1", "BR2"}
@@ -875,12 +944,17 @@ def train(args):
     else:
         output = (Path(base["experiment"]["run_root"]) / group).resolve()
     output.mkdir(parents=True, exist_ok=True)
+    latest_path, best_path = checkpoint_paths(base, output)
     for subdir in ("checkpoints", "validation", "logs"):
         (output / subdir).mkdir(parents=True, exist_ok=True)
     if group in DWI_TRAIN_GROUPS:
         acquire_lab_lock(output)
         cleanup_result = cleanup_uncommitted_writes(
             output, "retry startup after previous process has released the LAB_DIR lock"
+        )
+        cleanup_checkpoint_writes(
+            latest_path, best_path,
+            reason="retry startup after acquiring the exclusive training LAB_DIR lock",
         )
     else:
         cleanup_result = {"objects": [], "released_bytes": 0}
@@ -983,6 +1057,12 @@ def train(args):
             "max_steps": int(base["experiment"]["max_steps"]),
             "validation_steps": [int(x) for x in base["experiment"]["validation_steps"]],
             "stop_rule": "three_strict_validation_declines_below_0.3",
+        }
+    elif paired_collapse_stop and task == "liver":
+        schedule = {
+            "max_steps": int(base["experiment"]["max_steps"]),
+            "validation_steps": [int(x) for x in base["experiment"]["validation_steps"]],
+            "stop_rule": "scheduler_EarlyStop_plus_paired_collapse_and_volume_guard",
         }
     elif paired_collapse_stop:
         schedule = {"max_steps": 600,
@@ -1334,8 +1414,7 @@ def train(args):
                                                    "working_tree_status": working_tree_status,
                                                    "trainable_parameter_names": names})
 
-    checkpoints = output / "checkpoints"
-    latest_path, best_path = checkpoints / "latest.ckpt", checkpoints / "best.ckpt"
+    latest_path, best_path = checkpoint_paths(resolved, output)
     max_steps = int(schedule["max_steps"])
     validation_steps = set(int(x) for x in schedule["validation_steps"])
     patience = int(schedule.get("patience", 0))
@@ -1409,7 +1488,16 @@ def train(args):
         if [row["step"] for row in validation_history] != expected_history_steps:
             raise ValueError("Resume requires every scheduled complete Validation44 node; refusing to skip a missing node")
     stop = make_strict_early_stop(validation_history) if strict_decline_stop else None
-    experiment.validation_stop = stop
+    scheduler_stop = None
+    scheduler_stop_triggered = False
+    if task == "liver" and group in DWI_DUAL_LORA_GROUPS:
+        from lab_stop import EarlyStop
+        scheduler_stop = EarlyStop()
+        for saved_validation in validation_history:
+            scheduler_stop_triggered = scheduler_stop.update(
+                float(saved_validation["mean_dice"]), lambda _path: None
+            )
+    experiment.validation_stop = stop if stop is not None else scheduler_stop
     stop_triggered = strict_decline_stop and strict_decline_below_threshold(validation_history)
     paired_stop_evidence = paired_collapse_record(validation_history) if paired_collapse_stop else None
 
@@ -1432,6 +1520,7 @@ def train(args):
         raise ValueError("Existing done marker belongs to a different configuration")
 
     stop_reason = None
+    volume_stop_reason = None
     pause_after = int(args.pause_after) if args.pause_after is not None else None
     run_start = time.monotonic()
     elapsed_base = total_elapsed
@@ -1454,6 +1543,9 @@ def train(args):
                                                   config_hash, asset_hash,
                                                   forward_context_callback=(experiment.validation_forward_context
                                                                             if needs_forward_context else None))
+            volume_stop_reason = whole_liver_volume_stop_reason(result, task, group)
+            if volume_stop_reason:
+                logger.error("Whole Liver volume safety stop: %s", volume_stop_reason)
             current_dice = float(result["mean_dice"])
             if group in {"A0", "A1", "A2", "A3", "BR0", "BR1", "BR2"}:
                 expected_w_dice = 0.3405891856216839
@@ -1493,11 +1585,14 @@ def train(args):
             if stop is not None:
                 stop.set_validation(0, len(validation_cases))
                 stop_triggered = stop.update(current_dice, lambda _path: None)
-            write_latest(experiment, latest_path, 0, state)
-            # latest carries the committed best state. Writing it first makes
-            # a crash between these files recoverable even at step zero, when
-            # no older best/latest pair exists yet.
-            atomic_best(best_path, best_state, 0, current_dice, config_hash, asset_hash, stage=group)
+            if scheduler_stop is not None:
+                scheduler_stop_triggered = commit_scheduler_validation(
+                    experiment, scheduler_stop, latest_path, best_path, 0, state, group
+                )
+                stop_triggered = stop_triggered or scheduler_stop_triggered
+            else:
+                write_latest(experiment, latest_path, 0, state)
+                atomic_best(best_path, best_state, 0, current_dice, config_hash, asset_hash, stage=group)
             record["status"] = "committed"
             atomic_json(output / "validation" / "nodes" / "step_0000.json", record)
             validation_step = 0
@@ -1506,7 +1601,7 @@ def train(args):
             parity = verify_dwi_round2_historical_step0(output, base, group)
             logger.info("historical step-zero parity passed before first update: group=%s cases=%d",
                         group, parity["validation_case_count"])
-        elif group in DWI_DUAL_LORA_GROUPS:
+        elif group in DWI_DUAL_LORA_GROUPS and task == "hcc":
             parity = verify_dual_lora_step0(output, base, group)
             logger.info("historical P step-zero parity passed before first update: group=%s cases=%d",
                         group, parity["case_count"])
@@ -1520,8 +1615,12 @@ def train(args):
             stop_reason = "max_steps_reached"
         elif strict_decline_stop and stop_triggered:
             stop_reason = STRICT_DECLINE_STOP_REASON
+        elif volume_stop_reason:
+            stop_reason = volume_stop_reason
         elif paired_collapse_stop and paired_stop_evidence:
             stop_reason = str(paired_stop_evidence["reason"])
+        elif scheduler_stop_triggered:
+            stop_reason = "scheduler_early_stop"
         elif not strict_decline_stop and not paired_collapse_stop and step >= minimum_stop_step and stale >= patience:
             stop_reason = "early_stopping_patience_reached"
         elif pause_after is not None and attempted_case_iterations >= pause_after:
@@ -1571,6 +1670,7 @@ def train(args):
                 handle.write(json.dumps(json_safe(train_record), sort_keys=True, allow_nan=False) + "\n")
                 handle.flush(); os.fsync(handle.fileno())
 
+            scheduler_stop_triggered = False
             validate_now = step in validation_steps
             if validate_now:
                 runtime.model.eval()
@@ -1578,6 +1678,9 @@ def train(args):
                                                       config_hash, asset_hash,
                                                       forward_context_callback=(experiment.validation_forward_context
                                                                                 if needs_forward_context else None))
+                volume_stop_reason = whole_liver_volume_stop_reason(result, task, group)
+                if volume_stop_reason:
+                    logger.error("Whole Liver volume safety stop: %s", volume_stop_reason)
                 if group == "G0" and step in {30, 60, 120}:
                     run_g0_gradient_conflict_probe(
                         experiment, runtime, train_cases, route, output, seed, step, logger
@@ -1617,7 +1720,11 @@ def train(args):
                                      forward_context_callback=experiment.validation_forward_context,
                                      progress_callback=progress_callback)
                 improved = best_dice is None or current_dice > best_dice
-                regular_patience_check = (not strict_decline_stop and not paired_collapse_stop) and step > 0 and step % 30 == 0
+                regular_patience_check = (
+                    (scheduler_stop is not None or
+                     (not strict_decline_stop and not paired_collapse_stop and step % 30 == 0))
+                    and step > 0
+                )
                 if improved:
                     stale = 0
                 elif regular_patience_check:
@@ -1625,7 +1732,7 @@ def train(args):
                 if improved:
                     best_dice, best_iteration = current_dice, step
                     best_state = inference_model_state(runtime)
-                    if stop is None:
+                    if stop is None and scheduler_stop is None:
                         atomic_best(best_path, best_state, step, current_dice, config_hash, asset_hash, stage=group)
                 if stop is not None:
                     stop.set_validation(step, len(validation_cases))
@@ -1683,7 +1790,13 @@ def train(args):
                          "total_elapsed_seconds": elapsed,
                          "attempted_case_iterations": attempted_case_iterations,
                          "stop_reason": None}
-            write_latest(experiment, latest_path, step, state)
+            if validate_now and scheduler_stop is not None:
+                scheduler_stop_triggered = commit_scheduler_validation(
+                    experiment, scheduler_stop, latest_path, best_path, step, state, group
+                )
+                stop_triggered = stop_triggered or scheduler_stop_triggered
+            else:
+                write_latest(experiment, latest_path, step, state)
             if validate_now:
                 record["status"] = "committed"
                 atomic_json(output / "validation" / "nodes" / f"step_{step:04d}.json", record)
@@ -1694,8 +1807,12 @@ def train(args):
                 stop_reason = "max_steps_reached"
             elif strict_decline_stop and stop_triggered:
                 stop_reason = STRICT_DECLINE_STOP_REASON
+            elif volume_stop_reason:
+                stop_reason = volume_stop_reason
             elif paired_collapse_stop and paired_stop_evidence:
                 stop_reason = str(paired_stop_evidence["reason"])
+            elif scheduler_stop_triggered:
+                stop_reason = "scheduler_early_stop"
             elif not strict_decline_stop and not paired_collapse_stop and step >= minimum_stop_step and stale >= patience:
                 stop_reason = "early_stopping_patience_reached"
             elif STOP_REQUESTED:

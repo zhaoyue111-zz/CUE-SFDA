@@ -158,6 +158,141 @@ def local_dice_directional_reliability(
             np.clip(background, 0.0, 1.0).astype(np.float32))
 
 
+def whole_liver_dynamic_directional_weights(
+    probability: torch.Tensor,
+    target: torch.Tensor,
+    reliable_foreground: torch.Tensor,
+    reliable_background: torch.Tensor,
+    *,
+    minimum_scale: float = 0.5,
+    maximum_scale: float = 1.5,
+) -> dict[str, torch.Tensor | float | int]:
+    """Set detached class scales from current agreement on frozen reliable masks.
+
+    A class with stronger current prediction agreement receives more loss weight.
+    Per-voxel certainty separately reduces supervision near p=0.5, so a noisy
+    boundary cannot gain weight merely because its class average is low.
+    This helper uses only detached model probabilities, pseudo-targets and the
+    existing label-free reliability masks; it never reads target GT.
+    """
+    low, high = float(minimum_scale), float(maximum_scale)
+    if not 0.0 < low <= 1.0 <= high:
+        raise ValueError("dynamic class scale bounds must contain 1 and be positive")
+    p = probability.detach().float()
+    t = target.detach().float()
+    foreground = reliable_foreground.detach().bool()
+    background = reliable_background.detach().bool()
+    if p.shape != t.shape or p.shape != foreground.shape or p.shape != background.shape:
+        raise ValueError("dynamic supervision probability, target and masks must share a shape")
+    if torch.any(foreground & background):
+        raise ValueError("reliable foreground and background masks must not overlap")
+    if not torch.isfinite(p).all() or not torch.isfinite(t).all():
+        raise FloatingPointError("dynamic supervision received non-finite prediction or target")
+    certainty = (2.0 * (p - 0.5).abs()).clamp(0.0, 1.0)
+    agreement = (1.0 - (p - t).abs()).clamp(0.0, 1.0)
+    fg_count, bg_count = int(foreground.sum()), int(background.sum())
+    fg_quality = float(agreement[foreground].mean()) if fg_count else None
+    bg_quality = float(agreement[background].mean()) if bg_count else None
+    fg_scale = bg_scale = 1.0
+    if fg_count and bg_count:
+        # Reliability-proportional reciprocal scaling prevents a poorly
+        # supported foreground class from gaining influence as it expands.
+        fg_scale = min(high, max(low, ((fg_quality + 0.05) / (bg_quality + 0.05)) ** 0.5))
+        bg_scale = min(high, max(low, ((bg_quality + 0.05) / (fg_quality + 0.05)) ** 0.5))
+    return {
+        "certainty": certainty,
+        "foreground_scale": float(fg_scale),
+        "background_scale": float(bg_scale),
+        "foreground_agreement": fg_quality,
+        "background_agreement": bg_quality,
+        "foreground_support_voxels": fg_count,
+        "background_support_voxels": bg_count,
+        "foreground_mean_certainty": (float(certainty[foreground].mean()) if fg_count else None),
+        "background_mean_certainty": (float(certainty[background].mean()) if bg_count else None),
+    }
+
+
+def whole_liver_spatial_consistency_weight(
+    image_views: torch.Tensor,
+    target: torch.Tensor,
+    *,
+    kernel_size: int = 3,
+) -> torch.Tensor:
+    """Weight stable pseudo-label regions using frozen views and local support.
+
+    View agreement reduces supervision where VoxTell's spatial augmentations
+    disagree. Local target support reduces isolated pseudo-foreground and
+    boundary supervision. No labels or learned parameters are used.
+    """
+    views = image_views.detach().float()
+    pseudo = target.detach().float()
+    if (views.ndim != 5 or pseudo.ndim != 5 or views.shape[0] != pseudo.shape[0]
+            or views.shape[1] < 2 or pseudo.shape[1] != 1
+            or views.shape[-3:] != pseudo.shape[-3:]):
+        raise ValueError("spatial consistency expects [N,V,D,H,W] views and [N,1,D,H,W] targets")
+    if int(kernel_size) < 3 or int(kernel_size) % 2 == 0:
+        raise ValueError("spatial consistency kernel_size must be odd and at least 3")
+    if not torch.isfinite(views).all() or not torch.isfinite(pseudo).all():
+        raise FloatingPointError("spatial consistency received non-finite prediction or target")
+    mean_view = views.mean(dim=1, keepdim=True)
+    view_disagreement = (views - mean_view).abs().mean(dim=1, keepdim=True)
+    view_agreement = (1.0 - 2.0 * view_disagreement).clamp(0.0, 1.0)
+    local_mean = F.avg_pool3d(
+        pseudo, kernel_size=int(kernel_size), stride=1,
+        padding=int(kernel_size) // 2, count_include_pad=False,
+    )
+    neighborhood_support = (1.0 - (pseudo - local_mean).abs()).clamp(0.0, 1.0)
+    return (view_agreement * neighborhood_support).detach()
+
+
+def whole_liver_directional_bce(
+    elementwise_bce: torch.Tensor,
+    foreground_mask: torch.Tensor,
+    background_mask: torch.Tensor,
+    certainty: torch.Tensor,
+    foreground_scale: float,
+    background_scale: float,
+    reliability_weight: torch.Tensor | None = None,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Return weighted BCE by class while preserving optional voxel reliability."""
+    element = elementwise_bce.float()
+    certainty = certainty.detach().float().clamp(0.0, 1.0)
+    foreground = foreground_mask.detach().bool()
+    background = background_mask.detach().bool()
+    if element.shape != foreground.shape or element.shape != background.shape or element.shape != certainty.shape:
+        raise ValueError("directional BCE tensors and masks must share a shape")
+    if reliability_weight is None:
+        reliability = torch.ones_like(certainty)
+    else:
+        reliability = reliability_weight.detach().float()
+        if reliability.shape != element.shape:
+            raise ValueError("directional BCE reliability weight must match elementwise loss shape")
+        if not torch.isfinite(reliability).all():
+            raise FloatingPointError("directional BCE reliability weight is non-finite")
+        reliability = reliability.clamp(0.0, 1.0)
+    if torch.any(foreground & background):
+        raise ValueError("directional BCE foreground and background masks overlap")
+    zero = element.sum() * 0.0
+    fg_weight = foreground.float() * certainty * reliability
+    bg_weight = background.float() * certainty * reliability
+    fg = ((element * fg_weight).sum() / fg_weight.sum().clamp_min(1e-8)
+          if bool(foreground.any()) else zero)
+    bg = ((element * bg_weight).sum() / bg_weight.sum().clamp_min(1e-8)
+          if bool(background.any()) else zero)
+    active = []
+    if bool(foreground.any()):
+        active.append((fg, float(foreground_scale)))
+    if bool(background.any()):
+        active.append((bg, float(background_scale)))
+    if not active:
+        return zero, zero, zero
+    denominator = sum(weight for _term, weight in active)
+    denominator = max(denominator, 1e-8)
+    fg_component = fg * float(foreground_scale) / denominator if bool(foreground.any()) else zero
+    bg_component = bg * float(background_scale) / denominator if bool(background.any()) else zero
+    return fg_component + bg_component, fg_component, bg_component
+
+
 def cross_prompt_teacher(
     prompt_probabilities: torch.Tensor,
     student_prompt: int,

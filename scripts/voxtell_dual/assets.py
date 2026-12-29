@@ -17,7 +17,12 @@ import yaml
 from nnunetv2.inference.sliding_window_prediction import compute_gaussian
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
+
+from scripts.voxtell_single_dice.dispatch import _install_data_compat
+
+_install_data_compat()
 
 from cue_sfda.dataset_io import TargetVolumeStore, load_split
 from cue_sfda.engine.local_dice_mechanisms import midrank_quality
@@ -206,7 +211,11 @@ def infer_case(runtime, store, case, embeddings, config, task: str, source: str,
         dtype=accum_dtype,
         device=output_device,
     )
-    accum = [torch.zeros(padded_shape, dtype=accum_dtype, device=output_device) for _ in range(15)]
+    prompt_count = len(embeddings)
+    if prompt_count < 2:
+        raise ValueError("Label-free prompt views require at least two prompts")
+    accum = [torch.zeros(padded_shape, dtype=accum_dtype, device=output_device)
+             for _ in range(11 + prompt_count)]
     normalizer = torch.zeros(padded_shape, dtype=accum_dtype, device=output_device)
     for patch_index, slicer in enumerate(slicers):
         patch = store.extract_patch(volume, slicer).unsqueeze(0).to(runtime.device)
@@ -242,7 +251,8 @@ def infer_case(runtime, store, case, embeddings, config, task: str, source: str,
     for value in accum:
         fused = value / normalizer.clamp_min(1e-6)
         predictions.append(torch.sigmoid(fused.float())[roi_slicer].cpu().numpy().astype(np.float32))
-    return predictions[0][None], np.stack(predictions[1:11]), np.stack(predictions[11:15]), geometry, len(slicers)
+    return (predictions[0][None], np.stack(predictions[1:11]),
+            np.stack(predictions[11:11 + prompt_count]), geometry, len(slicers))
 
 
 def run_views(config: dict, task: str, source: str, subset: str, output: Path,
@@ -277,7 +287,7 @@ def run_views(config: dict, task: str, source: str, subset: str, output: Path,
             "source": source,
             "prompts": list(config["prompts"][task]),
             "image_view_count": 10,
-            "prompt_view_count": 4,
+            "prompt_view_count": len(config["prompts"][task]),
             "roi_shape": list(geometry["roi_shape"]),
             "padded_shape": list(geometry["padded_shape"]),
             "roi_slicer": [[int(axis.start), int(axis.stop)] for axis in geometry["roi_slicer"]],
@@ -313,7 +323,8 @@ def _build_one_training_case(case, view_path: Path, cache_path: Path, config: di
         image_views = archive["image_views"].astype(np.float32, copy=False)
         prompt_views = archive["prompt_views"].astype(np.float32, copy=False)
         metadata = json.loads(str(archive["metadata"].item()))
-    if p.ndim != 3 or image_views.shape != (10, *p.shape) or prompt_views.shape != (4, *p.shape):
+    prompt_count = len(config["prompts"][task])
+    if p.ndim != 3 or image_views.shape != (10, *p.shape) or prompt_views.shape != (prompt_count, *p.shape):
         raise ValueError(f"Invalid frozen view shape for {case.name}")
     recorded_identity = metadata.get("model_identity")
     if source == "raw" and recorded_identity is None:
@@ -435,7 +446,7 @@ def _pair_scores(runtime, embeddings, patch: torch.Tensor, core: np.ndarray) -> 
                     value = runtime.model(patch, embedding).float()[0, 0]
                 logits.append(value.detach().cpu().numpy().astype(np.float32, copy=False))
     stacked = np.stack(logits)
-    if stacked.shape != (4, *core.shape) or not np.isfinite(stacked).all():
+    if stacked.shape != (len(embeddings), *core.shape) or not np.isfinite(stacked).all():
         raise FloatingPointError("Frozen raw pair inference returned invalid logits")
     scores = stacked[:, core].mean(axis=1, dtype=np.float64).astype(np.float64)
     probabilities = 1.0 / (1.0 + np.exp(-np.clip(stacked[:, core], -80.0, 80.0)))
@@ -473,9 +484,10 @@ def _paired_placebo_domain(stable_background: np.ndarray, shape_mask: np.ndarray
 
 
 def _build_paired_assets_locked(config: dict, output: Path, view_dir: Path, supervision_dir: Path,
-                                *, gpu: int = 0) -> dict:
+                                *, task: str = "hcc", gpu: int = 0) -> dict:
     """Build one immutable raw-reference intervention cache for DWI R and P."""
-    task = "hcc"
+    if task not in {"hcc", "liver"}:
+        raise ValueError(f"Unsupported paired-asset task: {task}")
     source = "raw"
     torch.cuda.set_device(int(gpu))
     train_cases, validation_cases = load_split(config["data"]["image_dir"], config["data"]["split_json"])
@@ -497,7 +509,7 @@ def _build_paired_assets_locked(config: dict, output: Path, view_dir: Path, supe
             supervision_manifest.get("split_sha256") != sha256(Path(config["data"]["split_json"]))):
         raise ValueError("Raw view and R/U cache are not bound to the same model and split")
     if list(view_manifest.get("prompts", [])) != list(config["prompts"][task]):
-        raise ValueError("Raw pair-cache prompt order differs from the requested four prompts")
+        raise ValueError("Raw pair-cache prompt order differs from the requested prompt list")
     if sha256(route_path) != supervision_manifest.get("route_csv_sha256"):
         raise ValueError("Raw route CSV differs from its manifest")
     with route_path.open("r", newline="", encoding="utf-8") as handle:
@@ -562,7 +574,8 @@ def _build_paired_assets_locked(config: dict, output: Path, view_dir: Path, supe
                 supervision_meta.get("checkpoint_sha256") != model_identity or
                 reliable_fg.shape != valid.shape or reliable_bg.shape != valid.shape or
                 original.shape != tuple(int(v) for v in view_meta["roi_shape"]) or
-                prompt_views.shape != (4, *original.shape) or image_views.shape != (10, *original.shape)):
+                prompt_views.shape != (len(config["prompts"][task]), *original.shape) or
+                image_views.shape != (10, *original.shape)):
             raise ValueError(f"Raw view/R_fg binding or geometry is invalid for {case.name}")
         roi = tuple(slice(int(a), int(b)) for a, b in supervision_meta["roi_slicer"])
         if tuple(int(axis.stop - axis.start) for axis in roi) != original.shape:
@@ -801,7 +814,7 @@ def _build_paired_assets_locked(config: dict, output: Path, view_dir: Path, supe
 
 
 def build_paired_assets(config: dict, output: Path, view_dir: Path, supervision_dir: Path,
-                        *, gpu: int = 0) -> dict:
+                        *, task: str = "hcc", gpu: int = 0) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     lock_path = output / ".assets_prepare.lock"
     with lock_path.open("a+") as lock:
@@ -809,7 +822,8 @@ def build_paired_assets(config: dict, output: Path, view_dir: Path, supervision_
         cleanup_uncommitted_writes(
             output, "pair-cache retry startup after prior asset process released its lock"
         )
-        return _build_paired_assets_locked(config, output, view_dir, supervision_dir, gpu=gpu)
+        return _build_paired_assets_locked(config, output, view_dir, supervision_dir,
+                                           task=task, gpu=gpu)
 
 
 def _build_training_assets_locked(config: dict, task: str, source: str, view_dir: Path,
@@ -962,12 +976,12 @@ def main() -> int:
         view_dir = args.view_dir.resolve() if args.view_dir else Path(config["assets"]["raw_train_views"]).resolve()
         result = build_training_assets(config, args.task, args.source, view_dir, output, args.subset)
     elif args.mode == "pairs":
-        if args.task != "hcc" or args.source != "raw" or args.subset != "train":
-            parser.error("--mode pairs requires --task hcc --source raw --subset train")
+        if args.source != "raw" or args.subset != "train":
+            parser.error("--mode pairs requires --source raw --subset train")
         if args.view_dir is None or args.supervision_dir is None:
             parser.error("--mode pairs requires --view-dir and --supervision-dir")
         result = build_paired_assets(config, output, args.view_dir.resolve(),
-                                     args.supervision_dir.resolve(), gpu=args.gpu)
+                                     args.supervision_dir.resolve(), task=args.task, gpu=args.gpu)
     else:
         train, validation = load_split(config["data"]["image_dir"], config["data"]["split_json"])
         cases = train if args.subset == "train" else validation if args.subset == "validation" else [*train, *validation]
@@ -975,7 +989,7 @@ def main() -> int:
         probability_dir = output / "probabilities"
         missing = [case_id for case_id in expected_ids if not (probability_dir / f"{case_id}.npz").is_file()]
         if missing:
-            raise FileNotFoundError(f"Cannot finalize {task}/{source} views; missing {len(missing)} cases: {missing[:8]}")
+            raise FileNotFoundError(f"Cannot finalize {args.task}/{args.source} views; missing {len(missing)} cases: {missing[:8]}")
         identities = set()
         for case_id in expected_ids:
             with np.load(probability_dir / f"{case_id}.npz", allow_pickle=False) as archive:

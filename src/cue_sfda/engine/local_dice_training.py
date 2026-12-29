@@ -21,6 +21,8 @@ from cue_sfda.engine.p3a_refreshed_supervision import compute_refreshed_patch_lo
 from cue_sfda.engine.local_dice_mechanisms import (
     cross_prompt_teacher, interval_candidate_loss, local_dice_directional_reliability,
     match_candidate_regions, protected_style_intervention, region_frontier_loss,
+    whole_liver_directional_bce, whole_liver_dynamic_directional_weights,
+    whole_liver_spatial_consistency_weight,
 )
 from cue_sfda.method.losses import masked_soft_dice_loss
 from cue_sfda.engine.single_dice import single_student_loss
@@ -67,6 +69,21 @@ SINGLE_DICE_VARIANTS = {"G0", "G1", "G2", "G3", "A", "A0", "A1", "A2", "A3",
                         "BR0", "BR1", "BR2", "B", "C", "D", "E", "S_BCE"}
 ARCHITECTURE_VARIANTS = {"A1", "A2", "A3", "BR0", "BR1", "BR2"}
 BOUNDARY_RELOCATION_VARIANTS = {"BR0", "BR1", "BR2"}
+
+
+def _gradient_l2(loss: torch.Tensor, parameters) -> float:
+    """Measure one component's unscaled pre-clipping gradient without touching .grad."""
+    parameters = tuple(parameter for parameter in parameters if parameter.requires_grad)
+    if not parameters or not loss.requires_grad:
+        return 0.0
+    gradients = torch.autograd.grad(
+        loss, parameters, retain_graph=True, allow_unused=True,
+    )
+    squared = 0.0
+    for gradient in gradients:
+        if gradient is not None:
+            squared += float(gradient.detach().float().square().sum().cpu())
+    return float(np.sqrt(squared))
 
 
 def pair_joint_patch_valid(night_variant: str, high_foreground_valid: bool,
@@ -143,7 +160,7 @@ def masked_channel_mean(features: torch.Tensor, mask: torch.Tensor) -> torch.Ten
 
 
 class _CheckpointedModule(torch.nn.Module):
-    """Recompute a frozen 3D decoder block during backward to fit four prompts."""
+    """Recompute a frozen 3D decoder block during backward for prompt mixtures."""
 
     def __init__(self, module):
         super().__init__()
@@ -164,7 +181,7 @@ class _CheckpointedModule(torch.nn.Module):
 
 
 class LocalDiceExperiment(EMASelfTrainingExperiment):
-    """Reuse VoxTell LoRA/EMA/checkpoint machinery with fixed four-prompt targets."""
+    """Reuse VoxTell LoRA/EMA/checkpoint machinery with fixed prompt targets."""
 
     def __init__(self, config, runtime, train_cases, logger, cache_dir, prompts, stage, evidence_bank=None):
         super().__init__(config, runtime, train_cases, logger)
@@ -174,8 +191,8 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
             decoder.transpconvs = torch.nn.ModuleList(_CheckpointedModule(m) for m in decoder.transpconvs)
             decoder._local_dice_checkpointed = True
         self.prompts = list(prompts)
-        if len(self.prompts) != 4:
-            raise ValueError(f"MLMP requires four ordered prompts, got {self.prompts}")
+        if len(self.prompts) < 2:
+            raise ValueError(f"MLMP requires at least two ordered prompts, got {self.prompts}")
         self.prompt_embeddings = [runtime.embedding]
         for prompt in self.prompts[1:]:
             self.prompt_embeddings.append(
@@ -198,6 +215,29 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         if self.natural_overlap_supervision and not 0.0 < self.natural_overlap_loss_weight <= 1.0:
             raise ValueError("boundary overlap loss weight must be in (0, 1]")
         self.quality_q_by_case = dict(config.get("local_dice", {}).get("quality_q_by_case", {}))
+        whole_liver_cfg = config.get("whole_liver_transfer", {})
+        self.whole_liver_prompt_reliability = bool(
+            whole_liver_cfg.get("prompt_consensus_reliability", False)
+        )
+        self.whole_liver_prompt_reliability_floor = float(
+            whole_liver_cfg.get("prompt_consensus_floor", 0.15)
+        )
+        self.whole_liver_dynamic_supervision = bool(
+            whole_liver_cfg.get("dynamic_class_supervision", False)
+        )
+        self.whole_liver_spatial_consistency = bool(
+            whole_liver_cfg.get("spatial_consistency_weighting", False)
+        )
+        if not 0.0 <= self.whole_liver_prompt_reliability_floor <= 1.0:
+            raise ValueError("whole_liver_transfer.prompt_consensus_floor must be in [0, 1]")
+        if self.whole_liver_dynamic_supervision and not (
+                self.night_variant in DWI_DUAL_LORA_GROUPS and self.stage == "N1"):
+            raise ValueError("Whole Liver dynamic class supervision is scoped to the DWI dual-LoRA N1 path")
+        if self.whole_liver_spatial_consistency and not (
+                self.whole_liver_prompt_reliability and self.whole_liver_dynamic_supervision
+                and self.night_variant in DWI_DUAL_LORA_GROUPS and self.stage == "N1"):
+            raise ValueError("Whole Liver spatial consistency requires the B3 prompt and dynamic N1 path")
+        self.last_prompt_consensus_weight = None
         # The established protocol uses a fixed learning rate. Persist a
         # constant scheduler so resumable state still records its full schedule.
         self.scheduler = torch.optim.lr_scheduler.LambdaLR(
@@ -338,14 +378,14 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                                 int(recorded.get("mtime_ns", -1)) == stat.st_mtime_ns):
                             view_identity = self.cache_meta.get("checkpoint_sha256")
                 if (view_identity != self.cache_meta.get("checkpoint_sha256") or
-                        view_meta.get("case_id") not in {case.name, case.name.removesuffix(".nii.gz")} or frozen_prompts.shape[0] != 4 or
+                        view_meta.get("case_id") not in {case.name, case.name.removesuffix(".nii.gz")} or frozen_prompts.shape[0] != len(self.prompts) or
                         image_views.shape[0] != 10 or
                         original_prediction.shape != (1, *image_views.shape[-3:]) or
                         view_meta.get("source") != expected_view_source or
                         view_meta.get("lora_enabled") is not expected_lora_enabled or
                         list(view_meta.get("prompts", ())) != self.prompts or
                         int(view_meta.get("image_view_count", -1)) != 10 or
-                        int(view_meta.get("prompt_view_count", -1)) != 4 or
+                        int(view_meta.get("prompt_view_count", -1)) != len(self.prompts) or
                         tuple(view_meta.get("patch_size", ())) != tuple(self.patch_size) or
                         not np.isclose(float(view_meta.get("tile_step_size", -1.0)), self.tile_step_size) or
                         tuple(view_meta.get("padded_shape", ())) != tuple(self.cache_arrays["valid"].shape) or
@@ -624,6 +664,21 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
 
     def _teacher_target(self, image):
         self.last_cross_prompt_values = None
+        self.last_prompt_consensus_weight = None
+        if (self.whole_liver_prompt_reliability and
+                self.night_variant in DWI_DUAL_LORA_GROUPS):
+            values = []
+            with self.teacher.activate(), torch.no_grad(), self._autocast():
+                for embedding in self.prompt_embeddings:
+                    values.append(torch.sigmoid(self.model(image, embedding).float()))
+                    self.teacher_prompt_forwards += 1
+            prompt_probabilities = torch.stack(values, dim=1)
+            target = prompt_probabilities.mean(dim=1)
+            disagreement = (prompt_probabilities - target.unsqueeze(1)).abs().mean(dim=1)
+            self.last_prompt_consensus_weight = (
+                1.0 - 2.0 * disagreement
+            ).clamp_(self.whole_liver_prompt_reliability_floor, 1.0).detach()
+            return target.detach()
         if self.night_variant in {"P0_cross_prompt_uniform", "P1_cross_prompt_hierarchical"}:
             values = []
             with self.teacher.activate(), torch.no_grad(), self._autocast():
@@ -1148,6 +1203,27 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
         natural_overlap_pairs = 0
         natural_overlap_voxels = 0
         natural_overlap_loss_sum = 0.0
+        prompt_consensus_high_scale_sum = 0.0
+        prompt_consensus_low_scale_sum = 0.0
+        prompt_consensus_scale_count = 0
+        prompt_consensus_weight_sum = 0.0
+        prompt_consensus_weight_count = 0
+        spatial_weight_sum = 0.0
+        spatial_weight_count = 0
+        spatial_unstable_voxels = 0
+        spatial_valid_voxels = 0
+        dynamic_class_scale_sums = {"foreground": 0.0, "background": 0.0}
+        dynamic_class_agreement_sums = {"foreground": 0.0, "background": 0.0}
+        dynamic_class_agreement_counts = {"foreground": 0, "background": 0}
+        dynamic_certainty_sums = {"foreground": 0.0, "background": 0.0}
+        dynamic_support_voxels = {"foreground": 0, "background": 0}
+        dynamic_loss_sums = {
+            "high_foreground": 0.0, "high_background": 0.0,
+            "low_fn": 0.0, "low_fp": 0.0,
+        }
+        dynamic_gradient_squares = {"foreground": 0.0, "background": 0.0}
+        dynamic_gradient_counts = {"foreground": 0, "background": 0}
+        dynamic_patch_count = 0
         sums = {k: 0.0 for k in ("total", "high", "low", "style", "natural_overlap")}
         gate_stage_sums = {}
         gate_stage_counts = {}
@@ -1177,6 +1253,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     continue
             else:
                 target = self._teacher_target(image)
+            prompt_consensus_weight = self.last_prompt_consensus_weight
             reliable = self._mask_patch(arrays, "reliable", slicer)
             reliable_fg = self._mask_patch(arrays, "reliable_fg", slicer)
             reliable_bg = self._mask_patch(arrays, "reliable_bg", slicer)
@@ -1243,6 +1320,31 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 self.night_variant, high_foreground_valid, reliable_background_count,
                 minimum, candidate_valid,
             )
+            consensus = None
+            high_reliability_weight = reliable.float()
+            if prompt_consensus_weight is not None:
+                consensus = prompt_consensus_weight.to(device=target.device, dtype=torch.float32)
+                consensus = consensus.clamp(self.whole_liver_prompt_reliability_floor, 1.0)
+                if tuple(consensus.shape[-3:]) != tuple(target.shape[-3:]):
+                    raise ValueError("Prompt-consensus reliability geometry differs from teacher target")
+                high_reliability_weight = high_reliability_weight * consensus
+            spatial_weight = None
+            if self.whole_liver_spatial_consistency:
+                image_views = self._roi_view_patch(arrays, "image_views", slicer).float()
+                spatial_weight = whole_liver_spatial_consistency_weight(image_views, target)
+                if spatial_weight.shape != target.shape:
+                    raise ValueError("Spatial consistency geometry differs from teacher target")
+                spatial_weight = spatial_weight * valid_patch.float()
+                valid_count = int(valid_patch.sum())
+                if valid_count:
+                    spatial_weight_sum += float(spatial_weight[valid_patch].mean().detach())
+                    spatial_weight_count += 1
+                    spatial_unstable_voxels += int(((spatial_weight < 0.5) & valid_patch).sum())
+                    spatial_valid_voxels += valid_count
+                high_reliability_weight = high_reliability_weight * spatial_weight
+            dynamic_voxel_weight = spatial_weight if consensus is None else consensus
+            if spatial_weight is not None and consensus is not None:
+                dynamic_voxel_weight = consensus * spatial_weight
             if self.night_variant not in SINGLE_DICE_VARIANTS and (
                 (self.stage == "W" and not high_valid) or
                 (self.stage != "W" and not joint_patch_valid)
@@ -1340,15 +1442,16 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 sums["bce"] = sums.get("bce", 0.0) + float(components["bce"].detach())
                 sums["dice"] = sums.get("dice", 0.0) + float(components["dice"].detach())
             elif self.stage == "W":
-                high_bce = _balanced_elementwise_bce(bce_element, target, reliable.float(), threshold)
-                high_dice = masked_soft_dice_loss(probability, target, reliable.float())
+                high_bce = _balanced_elementwise_bce(bce_element, target, high_reliability_weight, threshold)
+                high_dice = masked_soft_dice_loss(probability, target, high_reliability_weight)
                 high_loss = high_bce + high_dice if high_valid else probability.sum() * 0.0
                 low_loss = probability.sum() * 0.0
             else:
                 losses = compute_refreshed_patch_losses(
-                    "N1", probability, target, reliable, cross_low_fg, cross_low_bg, high_valid, threshold,
+                    "N1", probability, target, high_reliability_weight, cross_low_fg, cross_low_bg, high_valid, threshold,
                     1.0, 1.0, mixture_log_p=log_p, mixture_log_1mp=log_1mp,
                     allow_low_without_high=True,
+                    low_voxel_weight=consensus,
                 )
                 if (conflict_details is not None and
                         conflict_details["reliable_background_removed"] > 0):
@@ -1357,6 +1460,7 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                         cross_low_fg, cross_low_bg, high_valid, threshold, 1.0, 1.0,
                         mixture_log_p=log_p, mixture_log_1mp=log_1mp,
                         allow_low_without_high=True,
+                        low_voxel_weight=consensus,
                     )
                     feature_conflict_n1_loss_delta += float(
                         (before_losses["loss_high"] - losses["loss_high"]).detach()
@@ -1391,6 +1495,89 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                     low_loss = torch.stack(region_terms).mean() if region_terms else probability.sum() * 0.0
                 else:
                     low_loss = losses["loss_low"]
+                if self.whole_liver_dynamic_supervision:
+                    high_fg_support = reliable & reliable_fg
+                    high_bg_support = reliable & reliable_bg
+                    dynamic = whole_liver_dynamic_directional_weights(
+                        probability, target, high_fg_support, high_bg_support,
+                        minimum_scale=0.5, maximum_scale=1.5,
+                    )
+                    fg_scale = float(dynamic["foreground_scale"])
+                    bg_scale = float(dynamic["background_scale"])
+                    certainty = dynamic["certainty"]
+                    zero_component = probability.sum() * 0.0
+                    high_fg_component = high_bg_component = zero_component
+                    low_fn_component = low_fp_component = zero_component
+                    if bool(losses["use_high"]):
+                        _high_bce, high_fg_component, high_bg_component = whole_liver_directional_bce(
+                            bce_element, high_fg_support, high_bg_support, certainty,
+                            fg_scale, bg_scale, reliability_weight=dynamic_voxel_weight,
+                        )
+                        high_dice = masked_soft_dice_loss(
+                            probability, target, high_reliability_weight * certainty,
+                        )
+                        high_fg_component = high_fg_component + fg_scale * high_dice
+                        high_loss = high_fg_component + high_bg_component
+                    else:
+                        high_loss = zero_component
+                    low_element = (
+                        cross_low_fg.float() * (-log_p)
+                        + cross_low_bg.float() * (-log_1mp)
+                    )
+                    if bool(losses["use_low"]):
+                        low_loss, low_fn_component, low_fp_component = whole_liver_directional_bce(
+                            low_element, cross_low_fg, cross_low_bg, certainty,
+                            fg_scale, bg_scale, reliability_weight=dynamic_voxel_weight,
+                        )
+                    else:
+                        low_loss = zero_component
+
+                    foreground_component = high_fg_component + low_fn_component
+                    background_component = high_bg_component + low_fp_component
+                    if bool(high_fg_support.any() or cross_low_fg.any()):
+                        dynamic_gradient_squares["foreground"] += _gradient_l2(
+                            foreground_component, self.runtime.trainable_parameters,
+                        ) ** 2
+                        dynamic_gradient_counts["foreground"] += 1
+                    if bool(high_bg_support.any() or cross_low_bg.any()):
+                        dynamic_gradient_squares["background"] += _gradient_l2(
+                            background_component, self.runtime.trainable_parameters,
+                        ) ** 2
+                        dynamic_gradient_counts["background"] += 1
+
+                    dynamic_patch_count += 1
+                    dynamic_class_scale_sums["foreground"] += fg_scale
+                    dynamic_class_scale_sums["background"] += bg_scale
+                    for cls in ("foreground", "background"):
+                        agreement = dynamic[f"{cls}_agreement"]
+                        mean_certainty = dynamic[f"{cls}_mean_certainty"]
+                        support_count = int(dynamic[f"{cls}_support_voxels"])
+                        dynamic_support_voxels[cls] += support_count
+                        if agreement is not None:
+                            dynamic_class_agreement_sums[cls] += float(agreement)
+                            dynamic_class_agreement_counts[cls] += 1
+                        if mean_certainty is not None:
+                            dynamic_certainty_sums[cls] += float(mean_certainty)
+                    dynamic_loss_sums["high_foreground"] += float(high_fg_component.detach())
+                    dynamic_loss_sums["high_background"] += float(high_bg_component.detach())
+                    dynamic_loss_sums["low_fn"] += float(low_fn_component.detach())
+                    dynamic_loss_sums["low_fp"] += float(low_fp_component.detach())
+            high_consensus_scale = 1.0
+            low_consensus_scale = 1.0
+            if prompt_consensus_weight is not None:
+                high_support = reliable | reliable_fg | reliable_bg
+                low_support = cross_low_fg | cross_low_bg
+                high_values = consensus[high_support]
+                low_values = consensus[low_support]
+                if high_values.numel():
+                    high_consensus_scale = float(high_values.mean().detach())
+                if low_values.numel():
+                    low_consensus_scale = float(low_values.mean().detach())
+                prompt_consensus_high_scale_sum += high_consensus_scale
+                prompt_consensus_low_scale_sum += low_consensus_scale
+                prompt_consensus_scale_count += 1
+                prompt_consensus_weight_sum += float(consensus.mean().detach())
+                prompt_consensus_weight_count += 1
             style_variant = self.night_variant in {"C0_global_style_consistency", "C1_protected_context"}
             style_loss = probability.new_zeros(())
             style_graph_built = False
@@ -1705,6 +1892,71 @@ class LocalDiceExperiment(EMASelfTrainingExperiment):
                 "variant": self.night_variant,
                 "region_supervision_calls": region_supervision_calls,
                 "cross_prompt_supported_voxels": cross_prompt_supported_voxels,
+                "prompt_consensus_reliability": {
+                    "enabled": self.whole_liver_prompt_reliability,
+                    "mean_weight": (prompt_consensus_weight_sum / prompt_consensus_weight_count
+                                    if prompt_consensus_weight_count else None),
+                    "mean_high_loss_scale": (prompt_consensus_high_scale_sum / prompt_consensus_scale_count
+                                             if prompt_consensus_scale_count else None),
+                    "mean_low_loss_scale": (prompt_consensus_low_scale_sum / prompt_consensus_scale_count
+                                            if prompt_consensus_scale_count else None),
+                },
+                "spatial_consistency": {
+                    "enabled": self.whole_liver_spatial_consistency,
+                    "mean_weight": (spatial_weight_sum / spatial_weight_count
+                                    if spatial_weight_count else None),
+                    "unstable_voxel_fraction": (
+                        spatial_unstable_voxels / spatial_valid_voxels
+                        if spatial_valid_voxels else None
+                    ),
+                    "valid_voxels": spatial_valid_voxels,
+                    "patch_count": spatial_weight_count,
+                },
+                "dynamic_foreground_background": {
+                    "enabled": self.whole_liver_dynamic_supervision,
+                    "patch_count": dynamic_patch_count,
+                    "mean_foreground_weight": (
+                        dynamic_class_scale_sums["foreground"] / dynamic_patch_count
+                        if dynamic_patch_count else None
+                    ),
+                    "mean_background_weight": (
+                        dynamic_class_scale_sums["background"] / dynamic_patch_count
+                        if dynamic_patch_count else None
+                    ),
+                    "mean_foreground_agreement": (
+                        dynamic_class_agreement_sums["foreground"]
+                        / dynamic_class_agreement_counts["foreground"]
+                        if dynamic_class_agreement_counts["foreground"] else None
+                    ),
+                    "mean_background_agreement": (
+                        dynamic_class_agreement_sums["background"]
+                        / dynamic_class_agreement_counts["background"]
+                        if dynamic_class_agreement_counts["background"] else None
+                    ),
+                    "mean_foreground_certainty": (
+                        dynamic_certainty_sums["foreground"] / dynamic_class_agreement_counts["foreground"]
+                        if dynamic_class_agreement_counts["foreground"] else None
+                    ),
+                    "mean_background_certainty": (
+                        dynamic_certainty_sums["background"] / dynamic_class_agreement_counts["background"]
+                        if dynamic_class_agreement_counts["background"] else None
+                    ),
+                    "reliable_foreground_voxels": dynamic_support_voxels["foreground"],
+                    "reliable_background_voxels": dynamic_support_voxels["background"],
+                    "directional_loss_sums": dict(dynamic_loss_sums),
+                    "foreground_gradient_norm_rms": (
+                        float(np.sqrt(dynamic_gradient_squares["foreground"]
+                                      / dynamic_gradient_counts["foreground"]))
+                        if dynamic_gradient_counts["foreground"] else None
+                    ),
+                    "background_gradient_norm_rms": (
+                        float(np.sqrt(dynamic_gradient_squares["background"]
+                                      / dynamic_gradient_counts["background"]))
+                        if dynamic_gradient_counts["background"] else None
+                    ),
+                    "foreground_gradient_observations": dynamic_gradient_counts["foreground"],
+                    "background_gradient_observations": dynamic_gradient_counts["background"],
+                },
                 "synthetic_relocation_mode_counts": relocation_mode_counts,
                 "synthetic_relocation_contour_voxels": relocation_contour_voxels,
                 "mean_relocation_gate": relocation_gate_sum / max(sum(relocation_mode_counts.values()), 1),

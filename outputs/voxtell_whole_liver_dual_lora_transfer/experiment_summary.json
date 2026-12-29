@@ -1,0 +1,529 @@
+{
+  "status": "all_five_groups_succeeded",
+  "method": "whole_liver_dual_lora_transfer",
+  "dataset": "WCH_MRI145 DWI",
+  "train_cases": 101,
+  "validation_cases": 44,
+  "gt": "DWI/liver, foreground label 1",
+  "seed": 42,
+  "dataset_split_hash": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "initialization_hash": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+  "learning_rate": 1e-05,
+  "max_steps": 600,
+  "validation_interval": 10,
+  "python_environment": "conda_env=voxtell",
+  "independent_test_accessed": false,
+  "groups": {
+    "B0": {
+      "dice": 0.7333529086030399,
+      "median_dice": 0.7449914366176258,
+      "miou": 0.786709722908095,
+      "precision": 0.7538245014854025,
+      "recall": 0.7577786193858741,
+      "tp": 2639433,
+      "fp": 1229482,
+      "fn": 703202,
+      "predicted_to_gt_volume_ratio": 1.0577138477501438,
+      "pooled_predicted_to_gt_volume_ratio": 1.1574446507022154,
+      "ground_truth_voxels": 3342635,
+      "predicted_voxels": 3868915,
+      "empty_prediction_cases": 1,
+      "case_count": 44,
+      "mean_hd95": 38.60784644492501,
+      "hd95_case_count": 43,
+      "mean_asd": 9.730967109664183,
+      "asd_case_count": 43,
+      "optimizer_steps": 110,
+      "best_step": 30,
+      "latest_step": 110,
+      "best_checkpoint": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b0-retry4--e230a102344c184b/attempt-001/best.ckpt",
+      "best_sha256": "c9d70e649cb0843a2c48542f9654a0372b47a6da45913549a17c04a198c64c5f",
+      "latest_checkpoint": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b0-retry4--e230a102344c184b/attempt-001/latest.ckpt",
+      "latest_sha256": "301440aedcf8b3fe43095e753c1660bb5258ac724442577f2760a790ef62cd52",
+      "checkpoint_status": "verified",
+      "high_mean_dice": 0.8381565764356516,
+      "low_mean_dice": 0.6376626031906557,
+      "stop_reason": "scheduler_early_stop",
+      "curve": [
+        {
+          "Dice": 0.732767272525535,
+          "step": 0
+        },
+        {
+          "Dice": 0.7330365011634904,
+          "step": 10
+        },
+        {
+          "Dice": 0.7333261530846681,
+          "step": 20
+        },
+        {
+          "Dice": 0.7333529086030399,
+          "step": 30
+        },
+        {
+          "Dice": 0.7328165905809537,
+          "step": 40
+        },
+        {
+          "Dice": 0.7318987357812194,
+          "step": 50
+        },
+        {
+          "Dice": 0.7299582785330517,
+          "step": 60
+        },
+        {
+          "Dice": 0.7277994718495463,
+          "step": 70
+        },
+        {
+          "Dice": 0.726074197279398,
+          "step": 80
+        },
+        {
+          "Dice": 0.7224230208812791,
+          "step": 90
+        },
+        {
+          "Dice": 0.7173147633970933,
+          "step": 100
+        },
+        {
+          "Dice": 0.712293922800778,
+          "step": 110
+        }
+      ]
+    },
+    "B1": {
+      "dice": 0.7333682785450123,
+      "median_dice": 0.7449540324526562,
+      "miou": 0.7867114363349884,
+      "precision": 0.7536373030586638,
+      "recall": 0.7580153734822432,
+      "tp": 2640244,
+      "fp": 1231294,
+      "fn": 702391,
+      "predicted_to_gt_volume_ratio": 1.058430881402934,
+      "pooled_predicted_to_gt_volume_ratio": 1.1582293609682182,
+      "ground_truth_voxels": 3342635,
+      "predicted_voxels": 3871538,
+      "empty_prediction_cases": 1,
+      "case_count": 44,
+      "mean_hd95": 38.636205508229196,
+      "hd95_case_count": 43,
+      "mean_asd": 9.735185015468058,
+      "asd_case_count": 43,
+      "optimizer_steps": 110,
+      "best_step": 30,
+      "latest_step": 110,
+      "best_checkpoint": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b1-prompt--63c5d9d64eb16ea3/attempt-001/best.ckpt",
+      "best_sha256": "55f690d6b9db043b2763256267f11c0db717633f9aa87c95e2a9c379c990319b",
+      "latest_checkpoint": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b1-prompt--63c5d9d64eb16ea3/attempt-001/latest.ckpt",
+      "latest_sha256": "367c4e7c3ccd154773000b89e918138a2fdace0a89cb4b5a246bfaaa744b117d",
+      "checkpoint_status": "verified",
+      "high_mean_dice": 0.8380998469395917,
+      "low_mean_dice": 0.6377438030543097,
+      "stop_reason": "scheduler_early_stop",
+      "curve": [
+        {
+          "Dice": 0.732767272525535,
+          "step": 0
+        },
+        {
+          "Dice": 0.7330350861773524,
+          "step": 10
+        },
+        {
+          "Dice": 0.7333533927436521,
+          "step": 20
+        },
+        {
+          "Dice": 0.7333682785450123,
+          "step": 30
+        },
+        {
+          "Dice": 0.7328554734301602,
+          "step": 40
+        },
+        {
+          "Dice": 0.7319757007829266,
+          "step": 50
+        },
+        {
+          "Dice": 0.730003745854564,
+          "step": 60
+        },
+        {
+          "Dice": 0.7278971400906529,
+          "step": 70
+        },
+        {
+          "Dice": 0.7261256484001116,
+          "step": 80
+        },
+        {
+          "Dice": 0.7224409657497848,
+          "step": 90
+        },
+        {
+          "Dice": 0.7173103507401187,
+          "step": 100
+        },
+        {
+          "Dice": 0.7122754242576419,
+          "step": 110
+        }
+      ]
+    },
+    "B2": {
+      "dice": 0.7331100898694952,
+      "median_dice": 0.7464310683029916,
+      "miou": 0.7867959721381392,
+      "precision": 0.7593706404682933,
+      "recall": 0.7514318342221604,
+      "tp": 2616204,
+      "fp": 1172239,
+      "fn": 726431,
+      "predicted_to_gt_volume_ratio": 1.037752775048638,
+      "pooled_predicted_to_gt_volume_ratio": 1.1333702303721465,
+      "ground_truth_voxels": 3342635,
+      "predicted_voxels": 3788443,
+      "empty_prediction_cases": 1,
+      "case_count": 44,
+      "mean_hd95": 38.301296895139465,
+      "hd95_case_count": 43,
+      "mean_asd": 9.656819428514137,
+      "asd_case_count": 43,
+      "optimizer_steps": 110,
+      "best_step": 30,
+      "latest_step": 110,
+      "best_checkpoint": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b2-dynamic-foreground-background--a6c80768befed1bd/attempt-001/best.ckpt",
+      "best_sha256": "33dd40edb45229091fd27972c1070e06f78b8d5a42ce26962dd605c6e789c346",
+      "latest_checkpoint": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b2-dynamic-foreground-background--a6c80768befed1bd/attempt-001/latest.ckpt",
+      "latest_sha256": "05d0ac15059a4caaf7ea9401971be892c30231539fdaf77ef175369aa6d58126",
+      "checkpoint_status": "verified",
+      "high_mean_dice": 0.8389002521492046,
+      "low_mean_dice": 0.6365190721358475,
+      "stop_reason": "scheduler_early_stop",
+      "curve": [
+        {
+          "Dice": 0.732767272525535,
+          "step": 0
+        },
+        {
+          "Dice": 0.7328754467358899,
+          "step": 10
+        },
+        {
+          "Dice": 0.7330919573716634,
+          "step": 20
+        },
+        {
+          "Dice": 0.7331100898694952,
+          "step": 30
+        },
+        {
+          "Dice": 0.7325607119157665,
+          "step": 40
+        },
+        {
+          "Dice": 0.732084174676336,
+          "step": 50
+        },
+        {
+          "Dice": 0.7309609746224983,
+          "step": 60
+        },
+        {
+          "Dice": 0.7293127803081277,
+          "step": 70
+        },
+        {
+          "Dice": 0.7280393999374741,
+          "step": 80
+        },
+        {
+          "Dice": 0.7256286845821032,
+          "step": 90
+        },
+        {
+          "Dice": 0.7218991586950714,
+          "step": 100
+        },
+        {
+          "Dice": 0.7182312526469563,
+          "step": 110
+        }
+      ]
+    },
+    "B3": {
+      "dice": 0.7331291012391765,
+      "median_dice": 0.7464204311146033,
+      "miou": 0.7868013693341919,
+      "precision": 0.7591697992997829,
+      "recall": 0.7516966496328589,
+      "tp": 2617234,
+      "fp": 1174312,
+      "fn": 725401,
+      "predicted_to_gt_volume_ratio": 1.0385252612249984,
+      "pooled_predicted_to_gt_volume_ratio": 1.134298539924341,
+      "ground_truth_voxels": 3342635,
+      "predicted_voxels": 3791546,
+      "empty_prediction_cases": 1,
+      "case_count": 44,
+      "mean_hd95": 38.32589081876256,
+      "hd95_case_count": 43,
+      "mean_asd": 9.661158025291,
+      "asd_case_count": 43,
+      "optimizer_steps": 110,
+      "best_step": 30,
+      "latest_step": 110,
+      "best_checkpoint": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b3-prompt-dynamic-complementarity--5354e7e607632ec2/attempt-001/best.ckpt",
+      "best_sha256": "5a9454d0930d888cc81eb8a7a83835e583b5df6ce724a0d8e42efb700a667373",
+      "latest_checkpoint": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b3-prompt-dynamic-complementarity--5354e7e607632ec2/attempt-001/latest.ckpt",
+      "latest_sha256": "ac8c7f638389448f10cd50f7ee49cb8b95881d26a1681f81e30fd419911b2fdd",
+      "checkpoint_status": "verified",
+      "high_mean_dice": 0.8388721730288337,
+      "low_mean_dice": 0.6365810791703591,
+      "stop_reason": "scheduler_early_stop",
+      "curve": [
+        {
+          "Dice": 0.732767272525535,
+          "step": 0
+        },
+        {
+          "Dice": 0.7328846196961415,
+          "step": 10
+        },
+        {
+          "Dice": 0.7330954357889445,
+          "step": 20
+        },
+        {
+          "Dice": 0.7331291012391765,
+          "step": 30
+        },
+        {
+          "Dice": 0.7325686035094523,
+          "step": 40
+        },
+        {
+          "Dice": 0.7321310156082954,
+          "step": 50
+        },
+        {
+          "Dice": 0.7309935644289564,
+          "step": 60
+        },
+        {
+          "Dice": 0.7292471639057747,
+          "step": 70
+        },
+        {
+          "Dice": 0.7279400371701903,
+          "step": 80
+        },
+        {
+          "Dice": 0.7253969004566211,
+          "step": 90
+        },
+        {
+          "Dice": 0.7217466404454075,
+          "step": 100
+        },
+        {
+          "Dice": 0.7181222663609892,
+          "step": 110
+        }
+      ]
+    },
+    "B4": {
+      "dice": 0.7329985670706202,
+      "median_dice": 0.7507165072758283,
+      "miou": 0.7869564001504984,
+      "precision": 0.7647958383825508,
+      "recall": 0.7457900287762468,
+      "tp": 2597894,
+      "fp": 1123953,
+      "fn": 744741,
+      "predicted_to_gt_volume_ratio": 1.018917796331757,
+      "pooled_predicted_to_gt_volume_ratio": 1.1134470260737412,
+      "ground_truth_voxels": 3342635,
+      "predicted_voxels": 3721847,
+      "empty_prediction_cases": 1,
+      "case_count": 44,
+      "mean_hd95": 37.78654103388124,
+      "hd95_case_count": 43,
+      "mean_asd": 9.53810549046681,
+      "asd_case_count": 43,
+      "optimizer_steps": 100,
+      "best_step": 20,
+      "latest_step": 100,
+      "best_checkpoint": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b4-spatial-consistency--616c407bb30b97e8/attempt-001/best.ckpt",
+      "best_sha256": "c32c0973ca7b1030531525c9ae925bf1488f74e52937e8c31b081e15ff9d0c02",
+      "latest_checkpoint": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b4-spatial-consistency--616c407bb30b97e8/attempt-001/latest.ckpt",
+      "latest_sha256": "f68a85709ae04b56eb9e447ee47fc657267d5cf0987ff922f0c7e291099390db",
+      "checkpoint_status": "verified",
+      "high_mean_dice": 0.8396654980440597,
+      "low_mean_dice": 0.6356070213992191,
+      "stop_reason": "scheduler_early_stop",
+      "curve": [
+        {
+          "Dice": 0.732767272525535,
+          "step": 0
+        },
+        {
+          "Dice": 0.7328453308014581,
+          "step": 10
+        },
+        {
+          "Dice": 0.7329985670706202,
+          "step": 20
+        },
+        {
+          "Dice": 0.7329767992504013,
+          "step": 30
+        },
+        {
+          "Dice": 0.7324179790810693,
+          "step": 40
+        },
+        {
+          "Dice": 0.7319604729471738,
+          "step": 50
+        },
+        {
+          "Dice": 0.7308703658213619,
+          "step": 60
+        },
+        {
+          "Dice": 0.7291452489931427,
+          "step": 70
+        },
+        {
+          "Dice": 0.7278512133225334,
+          "step": 80
+        },
+        {
+          "Dice": 0.7252512741899065,
+          "step": 90
+        },
+        {
+          "Dice": 0.721596593301761,
+          "step": 100
+        }
+      ]
+    }
+  },
+  "paired_comparisons": [
+    {
+      "comparison": "B1 - B0",
+      "n": 44,
+      "improved": 20,
+      "declined": 23,
+      "unchanged": 1,
+      "mean_delta": 1.536994197241666e-05,
+      "median_delta": -6.106164985641982e-06,
+      "bootstrap_95_percentile_ci_seed42_n10000": [
+        -3.672948745212736e-05,
+        7.146244383584113e-05
+      ],
+      "by_quality_group": {
+        "high": {
+          "n": 21,
+          "mean_delta": -5.672949605975287e-05,
+          "improved": 6,
+          "declined": 15
+        },
+        "low": {
+          "n": 23,
+          "mean_delta": 8.119986365396275e-05,
+          "improved": 14,
+          "declined": 8
+        }
+      }
+    },
+    {
+      "comparison": "B2 - B0",
+      "n": 44,
+      "improved": 24,
+      "declined": 19,
+      "unchanged": 1,
+      "mean_delta": -0.00024281873354487705,
+      "median_delta": 0.0005384472375701277,
+      "bootstrap_95_percentile_ci_seed42_n10000": [
+        -0.0014156905876299432,
+        0.0008845622455655084
+      ],
+      "by_quality_group": {
+        "high": {
+          "n": 21,
+          "mean_delta": 0.0007436757135530439,
+          "improved": 13,
+          "declined": 8
+        },
+        "low": {
+          "n": 23,
+          "mean_delta": -0.001143531054808196,
+          "improved": 11,
+          "declined": 11
+        }
+      }
+    },
+    {
+      "comparison": "B3 - B0",
+      "n": 44,
+      "improved": 24,
+      "declined": 19,
+      "unchanged": 1,
+      "mean_delta": -0.0002238073638635379,
+      "median_delta": 0.0005290674523168448,
+      "bootstrap_95_percentile_ci_seed42_n10000": [
+        -0.0013604368164503926,
+        0.0008667719951040814
+      ],
+      "by_quality_group": {
+        "high": {
+          "n": 21,
+          "mean_delta": 0.0007155965931820889,
+          "improved": 13,
+          "declined": 8
+        },
+        "low": {
+          "n": 23,
+          "mean_delta": -0.0010815240202965016,
+          "improved": 11,
+          "declined": 11
+        }
+      }
+    },
+    {
+      "comparison": "B4 - B3",
+      "n": 44,
+      "improved": 23,
+      "declined": 20,
+      "unchanged": 1,
+      "mean_delta": -0.0001305341685562728,
+      "median_delta": 0.0003647482028146798,
+      "bootstrap_95_percentile_ci_seed42_n10000": [
+        -0.0015432623118851797,
+        0.0012653995564281336
+      ],
+      "by_quality_group": {
+        "high": {
+          "n": 21,
+          "mean_delta": 0.0007933250152259456,
+          "improved": 13,
+          "declined": 8
+        },
+        "low": {
+          "n": 23,
+          "mean_delta": -0.0009740577711400375,
+          "improved": 10,
+          "declined": 12
+        }
+      }
+    }
+  ]
+}

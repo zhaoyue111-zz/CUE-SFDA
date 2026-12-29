@@ -1,0 +1,72 @@
+{
+  "final_report.md": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/final_report.md",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  },
+  "analysis_report.md": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/analysis_report.md",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  },
+  "ablation_report.md": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/ablation_report.md",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  },
+  "hypothesis_report.md": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/hypothesis_report.md",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  },
+  "experiment_summary.csv": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/experiment_summary.csv",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  },
+  "experiment_summary.json": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/experiment_summary.json",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  },
+  "training_curves.png": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/training_curves.png",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  },
+  "case_diagnostics/summary_by_quality.csv": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/case_diagnostics/summary_by_quality.csv",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  },
+  "failure_cases/summary.json": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/failure_cases/summary.json",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  },
+  "ablation_matrix.csv": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/ablation_matrix.csv",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  },
+  "hypothesis_testing.json": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/hypothesis_testing.json",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  },
+  "hypothesis_testing.md": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/hypothesis_testing.md",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  },
+  "whole_liver_dual_lora_transfer_B0_retry3_seed42.json": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/whole_liver_dual_lora_transfer_B0_retry3_seed42.json",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  },
+  "failure_report.md": {
+    "path": "outputs/voxtell_whole_liver_dual_lora_transfer/failure_report.md",
+    "aggregate_only": true,
+    "contains_sensitive_data": false
+  }
+}

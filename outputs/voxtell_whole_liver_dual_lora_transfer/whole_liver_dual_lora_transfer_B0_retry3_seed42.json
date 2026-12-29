@@ -1,0 +1,30 @@
+{
+  "method": "whole_liver_dual_lora_transfer",
+  "variant": "B0_retry3",
+  "seed": 42,
+  "status": "result rejected by scheduler contract; superseded by accepted B0_retry4",
+  "stage_codes": {
+    "train": 0,
+    "evaluate": 0
+  },
+  "optimizer_updates": 110,
+  "training_completed": true,
+  "scheduler_independent_evaluation_accepted": false,
+  "reason": "validation.json emitted null HD95/ASD and failed the then-active finite numeric result contract.",
+  "partial_best_metrics": {
+    "dice": 0.7333529086030399,
+    "median_dice": 0.7449914366176258,
+    "miou": 0.786709722908095,
+    "precision": 0.7538245014854025,
+    "recall": 0.7577786193858741,
+    "tp": 2639433,
+    "fp": 1229482,
+    "fn": 703202,
+    "predicted_to_gt_volume_ratio": 1.0577138477501438
+  },
+  "best_step": 30,
+  "best_sha256": "df85e73555fdc501e5a3fe6d92130c637bdc7de31de97c33e03b07d28cd46b51",
+  "latest_step": 110,
+  "latest_sha256": "016fc67965fd0165ba83f5f20fea3da447510c3e83aa6571581cfe443b0fb2df",
+  "note": "Failure-attempt record, not a sixth experimental group."
+}

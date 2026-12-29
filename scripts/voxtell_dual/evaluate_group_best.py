@@ -15,8 +15,14 @@ import torch
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts/voxtell_dual"))
+
+from scripts.voxtell_single_dice.dispatch import _install_data_compat
+from scripts.voxtell_whole_liver.checkpoint_contract import checkpoint_paths
+
+_install_data_compat()
 
 from cue_sfda.dataset_io import load_split
 from cue_sfda.engine.paired_training import PAIR_GROUPS
@@ -179,11 +185,16 @@ def evaluate_best(config_path: Path, lab_dir: Path, gpu: int = 0) -> dict:
     base = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     output = lab_dir.resolve()
     resolved_path = output / "resolved_config.json"
-    best_path = output / "checkpoints" / "best.ckpt"
-    if any(path.is_symlink() or not path.is_file() for path in (resolved_path, best_path)):
+    if resolved_path.is_symlink() or not resolved_path.is_file():
         raise FileNotFoundError("Independent best reload needs a safe resolved config and best.ckpt")
     resolved = json.loads(resolved_path.read_text(encoding="utf-8"))
+    _, best_path = checkpoint_paths(resolved, output)
+    if not best_path.is_file():
+        raise FileNotFoundError(f"Independent best reload needs best.ckpt: {best_path}")
     group = str(resolved.get("group", ""))
+    task = str(resolved.get("task", base.get("experiment", {}).get(
+        "task", "liver" if group.startswith("Liver_") else "hcc"
+    )))
     if group not in (PAIR_GROUPS | DWI_VARIANT_GROUPS | DWI_DUAL_LORA_GROUPS) or resolved.get("source_reconstruction", {}).get("uses_current_code_as_original") is not False:
         raise ValueError("Independent reload only accepts explicitly reconstructed raw-initialized DWI groups")
     if group in DWI_DUAL_LORA_GROUPS:
@@ -225,7 +236,7 @@ def evaluate_best(config_path: Path, lab_dir: Path, gpu: int = 0) -> dict:
 
     torch.cuda.set_device(int(gpu))
     prompt_cache = output / "prompt_cache"
-    for prompt in resolved["prompts"]["hcc"]:
+    for prompt in resolved["prompts"][task]:
         load_prompt_embedding(resolved, prompt, prompt_cache, torch.device("cuda:0"))
     runtime = build_runtime(resolved, prompt_cache)
     setattr(runtime, "_rank", int(base["model"]["rank"]))
