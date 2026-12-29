@@ -1,8 +1,4 @@
 {
-  "final_report.md": {
-    "aggregate_only": true,
-    "contains_sensitive_data": false
-  },
   "analysis_report.md": {
     "aggregate_only": true,
     "contains_sensitive_data": false
@@ -12,42 +8,6 @@
     "contains_sensitive_data": false
   },
   "hypothesis_report.md": {
-    "aggregate_only": true,
-    "contains_sensitive_data": false
-  },
-  "experiment_summary.csv": {
-    "aggregate_only": true,
-    "contains_sensitive_data": false
-  },
-  "experiment_summary.json": {
-    "aggregate_only": true,
-    "contains_sensitive_data": false
-  },
-  "training_curves.png": {
-    "aggregate_only": true,
-    "contains_sensitive_data": false
-  },
-  "case_diagnostics/summary_by_quality.csv": {
-    "aggregate_only": true,
-    "contains_sensitive_data": false
-  },
-  "failure_cases/summary.json": {
-    "aggregate_only": true,
-    "contains_sensitive_data": false
-  },
-  "ablation_matrix.csv": {
-    "aggregate_only": true,
-    "contains_sensitive_data": false
-  },
-  "hypothesis_testing.json": {
-    "aggregate_only": true,
-    "contains_sensitive_data": false
-  },
-  "hypothesis_testing.md": {
-    "aggregate_only": true,
-    "contains_sensitive_data": false
-  },
-  "whole_liver_dual_lora_transfer_B0_retry3_seed42.json": {
     "aggregate_only": true,
     "contains_sensitive_data": false
   },
