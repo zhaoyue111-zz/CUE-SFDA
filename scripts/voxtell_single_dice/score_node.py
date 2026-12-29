@@ -404,12 +404,22 @@ def score_sealed_node(node_dir: Path, gt_dir: Path, label_value: int,
     summary = {
         "num_cases": len(rows),
         "mean_dice": float(np.mean([row["dice"] for row in rows])),
+        "median_dice": float(np.median([row["dice"] for row in rows])),
         "mean_iou": float(np.mean([row["iou"] for row in rows])),
         "mean_miou": float(np.mean([row["miou"] for row in rows])),
         "mean_precision": float(np.mean([row["precision"] for row in rows])),
         "mean_recall": float(np.mean([row["recall"] for row in rows])),
         "mean_hd95": float(np.mean([row["hd95"] for row in rows])),
         "mean_asd": float(np.mean([row["asd"] for row in rows])),
+        "mean_predicted_to_gt_volume_ratio": float(np.mean([
+            row["predicted_voxels"] / max(row["ground_truth_voxels"], 1) for row in rows
+        ])),
+        "pooled_predicted_to_gt_volume_ratio": float(
+            sum(row["predicted_voxels"] for row in rows) /
+            max(sum(row["ground_truth_voxels"] for row in rows), 1)
+        ),
+        "predicted_voxels": int(sum(row["predicted_voxels"] for row in rows)),
+        "ground_truth_voxels": int(sum(row["ground_truth_voxels"] for row in rows)),
         "hd95_valid_cases": int(sum(np.isfinite(row["hd95"]) for row in rows)),
         "asd_valid_cases": int(sum(np.isfinite(row["asd"]) for row in rows)),
         "empty_prediction_cases": int(sum(row["empty_prediction"] for row in rows)),

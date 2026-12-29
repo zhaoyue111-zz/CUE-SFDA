@@ -42,14 +42,16 @@ def supported_core(main_probability: np.ndarray, prompt_views: np.ndarray,
     prompts = np.asarray(prompt_views, dtype=np.float32)
     images = np.asarray(image_views, dtype=np.float32)
     reliable_fg = np.asarray(reliable_foreground, dtype=bool)
-    if main.ndim != 3 or prompts.shape != (4, *main.shape) or images.shape != (10, *main.shape):
+    prompt_count = int(prompts.shape[0]) if prompts.ndim == 4 else 0
+    if main.ndim != 3 or prompt_count < 2 or prompts.shape != (prompt_count, *main.shape) or images.shape != (10, *main.shape):
         raise ValueError("Raw main, prompt, image, and R_fg fields have incompatible shapes")
     if reliable_fg.shape != main.shape:
         raise ValueError("R_fg and raw prediction geometry differ")
     if not all(np.isfinite(value).all() for value in (main, prompts, images)):
         raise FloatingPointError("Non-finite frozen raw prediction in pair-cache input")
     labels, count = ndimage.label(main >= float(threshold))
-    prompt_support = (prompts >= float(threshold)).sum(axis=0) >= 3
+    prompt_support_minimum = max(1, int(np.ceil(0.75 * prompt_count)))
+    prompt_support = (prompts >= float(threshold)).sum(axis=0) >= prompt_support_minimum
     image_support = (images >= float(threshold)).sum(axis=0) >= 6
     result = []
     for label_id in range(1, int(count) + 1):
@@ -153,10 +155,12 @@ def local_background_replacement(image: np.ndarray, domain: np.ndarray,
 def eligible_prompt_indices(s1: np.ndarray, s0: np.ndarray, sa: np.ndarray) -> list[int]:
     """Keep prompts with strong original, missed weak response, and strict order."""
     values = tuple(np.asarray(x, dtype=np.float64) for x in (s1, s0, sa))
-    if any(value.shape != (4,) or not np.isfinite(value).all() for value in values):
-        raise ValueError("Pair scores must be four finite raw prompt means")
+    prompt_count = int(values[0].size)
+    if (prompt_count < 2 or any(value.shape != (prompt_count,) or not np.isfinite(value).all()
+                               for value in values)):
+        raise ValueError("Pair scores must be finite raw prompt means with matching prompt counts")
     original, control, weak = values
-    return [int(index) for index in range(4)
+    return [int(index) for index in range(prompt_count)
             if original[index] > 0.0 and weak[index] <= 0.0 and original[index] > weak[index] > control[index]]
 
 
@@ -230,7 +234,8 @@ class PairedTrainingCache:
         high = set(self.manifest.get("high_train_cases", []))
         case_records = self.manifest.get("cases")
         if (self.manifest.get("schema") != PAIR_CACHE_SCHEMA or self.manifest.get("status") != "ready" or
-                self.manifest.get("gt_used") is not False or self.manifest.get("task") != "hcc" or
+                self.manifest.get("gt_used") is not False or
+                self.manifest.get("task") not in {"hcc", "liver"} or
                 self.manifest.get("source") != "raw" or
                 self.manifest.get("source_model_identity") != expected_model_identity or
                 self.manifest.get("prompts") != list(prompts) or

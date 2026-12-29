@@ -218,6 +218,7 @@ def compute_refreshed_patch_losses(
     low_loss_weight=1.0, fn_loss_weight=1.0, fp_loss_weight=1.0,
     high_foreground_weight=1.0, high_background_focus=None, high_background_boost=0.0,
     mixture_log_p=None, mixture_log_1mp=None, allow_low_without_high=False,
+    low_voxel_weight=None,
 ):
     """Shared N1--N4 patch loss path, exercised by both training and tests."""
     from cue_sfda.engine.p3a_stage2 import (
@@ -269,6 +270,7 @@ def compute_refreshed_patch_losses(
             probability, low_fg.float(), low_fg, low_bg,
             fg_weight=float(fn_loss_weight), bg_weight=float(fp_loss_weight),
             elementwise_bce=low_mixture_bce,
+            voxel_weight=low_voxel_weight,
         ) if use_low else zero
     )
     loss_total = (loss_high if use_high else zero) + (loss_low if use_low else zero)

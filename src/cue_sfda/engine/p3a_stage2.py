@@ -383,16 +383,20 @@ def _masked_soft_interval_loss(prob, lower, upper, region_masks):
 
 
 def _four_prompt_probability_and_logs(model, image, embeddings, align=lambda value: value):
-    """Compute the four-prompt probability mixture without retaining four 3D graphs."""
+    """Compute a fixed multi-prompt mixture without retaining all 3D graphs."""
+    prompt_count = len(embeddings)
+    if prompt_count < 1:
+        raise ValueError("Prompt mixture requires at least one embedding")
     log_p = log_1mp = probability = None
-    log_four = float(np.log(4.0))
+    log_count = float(np.log(float(prompt_count)))
     for embedding in embeddings:
         from torch.utils.checkpoint import checkpoint
         logits = align(checkpoint(model, image, embedding, use_reentrant=False).float())
         probability_part = torch.sigmoid(logits)
-        log_p_part = F.logsigmoid(logits) - log_four
-        log_1mp_part = F.logsigmoid(-logits) - log_four
-        probability = probability_part / 4 if probability is None else probability + probability_part / 4
+        log_p_part = F.logsigmoid(logits) - log_count
+        log_1mp_part = F.logsigmoid(-logits) - log_count
+        probability = (probability_part / prompt_count if probability is None
+                       else probability + probability_part / prompt_count)
         log_p = log_p_part if log_p is None else torch.logaddexp(log_p, log_p_part)
         log_1mp = log_1mp_part if log_1mp is None else torch.logaddexp(log_1mp, log_1mp_part)
     return probability, log_p, log_1mp
@@ -424,15 +428,21 @@ def _anchor_squared_soft_dice(probability, target, valid, eps=1e-5):
     return 1.0 - (2.0 * (p * q).sum() + eps) / (p.square().sum() + q.square().sum() + eps)
 
 
-def _directional_soft_bce(prob, target, fg_mask, bg_mask, fg_weight=1.0, bg_weight=1.0, elementwise_bce=None):
+def _directional_soft_bce(prob, target, fg_mask, bg_mask, fg_weight=1.0, bg_weight=1.0,
+                          elementwise_bce=None, voxel_weight=None):
     element = elementwise_bce if elementwise_bce is not None else F.binary_cross_entropy(
         prob.float().clamp(1e-6, 1.0 - 1e-6), target.float(), reduction="none"
     )
-    weighted_terms = [
-        (element[mask].mean(), float(weight))
-        for mask, weight in ((fg_mask, fg_weight), (bg_mask, bg_weight))
-        if bool(mask.any())
-    ]
+    weighted_terms = []
+    for mask, direction_weight in ((fg_mask, fg_weight), (bg_mask, bg_weight)):
+        if not bool(mask.any()):
+            continue
+        if voxel_weight is None:
+            term = element[mask].mean()
+        else:
+            local_weight = mask.float() * voxel_weight.float()
+            term = (element * local_weight).sum() / local_weight.sum().clamp_min(1e-8)
+        weighted_terms.append((term, float(direction_weight)))
     if not weighted_terms:
         return prob.sum() * 0.0
     if all(weight == 1.0 for _, weight in weighted_terms):

@@ -380,7 +380,7 @@ class EMASelfTrainingExperiment:
                     with (path.parent / "cleanup.jsonl").open("a", encoding="utf-8") as stream:
                         print(json.dumps({"file": temporary.name, "reason": "incomplete checkpoint",
                                           "released_bytes": released,
-                                          "retained": ["best.pt", "latest.pt"]}), file=stream)
+                                          "retained": [f"best{path.suffix}", f"latest{path.suffix}"]}), file=stream)
                 except OSError:
                     pass
         return path
