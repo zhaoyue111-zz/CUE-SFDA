@@ -39,3 +39,7 @@ This report and aggregate files are under `outputs/voxtell_whole_liver_dual_lora
 The four prespecified paired comparisons were also tested with two-sided Monte Carlo sign-flip permutation tests (100,000 draws per comparison; Holm correction across four). None rejected a zero mean paired difference at familywise alpha 0.05; all bootstrap intervals cross zero. This single-seed Validation44 evidence is exploratory and does not establish equivalence. See `hypothesis_testing.md` and `.json`.
 
 The available mail status check reported a configured recipient with no conflict, but credential lookup was unavailable and no dispatcher was running. No task-specific email send is confirmed; `notification_status.json` records the limitation without claiming success.
+
+## GitHub publication
+
+The code and aggregate result commit `1a3ee9be` was pushed to `cross-modal-consensus-reconstruction`: https://github.com/zhaoyue111-zz/CUE-SFDA/commit/1a3ee9be. The task-specific email remains unconfirmed because the configured credential lookup failed and the mail dispatcher was unavailable.
