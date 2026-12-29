@@ -38,8 +38,8 @@ This report and aggregate files are under `outputs/voxtell_whole_liver_dual_lora
 
 The four prespecified paired comparisons were also tested with two-sided Monte Carlo sign-flip permutation tests (100,000 draws per comparison; Holm correction across four). None rejected a zero mean paired difference at familywise alpha 0.05; all bootstrap intervals cross zero. This single-seed Validation44 evidence is exploratory and does not establish equivalence. See `hypothesis_testing.md` and `.json`.
 
-The available mail status check reported a configured recipient with no conflict, but credential lookup was unavailable and no dispatcher was running. No task-specific email send is confirmed; `notification_status.json` records the limitation without claiming success.
+The detailed task completion report was submitted through the existing Codex Lab SMTP/keyring module and accepted by the SMTP server at 2026-12-29 04:42:49 UTC. The scheduler terminal notice was also accepted at 04:37:10 UTC. SMTP acceptance confirms server acceptance, not inbox delivery or reading. `notification_status.json` records both event IDs without storing the recipient address or credential.
 
 ## GitHub publication
 
-The code and aggregate result commit `1a3ee9be` was pushed to `cross-modal-consensus-reconstruction`: https://github.com/zhaoyue111-zz/CUE-SFDA/commit/1a3ee9be. The task-specific email remains unconfirmed because the configured credential lookup failed and the mail dispatcher was unavailable.
+The code and aggregate results were pushed to `cross-modal-consensus-reconstruction` at commit `378f574e`: https://github.com/zhaoyue111-zz/CUE-SFDA/commit/378f574e.
