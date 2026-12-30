@@ -1,0 +1,194 @@
+{
+  "status": "passed",
+  "historical_group": "DWI_P_Split",
+  "source_snapshot": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_dual_lora_20261227/provenance/source_snapshots/98b3eee2183ca28423ef3385ec76a4f03868a195b822bb993168e62afd2244b5/source",
+  "pair_manifest_sha256": "1f69c233689c5aae3b8add1341cb19e5bfc13eb7bdf81036184673a5408b84d4",
+  "raw_supervision_manifest_sha256": "55dd5791b8a5e4058558507fdc50a302e69191fbd0d27a0432ab8d3607dafaf3",
+  "raw_view_manifest_sha256": "cd83b7bb2d6190c6305e2db2b2767fda57c330923b7a16d867b304ef3d1d60e0",
+  "split_sha256": "1e56b0567b66779827427f4b74b3424c28e9e722d0a4f11081ea4114898f4d6f",
+  "gt_read": false,
+  "model_forward": false,
+  "training_started": false,
+  "cases": [
+    {
+      "alias": "case_01",
+      "pair_cache_sha256_match": true,
+      "raw_prediction_cache_sha256_match": true,
+      "reliable_cache_sha256_match": true,
+      "core_matches_historical_supported_core": true,
+      "x0_rebuilt_by_historical_constructor_max_abs_error": 0.0,
+      "weak_formula_torch_reference_max_abs_error": 0.0,
+      "raw_to_training_zscore_max_abs_error": 0.0,
+      "cached_recovery_target_shape": [
+        4,
+        740
+      ],
+      "gt_read": false,
+      "model_forward": false,
+      "training_started": false,
+      "training_steps_by_group": {
+        "DWI_R": [
+          53,
+          116,
+          259,
+          275,
+          285
+        ],
+        "DWI_P": [
+          53,
+          116,
+          259,
+          275,
+          285
+        ],
+        "DWI_P_Split": [
+          53,
+          116,
+          259,
+          275,
+          285
+        ]
+      },
+      "sample_id": 0,
+      "complete_method_pair_pixels": [
+        3850,
+        2450
+      ]
+    },
+    {
+      "alias": "case_02",
+      "pair_cache_sha256_match": true,
+      "raw_prediction_cache_sha256_match": true,
+      "reliable_cache_sha256_match": true,
+      "core_matches_historical_supported_core": true,
+      "x0_rebuilt_by_historical_constructor_max_abs_error": 0.0,
+      "weak_formula_torch_reference_max_abs_error": 0.0,
+      "raw_to_training_zscore_max_abs_error": 0.0,
+      "cached_recovery_target_shape": [
+        4,
+        1036
+      ],
+      "gt_read": false,
+      "model_forward": false,
+      "training_started": false,
+      "training_steps_by_group": {
+        "DWI_R": [
+          20,
+          99,
+          178,
+          269,
+          278
+        ],
+        "DWI_P": [
+          20,
+          99,
+          178,
+          269,
+          278,
+          340
+        ],
+        "DWI_P_Split": [
+          20,
+          99,
+          178,
+          269,
+          278
+        ]
+      },
+      "sample_id": 0,
+      "complete_method_pair_pixels": [
+        3850,
+        2450
+      ]
+    },
+    {
+      "alias": "case_03",
+      "pair_cache_sha256_match": true,
+      "raw_prediction_cache_sha256_match": true,
+      "reliable_cache_sha256_match": true,
+      "core_matches_historical_supported_core": true,
+      "x0_rebuilt_by_historical_constructor_max_abs_error": 0.0,
+      "weak_formula_torch_reference_max_abs_error": 0.0,
+      "raw_to_training_zscore_max_abs_error": 0.0,
+      "cached_recovery_target_shape": [
+        4,
+        1755
+      ],
+      "gt_read": false,
+      "model_forward": false,
+      "training_started": false,
+      "training_steps_by_group": {
+        "DWI_R": [
+          55,
+          170,
+          172,
+          201,
+          211,
+          287
+        ],
+        "DWI_P": [
+          55,
+          170,
+          172,
+          201,
+          211,
+          287,
+          311
+        ],
+        "DWI_P_Split": [
+          55,
+          170,
+          172,
+          201,
+          211,
+          287,
+          311
+        ]
+      },
+      "sample_id": 0,
+      "complete_method_pair_pixels": [
+        3850,
+        2450
+      ]
+    },
+    {
+      "alias": "case_04",
+      "pair_cache_sha256_match": true,
+      "raw_prediction_cache_sha256_match": true,
+      "reliable_cache_sha256_match": true,
+      "core_matches_historical_supported_core": true,
+      "x0_rebuilt_by_historical_constructor_max_abs_error": 0.0,
+      "weak_formula_torch_reference_max_abs_error": 0.0,
+      "raw_to_training_zscore_max_abs_error": 0.0,
+      "cached_recovery_target_shape": [
+        4,
+        460
+      ],
+      "gt_read": false,
+      "model_forward": false,
+      "training_started": false,
+      "training_steps_by_group": {
+        "DWI_R": [
+          8,
+          10,
+          191
+        ],
+        "DWI_P": [
+          8,
+          10,
+          191
+        ],
+        "DWI_P_Split": [
+          8,
+          10,
+          191
+        ]
+      },
+      "sample_id": 0,
+      "complete_method_pair_pixels": [
+        3850,
+        2450
+      ]
+    }
+  ]
+}

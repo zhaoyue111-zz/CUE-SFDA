@@ -1,0 +1,626 @@
+[
+  {
+    "alias": "case_01",
+    "case_id": "0008877866.nii.gz",
+    "sample_id": 0,
+    "P_Split_training_steps": [
+      53,
+      116,
+      259,
+      275,
+      285
+    ],
+    "training_steps_by_group": {
+      "DWI_R": [
+        53,
+        116,
+        259,
+        275,
+        285
+      ],
+      "DWI_P": [
+        53,
+        116,
+        259,
+        275,
+        285
+      ],
+      "DWI_P_Split": [
+        53,
+        116,
+        259,
+        275,
+        285
+      ]
+    },
+    "display_window": {
+      "training_window_zyx": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          64,
+          256
+        ]
+      ],
+      "slice_z_padded": 90,
+      "slice_z_within_training_window": 90,
+      "lesion_zoom_yx_in_full_slice": [
+        [
+          75,
+          130
+        ],
+        [
+          166,
+          220
+        ]
+      ]
+    },
+    "alpha": 0.25,
+    "reliable_core_voxels": 740,
+    "core_voxels_on_display_slice": 274,
+    "component_voxels_in_training_window": 814,
+    "local_stable_background_voxels": 3455,
+    "recovery_target_selected_prompts": [
+      "liver cancer",
+      "liver tumor",
+      "HCC",
+      "hepatocellular carcinoma"
+    ],
+    "recovery_target_mean": 0.9885028004646301,
+    "recovery_target_median": 1.0,
+    "control_score_targets": [
+      {
+        "prompt": "liver cancer",
+        "raw_s1": 17.40325168918919,
+        "raw_s0": -32.90580658783784,
+        "raw_sa": -25.30411739864865,
+        "pair_margin": 21.35368454391892
+      },
+      {
+        "prompt": "liver tumor",
+        "raw_s1": 21.772428605363174,
+        "raw_s0": -29.690350506756758,
+        "raw_sa": -19.60053875897382,
+        "pair_margin": 20.686483682168497
+      },
+      {
+        "prompt": "HCC",
+        "raw_s1": 15.461960581186656,
+        "raw_s0": -32.1441089527027,
+        "raw_sa": -25.66125422297297,
+        "pair_margin": 20.561607402079815
+      },
+      {
+        "prompt": "hepatocellular carcinoma",
+        "raw_s1": 17.236759453850823,
+        "raw_s0": -30.67096706081081,
+        "raw_sa": -23.206915118243245,
+        "pair_margin": 20.221837286047034
+      }
+    ],
+    "edit_metadata_from_cache": {
+      "background_radius_mm": 12.0,
+      "changed_domain_voxels": 814,
+      "changed_invalid_voxels": 0,
+      "changed_voxels": 1099,
+      "domain_voxels": 814,
+      "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+      "feather_width_mm": 3.0,
+      "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+      "max_abs_domain_edit": 7.070672512054443,
+      "max_abs_total_edit": 7.070672512054443,
+      "max_abs_transition_edit": 0.38443684577941895,
+      "max_invalid_abs_delta": 0.0,
+      "mean_abs_domain_edit": 2.793562412261963,
+      "mean_abs_total_edit": 0.002208758844062686,
+      "mean_abs_transition_edit": 0.020713796839118004,
+      "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+      "stable_background_voxels": 3455,
+      "texture_scale": 1.1704478747621112,
+      "transition_voxels": 285
+    },
+    "validation": {
+      "pair_cache_sha256_match": true,
+      "raw_prediction_cache_sha256_match": true,
+      "reliable_cache_sha256_match": true,
+      "core_matches_historical_supported_core": true,
+      "x0_rebuilt_by_historical_constructor_max_abs_error": 0.0,
+      "weak_formula_torch_reference_max_abs_error": 0.0,
+      "raw_to_training_zscore_max_abs_error": 0.0,
+      "cached_recovery_target_shape": [
+        4,
+        740
+      ],
+      "gt_read": false,
+      "model_forward": false,
+      "training_started": false
+    },
+    "complete_method_pair_pixels": [
+      3850,
+      2450
+    ],
+    "panel_files": [
+      "01_original_dwi.png",
+      "02_raw_prediction_reliable_core.png",
+      "03_weak_training_input.png",
+      "04_recovery_soft_target.png",
+      "05_local_background_source.png",
+      "06_same_position_control_input.png",
+      "07_control_response_supervision.png"
+    ]
+  },
+  {
+    "alias": "case_02",
+    "case_id": "0016377191.nii.gz",
+    "sample_id": 0,
+    "P_Split_training_steps": [
+      20,
+      99,
+      178,
+      269,
+      278
+    ],
+    "training_steps_by_group": {
+      "DWI_R": [
+        20,
+        99,
+        178,
+        269,
+        278
+      ],
+      "DWI_P": [
+        20,
+        99,
+        178,
+        269,
+        278,
+        340
+      ],
+      "DWI_P_Split": [
+        20,
+        99,
+        178,
+        269,
+        278
+      ]
+    },
+    "display_window": {
+      "training_window_zyx": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ]
+      ],
+      "slice_z_padded": 99,
+      "slice_z_within_training_window": 99,
+      "lesion_zoom_yx_in_full_slice": [
+        [
+          73,
+          134
+        ],
+        [
+          130,
+          188
+        ]
+      ]
+    },
+    "alpha": 0.25,
+    "reliable_core_voxels": 1036,
+    "core_voxels_on_display_slice": 395,
+    "component_voxels_in_training_window": 1251,
+    "local_stable_background_voxels": 2482,
+    "recovery_target_selected_prompts": [
+      "liver cancer",
+      "liver tumor",
+      "HCC",
+      "hepatocellular carcinoma"
+    ],
+    "recovery_target_mean": 0.8865486979484558,
+    "recovery_target_median": 1.0,
+    "control_score_targets": [
+      {
+        "prompt": "liver cancer",
+        "raw_s1": 11.047569963462564,
+        "raw_s0": -66.60153233590734,
+        "raw_sa": -49.39611486486486,
+        "pair_margin": 30.221842414163714
+      },
+      {
+        "prompt": "liver tumor",
+        "raw_s1": 21.960431190991493,
+        "raw_s0": -70.47451134169884,
+        "raw_sa": -54.279455236486484,
+        "pair_margin": 38.11994321373899
+      },
+      {
+        "prompt": "HCC",
+        "raw_s1": 18.300999114872408,
+        "raw_s0": -63.44642857142857,
+        "raw_sa": -35.44064549037388,
+        "pair_margin": 26.870822302623147
+      },
+      {
+        "prompt": "hepatocellular carcinoma",
+        "raw_s1": 11.87362258498733,
+        "raw_s0": -70.04156611969113,
+        "raw_sa": -51.91529922779923,
+        "pair_margin": 31.89446090639328
+      }
+    ],
+    "edit_metadata_from_cache": {
+      "background_radius_mm": 12.0,
+      "changed_domain_voxels": 1251,
+      "changed_invalid_voxels": 0,
+      "changed_voxels": 1580,
+      "domain_voxels": 1251,
+      "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+      "feather_width_mm": 3.0,
+      "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+      "max_abs_domain_edit": 7.866613388061523,
+      "max_abs_total_edit": 7.866613388061523,
+      "max_abs_transition_edit": 1.43703293800354,
+      "max_invalid_abs_delta": 0.0,
+      "mean_abs_domain_edit": 3.7184860706329346,
+      "mean_abs_total_edit": 0.005324735771864653,
+      "mean_abs_transition_edit": 0.17981354892253876,
+      "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+      "stable_background_voxels": 2482,
+      "texture_scale": 0.5,
+      "transition_voxels": 329
+    },
+    "validation": {
+      "pair_cache_sha256_match": true,
+      "raw_prediction_cache_sha256_match": true,
+      "reliable_cache_sha256_match": true,
+      "core_matches_historical_supported_core": true,
+      "x0_rebuilt_by_historical_constructor_max_abs_error": 0.0,
+      "weak_formula_torch_reference_max_abs_error": 0.0,
+      "raw_to_training_zscore_max_abs_error": 0.0,
+      "cached_recovery_target_shape": [
+        4,
+        1036
+      ],
+      "gt_read": false,
+      "model_forward": false,
+      "training_started": false
+    },
+    "complete_method_pair_pixels": [
+      3850,
+      2450
+    ],
+    "panel_files": [
+      "01_original_dwi.png",
+      "02_raw_prediction_reliable_core.png",
+      "03_weak_training_input.png",
+      "04_recovery_soft_target.png",
+      "05_local_background_source.png",
+      "06_same_position_control_input.png",
+      "07_control_response_supervision.png"
+    ]
+  },
+  {
+    "alias": "case_03",
+    "case_id": "0034092512.nii.gz",
+    "sample_id": 0,
+    "P_Split_training_steps": [
+      55,
+      170,
+      172,
+      201,
+      211,
+      287,
+      311
+    ],
+    "training_steps_by_group": {
+      "DWI_R": [
+        55,
+        170,
+        172,
+        201,
+        211,
+        287
+      ],
+      "DWI_P": [
+        55,
+        170,
+        172,
+        201,
+        211,
+        287,
+        311
+      ],
+      "DWI_P_Split": [
+        55,
+        170,
+        172,
+        201,
+        211,
+        287,
+        311
+      ]
+    },
+    "display_window": {
+      "training_window_zyx": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          184,
+          376
+        ]
+      ],
+      "slice_z_padded": 100,
+      "slice_z_within_training_window": 100,
+      "lesion_zoom_yx_in_full_slice": [
+        [
+          94,
+          156
+        ],
+        [
+          268,
+          330
+        ]
+      ]
+    },
+    "alpha": 0.5,
+    "reliable_core_voxels": 1755,
+    "core_voxels_on_display_slice": 498,
+    "component_voxels_in_training_window": 2071,
+    "local_stable_background_voxels": 6555,
+    "recovery_target_selected_prompts": [
+      "liver cancer",
+      "liver tumor",
+      "HCC",
+      "hepatocellular carcinoma"
+    ],
+    "recovery_target_mean": 0.9583261013031006,
+    "recovery_target_median": 0.9999730587005615,
+    "control_score_targets": [
+      {
+        "prompt": "liver cancer",
+        "raw_s1": 9.638121248174597,
+        "raw_s0": -39.042004985754986,
+        "raw_sa": -15.637611515229924,
+        "pair_margin": 12.63786638170226
+      },
+      {
+        "prompt": "liver tumor",
+        "raw_s1": 9.879420084287638,
+        "raw_s0": -38.22420762108262,
+        "raw_sa": -4.534149152532941,
+        "pair_margin": 7.206784618410289
+      },
+      {
+        "prompt": "HCC",
+        "raw_s1": 10.187195198080818,
+        "raw_s0": -36.10363247863248,
+        "raw_sa": -24.271096062728144,
+        "pair_margin": 17.22914563040448
+      },
+      {
+        "prompt": "hepatocellular carcinoma",
+        "raw_s1": 10.806263528590188,
+        "raw_s0": -38.7275641025641,
+        "raw_sa": -5.573621770527288,
+        "pair_margin": 8.189942649558738
+      }
+    ],
+    "edit_metadata_from_cache": {
+      "background_radius_mm": 12.0,
+      "changed_domain_voxels": 2071,
+      "changed_invalid_voxels": 0,
+      "changed_voxels": 3449,
+      "domain_voxels": 2071,
+      "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+      "feather_width_mm": 3.0,
+      "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+      "max_abs_domain_edit": 2.7983317375183105,
+      "max_abs_total_edit": 2.7983317375183105,
+      "max_abs_transition_edit": 1.5643446445465088,
+      "max_invalid_abs_delta": 0.0,
+      "mean_abs_domain_edit": 0.8505779504776001,
+      "mean_abs_total_edit": 0.0020894058980047703,
+      "mean_abs_transition_edit": 0.11904902011156082,
+      "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+      "stable_background_voxels": 6555,
+      "texture_scale": 0.9047106857322126,
+      "transition_voxels": 1378
+    },
+    "validation": {
+      "pair_cache_sha256_match": true,
+      "raw_prediction_cache_sha256_match": true,
+      "reliable_cache_sha256_match": true,
+      "core_matches_historical_supported_core": true,
+      "x0_rebuilt_by_historical_constructor_max_abs_error": 0.0,
+      "weak_formula_torch_reference_max_abs_error": 0.0,
+      "raw_to_training_zscore_max_abs_error": 0.0,
+      "cached_recovery_target_shape": [
+        4,
+        1755
+      ],
+      "gt_read": false,
+      "model_forward": false,
+      "training_started": false
+    },
+    "complete_method_pair_pixels": [
+      3850,
+      2450
+    ],
+    "panel_files": [
+      "01_original_dwi.png",
+      "02_raw_prediction_reliable_core.png",
+      "03_weak_training_input.png",
+      "04_recovery_soft_target.png",
+      "05_local_background_source.png",
+      "06_same_position_control_input.png",
+      "07_control_response_supervision.png"
+    ]
+  },
+  {
+    "alias": "case_04",
+    "case_id": "0017484860.nii.gz",
+    "sample_id": 0,
+    "P_Split_training_steps": [
+      8,
+      10,
+      191
+    ],
+    "training_steps_by_group": {
+      "DWI_R": [
+        8,
+        10,
+        191
+      ],
+      "DWI_P": [
+        8,
+        10,
+        191
+      ],
+      "DWI_P_Split": [
+        8,
+        10,
+        191
+      ]
+    },
+    "display_window": {
+      "training_window_zyx": [
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ],
+        [
+          0,
+          192
+        ]
+      ],
+      "slice_z_padded": 98,
+      "slice_z_within_training_window": 98,
+      "lesion_zoom_yx_in_full_slice": [
+        [
+          63,
+          112
+        ],
+        [
+          96,
+          145
+        ]
+      ]
+    },
+    "alpha": 0.25,
+    "reliable_core_voxels": 460,
+    "core_voxels_on_display_slice": 119,
+    "component_voxels_in_training_window": 638,
+    "local_stable_background_voxels": 374,
+    "recovery_target_selected_prompts": [
+      "liver cancer",
+      "liver tumor",
+      "HCC",
+      "hepatocellular carcinoma"
+    ],
+    "recovery_target_mean": 0.9950559735298157,
+    "recovery_target_median": 1.0,
+    "control_score_targets": [
+      {
+        "prompt": "liver cancer",
+        "raw_s1": 21.88193359375,
+        "raw_s0": -62.190251358695654,
+        "raw_sa": -48.939820662788726,
+        "pair_margin": 35.41087712826936
+      },
+      {
+        "prompt": "liver tumor",
+        "raw_s1": 26.517041413680367,
+        "raw_s0": -74.87391304347825,
+        "raw_sa": -59.827927564538044,
+        "pair_margin": 43.17248448910921
+      },
+      {
+        "prompt": "HCC",
+        "raw_s1": 21.053487495754077,
+        "raw_s0": -69.81283967391305,
+        "raw_sa": -61.345176630434786,
+        "pair_margin": 41.19933206309443
+      },
+      {
+        "prompt": "hepatocellular carcinoma",
+        "raw_s1": 26.68952530570652,
+        "raw_s0": -70.53328804347827,
+        "raw_sa": -58.81667798913043,
+        "pair_margin": 42.753101647418475
+      }
+    ],
+    "edit_metadata_from_cache": {
+      "background_radius_mm": 12.0,
+      "changed_domain_voxels": 638,
+      "changed_invalid_voxels": 0,
+      "changed_voxels": 638,
+      "domain_voxels": 638,
+      "feather_implementation": "cosine distance taper; 1 inside domain, 0 at transition width",
+      "feather_width_mm": 3.0,
+      "interpolation": "normalized Gaussian over nearby stable R_bg, sigma=radius/2 in physical space",
+      "max_abs_domain_edit": 2.199660539627075,
+      "max_abs_total_edit": 2.199660539627075,
+      "max_abs_transition_edit": 0.0,
+      "max_invalid_abs_delta": 0.0,
+      "mean_abs_domain_edit": 0.8085811138153076,
+      "mean_abs_total_edit": 0.0029047001153230667,
+      "mean_abs_transition_edit": 0.0,
+      "residual_texture": "nearest stable R_bg residual, scaled to local residual standard deviation",
+      "stable_background_voxels": 374,
+      "texture_scale": 1.0021517836934277,
+      "transition_voxels": 0
+    },
+    "validation": {
+      "pair_cache_sha256_match": true,
+      "raw_prediction_cache_sha256_match": true,
+      "reliable_cache_sha256_match": true,
+      "core_matches_historical_supported_core": true,
+      "x0_rebuilt_by_historical_constructor_max_abs_error": 0.0,
+      "weak_formula_torch_reference_max_abs_error": 0.0,
+      "raw_to_training_zscore_max_abs_error": 0.0,
+      "cached_recovery_target_shape": [
+        4,
+        460
+      ],
+      "gt_read": false,
+      "model_forward": false,
+      "training_started": false
+    },
+    "complete_method_pair_pixels": [
+      3850,
+      2450
+    ],
+    "panel_files": [
+      "01_original_dwi.png",
+      "02_raw_prediction_reliable_core.png",
+      "03_weak_training_input.png",
+      "04_recovery_soft_target.png",
+      "05_local_background_source.png",
+      "06_same_position_control_input.png",
+      "07_control_response_supervision.png"
+    ]
+  }
+]
