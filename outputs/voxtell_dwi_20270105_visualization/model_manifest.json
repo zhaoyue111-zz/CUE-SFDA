@@ -1,0 +1,176 @@
+{
+  "Raw-HCC": {
+    "config_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_J/attempt-001/resolved_config.json",
+    "config_hash": "723d83639919f36dacdde154a76395a644692fb670dcdd9d029887d78096c83d",
+    "source_snapshot_identity": "c9213cd3ca4debc4140e9f5f13f6fd13e93853b7d0497d85e3f536e7fd2f5371",
+    "prompt": "liver cancer",
+    "group": "frozen Raw VoxTell prompt prediction cache",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "tile_step_size": 0.5,
+    "threshold": 0.5,
+    "best_checkpoint_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+    "historical_validation_dice": 0.2834369891
+  },
+  "DWI_J": {
+    "config_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_J/attempt-001/resolved_config.json",
+    "config_hash": "723d83639919f36dacdde154a76395a644692fb670dcdd9d029887d78096c83d",
+    "asset_hash": "0ee39cfdb145f973f657203d5a9b84425a096482ab9d5229fe2c7e65495d4fa0",
+    "source_snapshot_identity": "c9213cd3ca4debc4140e9f5f13f6fd13e93853b7d0497d85e3f536e7fd2f5371",
+    "source_snapshot_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/provenance/source_snapshots/c9213cd3ca4debc4140e9f5f13f6fd13e93853b7d0497d85e3f536e7fd2f5371",
+    "prompt": "liver cancer",
+    "group": "DWI_J",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "tile_step_size": 0.5,
+    "threshold": 0.5,
+    "best_checkpoint_sha256": "1706a8d60a5f0fb8a9da8047ac20f3d7af76036d11263207a8b9f61386bc5593",
+    "historical_validation_dice": 0.3535532121
+  },
+  "DWI_R": {
+    "config_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_R/attempt-001/resolved_config.json",
+    "config_hash": "783fb77ebba82201405fc75d15a2ebb00ccb4bc3fecb534a6cc17cdfbd0ae433",
+    "asset_hash": "0ee39cfdb145f973f657203d5a9b84425a096482ab9d5229fe2c7e65495d4fa0",
+    "source_snapshot_identity": "c9213cd3ca4debc4140e9f5f13f6fd13e93853b7d0497d85e3f536e7fd2f5371",
+    "source_snapshot_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/provenance/source_snapshots/c9213cd3ca4debc4140e9f5f13f6fd13e93853b7d0497d85e3f536e7fd2f5371",
+    "prompt": "liver cancer",
+    "group": "DWI_R",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "tile_step_size": 0.5,
+    "threshold": 0.5,
+    "best_checkpoint_sha256": "0bd7946b7e028a3ecd157bdf33e8f8f0c86000269cab2a629a8ed63dbe01fbe2",
+    "historical_validation_dice": 0.3661937641
+  },
+  "DWI_P": {
+    "config_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/experiments/DWI_P/attempt-001/resolved_config.json",
+    "config_hash": "81ab99951178966b523efedbfecf09bc739038c417d01fd9abb8a0ae66220e22",
+    "asset_hash": "0ee39cfdb145f973f657203d5a9b84425a096482ab9d5229fe2c7e65495d4fa0",
+    "source_snapshot_identity": "c9213cd3ca4debc4140e9f5f13f6fd13e93853b7d0497d85e3f536e7fd2f5371",
+    "source_snapshot_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_same_location_20261226/provenance/source_snapshots/c9213cd3ca4debc4140e9f5f13f6fd13e93853b7d0497d85e3f536e7fd2f5371",
+    "prompt": "liver cancer",
+    "group": "DWI_P",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "tile_step_size": 0.5,
+    "threshold": 0.5,
+    "best_checkpoint_sha256": "453331b08d85c56dab84f67601e82ed19a78c2dfbcb72f41c51ef4f24e971ad2",
+    "historical_validation_dice": 0.3893661128
+  },
+  "DWI_P_Split": {
+    "config_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_dual_lora_20261227/experiments/DWI_P_Split/attempt-001/resolved_config.json",
+    "config_hash": "f74a245afb7a3b86811007981a29eca36765b6d7d232eb8ac55588c9bd9a8461",
+    "asset_hash": "a5397d3bd5c2535a691a6f986e8de9cecad94593fa8ef17fd3645e985973c4aa",
+    "source_snapshot_identity": "98b3eee2183ca28423ef3385ec76a4f03868a195b822bb993168e62afd2244b5",
+    "source_snapshot_dir": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_dual_lora_20261227/provenance/source_snapshots/98b3eee2183ca28423ef3385ec76a4f03868a195b822bb993168e62afd2244b5",
+    "prompt": "liver cancer",
+    "group": "DWI_P_Split",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "tile_step_size": 0.5,
+    "threshold": 0.5,
+    "best_checkpoint_sha256": "348d115d3a86a0aac771fed06fec1ec31129745b345d941b1c470f214c11a243",
+    "historical_validation_dice": 0.4011095845
+  },
+  "B0": {
+    "config_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b0-retry4--e230a102344c184b/attempt-001/training/experiments/DWI_P_Split/attempt-001/resolved_config.json",
+    "config_hash": "2ba8e8685d2b81d96ef055f02f68f8a1d859db36c09f6145879415eac01395a5",
+    "asset_hash": "3a70323a8532f76b9482f4e6675c9b380b7ca7360e17287f42533f10653090f1",
+    "source_snapshot_identity": "932248ad6a296ddc779e8e6bd57a520116929b4740a5eb49893f71be2a156527",
+    "source_snapshot_dir": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b0-retry4--e230a102344c184b/attempt-001/training/provenance/source_snapshots/932248ad6a296ddc779e8e6bd57a520116929b4740a5eb49893f71be2a156527",
+    "prompt": "liver",
+    "group": "DWI_P_Split",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "tile_step_size": 0.5,
+    "threshold": 0.5,
+    "best_checkpoint_sha256": "c9d70e649cb0843a2c48542f9654a0372b47a6da45913549a17c04a198c64c5f",
+    "historical_validation_dice": 0.7333529086,
+    "attempt_identity": "attempt-001"
+  },
+  "B1": {
+    "config_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b1-prompt--63c5d9d64eb16ea3/attempt-001/training/experiments/DWI_P_Split/attempt-001/resolved_config.json",
+    "config_hash": "62e1a71d3163d5c89ca5d788f4304d7caf34423c3e55fc859ab1316f645a74c7",
+    "asset_hash": "c7f084d10df09bffcd9d41ef55718f73a2217d849e81d216377e59ea5311d03c",
+    "source_snapshot_identity": "bac7316a9aaa9d3b55dbffcbd76679469f87f979e40cfdef97a2147ccba09eb1",
+    "source_snapshot_dir": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b1-prompt--63c5d9d64eb16ea3/attempt-001/training/provenance/source_snapshots/bac7316a9aaa9d3b55dbffcbd76679469f87f979e40cfdef97a2147ccba09eb1",
+    "prompt": "liver",
+    "group": "DWI_P_Split",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "tile_step_size": 0.5,
+    "threshold": 0.5,
+    "best_checkpoint_sha256": "55f690d6b9db043b2763256267f11c0db717633f9aa87c95e2a9c379c990319b",
+    "historical_validation_dice": 0.7333682785,
+    "attempt_identity": "attempt-001"
+  },
+  "B4": {
+    "config_path": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b4-spatial-consistency--616c407bb30b97e8/attempt-001/training/experiments/DWI_P_Split/attempt-001/resolved_config.json",
+    "config_hash": "4f361a58b5823a89bd25e283994c149035a934a561e084bd2a827d4060890c12",
+    "asset_hash": "3527c34f1e1339970bfbb65ea7828a595b83d700f3534ea06dac8de31e120003",
+    "source_snapshot_identity": "f803ca34a94c6103623a6a6db7312e89c9e294e9d274fc62f5615e79574734a1",
+    "source_snapshot_dir": "/home/ubuntu/zy/codex-agent-data/projects/cue-sfda-stage1-whole-liver-transfer--e60b41c827/tasks/voxtell-whole-liver-dual-lora-transfer/20261228-222542--f1165d6c/experiments/b4-spatial-consistency--616c407bb30b97e8/attempt-001/training/provenance/source_snapshots/f803ca34a94c6103623a6a6db7312e89c9e294e9d274fc62f5615e79574734a1",
+    "prompt": "liver",
+    "group": "DWI_P_Split",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "tile_step_size": 0.5,
+    "threshold": 0.5,
+    "best_checkpoint_sha256": "c32c0973ca7b1030531525c9ae925bf1488f74e52937e8c31b081e15ff9d0c02",
+    "historical_validation_dice": 0.7329985671,
+    "attempt_identity": "attempt-001"
+  },
+  "Raw-Liver": {
+    "config_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_whole_liver_20261228/experiments/ZS_complete_liver/attempt-001/input_manifest.json",
+    "prompt": "complete liver",
+    "config_sha256": "c927f5c670b8a8eb69002c8b7bdc25291fbcaeac8dd60744c6a62f540d15a93a",
+    "best_checkpoint_sha256": "a3b0f825e358690da1f1d99642933133f05d47dc2572821f3b094fb3cc369470",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "tile_step_size": 0.5,
+    "threshold": 0.5,
+    "historical_validation_dice": 0.7405293387391865
+  },
+  "HCC-P-Split→Liver": {
+    "config_path": "/home/ubuntu/zy/pythoncode/sfda/CUE-SFDA-Stage1/outputs/voxtell_dwi_liver_prompt_test/config_snapshot.yaml",
+    "config_sha256": "e9e1448b995ee68f27336ab62aba7b6b2a17d4218ef6e858c35de6e4cc366d4d",
+    "prompt": "liver",
+    "group": "DWI_P_Split checkpoint, direct liver-prompt inference",
+    "patch_size": [
+      192,
+      192,
+      192
+    ],
+    "tile_step_size": 0.5,
+    "threshold": 0.5,
+    "best_checkpoint_sha256": "348d115d3a86a0aac771fed06fec1ec31129745b345d941b1c470f214c11a243",
+    "historical_validation_dice": 0.7416701831032895
+  }
+}

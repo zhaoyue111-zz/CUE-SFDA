@@ -1,0 +1,55 @@
+{
+  "split_counts": {
+    "Train": 101,
+    "Validation": 44
+  },
+  "uncertainty": {
+    "evaluated_cases": 34,
+    "macro_PE_AUROC": 0.7036401684685246,
+    "macro_LocalDice_AUROC": 0.7298271837555543,
+    "macro_PE_AUPRC": 0.5924741497519785,
+    "macro_LocalDice_AUPRC": 0.5927004370742864,
+    "error_target": "FP/FN of raw original prompt prediction, evaluated inside the union of thresholded cached original/image/prompt views",
+    "uncertainty_value_range": [
+      0,
+      1
+    ],
+    "heatmap_display_range": [
+      0,
+      0.1
+    ],
+    "heatmap_saturates_above": 0.1
+  },
+  "hcc_replay_case_count": 8,
+  "hcc_replay_max_abs_dice_delta": 0.0016317246404052854,
+  "liver_replay_case_count_per_group": 6,
+  "liver_replay_max_abs_dice_delta": 0.00016823864372039754,
+  "hcc_replay_dice_tolerance": 0.002,
+  "liver_replay_dice_tolerance": 0.002,
+  "reliable_regions_train101": {
+    "high": {
+      "cases": 59,
+      "cases_with_FN": 58,
+      "cases_with_FP": 58,
+      "pooled_FN_in_R_bg": 0.639466703895016,
+      "case_macro_FN_in_R_bg": 0.4082329556234292,
+      "pooled_FP_in_R_fg": 0.7400770875874485,
+      "case_macro_FP_in_R_fg": 0.6158527520494738,
+      "FN_voxels": 57304,
+      "FP_voxels": 82763
+    },
+    "low": {
+      "cases": 42,
+      "cases_with_FN": 42,
+      "cases_with_FP": 22,
+      "pooled_FN_in_R_bg": 0.8745757335448057,
+      "case_macro_FN_in_R_bg": 0.8266216187187089,
+      "pooled_FP_in_R_fg": 0.5692354155131625,
+      "case_macro_FP_in_R_fg": 0.5462151691474454,
+      "FN_voxels": 63050,
+      "FP_voxels": 19867
+    }
+  },
+  "image_count": 42,
+  "patient_identifiers_written": false
+}
